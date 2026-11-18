@@ -20,7 +20,8 @@
     "dotenv": "^18.0.8",
     "framer-motion": "^14.3.0",
     "lucide-react": "^1.58.0",
-    "next": "16.4.0",
+    "mariadb": "3.4.5",
+    "next": "16.4.3",
     "openai": "^7.33.0",
     "pdfjs-dist": "^6.4.299",
     "react": "19.3.0",
@@ -33,7 +34,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.0",
+    "eslint-config-next": "16.4.3",
     "prisma": "^7.10.0",
     "tailwindcss": "^4",
     "typescript": "^5"
