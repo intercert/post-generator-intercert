@@ -100,7 +100,21 @@ async function errorFrom(res: Response, fallback: string): Promise<string> {
   } catch {
     // resposta sem JSON
   }
+  // Página de erro do proxy do servidor (não vem do app)
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
+    return 'O servidor demorou demais para responder e a conexão foi cortada. Tente de novo; se continuar, avise quem cuida do servidor.';
+  }
   return fallback;
+}
+
+/** Lê o JSON de uma resposta com keep-alive: os erros chegam no corpo ({ error }) com status 200. */
+async function readJson<T>(res: Response, fallback: string): Promise<T> {
+  const data: unknown = await res.json();
+  if (typeof data === 'object' && data !== null && 'error' in data && typeof data.error === 'string') {
+    throw new Error(data.error);
+  }
+  if (typeof data !== 'object' || data === null) throw new Error(fallback);
+  return data as T;
 }
 
 function CopyBlock({
@@ -321,7 +335,9 @@ export default function GeneratorPage() {
         signal
       });
       if (!res.ok) throw new Error(await errorFrom(res, 'Não foi possível gerar o texto do post.'));
-      const data = await res.json();
+      // A resposta da geração tem muitos campos; a tela lê só os que usa
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const data = await readJson<any>(res, 'Não foi possível gerar o texto do post.');
 
       setStep('arte');
       let blob: Blob;

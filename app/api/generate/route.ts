@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { withKeepAlive } from '@/lib/keepalive';
 import { formatDay, parseISO } from '@/lib/calendar';
 import { currentWorkspaceId } from '@/lib/db';
 import { getPrisma } from '@/lib/prisma';
@@ -682,7 +683,7 @@ async function generateImage(content: PostContent, format: PostFormat, brand: Br
   );
 }
 
-export async function POST(req: Request) {
+async function generatePost(req: Request): Promise<Response> {
   try {
     const body = await readJsonBody(req);
 
@@ -783,4 +784,9 @@ export async function POST(req: Request) {
     console.error('Erro na rota /api/generate:', error);
     return NextResponse.json({ error: 'Erro interno no servidor.' }, { status: 500 });
   }
+}
+
+// A geração pode passar de 1 minuto; o keep-alive evita que o proxy do servidor devolva 504 antes do fim
+export function POST(req: Request) {
+  return withKeepAlive(() => generatePost(req));
 }

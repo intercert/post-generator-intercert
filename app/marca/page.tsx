@@ -88,7 +88,21 @@ async function errorFrom(res: Response, fallback: string): Promise<string> {
   } catch {
     // resposta sem JSON
   }
+  // Página de erro do proxy do servidor (não vem do app)
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
+    return 'O servidor demorou demais para responder e a conexão foi cortada. Tente de novo; se continuar, avise quem cuida do servidor.';
+  }
   return fallback;
+}
+
+/** Lê o JSON de uma resposta com keep-alive: os erros chegam no corpo ({ error }) com status 200. */
+async function readJson<T>(res: Response, fallback: string): Promise<T> {
+  const data: unknown = await res.json();
+  if (typeof data === 'object' && data !== null && 'error' in data && typeof data.error === 'string') {
+    throw new Error(data.error);
+  }
+  if (typeof data !== 'object' || data === null) throw new Error(fallback);
+  return data as T;
 }
 
 interface PaletteColor {
@@ -329,8 +343,10 @@ export default function BrandPage() {
         signal: controller.signal
       });
       if (!res.ok) throw new Error(await errorFrom(res, 'Não foi possível analisar os posts.'));
-      const data: { perfil: Brand; logoBox: LogoBox | null; observacoes: string[]; usedProvider: string } =
-        await res.json();
+      const data = await readJson<{ perfil: Brand; logoBox: LogoBox | null; observacoes: string[]; usedProvider: string }>(
+        res,
+        'Não foi possível analisar os posts.'
+      );
 
       let logo = '';
       const box = data.logoBox;

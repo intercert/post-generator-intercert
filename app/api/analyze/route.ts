@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { withKeepAlive } from '@/lib/keepalive';
 import {
   LAYOUT_HELP,
   LAYOUT_KINDS,
@@ -251,7 +252,7 @@ function parseAnalysis(raw: string, imageCount: number): Analysis {
   return { brand, logoBox, observacoes };
 }
 
-export async function POST(req: Request) {
+async function analyzePosts(req: Request): Promise<Response> {
   try {
     const body = await readJsonBody(req);
     const provider = parseProvider(body.provider, 'claude');
@@ -316,4 +317,9 @@ export async function POST(req: Request) {
     console.error('Erro na rota /api/analyze:', error);
     return NextResponse.json({ error: 'Erro interno no servidor.' }, { status: 500 });
   }
+}
+
+// A análise lê várias imagens e pode passar de 1 minuto; o keep-alive evita o 504 do proxy
+export function POST(req: Request) {
+  return withKeepAlive(() => analyzePosts(req));
 }
