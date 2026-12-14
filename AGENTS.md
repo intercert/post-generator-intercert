@@ -23,7 +23,8 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 
 ## Running and verifying
 
-- Não há testes nem CI. Verifique com `npm run typecheck` e `npm run lint`; ambos terminam com código 0 hoje.
+- Não há CI. Verifique com `npm test`, `npm run typecheck` e `npm run lint`; os três terminam com código 0 hoje.
+- Os testes (Vitest, `lib/*.test.ts`) cobrem só funções puras de `lib/`; rotas e telas não têm teste. Teste novo não pode exigir banco, rede nem chave de API.
 - Mudou `prisma/schema.prisma`? Crie a migração com `npx prisma migrate dev --name <descricao>`; `npm run db:migrate` só aplica as existentes.
 - `generated/prisma` vem do `postinstall` e fica fora do git; se faltar, rode `npx prisma generate`.
 
