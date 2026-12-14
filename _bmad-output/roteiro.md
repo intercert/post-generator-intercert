@@ -1,14 +1,18 @@
 # Roteiro do painel de marketing
 
-Quadro vivo do projeto. Atualizado em 2026-12-14, a cada etapa concluída. Aqui você vê o que já foi feito, o que está em andamento, o que vem depois e o que eu sugiro. Os detalhes de cada épico estão no [PRD](prd-painel-marketing/prd-painel-marketing.md).
+Quadro vivo do projeto. Atualizado em 2026-12-14 (arquitetura), a cada etapa concluída. Aqui você vê o que já foi feito, o que está em andamento, o que vem depois e o que eu sugiro. Os detalhes de cada épico estão no [PRD](prd-painel-marketing/prd-painel-marketing.md).
+
+**Para decidir o que entra:** abra [requisitos.html](requisitos.html), que tem o mapa do sistema e as funcionalidades uma a uma para você marcar.
+
+**Registro de tudo o que acontece:** pasta [registro/](registro/LEIA-ME.md), com o diário, o estado de cada funcionalidade e o plano de implementação.
 
 ## Onde estamos
 
 | Fase | Estado |
 |---|---|
 | 0. Reestruturar a base (S1 a S7) | **Concluída** e enviada à `origin/main` |
-| 1. Requisitos do painel (John, PRD) | **Rascunho pronto, aguardando sua aprovação** |
-| 2. Arquitetura (Winston) | Próxima |
+| 1. Requisitos do painel (John, PRD) | **Aprovada** (commit `b2f4e47`, branch `docs/prd-painel`) |
+| 2. Arquitetura (Winston) | **Rascunho pronto, aguardando sua aprovação** (`arch-painel-marketing/`) |
 | 3. Fatias e histórias (Sofia) | Depois da arquitetura |
 | 4. Implementação, fatia por fatia | Depois do plano aprovado |
 

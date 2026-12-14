@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de marketing: o que vai ter</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --ink: #1c1c1a; --muted: #6b6b66; --line: #deded8;
+    --existe: #8a8a84; --existe-bg: #ececE8;
+    --agora: #0f766e; --agora-bg: #d6f0ec;
+    --depois: #b45309; --depois-bg: #fdecd2;
+    --futuro: #6d28d9; --futuro-bg: #e9defb;
+    --sugestao: #be185d; --sugestao-bg: #fbdcea;
+    --sim: #15803d; --nao: #b91c1c; --adiar: #a16207;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #34342f;
+      --existe: #a3a39c; --existe-bg: #2c2c29;
+      --agora: #5eead4; --agora-bg: #12403b;
+      --depois: #fbbf24; --depois-bg: #45300c;
+      --futuro: #c4b5fd; --futuro-bg: #34255c;
+      --sugestao: #f9a8d4; --sugestao-bg: #4a1d37;
+      --sim: #4ade80; --nao: #f87171; --adiar: #facc15;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font: 13px system-ui, sans-serif; fill: var(--ink); }
+  svg .small { font-size: 11px; fill: var(--muted); }
+  svg .box { stroke-width: 1.5; }
+  .toolbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .count { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+  .count b { font-variant-numeric: tabular-nums; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  button { font: inherit; cursor: pointer; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .group { margin-top: 24px; }
+  .group h3 { font-size: 15px; margin: 0 0 2px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .group .sub { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .tag.existe { background: var(--existe-bg); color: var(--existe); }
+  .tag.agora { background: var(--agora-bg); color: var(--agora); }
+  .tag.depois { background: var(--depois-bg); color: var(--depois); }
+  .tag.futuro { background: var(--futuro-bg); color: var(--futuro); }
+  .tag.sugestao { background: var(--sugestao-bg); color: var(--sugestao); }
+  .row { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin-bottom: 6px; }
+  .row .id { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row .txt b { font-weight: 600; }
+  .row .txt span { display: block; color: var(--muted); font-size: 13px; }
+  .row[data-d="sim"] { border-left: 4px solid var(--sim); }
+  .row[data-d="nao"] { border-left: 4px solid var(--nao); opacity: .7; }
+  .row[data-d="depois"] { border-left: 4px solid var(--adiar); }
+  .pick { display: flex; gap: 4px; }
+  .pick button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: 5px 10px; font-size: 13px; white-space: nowrap; }
+  .pick button[aria-pressed="true"][data-v="sim"] { background: var(--sim); border-color: var(--sim); color: #fff; }
+  .pick button[aria-pressed="true"][data-v="nao"] { background: var(--nao); border-color: var(--nao); color: #fff; }
+  .pick button[aria-pressed="true"][data-v="depois"] { background: var(--adiar); border-color: var(--adiar); color: #fff; }
+  .actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .primary { background: var(--ink); color: var(--bg); border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; }
+  .ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; }
+  textarea { width: 100%; min-height: 160px; margin-top: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 10px; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+  .note { color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } .row .id { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Painel de marketing: o que vai ter</h1>
+  <p class="lead">Atualizado em 14/12/2026. Primeiro o mapa de tudo o que está planejado. Depois cada funcionalidade, uma a uma, para você marcar <b>Vai ter</b>, <b>Não vai ter</b> ou <b>Depois</b>. O que você marca fica salvo neste navegador.</p>
+
+  <h2>O mapa do sistema</h2>
+  <div class="card">
+    <svg viewBox="0 0 920 560" role="img" aria-label="Mapa do painel: telas, módulos por fase, banco de dados e serviços externos">
+      <!-- Telas -->
+      <rect class="box" x="20" y="16" width="640" height="52" rx="10" fill="var(--existe-bg)" stroke="var(--existe)"/>
+      <text x="340" y="38" text-anchor="middle" font-weight="600">Telas do painel</text>
+      <text x="340" y="56" text-anchor="middle" class="small">Gerar post · Calendário · Marca  (existem)  +  Publicar · Insights · Contas  (novas)</text>
+
+      <!-- Módulos existentes -->
+      <rect class="box" x="20" y="100" width="200" height="120" rx="10" fill="var(--existe-bg)" stroke="var(--existe)"/>
+      <text x="120" y="124" text-anchor="middle" font-weight="600">Criar o post</text>
+      <text x="120" y="144" text-anchor="middle" class="small">Texto e arte com a marca</text>
+      <text x="120" y="160" text-anchor="middle" class="small">Calendário de datas</text>
+      <text x="120" y="176" text-anchor="middle" class="small">Marca aprendida</text>
+      <text x="120" y="204" text-anchor="middle" class="small">JÁ EXISTE</text>
+
+      <!-- Primeira entrega -->
+      <rect class="box" x="240" y="100" width="420" height="120" rx="10" fill="var(--agora-bg)" stroke="var(--agora)"/>
+      <text x="450" y="124" text-anchor="middle" font-weight="600">Publicar e medir  (primeira entrega)</text>
+      <rect x="256" y="138" width="124" height="58" rx="8" fill="var(--card)" stroke="var(--agora)"/>
+      <text x="318" y="160" text-anchor="middle">E01 Conectar</text>
+      <text x="318" y="178" text-anchor="middle" class="small">conta e token</text>
+      <rect x="388" y="138" width="124" height="58" rx="8" fill="var(--card)" stroke="var(--agora)"/>
+      <text x="450" y="160" text-anchor="middle">E02 Aprovar</text>
+      <text x="450" y="178" text-anchor="middle" class="small">e publicar</text>
+      <rect x="520" y="138" width="124" height="58" rx="8" fill="var(--card)" stroke="var(--agora)"/>
+      <text x="582" y="160" text-anchor="middle">E03 Insights</text>
+      <text x="582" y="178" text-anchor="middle" class="small">números por post</text>
+      <text x="450" y="210" text-anchor="middle" class="small">Só uma pessoa aprova. Nunca sai post sem aprovação.</text>
+
+      <!-- Depois -->
+      <rect class="box" x="20" y="250" width="320" height="100" rx="10" fill="var(--depois-bg)" stroke="var(--depois)"/>
+      <text x="180" y="274" text-anchor="middle" font-weight="600">E04 IA por tarefa e custo</text>
+      <text x="180" y="294" text-anchor="middle" class="small">Escolher Claude, OpenAI ou Gemini por tarefa</text>
+      <text x="180" y="310" text-anchor="middle" class="small">Registrar o custo de cada chamada</text>
+      <text x="180" y="336" text-anchor="middle" class="small">DEPOIS DA PRIMEIRA ENTREGA</text>
+
+      <rect class="box" x="340" y="250" width="320" height="100" rx="10" fill="var(--depois-bg)" stroke="var(--depois)"/>
+      <text x="500" y="274" text-anchor="middle" font-weight="600">E05 Equipe de agentes</text>
+      <text x="500" y="294" text-anchor="middle" class="small">Pauta · texto · arte · revisão · análise</text>
+      <text x="500" y="310" text-anchor="middle" class="small">Criam rascunhos; a pessoa aprova</text>
+      <text x="500" y="336" text-anchor="middle" class="small">DEPOIS DA PRIMEIRA ENTREGA</text>
+
+      <!-- Futuro -->
+      <rect class="box" x="20" y="380" width="640" height="76" rx="10" fill="var(--futuro-bg)" stroke="var(--futuro)"/>
+      <text x="340" y="404" text-anchor="middle" font-weight="600">Vender como serviço  (E06 usuários e empresas · E07 white label · E08 planos e cobrança)</text>
+      <text x="340" y="424" text-anchor="middle" class="small">Cada cliente com seu login, sua marca, seu domínio e seu Instagram, sem ver os outros</text>
+      <text x="340" y="444" text-anchor="middle" class="small">FUTURO, já previsto no desenho</text>
+
+      <!-- Banco -->
+      <rect class="box" x="20" y="486" width="640" height="52" rx="10" fill="var(--card)" stroke="var(--existe)"/>
+      <text x="340" y="508" text-anchor="middle" font-weight="600">Banco de dados (MySQL)</text>
+      <text x="340" y="526" text-anchor="middle" class="small">Empresa · Marca · Calendário · Posts  (existem)  +  Conta Instagram · Publicação · Insight  (novos)</text>
+
+      <!-- Externos -->
+      <text x="790" y="40" text-anchor="middle" font-weight="600">Serviços de fora</text>
+      <rect class="box" x="700" y="60" width="180" height="62" rx="10" fill="var(--agora-bg)" stroke="var(--agora)"/>
+      <text x="790" y="86" text-anchor="middle">Instagram (Meta)</text>
+      <text x="790" y="104" text-anchor="middle" class="small">publicar e ler insights</text>
+      <rect class="box" x="700" y="140" width="180" height="46" rx="10" fill="var(--existe-bg)" stroke="var(--existe)"/>
+      <text x="790" y="168" text-anchor="middle">OpenAI</text>
+      <rect class="box" x="700" y="196" width="180" height="46" rx="10" fill="var(--existe-bg)" stroke="var(--existe)"/>
+      <text x="790" y="224" text-anchor="middle">Google Gemini</text>
+      <rect class="box" x="700" y="252" width="180" height="46" rx="10" fill="var(--existe-bg)" stroke="var(--existe)"/>
+      <text x="790" y="280" text-anchor="middle">Anthropic Claude</text>
+      <text x="790" y="318" text-anchor="middle" class="small">Claude só escreve texto;</text>
+      <text x="790" y="334" text-anchor="middle" class="small">imagem é OpenAI ou Gemini</text>
+
+      <!-- Agendador -->
+      <rect class="box" x="700" y="370" width="180" height="62" rx="10" fill="var(--agora-bg)" stroke="var(--agora)" stroke-dasharray="5 4"/>
+      <text x="790" y="396" text-anchor="middle">Agendador</text>
+      <text x="790" y="414" text-anchor="middle" class="small">renova token e coleta insights</text>
+
+      <!-- Setas -->
+      <g stroke="var(--muted)" stroke-width="1.5" fill="none">
+        <path d="M660 90 H700"/><path d="M660 126 H690 V160 H700" stroke-dasharray="4 3"/>
+        <path d="M220 160 H240"/>
+        <path d="M790 370 V122" stroke-dasharray="4 3"/>
+        <path d="M340 68 V100"/>
+      </g>
+    </svg>
+    <div class="legend">
+      <span><i style="background:var(--existe-bg);border:1px solid var(--existe)"></i>Já existe</span>
+      <span><i style="background:var(--agora-bg);border:1px solid var(--agora)"></i>Primeira entrega</span>
+      <span><i style="background:var(--depois-bg);border:1px solid var(--depois)"></i>Depois</span>
+      <span><i style="background:var(--futuro-bg);border:1px solid var(--futuro)"></i>Futuro (vender o produto)</span>
+    </div>
+  </div>
+
+  <h2>As funcionalidades, uma a uma</h2>
+  <p class="lead">Cada linha mostra a minha sugestão na etiqueta colorida. Você decide. Nada começa a ser construído antes de você fechar a primeira entrega.</p>
+
+  <div class="toolbar">
+    <span class="count">Vai ter <b id="n-sim">0</b></span>
+    <span class="count">Não vai ter <b id="n-nao">0</b></span>
+    <span class="count">Depois <b id="n-depois">0</b></span>
+    <span class="count">Sem decisão <b id="n-vazio">0</b></span>
+    <div class="chips" id="chips">
+      <button class="chip" data-f="todos" aria-pressed="true">Todas</button>
+      <button class="chip" data-f="vazio" aria-pressed="false">Sem decisão</button>
+      <button class="chip" data-f="sim" aria-pressed="false">Vai ter</button>
+      <button class="chip" data-f="nao" aria-pressed="false">Não vai ter</button>
+      <button class="chip" data-f="depois" aria-pressed="false">Depois</button>
+    </div>
+  </div>
+
+  <div id="lista"></div>
+
+  <div class="actions">
+    <button class="primary" id="copiar">Copiar minhas decisões</button>
+    <button class="ghost" id="limpar">Limpar tudo</button>
+    <span class="note" id="aviso"></span>
+  </div>
+  <textarea id="saida" readonly aria-label="Suas decisões" placeholder="Suas decisões aparecem aqui. Copie e cole no chat para eu seguir com o que você marcou."></textarea>
+</main>
+
+<script>
+const GRUPOS = [
+  { id: 'existe', tag: 'Já existe', titulo: 'Criar o post (existente)', sub: 'Só para você ver o que já funciona. Não precisa decidir.', fixo: true, itens: [
+    ['R-00a', 'Gerar post com texto e arte, com a marca da empresa'],
+    ['R-00b', 'Calendário de datas comemorativas com até 2 posts por dia'],
+    ['R-00c', 'Marca aprendida de posts de exemplo e do manual'],
+    ['R-00d', 'Texto com Claude, OpenAI ou Gemini, com troca automática se um falhar']
+  ]},
+  { id: 'agora', tag: 'Primeira entrega', titulo: 'E01 Conectar o Instagram', sub: 'Ligar a conta do Instagram ao painel.', itens: [
+    ['R-01', 'Conectar a conta colando o token gerado no painel da Meta', 'Mais simples para começar com uma conta só.', 'agora'],
+    ['R-02', 'Mostrar o estado da conta: conectada, perto de vencer, vencida ou revogada', '', 'agora'],
+    ['R-03', 'Renovar o token sozinho antes de vencer (a cada 60 dias)', 'Sem isso a conta cai e ninguém percebe.', 'agora'],
+    ['R-04', 'Desconectar a conta', '', 'agora']
+  ]},
+  { id: 'agora', tag: 'Primeira entrega', titulo: 'E02 Aprovar e publicar', sub: 'Do post gerado ao post no ar. Sempre com a sua aprovação.', itens: [
+    ['R-05', 'Botão "Aprovar e publicar" na tela do post', '', 'agora'],
+    ['R-06', 'Publicar uma imagem com legenda no feed', '', 'agora'],
+    ['R-07', 'Marcar o item do calendário como "postado" sozinho', 'Hoje isso é manual.', 'agora'],
+    ['R-08', 'Se a publicação falhar, mostrar o motivo e não marcar como postado', '', 'agora'],
+    ['R-09', 'Respeitar o limite diário de publicações da Meta', '', 'agora']
+  ]},
+  { id: 'agora', tag: 'Primeira entrega', titulo: 'E03 Insights das publicações', sub: 'Saber o que funcionou.', itens: [
+    ['R-10', 'Coletar os números de cada post publicado (alcance, salvamentos, compartilhamentos)', 'A cada 6 horas.', 'agora'],
+    ['R-11', 'Tela com os números de cada post', '', 'agora'],
+    ['R-12', 'Botão "Atualizar insights" para puxar na hora', '', 'agora'],
+    ['R-13', 'Comparar posts e ordenar por desempenho', '', 'agora']
+  ]},
+  { id: 'depois', tag: 'Depois', titulo: 'Outros formatos de publicação', sub: 'Só depois que a imagem única estiver estável.', itens: [
+    ['R-14', 'Publicar stories', '', 'depois'],
+    ['R-15', 'Publicar carrossel', '', 'depois'],
+    ['R-16', 'Publicar reels e vídeo', '', 'depois'],
+    ['R-17', 'Agendar a publicação para um dia e hora', '', 'depois'],
+    ['R-18', 'Publicar em outras redes (Facebook, LinkedIn)', '', 'depois']
+  ]},
+  { id: 'depois', tag: 'Depois', titulo: 'E04 IA por tarefa e custo', sub: 'Controle de qual IA faz o quê e quanto custa.', itens: [
+    ['R-19', 'Escolher Claude, OpenAI ou Gemini para cada tarefa (texto, imagem, análise)', 'O Claude não gera imagem.', 'depois'],
+    ['R-20', 'Registrar provedor, modelo e custo de cada chamada de IA', '', 'depois'],
+    ['R-21', 'Teto de gasto de IA com aviso', '', 'depois'],
+    ['R-22', 'Se as IAs de imagem falharem, mostrar erro em vez da foto padrão do Unsplash', 'Hoje entra uma foto padrão. Decisão sua.', 'depois']
+  ]},
+  { id: 'depois', tag: 'Depois', titulo: 'E05 Equipe de agentes de IA', sub: 'Como uma agência. Os agentes criam rascunhos; só você aprova. Os nomes ficam para depois.', itens: [
+    ['R-23', 'Agente de pauta: sugere temas e datas a partir dos insights', '', 'depois'],
+    ['R-24', 'Agente de texto: escreve legendas e títulos', '', 'depois'],
+    ['R-25', 'Agente de arte: monta a imagem', '', 'depois'],
+    ['R-26', 'Agente revisor: confere texto, ortografia e marca antes de você ver', '', 'depois'],
+    ['R-27', 'Agente analista: lê os insights e recomenda o que fazer', '', 'depois']
+  ]},
+  { id: 'futuro', tag: 'Futuro', titulo: 'E06 a E08 Vender o produto', sub: 'Já previsto no desenho, mas só quando você decidir vender.', itens: [
+    ['R-28', 'Login por usuário (cada pessoa com seu e-mail e senha)', '', 'futuro'],
+    ['R-29', 'Várias empresas no mesmo painel, cada uma só com os próprios dados', '', 'futuro'],
+    ['R-30', 'Convidar pessoas e definir papéis (administrador, editor, aprovador)', '', 'futuro'],
+    ['R-31', 'Conectar o Instagram do cliente por login (sem colar token)', 'Exige revisão do app na Meta.', 'futuro'],
+    ['R-32', 'White label: domínio, nome e identidade visual de cada cliente', '', 'futuro'],
+    ['R-33', 'Planos, limites de uso e cobrança', '', 'futuro']
+  ]},
+  { id: 'sugestao', tag: 'Sugestão minha', titulo: 'Ideias que não estão no plano', sub: 'Só entram se você disser que quer.', itens: [
+    ['R-34', 'Fila de tarefas com nova tentativa quando algo falha', 'Gerar e publicar demora e falha às vezes.', 'sugestao'],
+    ['R-35', 'Aprovação com comentários e histórico (quem aprovou, quando, o que pediu)', '', 'sugestao'],
+    ['R-36', 'Sugestão do melhor horário para postar, a partir dos insights', '', 'sugestao'],
+    ['R-37', 'Relatório mensal automático', '', 'sugestao'],
+    ['R-38', 'Banco de mídia e versões da marca', '', 'sugestao'],
+    ['R-39', 'Registro de auditoria: quem fez o quê', '', 'sugestao'],
+    ['R-40', 'Alertas: token perto de vencer, falha ao publicar, custo alto', '', 'sugestao'],
+    ['R-41', 'Sugestão de resposta a comentários pela IA, sempre com sua aprovação', '', 'sugestao'],
+    ['R-42', 'Monitoramento e testes automáticos a cada mudança (CI)', 'Hoje não existe.', 'sugestao']
+  ]}
+];
+
+const CHAVE = 'painel-requisitos-v1';
+let dec = {};
+try { dec = JSON.parse(localStorage.getItem(CHAVE) || '{}'); } catch (e) { dec = {}; }
+let filtro = 'todos';
+const $ = (s) => document.querySelector(s);
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(dec)); } catch (e) {} };
+const todos = () => GRUPOS.filter(g => !g.fixo).flatMap(g => g.itens);
+const esc = (t) => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function contar() {
+  const t = todos();
+  const n = (v) => t.filter(i => dec[i[0]] === v).length;
+  $('#n-sim').textContent = n('sim');
+  $('#n-nao').textContent = n('nao');
+  $('#n-depois').textContent = n('depois');
+  $('#n-vazio').textContent = t.filter(i => !dec[i[0]]).length;
+}
+
+function desenhar() {
+  const alvo = $('#lista');
+  let html = '';
+  for (const g of GRUPOS) {
+    const itens = g.fixo ? g.itens : g.itens.filter(i => filtro === 'todos' || (filtro === 'vazio' ? !dec[i[0]] : dec[i[0]] === filtro));
+    if (!itens.length) continue;
+    html += `<section class="group"><h3><span class="tag ${g.id}">${g.tag}</span>${esc(g.titulo)}</h3><p class="sub">${esc(g.sub)}</p>`;
+    for (const it of itens) {
+      const [id, texto, nota] = it;
+      const d = dec[id] || '';
+      html += `<div class="row" data-d="${d}"><span class="id">${id}</span><div class="txt"><b>${esc(texto)}</b>${nota ? `<span>${esc(nota)}</span>` : ''}</div>`;
+      if (g.fixo) html += `<span class="note">já funciona</span>`;
+      else html += `<div class="pick">${[['sim','Vai ter'],['nao','Não vai ter'],['depois','Depois']].map(([v, r]) => `<button data-id="${id}" data-v="${v}" aria-pressed="${d === v}">${r}</button>`).join('')}</div>`;
+      html += `</div>`;
+    }
+    html += `</section>`;
+  }
+  alvo.innerHTML = html || '<p class="note">Nenhuma funcionalidade neste filtro.</p>';
+  contar();
+}
+
+$('#lista').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-id]');
+  if (!b) return;
+  const id = b.dataset.id, v = b.dataset.v;
+  if (dec[id] === v) delete dec[id]; else dec[id] = v;
+  salvar(); desenhar();
+});
+
+$('#chips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  filtro = b.dataset.f;
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === b)));
+  desenhar();
+});
+
+function texto() {
+  const nome = { sim: 'VAI TER', nao: 'NÃO VAI TER', depois: 'DEPOIS' };
+  const linhas = ['Minhas decisões sobre as funcionalidades do painel:'];
+  for (const v of ['sim', 'nao', 'depois']) {
+    const lista = todos().filter(i => dec[i[0]] === v);
+    if (lista.length) linhas.push('', nome[v] + ':', ...lista.map(i => `- ${i[0]} ${i[1]}`));
+  }
+  const vazio = todos().filter(i => !dec[i[0]]);
+  if (vazio.length) linhas.push('', 'SEM DECISÃO (siga a sua sugestão):', ...vazio.map(i => `- ${i[0]} ${i[1]}`));
+  return linhas.join('\n');
+}
+
+$('#copiar').addEventListener('click', async () => {
+  const t = texto();
+  $('#saida').value = t;
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+  if (!ok) { $('#saida').select(); try { ok = document.execCommand('copy'); } catch (e) {} }
+  $('#aviso').textContent = ok ? 'Copiado. Cole no chat.' : 'Selecione o texto abaixo e copie.';
+});
+
+$('#limpar').addEventListener('click', () => {
+  if (!confirm('Apagar todas as suas marcações?')) return;
+  dec = {}; salvar(); desenhar(); $('#saida').value = ''; $('#aviso').textContent = '';
+});
+
+desenhar();
+</script>
+</body>
+</html>
