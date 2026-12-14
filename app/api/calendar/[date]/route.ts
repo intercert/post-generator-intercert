@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ENTRY_STATUSES, isValidDate, type EntryStatus } from '@/lib/calendar';
-import { ApiError, currentWorkspaceId, handle, jsonBody, slotOf } from '@/lib/db';
+import { ApiError, jsonBody } from '@/lib/api-error';
+import { currentWorkspaceId, handle, slotOf } from '@/lib/db';
 import { getPrisma } from '@/lib/prisma';
 
 type Context = { params: Promise<{ date: string }> };

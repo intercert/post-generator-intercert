@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { ApiError, errorResponse, jsonBody } from '@/lib/api-error';
 import { withKeepAlive } from '@/lib/keepalive';
 import { formatDay, parseISO } from '@/lib/calendar';
 import { currentWorkspaceId } from '@/lib/db';
@@ -29,7 +30,6 @@ import {
   type LayoutKind
 } from '@/lib/brand';
 import {
-  HttpError,
   PROVIDER_LABELS,
   anthropic,
   extractJsonObject,
@@ -37,7 +37,6 @@ import {
   openai,
   parseProvider,
   providerOrder,
-  readJsonBody,
   tryModels,
   withRetry,
   type ProviderId
@@ -685,12 +684,12 @@ async function generateImage(content: PostContent, format: PostFormat, brand: Br
 
 async function generatePost(req: Request): Promise<Response> {
   try {
-    const body = await readJsonBody(req);
+    const body = await jsonBody(req);
 
     const topic = typeof body.topic === 'string' ? body.topic.trim() : '';
-    if (!topic) throw new HttpError('Informe um tema.', 400);
+    if (!topic) throw new ApiError('Informe um tema.', 400);
     if (topic.length > MAX_TOPIC_LENGTH) {
-      throw new HttpError(`O tema deve ter até ${MAX_TOPIC_LENGTH} caracteres.`, 400);
+      throw new ApiError(`O tema deve ter até ${MAX_TOPIC_LENGTH} caracteres.`, 400);
     }
 
     const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
@@ -706,7 +705,7 @@ async function generatePost(req: Request): Promise<Response> {
     const artMode = parseArtMode(body.modoArte);
 
     const format = getFormat(body.formato);
-    if (!format) throw new HttpError('Formato inválido. Escolha uma rede e um formato da lista.', 400);
+    if (!format) throw new ApiError('Formato inválido. Escolha uma rede e um formato da lista.', 400);
 
     const brand = normalizeBrand(body.brand);
     const order = providerOrder(provider);
@@ -731,7 +730,7 @@ async function generatePost(req: Request): Promise<Response> {
     }
 
     if (!content) {
-      throw new HttpError('Os modelos de IA não conseguiram gerar o texto. Tente novamente em instantes.', 502);
+      throw new ApiError('Os modelos de IA não conseguiram gerar o texto. Tente novamente em instantes.', 502);
     }
 
     // Arte completa pela IA com referências; se falhar, cai para a foto de fundo + template
@@ -778,11 +777,7 @@ async function generatePost(req: Request): Promise<Response> {
       formato: format.id
     });
   } catch (error) {
-    if (error instanceof HttpError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
-    }
-    console.error('Erro na rota /api/generate:', error);
-    return NextResponse.json({ error: 'Erro interno no servidor.' }, { status: 500 });
+    return errorResponse(error, '/api/generate');
   }
 }
 

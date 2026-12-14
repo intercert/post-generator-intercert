@@ -1,7 +1,8 @@
 import { NextResponse, connection } from 'next/server';
 import { LAYOUT_KINDS } from '@/lib/brand';
 import { isValidDate } from '@/lib/calendar';
-import { ApiError, currentWorkspaceId, handle, jsonBody, slotOf } from '@/lib/db';
+import { ApiError, jsonBody } from '@/lib/api-error';
+import { currentWorkspaceId, handle, slotOf } from '@/lib/db';
 import { getPrisma } from '@/lib/prisma';
 import { postDetailSelect, toPostDetail } from '@/lib/post-rows';
 

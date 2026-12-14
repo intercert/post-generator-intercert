@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { ApiError, errorResponse, jsonBody } from '@/lib/api-error';
 import { withKeepAlive } from '@/lib/keepalive';
 import {
   LAYOUT_HELP,
@@ -11,7 +12,6 @@ import {
   type Brand
 } from '@/lib/brand';
 import {
-  HttpError,
   PROVIDER_LABELS,
   anthropic,
   extractJsonObject,
@@ -19,7 +19,6 @@ import {
   openai,
   parseProvider,
   providerOrder,
-  readJsonBody,
   tryModels,
   withRetry,
   type ProviderId
@@ -254,12 +253,12 @@ function parseAnalysis(raw: string, imageCount: number): Analysis {
 
 async function analyzePosts(req: Request): Promise<Response> {
   try {
-    const body = await readJsonBody(req);
+    const body = await jsonBody(req);
     const provider = parseProvider(body.provider, 'claude');
 
     const rawImages = Array.isArray(body.imagens) ? body.imagens : [];
-    if (rawImages.length === 0) throw new HttpError('Envie ao menos um post para analisar.', 400);
-    if (rawImages.length > MAX_IMAGES) throw new HttpError(`Envie no máximo ${MAX_IMAGES} posts por análise.`, 400);
+    if (rawImages.length === 0) throw new ApiError('Envie ao menos um post para analisar.', 400);
+    if (rawImages.length > MAX_IMAGES) throw new ApiError(`Envie no máximo ${MAX_IMAGES} posts por análise.`, 400);
 
     // Cada imagem diz se é um post ou uma página de manual, para a IA dar a prioridade certa
     const origens: unknown[] = Array.isArray(body.origens) ? body.origens : [];
@@ -268,7 +267,7 @@ async function analyzePosts(req: Request): Promise<Response> {
 
     const images: Images = rawImages.map((item, i) => {
       if (typeof item !== 'string' || !item.startsWith(JPEG_PREFIX) || item.length > MAX_IMAGE_CHARS) {
-        throw new HttpError('Imagem inválida ou grande demais.', 400);
+        throw new ApiError('Imagem inválida ou grande demais.', 400);
       }
       const nome = typeof nomes[i] === 'string' ? (nomes[i] as string).slice(0, 80) : '';
       const label =
@@ -301,7 +300,7 @@ async function analyzePosts(req: Request): Promise<Response> {
     }
 
     if (!analysis) {
-      throw new HttpError('Os modelos de IA não conseguiram analisar as imagens. Tente novamente em instantes.', 502);
+      throw new ApiError('Os modelos de IA não conseguiram analisar as imagens. Tente novamente em instantes.', 502);
     }
 
     return NextResponse.json({
@@ -311,11 +310,7 @@ async function analyzePosts(req: Request): Promise<Response> {
       usedProvider
     });
   } catch (error) {
-    if (error instanceof HttpError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
-    }
-    console.error('Erro na rota /api/analyze:', error);
-    return NextResponse.json({ error: 'Erro interno no servidor.' }, { status: 500 });
+    return errorResponse(error, '/api/analyze');
   }
 }
 

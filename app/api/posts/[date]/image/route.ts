@@ -1,6 +1,7 @@
 import { connection } from 'next/server';
 import { isValidDate } from '@/lib/calendar';
-import { ApiError, currentWorkspaceId, handle, slotOf } from '@/lib/db';
+import { ApiError } from '@/lib/api-error';
+import { currentWorkspaceId, handle, slotOf } from '@/lib/db';
 import { getPrisma } from '@/lib/prisma';
 
 type Context = { params: Promise<{ date: string }> };

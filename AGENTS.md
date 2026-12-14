@@ -32,6 +32,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 
 - O login protege tudo em `proxy.ts` (não existe `middleware.ts`); rota nova já nasce protegida. Só exceções vão lá.
 - Rotas de dados envolvem o corpo em `handle()` de `lib/db.ts`; o banco vem de `getPrisma()` e `currentWorkspaceId()`.
+- Erro esperado de rota é `throw new ApiError(mensagem, status)` e o corpo JSON é lido com `jsonBody(req)`, ambos de `lib/api-error.ts`. `generate` e `analyze` fecham o `catch` com `errorResponse`.
 
 ## Known pitfalls
 

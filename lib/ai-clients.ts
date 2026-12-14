@@ -2,18 +2,10 @@
 import OpenAI from 'openai';
 import { GoogleGenAI } from '@google/genai';
 import Anthropic from '@anthropic-ai/sdk';
+import { ApiError } from '@/lib/api-error';
 
 export type ProviderId = 'openai' | 'gemini' | 'claude';
 export const PROVIDER_IDS: ProviderId[] = ['openai', 'gemini', 'claude'];
-
-export class HttpError extends Error {
-  constructor(
-    message: string,
-    public status: number
-  ) {
-    super(message);
-  }
-}
 
 export const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
 export const gemini = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
@@ -35,7 +27,7 @@ export const PROVIDER_LABELS: Record<ProviderId, string> = {
 export function providerOrder(chosen: ProviderId): ProviderId[] {
   const configured = PROVIDER_IDS.filter((p) => IS_CONFIGURED[p]);
   if (configured.length === 0) {
-    throw new HttpError('Nenhum modelo de IA configurado. Adicione ao menos uma chave de API no .env.local.', 503);
+    throw new ApiError('Nenhum modelo de IA configurado. Adicione ao menos uma chave de API no .env.local.', 503);
   }
   return [chosen, ...PROVIDER_IDS.filter((p) => p !== chosen)].filter((p) => IS_CONFIGURED[p]);
 }
@@ -43,7 +35,7 @@ export function providerOrder(chosen: ProviderId): ProviderId[] {
 export function parseProvider(value: unknown, fallback: ProviderId): ProviderId {
   const provider = value ?? fallback;
   if (typeof provider !== 'string' || !PROVIDER_IDS.includes(provider as ProviderId)) {
-    throw new HttpError('Modelo de IA inválido.', 400);
+    throw new ApiError('Modelo de IA inválido.', 400);
   }
   return provider as ProviderId;
 }
@@ -87,14 +79,4 @@ export function extractJsonObject(raw: string): Record<string, unknown> {
   const data: unknown = JSON.parse(raw.slice(start, end + 1));
   if (typeof data !== 'object' || data === null || Array.isArray(data)) throw new Error('JSON não é um objeto.');
   return data as Record<string, unknown>;
-}
-
-export async function readJsonBody(req: Request): Promise<Record<string, unknown>> {
-  try {
-    const body: unknown = await req.json();
-    if (typeof body === 'object' && body !== null) return body as Record<string, unknown>;
-  } catch {
-    // cai no erro abaixo
-  }
-  throw new HttpError('Corpo da requisição inválido. Envie um JSON.', 400);
 }

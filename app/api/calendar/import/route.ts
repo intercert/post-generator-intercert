@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { normalizeEntries } from '@/lib/calendar';
-import { ApiError, currentWorkspaceId, handle, jsonBody } from '@/lib/db';
+import { ApiError, jsonBody } from '@/lib/api-error';
+import { currentWorkspaceId, handle } from '@/lib/db';
 import { entryToData } from '@/lib/db-mappers';
 import { getPrisma } from '@/lib/prisma';
 

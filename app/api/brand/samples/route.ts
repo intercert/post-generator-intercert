@@ -1,5 +1,6 @@
 import { NextResponse, connection } from 'next/server';
-import { ApiError, currentWorkspaceId, handle, jsonBody } from '@/lib/db';
+import { ApiError, jsonBody } from '@/lib/api-error';
+import { currentWorkspaceId, handle } from '@/lib/db';
 import { getPrisma } from '@/lib/prisma';
 import {
   EMPTY_SAMPLE_COUNTS,

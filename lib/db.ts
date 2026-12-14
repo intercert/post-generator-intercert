@@ -1,5 +1,6 @@
 // Acesso ao banco para as rotas: a empresa atual e o tratamento padrão de erros.
 import { NextResponse } from 'next/server';
+import { ApiError, errorResponse } from '@/lib/api-error';
 import { MAX_POSTS_PER_DAY, parseSlot, type Slot } from '@/lib/calendar';
 import { readDbEnv } from '@/lib/db-env';
 import { getPrisma } from '@/lib/prisma';
@@ -26,23 +27,12 @@ export async function currentWorkspaceId(): Promise<string> {
   return workspace.id;
 }
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public status: number
-  ) {
-    super(message);
-  }
-}
-
 /** Executa a rota e converte erros em respostas JSON claras (banco fora do ar, dado inválido...). */
 export async function handle(run: () => Promise<Response>): Promise<Response> {
   try {
     return await run();
   } catch (error) {
-    if (error instanceof ApiError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
-    }
+    if (error instanceof ApiError) return errorResponse(error, 'da API');
     console.error('Erro na API:', error);
     const dbProblem = await describeDbError(error);
     if (dbProblem) return NextResponse.json({ error: dbProblem }, { status: 503 });
@@ -152,14 +142,4 @@ export function slotOf(req: Request): Slot {
   const slot = parseSlot(raw);
   if (!slot) throw new ApiError(`Posição inválida. Use um número de 1 a ${MAX_POSTS_PER_DAY}.`, 400);
   return slot;
-}
-
-export async function jsonBody(req: Request): Promise<Record<string, unknown>> {
-  try {
-    const body: unknown = await req.json();
-    if (typeof body === 'object' && body !== null && !Array.isArray(body)) return body as Record<string, unknown>;
-  } catch {
-    // cai no erro abaixo
-  }
-  throw new ApiError('Corpo da requisição inválido. Envie um JSON.', 400);
 }
