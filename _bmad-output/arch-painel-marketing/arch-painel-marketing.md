@@ -63,6 +63,8 @@ Base: o [PRD do painel](../prd-painel-marketing/prd-painel-marketing.md) e o [ro
 2. OQ-2 do PRD: para a conta do próprio dono, o app **não precisa de revisão da Meta** (acesso padrão). Contas de terceiros exigem acesso avançado, revisão do app e verificação da empresa. Isso empurra a revisão para E06 e E07.
 3. Um app só pode usar um tipo de login, o do Instagram ou o do Facebook. A escolha vira a AD-1.
 
+**Revisão de 2026-12-14, depois do teste real com a Meta** (ver [diário](../registro/diario.md)): o painel do dono só ofereceu o caminho do Meta Business Suite (login do Facebook), que entrega um token de usuário de sistema `EAA`. Esse caminho funcionou no teste. A AD-1 e a AD-3 foram reescritas para ele, e o agendamento entrou na AD-4 e na AD-5. As correções 1 e 3 acima passam a valer só se o dono mudar para o login do Instagram.
+
 ## Fatos externos verificados
 
 Lidos nos resultados de busca (os trechos das páginas oficiais da Meta); **as páginas não foram abertas por inteiro**. `[ASSUMPTION: os trechos estão corretos; confirmar na documentação ao implementar E01]`
@@ -72,7 +74,7 @@ Lidos nos resultados de busca (os trechos das páginas oficiais da Meta); **as p
 | A Meta busca a imagem por uma URL pública, no momento da tentativa de publicar | Confirmado | [Content Publishing](https://developers.facebook.com/docs/instagram-platform/content-publishing/) |
 | Só JPEG é aceito para imagem | Confirmado | mesma página |
 | Publicar é em dois passos: criar o contêiner (`/<IG_ID>/media` com `image_url`) e publicar (`/<IG_ID>/media_publish` com `creation_id`); o contêiner expira em 24 h | Confirmado | [IG User Media](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media/) |
-| Limite de publicações por API em 24 h | **Divergente**: 100 na guia de publicação, 50 em duas páginas de referência. Não fixar o número; consultar `content_publishing_limit` antes de publicar | [Content Publishing Limit](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/content_publishing_limit.md) |
+| Limite de publicações por API em 24 h | **Divergente na documentação** (100 contra 50). **No teste real, a conta do dono devolveu 100.** Não fixar o número; consultar `content_publishing_limit` antes de publicar | [Content Publishing Limit](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/content_publishing_limit.md) |
 | Token de longa duração vale 60 dias; renova em `graph.instagram.com/refresh_access_token` se tiver ao menos 24 h e ainda não tiver vencido; token vencido não renova | Confirmado | [Refresh Access Token](https://developers.facebook.com/docs/instagram-platform/reference/refresh_access_token/) |
 | A troca do token curto pelo longo roda no servidor (usa o segredo do app) | Confirmado | [Business Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login) |
 | Login do Instagram: sem página do Facebook; insights e publicação disponíveis; um app usa um só tipo de login | Confirmado | [Visão geral](https://developers.facebook.com/docs/instagram-platform/overview/) |
@@ -81,6 +83,11 @@ Lidos nos resultados de busca (os trechos das páginas oficiais da Meta); **as p
 | Insights de post de feed: existem `reach`, `saved` e `shares`; `views` está marcado "em desenvolvimento" | Parcial | [Media Insights](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights) |
 | Nome exato da permissão de publicar | **Inconsistente** entre páginas (`instagram_business_content_publish` e `..._publishing`); conferir no painel do app | App Review e changelog |
 | Limite de legenda, tamanho e proporção da imagem, janela mínima para coletar insights | **Não verificado** | |
+| **Teste real (2026-12-14), conta do dono:** a Meta aceitou criar o contêiner com um JPEG por URL e o contêiner chegou a `FINISHED`; o limite devolvido foi 100 em 24 h | **Verificado** | script do passo 0 |
+| **Teste real:** criar contêiner com `scheduled_publish_time` foi recusado com o erro 3, "User must be on whitelist". Sem agendamento por API para este app: o painel agenda sozinho | **Verificado** (não se sabe qual parâmetro causou o erro) | script do passo 0 |
+| **Teste real:** o token do painel do dono começa com `EAA` (usuário de sistema do Business Suite), traz `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments` e `instagram_manage_messages`, e **não** lista páginas do Facebook (`/me/accounts` vazio). A conta do Instagram é lida pelo **ID numérico** | **Verificado** | script do passo 0 |
+| Prazo de validade e renovação do token de usuário de sistema | **Não verificado** | |
+| **Publicar de verdade** (`media_publish`) | **Ainda não provado**; a primeira fatia de E02 prova | |
 | Um relato em fórum diz que a publicação falhou com "Authorization Error" para todas as contas desde 23/05/2026, e outro que pedidos de insights deram erro 400 em maio de 2026 | **Não verificado** (uma só fonte, fórum); por isso a primeira tarefa de E01 é um teste real de ponta a ponta | [Fórum Meta](https://developers.facebook.com/community/threads/2162512441262894/) |
 
 ## Coupling radar
@@ -153,9 +160,9 @@ Inclui, porque a IA gera o conteúdo que será publicado.
 
 - **Binds:** E01, E02, E03.
 - **Prevents:** chamadas à API da Meta espalhadas por rotas e telas; trocar de rede ou de tipo de login exigir reescrever o painel.
-- **Rule:** O painel shall chamar a Meta somente por `PublishingProvider` (`conectar`, `renovar`, `publicarImagem`, `lerInsights`). A primeira implementação usa a **API do Instagram com login do Instagram** (`graph.instagram.com`). `[ASSUMPTION: login do Instagram, não o do Facebook]`
-- **Why:** não exige página do Facebook, cobre publicar e insights, e a Meta o recomenda para novos apps. Como o app só usa um tipo de login, a interface limita o custo de trocar depois.
-- **Rejeitadas:** login do Facebook (exige página; traz recursos que o PRD não pede, como busca por hashtag); ferramenta pronta de agendamento (Buffer e similares: custo por conta, dependência externa e pouco controle sobre INV-1).
+- **Rule:** O painel shall chamar a Meta somente por `PublishingProvider` (`conectar`, `renovar`, `publicarImagem`, `lerInsights`). A primeira implementação usa a **API do Instagram com login do Facebook** (`graph.facebook.com`), com o ID numérico da conta do Instagram guardado em `InstagramAccount`.
+- **Why:** é o único caminho que o painel do dono ofereceu e o teste real provou (contêiner criado, limite lido). Como o app só usa um tipo de login, a interface limita o custo de trocar depois, caso a Meta passe a oferecer o login do Instagram (`IGAA`).
+- **Rejeitadas:** login do Instagram (`graph.instagram.com`; o token `IGAA` não apareceu no painel do dono, motivo não investigado); ferramenta pronta de agendamento (Buffer e similares: custo por conta, dependência externa e pouco controle sobre INV-1).
 
 ### AD-2 — Imagem para a Meta: JPEG derivado e URL pública assinada
 
@@ -170,15 +177,16 @@ Inclui, porque a IA gera o conteúdo que será publicado.
 
 - **Binds:** E01, E06.
 - **Prevents:** token em texto puro; token chegando ao navegador (INV-2); conta vencida sem aviso (INV-6).
-- **Rule:** O painel shall guardar o token em `InstagramAccount`, cifrado com AES-256-GCM e uma chave `TOKEN_ENCRYPTION_KEY` do ambiente do servidor. A rota que lista contas shall devolver só um objeto sem o token (tipo de saída próprio, não o registro do Prisma). A renovação shall ocorrer pelo job (AD-5) quando faltarem 30 dias para vencer. `[ASSUMPTION: renovar na metade da vida, 30 dias antes]` O estado da conta é `conectada`, `perto_de_vencer` (menos de 10 dias), `vencida` ou `revogada`.
-- **Conexão em duas etapas:** E01 aceita o token de longa duração gerado no painel do app da Meta e colado pelo dono (a documentação dispensa o fluxo de login para contas próprias). O fluxo OAuth fica para E06, quando houver contas de terceiros.
+- **Rule:** O painel shall guardar o token e o ID numérico da conta do Instagram em `InstagramAccount`, o token cifrado com AES-256-GCM e uma chave `TOKEN_ENCRYPTION_KEY` do ambiente do servidor. A rota que lista contas shall devolver só um objeto sem o token (tipo de saída próprio, não o registro do Prisma). A renovação shall ocorrer pelo job (AD-5) quando faltarem 30 dias para vencer. `[ASSUMPTION: renovar na metade da vida, 30 dias antes]` O estado da conta é `conectada`, `perto_de_vencer` (menos de 10 dias), `vencida` ou `revogada`.
+- **Conexão em duas etapas:** a primeira fatia de E01 guarda o **token de usuário de sistema** do painel da Meta por uma tela do painel protegida pelo login, nunca pelo chat, porque é o caminho provado e o mais curto até o primeiro post. `[ASSUMPTION: o dono aceita isto como atalho; ele pediu só o login, mas o login do cliente depende do fluxo OAuth, que ainda não foi testado]` Logo depois, E01 ganha o botão "Conectar com a Meta" (OAuth do login do Facebook para empresas), que o dono quer como forma de conectar, e o que vale para contas de terceiros (R-31) cabe a E06.
+- **Validade do token:** o token de usuário de sistema não segue o prazo de 60 dias; a validade e a renovação **não foram verificadas**. O estado da conta (`conectada`, `perto_de_vencer`, `vencida`, `revogada`) e o job de renovação ficam como estão e se ajustam depois da verificação.
 - **Rejeitadas:** token em variável de ambiente (impede várias contas e várias empresas); serviço de chaves gerenciado (exagero hoje); OAuth já na E01 (exige URL de retorno pública e mais trabalho, sem ganho para um dono só).
 
 ### AD-4 — Três tabelas novas, todas com `workspaceId`, e status derivado
 
 - **Binds:** E01, E02, E03.
 - **Prevents:** dados de uma empresa visíveis a outra; publicar duas vezes o mesmo post; o calendário e a publicação divergirem.
-- **Rule:** O banco shall ganhar `InstagramAccount`, `Publication` e `PostInsight`, cada uma com `workspaceId` indexado e `onDelete: Cascade` para a empresa. A publicação segue `rascunho`, `aprovada`, `publicando`, `publicada` ou `falhou`. O painel shall gravar o `creation_id` da Meta **antes** de chamar `media_publish`. IF uma publicação já está em `publicando` ou `publicada` para o mesmo post, THEN o painel shall recusar outra. O status `postado` do item do calendário shall mudar na mesma transação que marca a publicação como `publicada`; `agendado` continua manual. `PostInsight` guarda coletas sucessivas (uma linha por coleta), não só a última. `[ASSUMPTION: histórico de coletas]`
+- **Rule:** O banco shall ganhar `InstagramAccount`, `Publication` e `PostInsight`, cada uma com `workspaceId` indexado e `onDelete: Cascade` para a empresa. A publicação segue `rascunho`, `aprovada`, `agendada` (com a data e hora em `agendadaPara`), `publicando`, `publicada` ou `falhou`. O painel shall gravar o `creation_id` da Meta **antes** de chamar `media_publish`. IF uma publicação já está em `publicando` ou `publicada` para o mesmo post, THEN o painel shall recusar outra. O status `postado` do item do calendário shall mudar na mesma transação que marca a publicação como `publicada`; `agendado` continua manual. `PostInsight` guarda coletas sucessivas (uma linha por coleta), não só a última. `[ASSUMPTION: histórico de coletas]`
 - **Migração:** uma migração por épico, criada com `npx prisma migrate dev --name <descricao>`, por exemplo `instagram_conta` (E01), `publicacao` (E02), `insights` (E03). Colunas e tipos são definidos em cada `arch-epic`.
 - **Rejeitadas:** guardar o estado dentro de `Post` (mistura o conteúdo com o ciclo de publicação e impede republicar); `postado` como valor livre digitado (já causa divergência hoje).
 
@@ -186,7 +194,7 @@ Inclui, porque a IA gera o conteúdo que será publicado.
 
 - **Binds:** E01, E02, E03.
 - **Prevents:** temporizadores dentro do processo (morrem no reinício e duplicam com mais de uma instância); uma publicação perdida no meio.
-- **Rule:** O painel shall rodar renovação de token e coleta de insights em rotas `POST /api/jobs/<nome>`, protegidas por `JOBS_SECRET` (comparação em tempo constante) e **não** pelo login. Cada rota shall ser idempotente e processar todas as empresas, uma por vez, usando o `workspaceId` de cada conta. Um agendador externo chama as rotas: a cada 6 horas para insights (`[ASSUMPTION: 6 h, para o OKR-2 Bom de 90% em 24 h]`) e uma vez por dia para renovar token. A publicação em si roda no pedido de "Aprovar e publicar", com `withKeepAlive`, e o estado `publicando` mais o `creation_id` permitem retomar. IF o processo cair em `publicando`, THEN o job de varredura shall consultar a Meta e fechar a publicação como `publicada` ou `falhou`.
+- **Rule:** O painel shall rodar renovação de token e coleta de insights em rotas `POST /api/jobs/<nome>`, protegidas por `JOBS_SECRET` (comparação em tempo constante) e **não** pelo login. Cada rota shall ser idempotente e processar todas as empresas, uma por vez, usando o `workspaceId` de cada conta. Um agendador externo chama as rotas: a cada 6 horas para insights (`[ASSUMPTION: 6 h, para o OKR-2 Bom de 90% em 24 h]`) e uma vez por dia para renovar token. A publicação imediata roda no pedido de "Aprovar e publicar", com `withKeepAlive`. A publicação **agendada** roda no job `POST /api/jobs/publicar-agendadas`, chamado a cada poucos minutos, que publica o que estiver `agendada` com a hora vencida `[ASSUMPTION: a cada 5 minutos]`, e o estado `publicando` mais o `creation_id` permitem retomar. IF o processo cair em `publicando`, THEN o job de varredura shall consultar a Meta e fechar a publicação como `publicada` ou `falhou`.
 - **O que muda conforme a hospedagem (OQ-7 do PRD, aberto):**
 
 | Hospedagem | O agendador |
@@ -320,7 +328,8 @@ Os arquivos de contrato ficam dentro de cada `arch-epic` futuro; nada de carga �
 
 **Cuidados de fatiamento**
 
-- A conexão por token colado (E01) é a menor fatia que prova a Meta; não esperar OAuth.
+- A conexão por token de usuário de sistema (E01) é a menor fatia que prova a Meta; o botão de OAuth vem logo depois.
+- A prioridade do dono é **agendar um post pelo painel o mais rápido possível**: a ordem é conectar, publicar agora, depois agendar (R-17), e só então insights.
 - O agendador só é necessário a partir de E01 (renovação); até lá o botão manual basta.
 - Cada fatia nova que mexa em `proxy.ts` precisa de teste para a exceção não abrir mais do que o previsto.
 - Não há iniciativa ativa no BMAD; a Sofia cria uma ao fatiar.
@@ -344,8 +353,8 @@ Os arquivos de contrato ficam dentro de cada `arch-epic` futuro; nada de carga �
 
 | ID | Pergunta | Quem responde | Quem precisa |
 |---|---|---|---|
-| OQ-A1 | Login do Instagram (AD-1) é aceitável, ou o dono precisa de algo que só o login do Facebook traz? | Dono | E01 |
-| OQ-A2 | O dono cria o app na Meta e tem uma conta profissional para o teste de ponta a ponta? | Dono | Passo 0 |
+| OQ-A1 | ~~Login do Instagram ou do Facebook?~~ Resolvida pelo teste: vale o login do Facebook (AD-1) | - | - |
+| OQ-A2 | ~~App na Meta e conta profissional?~~ Resolvida: app criado e conta conectada no teste | - | - |
 | OQ-A3 | Pode adicionar `sharp` ao `package.json` (AD-2)? | Dono | E02 |
 | OQ-A4 | Onde roda o app em produção, com HTTPS público, e que agendador usar (AD-5)? (continua a OQ-7 do PRD) | Dono | E02 |
 | OQ-A5 | Manter o padrão misto de nomes (modelos em inglês, campos em português)? | Dono | E01 |

@@ -69,6 +69,12 @@ Efeitos:
 
 Arquivos: `registro/spike-meta/teste-meta.mjs` aceita os dois tipos de token (variável `IG_ID` para informar o ID da conta) e limpa espaços e aspas do token.
 
+### Arquitetura revisada (2026-12-14)
+
+- Winston (inline) reescreveu a AD-1 e a AD-3 para o caminho do login do Facebook (Meta Business Suite), com o ID numérico da conta guardado em `InstagramAccount`. A publicação agendada entrou na AD-4 (estado `agendada`) e na AD-5 (job `publicar-agendadas`). Fatos do teste real entraram na tabela de fatos. OQ-A1 e OQ-A2 foram resolvidas. O verificador do documento passa sem achados.
+- **Suposição que o dono precisa confirmar:** a primeira fatia de E01 guarda o token de usuário de sistema por uma tela protegida pelo login (nunca pelo chat), porque é o caminho provado e o mais curto até o primeiro post; o botão "Conectar com a Meta" (OAuth) vem logo depois. Isso difere do pedido por voz de "só o login, sem token".
+- Ordem de construção definida pela prioridade do dono (agendar o quanto antes): conectar, publicar agora, agendar, insights.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.
