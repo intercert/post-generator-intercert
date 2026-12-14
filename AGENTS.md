@@ -7,3 +7,34 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- bmad:context -->
+<!-- Verified 2026-12-14 against 46cf678. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
+
+## post-generator-intercert
+
+Gerador de posts institucionais: IA de texto e imagem, calendário de datas e marca aprendida de posts de exemplo. Next.js 16 (App Router), React 19, Prisma 7 sobre MySQL/MariaDB. Interface, mensagens e comentários em português, sempre com acentos. Planejamento BMAD em `_bmad-output/`.
+
+## Where things are
+
+- Geração: `app/api/generate/route.ts`; análise da marca: `app/api/analyze/route.ts`; renderizador da arte: `app/api/og/route.tsx`.
+- Helpers das rotas em `lib/`: `ai-clients.ts` (provedores, retry, fallback), `db.ts` (workspace, erros do banco), `keepalive.ts`, `formats.ts`, `brand.ts`.
+- Spec original, só como contexto histórico: `docs/spec-original.md`.
+
+## Running and verifying
+
+- Não há testes nem CI. Verifique tipos com `npx tsc --noEmit` (limpo hoje). `npm run lint` falha só por causa de `public/pdf.worker.min.mjs` (gerado, fora do git): ignore os erros desse arquivo.
+- Mudou `prisma/schema.prisma`? Crie a migração com `npx prisma migrate dev --name <descricao>`; `npm run db:migrate` só aplica as existentes.
+- `generated/prisma` vem do `postinstall` e fica fora do git; se faltar, rode `npx prisma generate`.
+
+## Conventions that differ from defaults
+
+- O login protege tudo em `proxy.ts` (não existe `middleware.ts`); rota nova já nasce protegida. Só exceções vão lá.
+- Rotas de dados envolvem o corpo em `handle()` de `lib/db.ts`; o banco vem de `getPrisma()` e `currentWorkspaceId()`.
+
+## Known pitfalls
+
+- `/api/generate` e `/api/analyze` respondem 200 na hora e mandam espaços até terminar (`withKeepAlive`, por causa do 504 do proxy). Erros vão no corpo como `{ error }`: leia o corpo, não o status.
+- `allowPublicKeyRetrieval` em `lib/prisma.ts` é de propósito (MySQL 8 com `caching_sha2`); não remova.
+
+<!-- /bmad:context -->

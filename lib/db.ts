@@ -10,8 +10,8 @@ const DEFAULT_NAME = 'Minha empresa';
 let cachedWorkspaceId: string | null = null;
 
 /**
- * Empresa atual. Sem login há uma só ("default"), criada na primeira chamada. Quando houver login,
- * é aqui que o workspace passa a vir da sessão da pessoa.
+ * Empresa atual. Hoje há uma só ("default"), criada na primeira chamada; o login não separa empresas.
+ * Quando houver várias, é aqui que o workspace passa a vir da sessão da pessoa.
  */
 export async function currentWorkspaceId(): Promise<string> {
   if (cachedWorkspaceId) return cachedWorkspaceId;

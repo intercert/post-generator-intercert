@@ -1,5 +1,5 @@
-// Banco do gerador de posts (MySQL). Sem login por enquanto: existe uma única empresa ("default"),
-// mas todas as tabelas já guardam o workspaceId para receber várias empresas depois.
+// Banco do gerador de posts (MySQL). Hoje existe uma única empresa ("default"), e o login não separa empresas;
+// todas as tabelas já guardam o workspaceId para receber várias empresas depois.
 //
 // Textos longos e JSON ficam em colunas de texto (LongText/Text) em vez de Json, para funcionar igual
 // em MySQL e MariaDB. Colunas de texto não aceitam valor padrão no MySQL, então o app sempre as preenche.

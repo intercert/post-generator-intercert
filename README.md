@@ -37,7 +37,7 @@ botão "Tentar de novo".
 | `CalendarEntry` | Um dia planejado por data (datas comemorativas, objetivo, detalhes, situação) |
 | `Post` | O post gerado do dia: arte final (PNG), legenda e os prompts para outra IA |
 
-Ainda **não há login**: quem abrir o app vê e altera os mesmos dados. Use em rede local ou atrás de outra proteção.
+O acesso é protegido por **login** com e-mail e senha definidos em `LOGIN_EMAIL` e `LOGIN_PASSWORD` (obrigatórios; sem eles ninguém entra). Quem entra vê e altera os mesmos dados, porque ainda existe uma única empresa.
 
 Se este navegador tem dados das versões anteriores (guardados só nele), o app oferece enviá-los ao banco uma vez.
 

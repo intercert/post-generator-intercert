@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent readiness: post-generator-intercert</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --ink:#14213d; --muted:#5b6475; --line:#e3e6ec; --strong:#0f8a5f; --adequate:#2563eb; --friction:#c77700; --broken:#c0362c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1320; --card:#161d2f; --ink:#e8ecf5; --muted:#9aa4b8; --line:#26304a; --strong:#38c793; --adequate:#6ea1ff; --friction:#f0a73a; --broken:#ff7a6e; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+  .verdict { font-size: 1.1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .dim { display:flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .dim p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
+  .tag { font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .Strong { color: var(--strong); } .Adequate { color: var(--adequate); } .Friction { color: var(--friction); } .Broken { color: var(--broken); }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  code { font: .88em ui-monospace, SFMono-Regular, Menlo, monospace; background: color-mix(in srgb, var(--ink) 8%, transparent); padding: 1px 5px; border-radius: 4px; }
+  .bar { display:flex; height: 10px; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; background: var(--line); }
+  .bar span:nth-child(1) { background: var(--broken); } .bar span:nth-child(2) { background: var(--line); }
+  ol.steps { padding-left: 20px; } ol.steps li { margin-bottom: 6px; }
+  .note { color: var(--muted); font-size: .88rem; }
+  a { color: var(--adequate); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent readiness: post-generator-intercert</h1>
+  <p class="sub">Diagnóstico de Winston (arquiteta) em 2026-12-14, sobre o commit <code>46cf678</code> mais a Fase 0. Registro completo: <a href="agent-readiness-reestruturacao.md">agent-readiness-reestruturacao.md</a>.</p>
+
+  <div class="card verdict">
+    <strong>Veredito: Adequate, com atrito concentrado e barato de remover.</strong> O código próprio é limpo. O que atrapalha um agente é a falta de prova automática de que uma mudança funciona e dois padrões concorrentes de erro de API.
+  </div>
+
+  <h2>Seis dimensões</h2>
+  <div class="grid">
+    <div class="card dim"><div><strong>Repository baseline</strong><p>Pequeno e tipado; sem versão de Node declarada.</p></div><span class="tag Adequate">Adequate</span></div>
+    <div class="card dim"><div><strong>Pattern consistency</strong><p>Dois sistemas de erro de API; cliente copiado em duas páginas.</p></div><span class="tag Friction">Friction</span></div>
+    <div class="card dim"><div><strong>Attention and doc hygiene</strong><p>Era Broken (spec de ~5,3 mil tokens sempre carregada); a Fase 0 resolveu.</p></div><span class="tag Adequate">Adequate</span></div>
+    <div class="card dim"><div><strong>Comment hygiene</strong><p>0 a 7% de comentários; sem código comentado.</p></div><span class="tag Strong">Strong</span></div>
+    <div class="card dim"><div><strong>Modularity and context fit</strong><p><code>app/page.tsx</code>: 939 linhas, 14 <code>useState</code>, o mais alterado.</p></div><span class="tag Friction">Friction</span></div>
+    <div class="card dim"><div><strong>Feedback loops and guardrails</strong><p>Sem testes nem CI; o lint falha por um arquivo gerado.</p></div><span class="tag Friction">Friction</span></div>
+  </div>
+
+  <h2>O principal vazamento de atenção</h2>
+  <div class="card">
+    <p style="margin:0">Mensagens do <code>npm run lint</code>: 1566, das quais <strong>1565 vêm só de <code>public/pdf.worker.min.mjs</code></strong> (gerado no <code>postinstall</code>, fora do git).</p>
+    <div class="bar" role="img" aria-label="1565 de 1566 mensagens vêm do arquivo gerado"><span style="width:99.9%"></span><span style="width:.1%"></span></div>
+    <p class="note" style="margin:0">Código próprio: 1 aviso em <code>components/Sidebar.tsx</code>. Corrigir isso é a fatia S1.</p>
+  </div>
+
+  <h2>Decisões canônicas</h2>
+  <table>
+    <tr><th>Id</th><th>Regra</th><th>Legado</th></tr>
+    <tr><td><strong>AD-1</strong> Erro nas rotas</td><td><code>ApiError</code>, <code>handle()</code>, <code>jsonBody</code> de <code>lib/db.ts</code> (8 das 13 rotas já usam)</td><td><code>HttpError</code> e <code>readJsonBody</code> de <code>lib/ai-clients.ts</code> (<code>generate</code>, <code>analyze</code>)</td></tr>
+    <tr><td><strong>AD-2</strong> Erro no cliente</td><td>Tratamento único em <code>lib/api-client.ts</code></td><td><code>errorFrom</code> e <code>readJson</code> copiados em <code>app/page.tsx</code> e <code>app/marca/page.tsx</code></td></tr>
+    <tr><td><strong>AD-3</strong> Imagem padrão</td><td>Manter o Unsplash com aviso por enquanto (decisão de produto pendente)</td><td>n/a</td></tr>
+  </table>
+
+  <h2>Backlog em ordem</h2>
+  <table>
+    <tr><th>#</th><th>Fatia</th><th>Portão</th></tr>
+    <tr><td>S1</td><td><strong>Lint e typecheck utilizáveis</strong> (ignorar o arquivo gerado, script <code>typecheck</code>, <code>engines</code>)</td><td><code>npm run lint</code> sem erros</td></tr>
+    <tr><td>S2</td><td><strong>Rede de segurança</strong>: testes das funções puras de <code>lib/</code></td><td>testes passam</td></tr>
+    <tr><td>S3</td><td><strong>Unificar erro de API</strong> (AD-1)</td><td>S2 verde + geração de um post</td></tr>
+    <tr><td>S4</td><td><strong>Cliente de erro único</strong> (AD-2)</td><td>S2 verde + fluxos de gerar e analisar</td></tr>
+    <tr><td>S5</td><td><strong>Dividir <code>app/page.tsx</code></strong></td><td>tipos e lint verdes</td></tr>
+    <tr><td>S6</td><td><strong>Dividir <code>app/api/generate/route.ts</code></strong></td><td>S2 e S3 verdes</td></tr>
+    <tr><td>S7</td><td><strong>Aviso de segurança do Next</strong>: conferir <code>npm audit</code></td><td><code>npm run build</code> com código 0</td></tr>
+  </table>
+  <p class="note">Adiados ou aceitos: CI (depende de onde o código fica), <code>app/api/og/route.tsx</code> e <code>components/BrandModal.tsx</code> (sem alteração), poda de comentários (nada a podar).</p>
+
+  <h2>Perguntas em aberto</h2>
+  <ol class="steps">
+    <li>Qual runner de testes para S2? Vitest é o candidato natural.</li>
+    <li>A imagem do Unsplash quando a IA falha é intencional?</li>
+    <li>Onde o repositório é hospedado e existe CI?</li>
+    <li>O aviso de segurança do Next 16.4.3 é real? (S7 responde)</li>
+  </ol>
+</main>
+</body>
+</html>
