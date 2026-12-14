@@ -1,0 +1,29 @@
+[[entry]]
+id = 1
+type = "story"
+title = "O dono conecta o Instagram e vê o estado da conta"
+description = "O dono cola o token da Meta e o ID da conta numa tela protegida, o painel confere com a Meta, guarda o token cifrado e mostra o estado. O dono também pode desconectar. O dono gera o token no painel da Meta e define a chave de cifra no servidor."
+verify = "Na tela de conexão o dono cola o token e o ID, vê @intercertsolucoes como conectada, e nenhuma resposta do painel traz o token; desconectar apaga o token do banco."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-09"]
+okrs = []
+invariants = ["INV-2", "INV-3", "INV-5"]
+context = ["_bmad-output/arch-painel-marketing/arch-painel-marketing.md", "prisma/schema.prisma", "lib/db.ts", "proxy.ts"]
+after = []
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "O painel avisa e renova o token que vence"
+description = "O painel marca a conta como vencida ou revogada quando a Meta recusa o token, avisa na tela e renova o token que está perto de vencer por um job protegido por segredo."
+verify = "Com um token recusado simulado a conta fica vencida e a tela avisa; com um token perto de vencer simulado o job o renova."
+covers = ["E01-REQ-07", "E01-REQ-08"]
+okrs = []
+invariants = ["INV-2", "INV-6"]
+after = [1]
+unknown = "O token de usuário de sistema do dono vence e como renova? A resposta decide se esta história existe como está."
+hitl = true
+risk = "medium"
+refine = true

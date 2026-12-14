@@ -1,0 +1,27 @@
+# Filhos acordados da iniciativa. A ordem da tabela é a ordem de construção.
+
+[[epic]]
+id = 1
+slug = "epic-conectar-instagram"
+title = "O dono conecta o Instagram ao painel"
+description = "O dono liga a conta do Instagram ao painel com o token guardado cifrado e vê se ela está conectada."
+covers = ["CAP-2"]
+okrs = []
+
+[[epic]]
+id = 2
+slug = "epic-aprovar-e-publicar"
+title = "O dono aprova e publica ou agenda um post"
+description = "O dono aprova um post gerado e o painel o publica no feed na hora ou no horário agendado."
+covers = ["CAP-2"]
+okrs = ["OKR-1", "OKR-3"]
+after = [{ epic = 1, needs = "a conta do Instagram conectada com token cifrado" }]
+
+[[epic]]
+id = 3
+slug = "epic-insights"
+title = "O dono vê os números de cada post publicado"
+description = "O painel coleta e mostra os insights de cada post publicado em até 24 horas."
+covers = ["CAP-3"]
+okrs = ["OKR-2"]
+after = [{ epic = 2, needs = "publicações com o identificador do post na Meta" }]

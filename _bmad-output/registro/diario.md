@@ -82,6 +82,20 @@ Arquivos: `registro/spike-meta/teste-meta.mjs` aceita os dois tipos de token (va
 - Esclarecido ao dono: os produtos "Instagram Managed Insights" e "Instagram Managed Events" não liberam agendamento; o de insights vale marcar para a Fase 1 (E03).
 - Próximo passo: a Sofia cria a iniciativa e fatia a primeira entrega (conectar com token, publicar agora, agendar, insights).
 
+### Iniciativa criada e primeira entrega fatiada (2026-12-14, Sofia)
+
+Pasta `_bmad-output/initiative-painel-marketing/`, ativa no BMAD. Três épicos adotados do PRD, na ordem de construção:
+
+| Ordem | Ticket | O que é | Bloqueios |
+|---|---|---|---|
+| 1.1 | O dono conecta o Instagram e vê o estado da conta | Tela protegida, token cifrado, estado, desconectar | Dono: gerar a chave de cifra do servidor. **Primeira que pode ser construída**, depois de o dono aprovar a história |
+| 2.1 | O dono aprova e publica um post agora | JPEG, endereço assinado, publicação real, `postado` | 1.1; dono aprova o `sharp`; teste real exige o VPS com endereço público |
+| 2.2 | O dono agenda um post e o painel o publica na hora marcada | Estado agendada, job protegido por segredo | 2.1; dono liga o agendador no VPS |
+| 1.2 | O painel avisa e renova o token que vence | Aviso e renovação | 1.1; `unknown`: validade do token de usuário de sistema |
+| épico 3 | Insights | Coleta e tela | 2.1; ainda sem requisitos (verificar métricas na Meta) |
+
+Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do Unsplash (R-22) e testes automáticos a cada mudança (R-42, exige que o dono envie ao GitHub). Duas notas de fonte: o PRD está desatualizado quanto a agendar e ao caminho da Meta (precisa de revisão do John). A história 1.1 espera a aprovação do dono (`refined: false`) e as demais ficam finas até serem puxadas.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

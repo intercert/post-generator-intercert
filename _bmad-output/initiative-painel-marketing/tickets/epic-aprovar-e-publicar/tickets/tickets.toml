@@ -1,0 +1,29 @@
+[[entry]]
+id = 1
+type = "story"
+title = "O dono aprova e publica um post agora"
+description = "O dono aprova um post gerado, o painel cria o JPEG, publica no feed pela Meta e marca o item do calendário como postado. O dono aprova a biblioteca sharp e o app precisa estar no VPS com endereço público para o teste real."
+verify = "O dono aprova um post na tela de resultado e ele aparece em @intercertsolucoes; o item do calendário vira postado; uma recusa da Meta mostra o motivo e o item continua gerado."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08", "E02-REQ-09", "E02-REQ-10", "E02-REQ-11"]
+okrs = ["OKR-1", "OKR-3"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5"]
+context = ["_bmad-output/arch-painel-marketing/arch-painel-marketing.md", "prisma/schema.prisma", "proxy.ts", "lib/calendar.ts", "lib/keepalive.ts"]
+after = ["1.1"]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "O dono agenda um post e o painel o publica na hora marcada"
+description = "O dono escolhe data e hora ao aprovar, o painel guarda a publicação como agendada e um job protegido por segredo publica no horário. O dono liga o agendador (cron) no VPS."
+verify = "O dono agenda um post para daqui a poucos minutos e ele é publicado sozinho; cancelar o agendamento devolve o post a aprovado; o job sem o segredo é recusado."
+covers = ["E02-REQ-12", "E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16", "E02-REQ-17"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/arch-painel-marketing/arch-painel-marketing.md"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true

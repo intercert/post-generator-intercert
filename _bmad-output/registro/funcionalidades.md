@@ -5,14 +5,14 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | ID | Funcionalidade | Decisão do dono | Fase proposta | Épico | Estado |
 |---|---|---|---|---|---|
 | R-01 | Conectar a conta colando o token gerado no painel da Meta | Não vai ter (decisão do dono em 2026-12-14: só o login do Instagram) | - | E01 | descartado |
-| R-02 | Mostrar o estado da conta (conectada, perto de vencer, vencida, revogada) | Vai ter | 1 | E01 | decidido, não iniciado |
-| R-03 | Renovar o token sozinho antes de vencer | Vai ter | 1 | E01 | decidido, não iniciado |
-| R-04 | Desconectar a conta | Vai ter | 1 | E01 | decidido, não iniciado |
-| R-05 | Botão "Aprovar e publicar" na tela do post | Vai ter | 1 | E02 | decidido, não iniciado |
-| R-06 | Publicar uma imagem com legenda no feed | Vai ter | 1 | E02 | decidido, não iniciado |
-| R-07 | Marcar o item do calendário como "postado" sozinho | Vai ter | 1 | E02 | decidido, não iniciado |
-| R-08 | Se a publicação falhar, mostrar o motivo e não marcar como postado | Vai ter | 1 | E02 | decidido, não iniciado |
-| R-09 | Respeitar o limite diário de publicações da Meta | Vai ter | 1 | E02 | decidido, não iniciado |
+| R-02 | Mostrar o estado da conta (conectada, perto de vencer, vencida, revogada) | Vai ter | 1 | E01 | fatiada (história 1.1) |
+| R-03 | Renovar o token sozinho antes de vencer | Vai ter | 1 | E01 | fatiada (história 1.2) |
+| R-04 | Desconectar a conta | Vai ter | 1 | E01 | fatiada (história 1.1) |
+| R-05 | Botão "Aprovar e publicar" na tela do post | Vai ter | 1 | E02 | fatiada (história 2.1) |
+| R-06 | Publicar uma imagem com legenda no feed | Vai ter | 1 | E02 | fatiada (história 2.1) |
+| R-07 | Marcar o item do calendário como "postado" sozinho | Vai ter | 1 | E02 | fatiada (história 2.1) |
+| R-08 | Se a publicação falhar, mostrar o motivo e não marcar como postado | Vai ter | 1 | E02 | fatiada (história 2.1) |
+| R-09 | Respeitar o limite diário de publicações da Meta | Vai ter | 1 | E02 | fatiada (história 2.1) |
 | R-10 | Coletar os números de cada post publicado | Vai ter | 1 | E03 | decidido, não iniciado |
 | R-11 | Tela com os números de cada post | Vai ter | 1 | E03 | decidido, não iniciado |
 | R-12 | Botão "Atualizar insights" | Vai ter | 1 | E03 | decidido, não iniciado |
@@ -20,12 +20,12 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-14 | Publicar stories | Vai ter | 2 | E02+ | decidido, não iniciado |
 | R-15 | Publicar carrossel | Vai ter | 2 | E02+ | decidido, não iniciado |
 | R-16 | Publicar reels e vídeo | Vai ter | 2 | E02+ | decidido, não iniciado |
-| R-17 | Agendar a publicação para um dia e hora | Vai ter, **prioridade máxima do dono** | 1 (último passo, depois de publicar) | E02+ | decidido, não iniciado |
+| R-17 | Agendar a publicação para um dia e hora | Vai ter, **prioridade máxima do dono** | 1 (último passo, depois de publicar) | E02+ | fatiada (história 2.2) |
 | R-18 | Publicar em outras redes (Facebook, LinkedIn) | Depois | - | novo | decidido, não iniciado |
 | R-19 | Escolher Claude, OpenAI ou Gemini por tarefa | Vai ter | 2 | E04 | decidido, não iniciado |
 | R-20 | Registrar provedor, modelo e custo de cada chamada de IA | Depois (proposta: subir para Vai ter, pois R-21 depende) | 2 | E04 | decidido, não iniciado |
 | R-21 | Teto de gasto de IA com aviso | Vai ter | 2 | E04 | decidido, não iniciado |
-| R-22 | Mostrar erro em vez da foto padrão do Unsplash quando as IAs de imagem falham | Vai ter | 1 (fatia rápida) | E04 | decidido, não iniciado |
+| R-22 | Mostrar erro em vez da foto padrão do Unsplash quando as IAs de imagem falham | Vai ter | 1 (fatia rápida) | E04 | fatiada (história avulsa em backlog/) |
 | R-23 | Agente de pauta | Vai ter | 3 | E05 | decidido, não iniciado |
 | R-24 | Agente de texto | Vai ter | 3 | E05 | decidido, não iniciado |
 | R-25 | Agente de arte | Vai ter | 3 | E05 | decidido, não iniciado |
@@ -45,7 +45,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-39 | Registro de auditoria | Vai ter | 4 | E06 | decidido, não iniciado |
 | R-40 | Alertas (token, falha ao publicar, custo) | Vai ter | 2 | transversal | decidido, não iniciado |
 | R-41 | Sugestão de resposta a comentários pela IA, com aprovação | Vai ter | 3 | E05+ | decidido, não iniciado |
-| R-42 | Monitoramento e testes automáticos a cada mudança (CI) | Vai ter | 1 (fatia rápida) | transversal | decidido, não iniciado |
+| R-42 | Monitoramento e testes automáticos a cada mudança (CI) | Vai ter | 1 (fatia rápida) | transversal | fatiada (história avulsa em backlog/) |
 
 Já existem e funcionam (R-00a a R-00d): gerar post com texto e arte e a marca; calendário de datas; marca aprendida de posts de exemplo; texto com Claude, OpenAI ou Gemini, com troca automática.
 
