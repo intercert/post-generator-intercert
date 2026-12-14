@@ -75,10 +75,17 @@ Arquivos: `registro/spike-meta/teste-meta.mjs` aceita os dois tipos de token (va
 - **Suposição que o dono precisa confirmar:** a primeira fatia de E01 guarda o token de usuário de sistema por uma tela protegida pelo login (nunca pelo chat), porque é o caminho provado e o mais curto até o primeiro post; o botão "Conectar com a Meta" (OAuth) vem logo depois. Isso difere do pedido por voz de "só o login, sem token".
 - Ordem de construção definida pela prioridade do dono (agendar o quanto antes): conectar, publicar agora, agendar, insights.
 
+### Decisão do dono: token primeiro (2026-12-14, por voz)
+
+- **Começar guardando o token numa tela protegida do painel** (nunca pelo chat); o botão "Conectar com a Meta" (login) fica para depois ("depois vemos a questão do login").
+- Esclarecido ao dono: o agendamento é do painel (guarda data e hora; um job no servidor publica na hora). IA não substitui o job, mas pode sugerir o melhor horário (R-36).
+- Esclarecido ao dono: os produtos "Instagram Managed Insights" e "Instagram Managed Events" não liberam agendamento; o de insights vale marcar para a Fase 1 (E03).
+- Próximo passo: a Sofia cria a iniciativa e fatia a primeira entrega (conectar com token, publicar agora, agendar, insights).
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.
 2. ~~App na Meta e conta profissional?~~ Respondido: app criado e conta @intercertsolucoes conectada pelo teste.
-3. Aprova a ordem das 4 fases e subir o custo de IA (R-20) para "Vai ter"?
+3. Aprova a ordem das fases e subir o custo de IA (R-20) para "Vai ter"? (sem resposta ainda; segue o plano como proposto)
 4. Carrossel e reels: reels significa publicar um vídeo que o dono envia pronto?
 5. Sobre o `sharp` (conversão de PNG para JPEG): pode entrar no `package.json`?
