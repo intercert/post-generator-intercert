@@ -14,6 +14,7 @@ import {
 } from '@/lib/formats';
 import { LAYOUT_LABELS, formatKindOfSize, withoutLogos, type LayoutKind } from '@/lib/brand';
 import { useBrand, useBrandConfigured, useBrandStatus } from '@/lib/use-brand';
+import { errorFrom, readKeepAliveJson } from '@/lib/api-client';
 import { useProviders } from '@/lib/use-providers';
 import { useSampleCounts } from '@/lib/use-samples';
 import { coverToPng } from '@/lib/image-tools';
@@ -89,32 +90,6 @@ const STEP_MESSAGES: Record<Exclude<Step, 'idle'>, string> = {
 /** Marca de tempo para nomear o arquivo baixado. */
 function timestamp(): number {
   return Date.now();
-}
-
-async function errorFrom(res: Response, fallback: string): Promise<string> {
-  try {
-    const data: unknown = await res.json();
-    if (typeof data === 'object' && data !== null && 'error' in data && typeof data.error === 'string') {
-      return data.error;
-    }
-  } catch {
-    // resposta sem JSON
-  }
-  // Página de erro do proxy do servidor (não vem do app)
-  if (res.status === 502 || res.status === 503 || res.status === 504) {
-    return 'O servidor demorou demais para responder e a conexão foi cortada. Tente de novo; se continuar, avise quem cuida do servidor.';
-  }
-  return fallback;
-}
-
-/** Lê o JSON de uma resposta com keep-alive: os erros chegam no corpo ({ error }) com status 200. */
-async function readJson<T>(res: Response, fallback: string): Promise<T> {
-  const data: unknown = await res.json();
-  if (typeof data === 'object' && data !== null && 'error' in data && typeof data.error === 'string') {
-    throw new Error(data.error);
-  }
-  if (typeof data !== 'object' || data === null) throw new Error(fallback);
-  return data as T;
 }
 
 function CopyBlock({
@@ -337,7 +312,7 @@ export default function GeneratorPage() {
       if (!res.ok) throw new Error(await errorFrom(res, 'Não foi possível gerar o texto do post.'));
       // A resposta da geração tem muitos campos; a tela lê só os que usa
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const data = await readJson<any>(res, 'Não foi possível gerar o texto do post.');
+      const data = await readKeepAliveJson<any>(res, 'Não foi possível gerar o texto do post.');
 
       setStep('arte');
       let blob: Blob;
