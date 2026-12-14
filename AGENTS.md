@@ -23,7 +23,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 
 ## Running and verifying
 
-- Não há testes nem CI. Verifique tipos com `npx tsc --noEmit` (limpo hoje). `npm run lint` falha só por causa de `public/pdf.worker.min.mjs` (gerado, fora do git): ignore os erros desse arquivo.
+- Não há testes nem CI. Verifique com `npm run typecheck` e `npm run lint`; ambos terminam com código 0 hoje.
 - Mudou `prisma/schema.prisma`? Crie a migração com `npx prisma migrate dev --name <descricao>`; `npm run db:migrate` só aplica as existentes.
 - `generated/prisma` vem do `postinstall` e fica fora do git; se faltar, rode `npx prisma generate`.
 
