@@ -106,6 +106,13 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Fora desta história, de propósito:** renovar o token e marcar `vencida` ou `revogada` (1.2), publicar (2.1), agendar (2.2).
 - **Não foi testado com o banco real nem com a Meta de verdade.** Falta o dono: gerar `TOKEN_ENCRYPTION_KEY`, aplicar a migração (`npm run db:migrate`), abrir `/instagram`, colar o token e o ID e conferir que aparece `@intercertsolucoes`.
 
+### Main atualizada e história 2.1 detalhada (2026-12-14)
+
+- **Merge local:** a `main` avançou para `f275cd6` (a história 1.1 e os documentos do painel). 10 commits à frente da origem, nada enviado.
+- **Decisão do dono:** `sharp` entra no `package.json` (`^0.35.5`). Já estava instalado como dependência do Next, então não baixou nada novo; o `package-lock.json` só passou a registrá-lo como dependência direta. Branch `feat/publicar-agora`.
+- **História 2.1 detalhada** (`epic-aprovar-e-publicar/tickets/story-o-dono-aprova-e-publica-um-post-agora.md`), à espera da aprovação do dono. Cobre aprovar, JPEG, endereço assinado, publicar agora, marcar `postado`, falha visível, limite diário e sem duplicar.
+- **Para o teste real, falta o dono:** `PUBLIC_BASE_URL` (endereço HTTPS do servidor), `TOKEN_ENCRYPTION_KEY` e a migração da 1.1 aplicadas, e aceitar que o teste crie um post real em `@intercertsolucoes`.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.
