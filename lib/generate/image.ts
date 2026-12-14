@@ -1,0 +1,111 @@
+// Prompt da foto de fundo e geração da imagem, com fallback entre provedores.
+import { gemini, openai, tryModels } from '@/lib/ai-clients';
+import { type Brand, type LayoutKind } from '@/lib/brand';
+import { NETWORK_LABELS, type PostFormat } from '@/lib/formats';
+import { ORIENTATION_EN } from '@/lib/generate/post-prompt';
+import { type ImageResult, type PostContent } from '@/lib/generate/types';
+import { GEMINI_IMAGE_MODELS } from '@/lib/ref-art';
+
+// Como a foto deve ser composta para cada layout (a arte é montada por código, a IA só faz a imagem)
+export const LAYOUT_IMAGE_HINT: Record<LayoutKind, string> = {
+  cartao: 'subject centered and well framed for a rounded card crop, medium shot, no important detail at the edges',
+  'tela-cheia':
+    'full-bleed photo, subject occupying the right 60 percent of the frame, left side calmer and darker so text boxes can sit on top',
+  produto:
+    'clean product mockup (laptop or phone) centered on a light neutral background, screen showing a generic dashboard in the brand colors, soft shadow'
+};
+
+export const NEGATIVE_PROMPT = 'text, letters, words, logo, watermark, signature, cartoon, clutter, low quality, blurry';
+
+export function describeImageFailure(err: unknown): string {
+  const status = (err as { status?: unknown }).status;
+  if (status === 402) {
+    return 'Os créditos pré-pagos do Gemini acabaram. Adicione saldo em ai.studio/projects (projeto da sua chave) e tente de novo.';
+  }
+  if (status === 429) {
+    return 'Sem cota para gerar imagens nesta chave (o plano gratuito do Gemini não inclui imagens). Ative o faturamento no Gemini ou configure OPENAI_API_KEY.';
+  }
+  return 'A IA de imagem não respondeu.';
+}
+
+// Monta o prompt final e o JSON da imagem a partir do conteúdo da IA e do perfil da marca
+export function buildImagePrompt(content: PostContent, format: PostFormat, brand: Brand) {
+  const prompt = [
+    content.image_prompt,
+    LAYOUT_IMAGE_HINT[content.layout],
+    `${ORIENTATION_EN[format.orientation]} ${format.imagenRatio} aspect ratio`,
+    `color palette: ${brand.corPrimaria} primary, ${brand.corDestaque} accent, ${brand.corFundo} light background`,
+    'no text, no watermark'
+  ]
+    .filter(Boolean)
+    .map((part) => part.replace(/[.\s]+$/, ''))
+    .join(', ');
+
+  const negative = [NEGATIVE_PROMPT, brand.evitar].filter(Boolean).join(', ');
+  const spec = Object.fromEntries(Object.entries(content.image_spec).filter(([, value]) => value));
+
+  const json = {
+    prompt,
+    negative_prompt: negative,
+    aspect_ratio: format.imagenRatio,
+    size: format.dalleSize,
+    target: `${NETWORK_LABELS[format.network]} - ${format.label} (${format.width}x${format.height}px)`,
+    layout: content.layout,
+    ...spec,
+    style: brand.estiloImagem,
+    color_palette: { primary: brand.corPrimaria, accent: brand.corDestaque, background: brand.corFundo }
+  };
+
+  return { prompt, json };
+}
+
+// Geração de imagem com fallback; tamanho e proporção seguem o formato
+export async function generateImage(content: PostContent, format: PostFormat, brand: Brand): Promise<ImageResult> {
+  const { prompt, json } = buildImagePrompt(content, format, brand);
+  const done = (url: string, provider: string, warning?: string): ImageResult => ({ url, provider, prompt, json, warning });
+  let failure: unknown;
+
+  // 1. Tentar DALL-E 3
+  if (openai) {
+    try {
+      const imgRes = await openai.images.generate({
+        model: 'dall-e-3',
+        prompt,
+        size: format.dalleSize,
+        quality: 'standard'
+      });
+      if (imgRes.data?.[0]?.url) return done(imgRes.data[0].url, 'DALL-E 3');
+    } catch (e) {
+      console.warn('Falha no DALL-E 3, tentando provedor alternativo...', e);
+      failure = e;
+    }
+  }
+
+  // 2. Imagem pelo Gemini (modelos de imagem usam generateContent; o Imagen não está disponível nesta chave)
+  if (gemini) {
+    const client = gemini;
+    try {
+      const res = await tryModels(GEMINI_IMAGE_MODELS, (model) =>
+        client.models.generateContent({
+          model,
+          contents: prompt,
+          config: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: format.imagenRatio } }
+        })
+      );
+      const part = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+      if (part?.inlineData?.data) {
+        return done(`data:${part.inlineData.mimeType ?? 'image/png'};base64,${part.inlineData.data}`, 'Gemini (imagem)');
+      }
+    } catch (e) {
+      console.warn('Falha na imagem do Gemini:', e);
+      failure = e;
+    }
+  }
+
+  // Fallback visual neutro de segurança se as APIs de imagem falharem
+  return done(
+    'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1080&auto=format&fit=crop',
+    'Imagem padrão (as IAs de imagem falharam)',
+    failure ? describeImageFailure(failure) : 'Nenhuma IA de imagem está configurada.'
+  );
+}

@@ -3,13 +3,13 @@ title: 'S6: dividir a rota /api/generate'
 type: refactor
 ticket: ''
 created: '2026-12-14'
-status: in-progress
+status: built
 baseline_revision: '770e4ee35db483fffa1d9f9769447e8208b42b4b'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
+review: quick
+review_source: auto
 lenses_ran: []
 review_loop_iteration: 0
 context: ['_bmad-output/agent-readiness-reestruturacao/agent-readiness-reestruturacao.md', 'AGENTS.md']
@@ -59,12 +59,12 @@ context: ['_bmad-output/agent-readiness-reestruturacao/agent-readiness-reestrutu
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `route.test.ts` com G-01 a G-08, rodando sobre o código atual; escrever os snapshots uma vez
-- [ ] Prova de sensibilidade: mudar um caractere num prompt de `route.ts`, ver o teste falhar, desfazer
-- [ ] Commit só dos testes (passam no código antigo)
-- [ ] Criar `lib/generate/*` movendo o código por faixa de linhas; `route.ts` fica com validação e orquestração
-- [ ] Rodar G-09..G-11; `git diff --exit-code` nos snapshots
-- [ ] `AGENTS.md`: apontar `lib/generate/` em "Where things are"; commit da divisão
+- [x] `route.test.ts` com G-01 a G-08, rodando sobre o código atual; escrever os snapshots uma vez
+- [x] Prova de sensibilidade: mudar um caractere num prompt de `route.ts`, ver o teste falhar, desfazer
+- [x] Commit só dos testes (passam no código antigo)
+- [x] Criar `lib/generate/*` movendo o código por faixa de linhas; `route.ts` fica com validação e orquestração
+- [x] Rodar G-09..G-11; `git diff --exit-code` nos snapshots
+- [x] `AGENTS.md`: apontar `lib/generate/` em "Where things are"; commit da divisão
 
 **Acceptance Criteria:**
 - G-01..G-11: WHEN the checks run, they shall pass as described; any row that cannot run shall be reported as not verified, never as passed.
@@ -73,9 +73,23 @@ context: ['_bmad-output/agent-readiness-reestruturacao/agent-readiness-reestrutu
 
 ## Implementation Notes
 
+- Dois commits: `1688880` (33 testes de caracterização sobre o código antigo, 18 snapshots) e o da divisão. Na prova de sensibilidade, trocar uma frase do prompt em `route.ts` derrubou 3 testes; arquivo restaurado.
+- `route.ts` foi de 787 para **127 linhas**. Em `lib/generate/`: `types` (62), `variety` (34), `system-prompt` (95), `providers` (56), `parse-post` (64), `post-prompt` (152), `image` (111) e `full-art` (99). Nenhum acima de 220.
+- O código foi movido por faixa de linhas por script, só com `export` e imports. Conferência: comparando as linhas de código (sem imports e sem `export`) do `route.ts` original com a soma dos arquivos novos, **0 linhas só no original** e 8 só no novo, que são os comentários de cabeçalho dos arquivos. Os `console.log`/`console.warn` e o fallback do Unsplash seguem como estavam.
+- Resultado dos portões: `npm test` 118 testes em 9 arquivos; **snapshots sem alteração** (`git diff --exit-code -- '*.snap'`); `typecheck` 0; `lint` só o aviso antigo do `Sidebar.tsx`; `build` 0, sem aviso.
+- `AGENTS.md`: apontados `lib/generate/` e os dois novos conjuntos de teste.
+- **G-12 continua com o dono:** uma geração real, com banco e IA de verdade (gasta crédito de IA). Os testes simulam OpenAI, Gemini, Claude e o banco; o que não passou por nenhum teste é a chamada de verdade aos SDKs (parâmetros e formato das respostas reais) e o caminho de leitura do texto da arte (`readArtText`), simulado.
+
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Revisão rápida em linha (sem subagente). A prova principal é a comparação de linhas e os 33 testes com snapshots intactos.
+
+- Limites do plano: `analyze`, `og`, `lib/ai-clients.ts`, `lib/ref-art.ts` e as telas sem alteração; prompts, mensagens de erro, modelos, ordem dos provedores e o fallback do Unsplash intactos; nenhum ciclo entre os módulos (`full-art` usa `post-prompt` e `image`; os demais só usam `types`).
+- Matriz G-01..G-11 executada; G-12 pendente, com o dono.
+- Nada a corrigir.
 
 ## Design Notes
 
