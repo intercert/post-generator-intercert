@@ -33,8 +33,8 @@ Ordem de construção, cada item uma fatia:
 
 | Passo | O que | Por que nesta ordem |
 |---|---|---|
-| 0 | Teste real com a Meta: publicar uma imagem numa conta de teste | Descobre cedo se a API se comporta como a documentação diz; só o dono pode preparar a conta |
-| 1 | Endereço HTTPS público para o painel | O login do Instagram e a busca da imagem pela Meta exigem |
+| 0 | Teste real com a Meta: [script pronto](spike-meta/LEIA-ME.md), que o dono roda com o próprio token | Descobre cedo se a API se comporta como a documentação diz e se existe agendamento nativo; não precisa de deploy |
+| 1 | Testar no VPS (HTTPS público), com uma branch de teste implantada pelo dono | O login do Instagram e a busca da imagem pela Meta exigem endereço público; localhost não serve |
 | 2 | E01: login do Instagram, conta e token cifrado | Sem conta conectada nada publica |
 | 3 | E02: aprovar e publicar agora (JPEG, URL pública assinada) | Prova o caminho inteiro com o menor risco |
 | 4 | Agendar: data e hora, estado `agendada`, rotina que publica na hora | Reaproveita o passo 3; só acrescenta o horário e a rotina |

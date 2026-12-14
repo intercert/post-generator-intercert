@@ -42,9 +42,16 @@ Pendente da base: o dono precisa abrir o app com o banco real e gerar um post, p
 - **Prioridade:** o dono quer **agendar um post no Instagram pelo painel o mais rápido possível**. Se agendar direto ao gerar for difícil, aceita baixar a imagem e agendar pelo painel da Meta, como já é possível hoje. Se não for difícil, quer o agendamento no painel.
 - Esse pedido antecipa R-17 (agendar) para o fim da Fase 1.
 
+### Agendamento e hospedagem (2026-12-14)
+
+- **Hospedagem informada pelo dono:** o sistema já roda num VPS com HTTPS público. Local (localhost) não é público. Se for preciso, o dono troca a branch que o VPS implanta, só para validar o teste, e depois voltamos.
+- **Agendamento nativo no Instagram (pesquisa na documentação da Meta):** os resultados não mostraram nenhum parâmetro de agendamento nas rotas de publicação. A própria guia da Meta diz que o app deve impor o limite de publicações "se o app permite agendar posts no futuro", o que indica que o agendamento é do app. Fontes de terceiros dizem que não há agendamento nativo na API. **Não confirmado de forma definitiva**; o teste real confirma. Decisão provisória: o painel agenda por conta própria (rotina que publica na hora).
+- **Endereço de retorno do login:** a documentação diz que o endereço deve estar na lista do painel do app e ser igual ao usado na troca do código. Os exemplos usam HTTPS, mas **não encontrei uma regra explícita sobre HTTPS ou localhost**. Verificar no painel do app.
+- **Teste real (passo 0):** script descartável em `registro/spike-meta/`, que o dono roda com o próprio token. O modo padrão não publica nada. Não precisa de deploy no VPS: só de uma imagem JPEG pública. O VPS só será necessário para testar o login do Instagram (OAuth).
+
 ### Pendente com o dono
 
-1. Onde o app roda em produção (servidor fixo, serverless ou outro)? Decide login do Instagram, fila e agendamento.
+1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.
 2. Já existe o app na Meta e uma conta profissional do Instagram?
 3. Aprova a ordem das 4 fases e subir o custo de IA (R-20) para "Vai ter"?
 4. Carrossel e reels: reels significa publicar um vídeo que o dono envia pronto?
