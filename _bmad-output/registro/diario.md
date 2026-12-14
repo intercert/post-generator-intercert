@@ -49,10 +49,30 @@ Pendente da base: o dono precisa abrir o app com o banco real e gerar um post, p
 - **Endereço de retorno do login:** a documentação diz que o endereço deve estar na lista do painel do app e ser igual ao usado na troca do código. Os exemplos usam HTTPS, mas **não encontrei uma regra explícita sobre HTTPS ou localhost**. Verificar no painel do app.
 - **Teste real (passo 0):** script descartável em `registro/spike-meta/`, que o dono roda com o próprio token. O modo padrão não publica nada. Não precisa de deploy no VPS: só de uma imagem JPEG pública. O VPS só será necessário para testar o login do Instagram (OAuth).
 
+### Teste real com a Meta (passo 0), executado pelo dono em 2026-12-14
+
+App criado no portal da Meta ("Intercert Studio") pelo perfil pessoal do dono; conta profissional @intercertsolucoes. O token vem do fluxo do Meta Business Suite (login do Facebook): é um **token de usuário de sistema** que começa com `EAA`, com as permissões `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments` e `instagram_manage_messages`. O token do login do Instagram (`IGAA`) **não apareceu** no painel do dono. O token nunca passou pelo chat nem foi gravado em arquivo.
+
+| Passo do teste | Resultado |
+|---|---|
+| Ler a conta pelo ID | OK: o token enxerga a conta |
+| Limite de publicações em 24 h | **100** por conta (uso 0). Resolve a divergência da documentação (100 contra 50) para esta conta |
+| Criar contêiner com horário de agendamento | **Recusado**: erro 3, "User must be on whitelist". Não há agendamento por API disponível para este app; o painel agenda por conta própria |
+| Criar contêiner normal com imagem JPEG por URL | OK; estado `FINISHED`. A Meta aceitou e buscou a imagem |
+| Publicar (`media_publish`) | **Não testado**: o modo padrão não publica |
+
+Efeitos:
+- **Agendamento:** decisão confirmada com evidência (era provisória). O painel guarda o horário e publica na hora. Não confirmado qual parâmetro causou o erro 3; o resultado vale para a combinação enviada.
+- **Arquitetura (AD-3):** foi escrita para o login do Instagram sem página do Facebook. O dono só conseguiu o caminho do Facebook/Business Suite, e este caminho funciona. A AD-3 precisa ser revista pelo Winston (como o painel conecta contas, tipo de token e renovação; o token de usuário de sistema não vence do mesmo modo que o de 60 dias, a confirmar).
+- **R-31 (login do cliente):** continua a depender de como a Meta autoriza contas de terceiros por esse caminho.
+- Falta provar a publicação real (`media_publish`) com imagem do dono, o que cria um post de verdade na conta.
+
+Arquivos: `registro/spike-meta/teste-meta.mjs` aceita os dois tipos de token (variável `IG_ID` para informar o ID da conta) e limpa espaços e aspas do token.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.
-2. Já existe o app na Meta e uma conta profissional do Instagram?
+2. ~~App na Meta e conta profissional?~~ Respondido: app criado e conta @intercertsolucoes conectada pelo teste.
 3. Aprova a ordem das 4 fases e subir o custo de IA (R-20) para "Vai ter"?
 4. Carrossel e reels: reels significa publicar um vídeo que o dono envia pronto?
 5. Sobre o `sharp` (conversão de PNG para JPEG): pode entrar no `package.json`?

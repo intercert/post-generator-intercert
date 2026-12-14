@@ -35,3 +35,10 @@ Depois do teste, apague o post de teste pelo aplicativo do Instagram, se for o c
 | Passo 3 aceita | Reavaliar: o agendamento poderia ser da própria Meta |
 | Passo 4 e 5 funcionam e o modo publicar posta | O caminho de publicação está provado; segue o login e a publicação |
 | Qualquer erro de autorização | Pode ser o problema relatado em fórum em 2026; mande a saída e decidimos |
+
+## Dois tipos de token
+
+- `IGAA...`: login do Instagram. O script fala com `graph.instagram.com`.
+- `EAA...`: login do Facebook (por exemplo, pelo Meta Business Suite). O script fala com `graph.facebook.com` e, para achar a conta, precisa do **ID numérico** dela. Informe com `IG_ID`. O ID não é segredo (Configurações da empresa, Contas, Contas do Instagram).
+
+O script limpa espaços e aspas do token e imprime só o tamanho e as 4 primeiras letras dele.

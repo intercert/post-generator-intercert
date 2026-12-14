@@ -10,8 +10,12 @@
 //   CONFIRMAR    "sim" para o modo publicar
 //   CAPTION      legenda do post de teste (opcional)
 
-const HOST = 'https://graph.instagram.com';
-const token = process.env.IG_TOKEN;
+// Tira espaços, quebras de linha e aspas que costumam vir junto ao colar
+const token = (process.env.IG_TOKEN || '').replace(/\s+/g, '').replace(/^["']+|["']+$/g, '');
+// Token que começa com "EAA" é do login do Facebook (API do Instagram com login do Facebook);
+// token "IGAA" é do login do Instagram. Cada um fala com um endereço diferente.
+const viaFacebook = token.startsWith('EAA');
+const HOST = viaFacebook ? 'https://graph.facebook.com' : 'https://graph.instagram.com';
 const imageUrl = process.env.IMAGE_URL;
 const modo = process.env.MODO || 'checar';
 const caption = process.env.CAPTION || 'Teste de publicação pelo painel';
@@ -48,11 +52,46 @@ async function chamar(metodo, caminho, params = {}) {
 
 const mostrar = (titulo, r) => console.log(`\n${titulo}\n  HTTP ${r.status}\n  ${limpa(JSON.stringify(r.json))}`);
 
+// Diagnóstico seguro: só o tamanho e as 4 primeiras letras (um token do Instagram costuma começar com "IGAA")
+console.log(`Token recebido: ${token.length} caracteres, começa com "${token.slice(0, 4)}"`);
+
 // 1) Quem é a conta
-const eu = await chamar('GET', '/me', { fields: 'user_id,username,account_type' });
-mostrar('1) Conta', eu);
-if (eu.status !== 200) sair('\nO token não funcionou. Pare aqui e mande esta saída.');
-const igId = eu.json.user_id || eu.json.id;
+console.log(`Caminho usado: ${viaFacebook ? 'login do Facebook (graph.facebook.com)' : 'login do Instagram (graph.instagram.com)'}`);
+let igId;
+if (viaFacebook && process.env.IG_ID) {
+  // O ID da conta do Instagram foi informado (não é segredo): só confirma que o token enxerga a conta
+  igId = process.env.IG_ID.replace(/\D/g, '');
+  const c = await chamar('GET', `/${igId}`, { fields: 'id,username' });
+  mostrar('1) Conta do Instagram informada', c);
+  if (c.status !== 200) sair('\nO token não enxerga essa conta. Pare aqui e mande esta saída.');
+} else if (viaFacebook) {
+  // Com o login do Facebook, a conta do Instagram vem ligada a uma página do Facebook
+  const paginas = await chamar('GET', '/me/accounts', { fields: 'name,instagram_business_account{id,username}' });
+  mostrar('1) Páginas do Facebook e a conta do Instagram ligada a elas', paginas);
+  igId = (paginas.json.data || []).map((p) => p.instagram_business_account?.id).find(Boolean);
+  if (!igId) {
+    // O token guarda a lista do que foi autorizado (páginas, contas do Instagram). Lê essa lista.
+    const quem = await chamar('GET', '/me', { fields: 'id,name' });
+    mostrar('1b) Quem é o token', quem);
+    const perms = await chamar('GET', '/me/permissions');
+    mostrar('1c) Permissões concedidas', perms);
+    const dbg = await chamar('GET', '/debug_token', { input_token: token });
+    mostrar('1d) O que o token pode acessar (debug_token)', dbg);
+    const alvos = (dbg.json.data?.granular_scopes || []).flatMap((g) => g.target_ids || []);
+    for (const id of [...new Set(alvos)]) {
+      const c = await chamar('GET', `/${id}`, { fields: 'id,username,name,instagram_business_account{id,username}' });
+      mostrar(`1e) Alvo autorizado ${id}`, c);
+      if (c.json.username && !c.json.instagram_business_account) { igId = c.json.id; break; }
+      if (c.json.instagram_business_account?.id) { igId = c.json.instagram_business_account.id; break; }
+    }
+  }
+  if (!igId) sair('\nNão achei uma conta do Instagram ligada a uma página. Pare aqui e mande esta saída.');
+} else {
+  const eu = await chamar('GET', '/me', { fields: 'user_id,username,account_type' });
+  mostrar('1) Conta', eu);
+  if (eu.status !== 200) sair('\nO token não funcionou. Pare aqui e mande esta saída.');
+  igId = eu.json.user_id || eu.json.id;
+}
 
 // 2) Quanto ainda pode publicar nas últimas 24 horas
 const cota = await chamar('GET', `/${igId}/content_publishing_limit`, { fields: 'quota_usage,config' });
