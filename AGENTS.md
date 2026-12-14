@@ -18,6 +18,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 ## Where things are
 
 - Geração: `app/api/generate/route.ts` só valida o pedido e orquestra; as etapas (system prompt, provedores de texto, `parsePost`, prompts, imagem, arte com referências) ficam em `lib/generate/`. Análise da marca: `app/api/analyze/route.ts`; renderizador da arte: `app/api/og/route.tsx`.
+- Instagram: `lib/publishing/` (cofre do token AES-256-GCM, provedor da Meta, regras da conta) e `app/api/instagram/account/`; a tela é `app/instagram/`. O token nunca volta ao navegador: só o `AccountView`. Exige `TOKEN_ENCRYPTION_KEY` no ambiente.
 - Helpers das rotas em `lib/`: `ai-clients.ts` (provedores, retry, fallback), `db.ts` (workspace, erros do banco), `keepalive.ts`, `formats.ts`, `brand.ts`.
 - Tela de gerar post: `app/page.tsx` guarda o estado e os efeitos; os blocos de tela e o pedido à API (`generate-request.ts`) ficam em `app/_home/` (pasta privada, não vira rota).
 - Spec original, só como contexto histórico: `docs/spec-original.md`.
@@ -25,7 +26,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 ## Running and verifying
 
 - Não há CI. Verifique com `npm test`, `npm run typecheck` e `npm run lint`; os três terminam com código 0 hoje.
-- Os testes (Vitest) cobrem funções puras de `lib/`, o pedido da tela (`app/_home/generate-request.test.ts`) e a rota `/api/generate` com as IAs simuladas (`app/api/generate/route.test.ts`, com snapshots dos prompts); as demais rotas e as telas não têm teste. Teste novo não pode exigir banco, rede nem chave de API.
+- Os testes (Vitest) cobrem funções puras de `lib/`, o pedido da tela (`app/_home/generate-request.test.ts`), a rota `/api/generate` com as IAs simuladas (`app/api/generate/route.test.ts`, com snapshots dos prompts), a conta do Instagram (`lib/publishing/`, `app/api/instagram/`) e o login do `proxy.ts`; as demais rotas e as telas não têm teste. Teste novo não pode exigir banco, rede nem chave de API.
 - Mudou `prisma/schema.prisma`? Crie a migração com `npx prisma migrate dev --name <descricao>`; `npm run db:migrate` só aplica as existentes.
 - `generated/prisma` vem do `postinstall` e fica fora do git; se faltar, rode `npx prisma generate`.
 

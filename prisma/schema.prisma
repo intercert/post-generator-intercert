@@ -27,10 +27,43 @@ model Workspace {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  brand   Brand?
-  samples BrandSample[]
-  entries CalendarEntry[]
-  posts   Post[]
+  brand             Brand?
+  samples           BrandSample[]
+  entries           CalendarEntry[]
+  posts             Post[]
+  instagramAccounts InstagramAccount[]
+}
+
+/// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
+enum InstagramEstado {
+  conectada
+  perto_de_vencer
+  vencida
+  revogada
+}
+
+/// Conta do Instagram ligada a uma empresa. O token nunca sai do servidor: fica cifrado (AES-256-GCM) em tokenCifrado
+/// e nenhuma rota o devolve ao navegador.
+model InstagramAccount {
+  id           String          @id @default(cuid())
+  workspaceId  String
+  /// ID numérico da conta profissional do Instagram (a Meta o chama de IG user id)
+  igUserId     String          @db.VarChar(40)
+  username     String          @db.VarChar(120)
+  /// Token cifrado no formato v1.<iv>.<tag>.<texto>, em base64url
+  tokenCifrado String          @db.Text
+  estado       InstagramEstado @default(conectada)
+  /// Motivo da última mudança de estado, quando a Meta o informa
+  motivo       String?         @db.Text
+  /// Quando o token vence, se a Meta informar; vazio quando não se sabe
+  venceEm      DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, igUserId])
+  @@index([workspaceId])
 }
 
 /// Identidade visual aprendida (perfil + logos). O perfil é um JSON em texto, sem as logos.

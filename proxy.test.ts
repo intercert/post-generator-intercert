@@ -1,0 +1,38 @@
+// INV-5: a rota e a tela do Instagram nascem protegidas pelo login do proxy, sem exceção pública.
+import { NextRequest } from 'next/server';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { SESSION_COOKIE, createSessionToken } from '@/lib/auth';
+import { proxy } from '@/proxy';
+
+let cookie = '';
+
+beforeAll(async () => {
+  process.env.LOGIN_EMAIL = 'teste@exemplo.com';
+  process.env.LOGIN_PASSWORD = 'senha-de-teste';
+  cookie = `${SESSION_COOKIE}=${await createSessionToken()}`;
+});
+
+const request = (path: string, withLogin: boolean) =>
+  new NextRequest(`http://localhost${path}`, { headers: withLogin ? { cookie } : {} });
+
+describe('proxy: Instagram só com login', () => {
+  it('a rota da conta sem login responde 401 em JSON', async () => {
+    const res = await proxy(request('/api/instagram/account', false));
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: 'Não autenticado.' });
+  });
+
+  it('a tela /instagram sem login redireciona para o login', async () => {
+    const res = await proxy(request('/instagram', false));
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toContain('/login?next=%2Finstagram');
+  });
+
+  it('com login a rota e a tela passam', async () => {
+    for (const path of ['/api/instagram/account', '/instagram']) {
+      const res = await proxy(request(path, true));
+      expect(res.headers.get('location')).toBeNull();
+      expect(res.status).toBe(200);
+    }
+  });
+});

@@ -98,6 +98,14 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 
 - **Aprovada pelo dono (2026-12-14):** a história 1.1 (conectar o Instagram). Passa a `refined: true` e vai para construção.
 
+### História 1.1 construída (2026-12-14, branch `feat/instagram-conta-conectada`)
+
+- **O que existe agora:** tabela `InstagramAccount` (migração `20261214180000_instagram_conta`, gerada sem banco), cofre do token AES-256-GCM (`lib/publishing/token-vault.ts`), provedor da Meta (`graph.facebook.com`, confere o ID e o perfil), regras da conta (`instagram-account.ts`), rota `/api/instagram/account` (ver, conectar, desconectar), tela `/instagram` e o link "Instagram" no menu.
+- **Garantias provadas por teste:** a resposta nunca traz o token, nem cifrado; sem a chave de cifra nada é gravado (503) e a Meta nem é consultada; a Meta recusando ou devolvendo outra conta não grava nada; rota e tela sem login são recusadas pelo `proxy.ts`; um erro do banco não leva o valor cifrado ao log.
+- **Verificação:** 153 testes passam (118 antigos, 35 novos), `typecheck` com código 0, `lint` só com o aviso antigo do `Sidebar.tsx`, `next build` compila a página e a rota.
+- **Fora desta história, de propósito:** renovar o token e marcar `vencida` ou `revogada` (1.2), publicar (2.1), agendar (2.2).
+- **Não foi testado com o banco real nem com a Meta de verdade.** Falta o dono: gerar `TOKEN_ENCRYPTION_KEY`, aplicar a migração (`npm run db:migrate`), abrir `/instagram`, colar o token e o ID e conferir que aparece `@intercertsolucoes`.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.
