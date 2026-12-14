@@ -20,12 +20,27 @@ Proposta, **ainda sem aprovação do dono**. Segue o BMAD. Revisado quando o esc
 
 | Fase | Funcionalidades | Épicos | Depende de |
 |---|---|---|---|
-| **1. Publicar e medir** | R-02 a R-13, R-31 (só a conta do dono) | E01, E02, E03 | Onde o app roda; app e conta na Meta; teste de ponta a ponta com a Meta |
+| **1. Publicar, agendar e medir** | R-02 a R-13, R-17, R-31 (só a conta do dono) | E01, E02, E03 | Onde o app roda; app e conta na Meta; teste de ponta a ponta com a Meta |
 | **1, fatias rápidas** (independentes) | R-22 (erro em vez da foto do Unsplash), R-42 (testes automáticos a cada mudança) | E04, transversal | Nada de fora; R-42 funciona melhor com o repositório no GitHub |
-| **2. Mais formatos, IA e custos** | R-14 a R-17, R-19, R-20, R-21, R-34, R-40 | E02+, E04 | Fase 1; revisão da fila (AD-5); modelo de várias imagens por post (carrossel) e decisão sobre vídeo (reels) |
+| **2. Mais formatos, IA e custos** | R-14 a R-16, R-19, R-20, R-21, R-34, R-40 | E02+, E04 | Fase 1; revisão da fila (AD-5); modelo de várias imagens por post (carrossel) e decisão sobre vídeo (reels) |
 | **3. Equipe de agentes** | R-23 a R-27, R-36, R-37, R-41 | E05, E03+ | Insights reais da Fase 1; custo registrado da Fase 2 |
 | **4. Vender o produto** | R-28 a R-31 (clientes), R-35, R-38, R-39 | E06 | Troca de `currentWorkspaceId()` e do login; revisão do app na Meta e verificação da empresa (prazo da Meta) |
 | **5. White label e cobrança** | R-32, R-33 | E07, E08 | Fase 4; marcados como "Depois" pelo dono |
+
+## Caminho mais curto para agendar um post (prioridade do dono)
+
+Ordem de construção, cada item uma fatia:
+
+| Passo | O que | Por que nesta ordem |
+|---|---|---|
+| 0 | Teste real com a Meta: publicar uma imagem numa conta de teste | Descobre cedo se a API se comporta como a documentação diz; só o dono pode preparar a conta |
+| 1 | Endereço HTTPS público para o painel | O login do Instagram e a busca da imagem pela Meta exigem |
+| 2 | E01: login do Instagram, conta e token cifrado | Sem conta conectada nada publica |
+| 3 | E02: aprovar e publicar agora (JPEG, URL pública assinada) | Prova o caminho inteiro com o menor risco |
+| 4 | Agendar: data e hora, estado `agendada`, rotina que publica na hora | Reaproveita o passo 3; só acrescenta o horário e a rotina |
+| 5 | E03: insights | Depois de já estar publicando |
+
+Enquanto o passo 4 não existe, o fluxo atual continua valendo: baixar a imagem e agendar no painel da Meta.
 
 ## Primeiros passos propostos
 

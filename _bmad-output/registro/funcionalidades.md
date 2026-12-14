@@ -4,7 +4,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 
 | ID | Funcionalidade | Decisão do dono | Fase proposta | Épico | Estado |
 |---|---|---|---|---|---|
-| R-01 | Conectar a conta colando o token gerado no painel da Meta | Depois | - | E01 | decidido, não iniciado |
+| R-01 | Conectar a conta colando o token gerado no painel da Meta | Não vai ter (decisão do dono em 2026-12-14: só o login do Instagram) | - | E01 | descartado |
 | R-02 | Mostrar o estado da conta (conectada, perto de vencer, vencida, revogada) | Vai ter | 1 | E01 | decidido, não iniciado |
 | R-03 | Renovar o token sozinho antes de vencer | Vai ter | 1 | E01 | decidido, não iniciado |
 | R-04 | Desconectar a conta | Vai ter | 1 | E01 | decidido, não iniciado |
@@ -20,7 +20,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-14 | Publicar stories | Vai ter | 2 | E02+ | decidido, não iniciado |
 | R-15 | Publicar carrossel | Vai ter | 2 | E02+ | decidido, não iniciado |
 | R-16 | Publicar reels e vídeo | Vai ter | 2 | E02+ | decidido, não iniciado |
-| R-17 | Agendar a publicação para um dia e hora | Vai ter | 2 | E02+ | decidido, não iniciado |
+| R-17 | Agendar a publicação para um dia e hora | Vai ter, **prioridade máxima do dono** | 1 (último passo, depois de publicar) | E02+ | decidido, não iniciado |
 | R-18 | Publicar em outras redes (Facebook, LinkedIn) | Depois | - | novo | decidido, não iniciado |
 | R-19 | Escolher Claude, OpenAI ou Gemini por tarefa | Vai ter | 2 | E04 | decidido, não iniciado |
 | R-20 | Registrar provedor, modelo e custo de cada chamada de IA | Depois (proposta: subir para Vai ter, pois R-21 depende) | 2 | E04 | decidido, não iniciado |
@@ -49,4 +49,4 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 
 Já existem e funcionam (R-00a a R-00d): gerar post com texto e arte e a marca; calendário de datas; marca aprendida de posts de exemplo; texto com Claude, OpenAI ou Gemini, com troca automática.
 
-Contagem: 37 Vai ter, 5 Depois, 0 Não vai ter.
+Contagem: 37 Vai ter, 4 Depois, 1 Não vai ter (R-01, descartado depois da lista inicial de 37, 5 e 0).

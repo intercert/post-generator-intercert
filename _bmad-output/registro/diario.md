@@ -36,6 +36,12 @@ Pendente da base: o dono precisa abrir o app com o banco real e gerar um post, p
 | - | Respostas do dono por voz: a longo prazo, preferir o login pelo Instagram; token colado só como atalho para a conta do dono | conversa |
 | - | Pedido do dono: um registro em pasta, como um log de tudo, para nada se perder. Criada esta pasta | `_bmad-output/registro/` |
 
+### Decisões e prioridade (por voz, ainda em 2026-12-14)
+
+- **R-01 descartado:** o dono quer só o login do Instagram, sem token colado. A arquitetura (AD-3) passa a prever só o login.
+- **Prioridade:** o dono quer **agendar um post no Instagram pelo painel o mais rápido possível**. Se agendar direto ao gerar for difícil, aceita baixar a imagem e agendar pelo painel da Meta, como já é possível hoje. Se não for difícil, quer o agendamento no painel.
+- Esse pedido antecipa R-17 (agendar) para o fim da Fase 1.
+
 ### Pendente com o dono
 
 1. Onde o app roda em produção (servidor fixo, serverless ou outro)? Decide login do Instagram, fila e agendamento.
