@@ -9,6 +9,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     // Só funções puras de lib/: sem banco, sem rede e sem chaves de API
-    include: ['lib/**/*.test.ts']
+    include: ['lib/**/*.test.ts', 'app/_home/**/*.test.ts']
   }
 });

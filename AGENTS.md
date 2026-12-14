@@ -19,6 +19,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 
 - Geração: `app/api/generate/route.ts`; análise da marca: `app/api/analyze/route.ts`; renderizador da arte: `app/api/og/route.tsx`.
 - Helpers das rotas em `lib/`: `ai-clients.ts` (provedores, retry, fallback), `db.ts` (workspace, erros do banco), `keepalive.ts`, `formats.ts`, `brand.ts`.
+- Tela de gerar post: `app/page.tsx` guarda o estado e os efeitos; os blocos de tela e o pedido à API (`generate-request.ts`) ficam em `app/_home/` (pasta privada, não vira rota).
 - Spec original, só como contexto histórico: `docs/spec-original.md`.
 
 ## Running and verifying
