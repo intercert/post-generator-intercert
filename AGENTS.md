@@ -37,6 +37,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 ## Known pitfalls
 
 - `/api/generate` e `/api/analyze` respondem 200 na hora e mandam espaços até terminar (`withKeepAlive`, por causa do 504 do proxy). Erros vão no corpo como `{ error }`: leia o corpo, não o status.
+- `mariadb` em `package.json` é exato e tem de ser a versão que `@prisma/adapter-mariadb` pede (veja `npm view @prisma/adapter-mariadb dependencies`); ao subir um, suba o outro, senão o `node_modules` fica com duas cópias do driver. O `npm audit` ainda lista `prisma`, `@prisma/config` e `effect` (CLI de desenvolvimento); a correção só vem com o Prisma 8, hoje em RC.
 - `allowPublicKeyRetrieval` em `lib/prisma.ts` é de propósito (MySQL 8 com `caching_sha2`); não remova.
 
 <!-- /bmad:context -->
