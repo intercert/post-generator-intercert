@@ -19,6 +19,7 @@ import { requestPost, toGeneratedPost, toSavePayload } from './_home/generate-re
 import FormatPicker from './_home/FormatPicker';
 import PendingStrip from './_home/PendingStrip';
 import ProviderPicker from './_home/ProviderPicker';
+import PublishBlock from './_home/PublishBlock';
 import ResultPanel from './_home/ResultPanel';
 import Stage from './_home/Stage';
 import TopicBlock from './_home/TopicBlock';
@@ -319,6 +320,10 @@ export default function GeneratorPage() {
               }}
               onCopy={copyCaption}
             />
+          )}
+
+          {current && !loading && entry && savedForDay && (
+            <PublishBlock key={entryKey(entry.date, entry.slot)} date={entry.date} slot={entry.slot} formatId={savedForDay.formatId} caption={caption} />
           )}
         </div>
       </div>

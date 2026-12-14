@@ -1,4 +1,4 @@
-// INV-5: a rota e a tela do Instagram nascem protegidas pelo login do proxy, sem exceção pública.
+// INV-5 e E02-REQ-05: tudo exige login, exceto o login e o endereço assinado da imagem. Cada rota nova nasce protegida.
 import { NextRequest } from 'next/server';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SESSION_COOKIE, createSessionToken } from '@/lib/auth';
@@ -33,6 +33,35 @@ describe('proxy: Instagram só com login', () => {
       const res = await proxy(request(path, true));
       expect(res.headers.get('location')).toBeNull();
       expect(res.status).toBe(200);
+    }
+  });
+
+  it('E02-REQ-05: a imagem assinada é a única rota pública além do login', async () => {
+    const res = await proxy(request('/api/public/media/pub1/123-abc', false));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+  });
+
+  it('E02-REQ-05/10: publicações, posts, geração e jobs futuros seguem atrás do login', async () => {
+    for (const path of [
+      '/api/publications',
+      '/api/posts/2026-12-20/image',
+      '/api/generate',
+      '/api/jobs/publicar-agendadas',
+      '/api/public',
+      '/api/public/outra-coisa',
+      '/api/public/media',
+      '/api/publicmedia/x'
+    ]) {
+      const res = await proxy(request(path, false));
+      expect(res.status, path).toBe(401);
+    }
+  });
+
+  it('caminho que tenta escapar da exceção com ../ cai na rota de verdade e pede login', async () => {
+    for (const path of ['/api/public/media/../../posts/2026-12-20/image', '/api/public/media/%2e%2e/%2e%2e/publications']) {
+      const res = await proxy(request(path, false));
+      expect(res.status, path).toBe(401);
     }
   });
 });

@@ -8,6 +8,10 @@ export async function proxy(request: NextRequest) {
 
   if (pathname === '/api/login') return NextResponse.next();
 
+  // Única rota pública além do login: a Meta busca a imagem do post por aqui. A rota confere a assinatura e a validade
+  // do endereço (lib/publishing/media-token.ts); sem isso ela recusa.
+  if (pathname.startsWith('/api/public/media/')) return NextResponse.next();
+
   if (pathname === '/login') {
     return logged ? NextResponse.redirect(new URL('/', request.url)) : NextResponse.next();
   }

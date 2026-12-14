@@ -33,8 +33,8 @@ function memoryRepo() {
   return { repo, rows };
 }
 
-const okProvider: PublishingProvider = { verificarConta: async (_t, id) => ({ igUserId: id, username: 'intercertsolucoes' }) };
-const refusingProvider: PublishingProvider = {
+const okProvider: Pick<PublishingProvider, 'verificarConta'> = { verificarConta: async (_t, id) => ({ igUserId: id, username: 'intercertsolucoes' }) };
+const refusingProvider: Pick<PublishingProvider, 'verificarConta'> = {
   verificarConta: async () => {
     throw new ApiError('A Meta recusou o pedido. (código 190)', 400);
   }

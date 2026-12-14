@@ -56,7 +56,7 @@ export async function getAccount(repo: AccountRepo, workspaceId: string): Promis
 
 interface ConnectArgs {
   repo: AccountRepo;
-  provider: PublishingProvider;
+  provider: Pick<PublishingProvider, 'verificarConta'>;
   workspaceId: string;
   body: Record<string, unknown>;
   env?: Env;

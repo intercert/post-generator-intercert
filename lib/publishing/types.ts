@@ -8,9 +8,25 @@ export interface VerifiedAccount {
   username: string;
 }
 
+/** Quanto da cota de publicações das últimas 24 h já foi usada. */
+export interface PublishingLimit {
+  usado: number;
+  total: number;
+}
+
+/** Situação do contêiner de mídia na Meta (a imagem é baixada e processada antes de poder publicar). */
+export type ContainerStatus = 'FINISHED' | 'IN_PROGRESS' | 'ERROR' | 'EXPIRED' | 'PUBLISHED';
+
 export interface PublishingProvider {
   /** Confere o token e o ID da conta; lança ApiError com o motivo se a rede social recusar. */
   verificarConta(token: string, igUserId: string): Promise<VerifiedAccount>;
+  /** Cota de publicações por API nas últimas 24 h. */
+  lerLimite(token: string, igUserId: string): Promise<PublishingLimit>;
+  /** Primeiro passo de publicar: a Meta baixa a imagem da URL pública e prepara o contêiner. */
+  criarConteiner(token: string, igUserId: string, post: { imageUrl: string; legenda: string }): Promise<{ creationId: string }>;
+  statusConteiner(token: string, creationId: string): Promise<{ status: ContainerStatus; detalhe?: string }>;
+  /** Segundo passo: publica o contêiner pronto no feed. */
+  publicarConteiner(token: string, igUserId: string, creationId: string): Promise<{ mediaId: string }>;
 }
 
 /** Estados da conta no banco (espelham o enum InstagramEstado). */
@@ -20,3 +36,16 @@ export type InstagramEstado = 'conectada' | 'perto_de_vencer' | 'vencida' | 'rev
 export type AccountView =
   | { conectada: false }
   | { conectada: true; igUserId: string; username: string; estado: InstagramEstado; motivo: string | null; conectadaEm: string };
+
+/** Estados da publicação no banco (espelham o enum PublicationEstado). */
+export type PublicationEstado = 'rascunho' | 'aprovada' | 'agendada' | 'publicando' | 'publicada' | 'falhou';
+
+/** O que a tela recebe sobre uma publicação. Nunca inclui o JPEG, o token nem o endereço assinado. */
+export interface PublicationView {
+  id: string;
+  estado: PublicationEstado;
+  motivo: string | null;
+  mediaId: string | null;
+  approvedAt: string;
+  publishedAt: string | null;
+}

@@ -8,11 +8,11 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-02 | Mostrar o estado da conta (conectada, perto de vencer, vencida, revogada) | Vai ter | 1 | E01 | construída na história 1.1 (mostra o estado; os avisos de vencimento vêm na 1.2); falta testar com o banco real |
 | R-03 | Renovar o token sozinho antes de vencer | Vai ter | 1 | E01 | fatiada (história 1.2) |
 | R-04 | Desconectar a conta | Vai ter | 1 | E01 | construída na história 1.1; falta testar com o banco real |
-| R-05 | Botão "Aprovar e publicar" na tela do post | Vai ter | 1 | E02 | fatiada (história 2.1) |
-| R-06 | Publicar uma imagem com legenda no feed | Vai ter | 1 | E02 | fatiada (história 2.1) |
-| R-07 | Marcar o item do calendário como "postado" sozinho | Vai ter | 1 | E02 | fatiada (história 2.1) |
-| R-08 | Se a publicação falhar, mostrar o motivo e não marcar como postado | Vai ter | 1 | E02 | fatiada (história 2.1) |
-| R-09 | Respeitar o limite diário de publicações da Meta | Vai ter | 1 | E02 | fatiada (história 2.1) |
+| R-05 | Botão "Aprovar e publicar" na tela do post | Vai ter | 1 | E02 | construída na história 2.1; falta publicar de verdade (teste do dono no servidor) |
+| R-06 | Publicar uma imagem com legenda no feed | Vai ter | 1 | E02 | construída na história 2.1; falta publicar de verdade (teste do dono no servidor) |
+| R-07 | Marcar o item do calendário como "postado" sozinho | Vai ter | 1 | E02 | construída na história 2.1; falta publicar de verdade (teste do dono no servidor) |
+| R-08 | Se a publicação falhar, mostrar o motivo e não marcar como postado | Vai ter | 1 | E02 | construída na história 2.1; falta publicar de verdade (teste do dono no servidor) |
+| R-09 | Respeitar o limite diário de publicações da Meta | Vai ter | 1 | E02 | construída na história 2.1; falta publicar de verdade (teste do dono no servidor) |
 | R-10 | Coletar os números de cada post publicado | Vai ter | 1 | E03 | decidido, não iniciado |
 | R-11 | Tela com os números de cada post | Vai ter | 1 | E03 | decidido, não iniciado |
 | R-12 | Botão "Atualizar insights" | Vai ter | 1 | E03 | decidido, não iniciado |

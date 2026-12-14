@@ -8,7 +8,7 @@ okrs: [OKR-1, OKR-3]
 invariants: [INV-1, INV-2, INV-3, INV-4, INV-5]
 context: [_bmad-output/arch-painel-marketing/arch-painel-marketing.md, prisma/schema.prisma, proxy.ts, lib/calendar.ts, lib/keepalive.ts, lib/publishing/instagram-account.ts]
 after: [1.1]
-refined: false
+refined: true
 hitl: true
 risk: high
 ---

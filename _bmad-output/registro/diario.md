@@ -113,6 +113,14 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **História 2.1 detalhada** (`epic-aprovar-e-publicar/tickets/story-o-dono-aprova-e-publica-um-post-agora.md`), à espera da aprovação do dono. Cobre aprovar, JPEG, endereço assinado, publicar agora, marcar `postado`, falha visível, limite diário e sem duplicar.
 - **Para o teste real, falta o dono:** `PUBLIC_BASE_URL` (endereço HTTPS do servidor), `TOKEN_ENCRYPTION_KEY` e a migração da 1.1 aplicadas, e aceitar que o teste crie um post real em `@intercertsolucoes`.
 
+### História 2.1 construída (2026-12-14, branch `feat/publicar-agora`)
+
+- **O que existe agora:** tabela `Publication` (migração `20261214200000_publicacao`, gerada sem banco), JPEG por `sharp`, endereço público assinado de 1 hora (`/api/public/media/<id>/<validade>-<assinatura>`, única exceção ao login), provedor da Meta com limite, contêiner, espera e publicar, serviço `approveAndPublish`, rota `POST /api/publications` (com keep-alive) e o botão "Aprovar e publicar agora" na tela de resultado.
+- **Garantias provadas por teste (Meta, banco e `sharp` simulados ou em memória):** o `creation_id` é gravado antes de `media_publish`; falha da Meta deixa a publicação `falhou` com o motivo e o calendário como `gerado`; sucesso marca `publicada` e `postado` na mesma transação; sem duplicar (inclusive dois cliques juntos); limite diário esgotado, sem conta, conta vencida, sem `PUBLIC_BASE_URL`, sem chave, story e legenda acima de 2.200 são recusados antes de falar com a Meta; o proxy só abre `/api/public/media/`; nenhuma resposta traz o token, o JPEG nem o endereço assinado.
+- **Verificação:** 201 testes passam (153 antes), `typecheck` 0, `lint` só com o aviso antigo, `next build` compila as rotas novas.
+- **Não foi testado de verdade:** publicar no Instagram real (a Meta é simulada). Falta o dono, com o app no servidor de endereço público: definir `PUBLIC_BASE_URL`, aplicar as duas migrações, abrir um post salvo e clicar "Aprovar e publicar agora". Cria um post real em `@intercertsolucoes`, que o dono apaga depois.
+- **Suposições a conferir no teste real:** proporções de imagem aceitas, tamanho máximo do arquivo (8 MB), limite de legenda (2.200), códigos de erro da Meta usados nas mensagens (de memória) e a permissão de publicar do token.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

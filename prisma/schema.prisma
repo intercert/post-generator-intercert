@@ -32,6 +32,7 @@ model Workspace {
   entries           CalendarEntry[]
   posts             Post[]
   instagramAccounts InstagramAccount[]
+  publications      Publication[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -148,4 +149,49 @@ model Post {
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@unique([workspaceId, date, slot])
+}
+
+/// Ciclo de vida de uma publicação no Instagram. "agendada" só passa a ser usada na história de agendar.
+enum PublicationEstado {
+  rascunho
+  aprovada
+  agendada
+  publicando
+  publicada
+  falhou
+}
+
+/// Uma tentativa de publicar um post do calendário no Instagram. Cada tentativa é uma linha; uma que falhou não
+/// impede tentar de novo. Liga-se ao post pelo dia e pela posição (date + slot), sem chave estrangeira, porque o
+/// post é substituído no lugar quando a arte é refeita.
+model Publication {
+  id           String            @id @default(cuid())
+  workspaceId  String
+  /// YYYY-MM-DD, o mesmo dia do post e do calendário
+  date         String            @db.Char(10)
+  slot         Int               @default(1)
+  /// ID numérico da conta do Instagram no momento da aprovação
+  igUserId     String            @db.VarChar(40)
+  /// Legenda aprovada (cópia do post no momento da aprovação)
+  legenda      String            @db.Text
+  /// JPEG derivado do PNG do post, servido à Meta por um endereço assinado
+  jpeg         Bytes             @db.LongBlob
+  estado       PublicationEstado @default(aprovada)
+  /// ID do contêiner na Meta; gravado antes de publicar para poder retomar
+  creationId   String?           @db.VarChar(100)
+  /// ID da mídia publicada
+  mediaId      String?           @db.VarChar(100)
+  /// Motivo da falha, em português, mostrado ao dono
+  motivo       String?           @db.Text
+  approvedAt   DateTime
+  /// Data e hora marcadas, quando a publicação é agendada (história de agendar)
+  agendadaPara DateTime?
+  publishedAt  DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, date, slot])
+  @@index([workspaceId, estado])
 }
