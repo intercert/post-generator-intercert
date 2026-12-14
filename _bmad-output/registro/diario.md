@@ -96,6 +96,8 @@ Pasta `_bmad-output/initiative-painel-marketing/`, ativa no BMAD. Três épicos 
 
 Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do Unsplash (R-22) e testes automáticos a cada mudança (R-42, exige que o dono envie ao GitHub). Duas notas de fonte: o PRD está desatualizado quanto a agendar e ao caminho da Meta (precisa de revisão do John). A história 1.1 espera a aprovação do dono (`refined: false`) e as demais ficam finas até serem puxadas.
 
+- **Aprovada pelo dono (2026-12-14):** a história 1.1 (conectar o Instagram). Passa a `refined: true` e vai para construção.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

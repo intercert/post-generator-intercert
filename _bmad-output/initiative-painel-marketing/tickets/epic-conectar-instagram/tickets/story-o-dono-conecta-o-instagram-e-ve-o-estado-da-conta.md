@@ -8,7 +8,7 @@ okrs: []
 invariants: [INV-2, INV-3, INV-5]
 context: [_bmad-output/arch-painel-marketing/arch-painel-marketing.md, prisma/schema.prisma, lib/db.ts, proxy.ts]
 after: []
-refined: false
+refined: true
 hitl: true
 risk: high
 ---
