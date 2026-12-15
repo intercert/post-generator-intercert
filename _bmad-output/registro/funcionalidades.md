@@ -45,7 +45,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-39 | Registro de auditoria | Vai ter | 4 | E06 | decidido, não iniciado |
 | R-40 | Alertas (token, falha ao publicar, custo) | Vai ter | 2 | transversal | decidido, não iniciado |
 | R-41 | Sugestão de resposta a comentários pela IA, com aprovação | Vai ter | 3 | E05+ | decidido, não iniciado |
-| R-42 | Monitoramento e testes automáticos a cada mudança (CI) | Vai ter | 1 (fatia rápida) | transversal | detalhada (história avulsa em backlog/), aguardando aprovação |
+| R-42 | Monitoramento e testes automáticos a cada mudança (CI) | Vai ter | 1 (fatia rápida) | transversal | construída em `feat/ci-github-actions` (só a parte de testes; monitoramento em produção fica de fora; falta a primeira rodada no GitHub) |
 
 Já existem e funcionam (R-00a a R-00d): gerar post com texto e arte e a marca; calendário de datas; marca aprendida de posts de exemplo; texto com Claude, OpenAI ou Gemini, com troca automática.
 
