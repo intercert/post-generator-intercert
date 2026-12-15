@@ -18,6 +18,7 @@ const LINKS = [
   { href: '/', label: 'Criar post', icon: icon(<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z" />) },
   { href: '/calendario', label: 'Calendário', icon: icon(<><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>) },
   { href: '/marca', label: 'Identidade', icon: icon(<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3z" />) },
+  { href: '/insights', label: 'Insights', icon: icon(<path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />) },
   { href: '/instagram', label: 'Instagram', icon: icon(<><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17" cy="7" r=".6" /></>) }
 ];
 

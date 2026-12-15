@@ -152,6 +152,14 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Não foi testado de verdade:** a leitura de insights na Meta (nomes das métricas, `period` omitido, o erro 400 relatado em fórum, a permissão do token do dono). Esse teste depende de um post publicado de verdade (história 2.1).
 - **Falta do dono:** aplicar a migração `insights` (`npm run db:migrate`), acrescentar a linha de `coletar-insights` ao `cron` (receita em `docs/agendador-instagram.md`) e conferir os números de um post contra o aplicativo do Instagram. Se o token não tem `instagram_manage_insights`, a linha de insight traz esse motivo.
 
+### História 3.2 construída (2026-12-15, branch `feat/tela-insights`)
+
+- **O que existe agora:** tela `/insights` (link "Insights" no menu) com os posts publicados da empresa, os últimos números de cada um (alcance, salvamentos, compartilhamentos, curtidas, comentários, interações e taxa de interação), a data da coleta e, quando a última tentativa falhou, o motivo logo abaixo da linha. Cada coluna ordena (posts sem o número ficam sempre no fim); posts com menos de 48 horas levam a marca "provisório". O botão "Atualizar insights" (`POST /api/insights/atualizar`) coleta agora os posts da empresa, ignorando a espera de 6 horas, no máximo 20 por clique e pulando quem foi tentado há menos de 1 minuto; mostra o resumo e recarrega a lista. A lista vem de `GET /api/insights` (no máximo 100 posts, sem token, sem ID da mídia, sem imagem). Sem migração nova.
+- **Como foi feito:** o botão reaproveita o `runInsightsJob` da 3.1 com três opções (`workspaceId`, `force`, `max`); nada da coleta foi duplicado. As regras de mostrar (ordenar, taxa, provisório, "—" para vazio) ficam em `lib/publishing/insights-view.ts`, sem imports de servidor.
+- **Verificação:** 314 testes passam (278 antes), `typecheck` 0, `lint` só com o aviso antigo, `next build` lista `/insights`, `/api/insights` e `/api/insights/atualizar`, varredura de tokens limpa.
+- **Não foi visto na tela:** a tela exige login e dados do banco do dono, que não uso; o desenho visual e o comportamento do navegador (ordenar clicando, botão) ficam para o dono conferir. A lógica por trás está coberta por testes.
+- **Falta do dono:** aplicar a migração `insights`, ligar o `cron` do `coletar-insights`, abrir Insights com um post publicado de verdade e clicar em "Atualizar insights". Se o token não tem `instagram_manage_insights`, a linha mostra esse motivo.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

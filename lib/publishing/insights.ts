@@ -5,6 +5,7 @@ import { ApiError } from '@/lib/api-error';
 import { INSIGHT_METRICS } from '@/lib/publishing/constants';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
 import { decryptToken, readEncryptionKey, type Env } from '@/lib/publishing/token-vault';
+import type { InsightPostView } from '@/lib/publishing/insights-view';
 import type { InsightValues, PublishingProvider } from '@/lib/publishing/types';
 
 const HOUR = 60 * 60 * 1000;
@@ -19,7 +20,13 @@ export const LATE_INTERVAL_MS = 24 * HOUR;
 export const TOLERANCE_MS = 15 * 60 * 1000;
 /** Cada rodada coleta no máximo isto, porque os limites de taxa da Meta para insights não foram verificados. */
 export const MAX_PER_RUN = 40;
+/** Pelo botão "Atualizar insights": no máximo isto por clique, e um post tentado há menos de 1 minuto é pulado. */
+export const MANUAL_MAX = 20;
+export const MANUAL_MIN_GAP_MS = 60 * 1000;
 const CANDIDATE_CAP = 500;
+/** A tela lista os posts mais recentes até este número. */
+export const LIST_LIMIT = 100;
+const EXCERPT = 120;
 
 /** Uma publicação `publicada` e a última tentativa de coletá-la (com sucesso ou não). */
 export interface InsightCandidate {
@@ -43,8 +50,8 @@ export interface NewInsight {
 }
 
 export interface InsightRepo {
-  /** Publicações `publicada` desde `since`, de todas as empresas, cada uma com a data da última tentativa. */
-  candidates(since: Date, limit: number): Promise<InsightCandidate[]>;
+  /** Publicações `publicada` desde `since`, cada uma com a data da última tentativa. Sem `workspaceId`, de todas as empresas. */
+  candidates(since: Date, limit: number, workspaceId?: string): Promise<InsightCandidate[]>;
   /** Grava uma coleta como linha nova. */
   record(insight: NewInsight): Promise<void>;
 }
@@ -55,6 +62,12 @@ export interface InsightsJobArgs {
   provider: Pick<PublishingProvider, 'lerInsights'>;
   env?: Env;
   now?: () => Date;
+  /** Só esta empresa. O job do agendador não passa: ele trata todas, cada uma com a conta da própria publicação. */
+  workspaceId?: string;
+  /** Modo do botão: ignora a cadência de 6 h e só pula quem foi tentado há menos de 1 minuto. */
+  force?: boolean;
+  /** Quantos posts por rodada. Padrão: `MAX_PER_RUN` (job) ou `MANUAL_MAX` (botão). */
+  max?: number;
 }
 
 export interface InsightsSummary {
@@ -69,14 +82,16 @@ export interface InsightsSummary {
 }
 
 /** Está na hora de coletar este post? Vale a última tentativa, com sucesso ou não (E03-REQ-03, E03-REQ-08). */
-export function isDue(candidate: InsightCandidate, now: Date): boolean {
+export function isDue(candidate: InsightCandidate, now: Date, force = false): boolean {
   const age = now.getTime() - candidate.publishedAt.getTime();
   if (age > WINDOW_MS) return false;
   if (!candidate.lastAttemptAt) return true;
   // Sem ID do post não há o que coletar: a falha é registrada uma vez e não se repete
   if (!candidate.mediaId) return false;
+  const sinceLast = now.getTime() - candidate.lastAttemptAt.getTime();
+  if (force) return sinceLast >= MANUAL_MIN_GAP_MS;
   const interval = age < EARLY_PERIOD_MS ? EARLY_INTERVAL_MS : LATE_INTERVAL_MS;
-  return now.getTime() - candidate.lastAttemptAt.getTime() >= interval - TOLERANCE_MS;
+  return sinceLast >= interval - TOLERANCE_MS;
 }
 
 function accountProblem(account: StoredAccount | null, igUserId: string): string | null {
@@ -121,19 +136,20 @@ async function collectOne(
  * antiga. Cada post usa a conta e o `workspaceId` da própria publicação (INV-3); a falha de um não impede os outros.
  */
 export async function runInsightsJob(args: InsightsJobArgs): Promise<InsightsSummary> {
-  const { repo, accounts, provider, env } = args;
+  const { repo, accounts, provider, env, workspaceId, force = false } = args;
+  const max = args.max ?? (force ? MANUAL_MAX : MAX_PER_RUN);
   const now = args.now ?? (() => new Date());
   const key = readEncryptionKey(env);
   const summary: InsightsSummary = { coletadas: 0, falhas: 0, puladas: 0, adiadas: 0 };
 
   const start = now();
-  const all = await repo.candidates(new Date(start.getTime() - WINDOW_MS), CANDIDATE_CAP);
-  const due = all.filter((c) => isDue(c, start));
+  const all = await repo.candidates(new Date(start.getTime() - WINDOW_MS), CANDIDATE_CAP, workspaceId);
+  const due = all.filter((c) => isDue(c, start, force));
   summary.puladas = all.length - due.length;
   // Sem tentativa primeiro (0), depois a tentativa mais antiga
   const rank = (c: InsightCandidate) => c.lastAttemptAt?.getTime() ?? 0;
   due.sort((a, b) => rank(a) - rank(b));
-  const batch = due.slice(0, MAX_PER_RUN);
+  const batch = due.slice(0, max);
   summary.adiadas = due.length - batch.length;
 
   // Uma leitura da conta por empresa em cada rodada (nada fica guardado entre rodadas)
@@ -156,4 +172,46 @@ export async function runInsightsJob(args: InsightsJobArgs): Promise<InsightsSum
     }
   }
   return summary;
+}
+
+// ---------------------------------------------------------------- lista para a tela
+
+/** Uma coleta como o repositório a entrega à lista. */
+export interface ListedInsight {
+  collectedAt: Date;
+  ok: boolean;
+  motivo: string | null;
+  /** Nulo nas coletas que falharam. */
+  valores: InsightValues | null;
+}
+
+export interface ListedPost {
+  publicationId: string;
+  date: string;
+  slot: number;
+  publishedAt: Date;
+  legenda: string;
+  /** Última coleta com sucesso, se houver. */
+  lastOk: ListedInsight | null;
+  /** Última tentativa, com sucesso ou não. */
+  lastAttempt: ListedInsight | null;
+}
+
+export interface InsightListRepo {
+  /** Os posts `publicada` mais recentes da empresa, com a última coleta boa e a última tentativa de cada um. */
+  list(workspaceId: string, limit: number): Promise<ListedPost[]>;
+}
+
+/** Os posts publicados da empresa com os últimos números, no formato que a tela recebe (sem ID da mídia nem token). */
+export async function listInsights(repo: InsightListRepo, workspaceId: string): Promise<InsightPostView[]> {
+  const posts = await repo.list(workspaceId, LIST_LIMIT);
+  return posts.map((p) => ({
+    publicationId: p.publicationId,
+    date: p.date,
+    slot: p.slot,
+    publishedAt: p.publishedAt.toISOString(),
+    legenda: p.legenda.length > EXCERPT ? `${p.legenda.slice(0, EXCERPT).trimEnd()}…` : p.legenda,
+    ultima: p.lastOk && p.lastOk.valores ? { collectedAt: p.lastOk.collectedAt.toISOString(), valores: p.lastOk.valores, aviso: p.lastOk.motivo } : null,
+    tentativa: p.lastAttempt ? { collectedAt: p.lastAttempt.collectedAt.toISOString(), ok: p.lastAttempt.ok, motivo: p.lastAttempt.motivo } : null
+  }));
 }

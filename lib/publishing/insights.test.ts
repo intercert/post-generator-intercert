@@ -4,13 +4,19 @@ import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-acco
 import {
   EARLY_INTERVAL_MS,
   LATE_INTERVAL_MS,
+  LIST_LIMIT,
+  MANUAL_MAX,
+  MANUAL_MIN_GAP_MS,
   MAX_PER_RUN,
   TOLERANCE_MS,
   WINDOW_MS,
   isDue,
+  listInsights,
   runInsightsJob,
   type InsightCandidate,
+  type InsightListRepo,
   type InsightRepo,
+  type ListedPost,
   type NewInsight
 } from '@/lib/publishing/insights';
 import { encryptToken, type Env } from '@/lib/publishing/token-vault';
@@ -40,7 +46,8 @@ const candidate = (over: Partial<InsightCandidate> = {}): InsightCandidate => ({
 function memory(initial: InsightCandidate[]) {
   const rows: NewInsight[] = [];
   const repo: InsightRepo = {
-    candidates: async (since, limit) => initial.filter((c) => c.publishedAt >= since).slice(0, limit),
+    candidates: async (since, limit, workspaceId) =>
+      initial.filter((c) => c.publishedAt >= since && (!workspaceId || c.workspaceId === workspaceId)).slice(0, limit),
     record: async (insight) => {
       rows.push(insight);
     }
@@ -261,3 +268,105 @@ describe('job de insights', () => {
     expect(await run(m)).toMatchObject({ coletadas: 1, falhas: 1 });
   });
 });
+
+describe('botão "Atualizar insights" (E03-REQ-11)', () => {
+  const press = (m: ReturnType<typeof memory>, workspaceId: string, p = provider(), accounts: AccountRepo = accountsFor(OK)) =>
+    runInsightsJob({ repo: m.repo, accounts, provider: p, env: ENV, now, workspaceId, force: true, max: MANUAL_MAX });
+
+  it('ignora a cadência de 6 horas: coleta um post tentado há 2 horas', async () => {
+    const m = memory([candidate({ lastAttemptAt: new Date(NOW.getTime() - 2 * HOUR) })]);
+    expect(await press(m, 'w1')).toMatchObject({ coletadas: 1, puladas: 0 });
+  });
+
+  it('pula quem foi tentado há menos de 1 minuto, e a Meta não é chamada em dobro', async () => {
+    const m = memory([candidate({ lastAttemptAt: new Date(NOW.getTime() - MANUAL_MIN_GAP_MS + 1000) })]);
+    const p = provider();
+    expect(await press(m, 'w1', p)).toMatchObject({ coletadas: 0, puladas: 1 });
+    expect(p.lerInsights).not.toHaveBeenCalled();
+  });
+
+  it('com 1 minuto exato já coleta', () => {
+    expect(isDue(candidate({ lastAttemptAt: new Date(NOW.getTime() - MANUAL_MIN_GAP_MS) }), NOW, true)).toBe(true);
+  });
+
+  it('só toca a empresa do pedido', async () => {
+    const m = memory([candidate({ workspaceId: 'w1', igUserId: 'ig-1' }), candidate({ workspaceId: 'w2', igUserId: 'ig-2' })]);
+    const accounts = accountsFor({ w1: account('ig-1', TOKEN_1), w2: account('ig-2', TOKEN_2) });
+    const p = provider();
+    expect(await press(m, 'w1', p, accounts)).toMatchObject({ coletadas: 1 });
+    expect(m.rows.map((r) => r.workspaceId)).toEqual(['w1']);
+    expect(p.lerInsights.mock.calls.map((x) => x[0])).toEqual([TOKEN_1]);
+    expect(accounts.find).not.toHaveBeenCalledWith('w2');
+  });
+
+  it('respeita a janela de 30 dias', async () => {
+    const m = memory([candidate({ publishedAt: new Date(NOW.getTime() - 31 * DAY) })]);
+    expect(await press(m, 'w1')).toMatchObject({ coletadas: 0, falhas: 0 });
+  });
+
+  it('coleta no máximo 20 por clique; o resto fica para o próximo', async () => {
+    const todos = Array.from({ length: MANUAL_MAX + 3 }, (_, i) => candidate({ lastAttemptAt: new Date(NOW.getTime() - (2 + i) * HOUR) }));
+    const m = memory(todos);
+    expect(await press(m, 'w1')).toMatchObject({ coletadas: MANUAL_MAX, adiadas: 3 });
+  });
+
+  it('a falha da Meta vira linha com o motivo e entra no resumo', async () => {
+    const m = memory([candidate()]);
+    const p = provider(async () => {
+      throw new ApiError('Não foi possível falar com a Meta agora. Tente de novo em instantes.', 502);
+    });
+    expect(await press(m, 'w1', p)).toMatchObject({ coletadas: 0, falhas: 1 });
+    expect(m.rows[0]).toMatchObject({ ok: false });
+    expect(m.rows[0].motivo).toContain('Meta');
+  });
+
+  it('sem o modo botão, o job continua pulando quem foi tentado há 2 horas', async () => {
+    const m = memory([candidate({ lastAttemptAt: new Date(NOW.getTime() - 2 * HOUR) })]);
+    expect(await run(m)).toMatchObject({ coletadas: 0, puladas: 1 });
+  });
+});
+
+describe('lista para a tela (E03-REQ-09)', () => {
+  const listed = (over: Partial<ListedPost> = {}): ListedPost => ({
+    publicationId: `pub${++seq}`,
+    date: '2026-12-18',
+    slot: 1,
+    publishedAt: new Date(NOW.getTime() - DAY),
+    legenda: 'Legenda curta',
+    lastOk: null,
+    lastAttempt: null,
+    ...over
+  });
+  const collected = (over: Record<string, unknown> = {}) => ({ collectedAt: new Date(NOW.getTime() - HOUR), ok: true, motivo: null, valores: NUMBERS, ...over });
+  const repoWith = (posts: ListedPost[]): InsightListRepo & { list: ReturnType<typeof vi.fn> } => ({ list: vi.fn(async () => posts) });
+
+  it('devolve a última coleta boa com a data, e o post sem coleta sem números', async () => {
+    const repo = repoWith([listed({ lastOk: collected(), lastAttempt: collected() }), listed()]);
+    const [com, sem] = await listInsights(repo, 'w1');
+    expect(com.ultima).toEqual({ collectedAt: new Date(NOW.getTime() - HOUR).toISOString(), valores: NUMBERS, aviso: null });
+    expect(com.tentativa).toMatchObject({ ok: true });
+    expect(sem).toMatchObject({ ultima: null, tentativa: null });
+    expect(repo.list).toHaveBeenCalledWith('w1', LIST_LIMIT);
+  });
+
+  it('INV-4: a falha mais recente aparece ao lado dos últimos números bons', async () => {
+    const repo = repoWith([listed({ lastOk: collected(), lastAttempt: collected({ ok: false, motivo: 'A Meta recusou o pedido.', valores: null }) })]);
+    const [item] = await listInsights(repo, 'w1');
+    expect(item.ultima?.valores).toEqual(NUMBERS);
+    expect(item.tentativa).toMatchObject({ ok: false, motivo: 'A Meta recusou o pedido.' });
+  });
+
+  it('o aviso de números parciais acompanha a coleta boa', async () => {
+    const repo = repoWith([listed({ lastOk: collected({ motivo: 'Parte dos números não veio da Meta: salvamentos.' }) })]);
+    expect((await listInsights(repo, 'w1'))[0].ultima?.aviso).toContain('salvamentos');
+  });
+
+  it('corta a legenda e não deixa escapar ID da mídia nem token', async () => {
+    const repo = repoWith([listed({ legenda: 'x'.repeat(300), lastOk: collected() })]);
+    const [item] = await listInsights(repo, 'w1');
+    expect(item.legenda.length).toBeLessThanOrEqual(121);
+    expect(item.legenda.endsWith('…')).toBe(true);
+    expect(Object.keys(item).sort()).toEqual(['date', 'legenda', 'publicationId', 'publishedAt', 'slot', 'tentativa', 'ultima']);
+  });
+});
+
