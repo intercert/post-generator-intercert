@@ -164,6 +164,7 @@ function provider(over: Partial<PublishingProvider> = {}, statuses: ContainerSta
   const queue = [...statuses];
   const p: PublishingProvider = {
     verificarConta: vi.fn(),
+    lerInsights: vi.fn(),
     lerLimite: vi.fn(async () => ({ usado: 1, total: 100 })),
     criarConteiner: vi.fn(async () => ({ creationId: 'cont-1' })),
     statusConteiner: vi.fn(async () => ({ status: queue.length > 1 ? queue.shift()! : queue[0] })),

@@ -18,7 +18,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 ## Where things are
 
 - Geração: `app/api/generate/route.ts` só valida o pedido e orquestra; as etapas (system prompt, provedores de texto, `parsePost`, prompts, imagem, arte com referências) ficam em `lib/generate/`. Análise da marca: `app/api/analyze/route.ts`; renderizador da arte: `app/api/og/route.tsx`.
-- Instagram: `lib/publishing/` (cofre do token AES-256-GCM, provedor da Meta, regras da conta) e `app/api/instagram/account/`; a tela é `app/instagram/`. O token nunca volta ao navegador: só o `AccountView`. Exige `TOKEN_ENCRYPTION_KEY` no ambiente. Publicar: `lib/publishing/publish.ts` e `app/api/publications/`; exige `PUBLIC_BASE_URL` (HTTPS público). Agendar: `lib/publishing/schedule.ts` e o job `POST /api/jobs/publicar-agendadas` (cron do servidor, `JOBS_SECRET`; veja `docs/agendador-instagram.md`). Só `/api/public/media/` (JPEG por endereço assinado) e `/api/jobs/` (segredo conferido na rota) ficam fora do login.
+- Instagram: `lib/publishing/` (cofre do token AES-256-GCM, provedor da Meta, regras da conta) e `app/api/instagram/account/`; a tela é `app/instagram/`. O token nunca volta ao navegador: só o `AccountView`. Exige `TOKEN_ENCRYPTION_KEY` no ambiente. Publicar: `lib/publishing/publish.ts` e `app/api/publications/`; exige `PUBLIC_BASE_URL` (HTTPS público). Agendar: `lib/publishing/schedule.ts` e o job `POST /api/jobs/publicar-agendadas` (cron do servidor, `JOBS_SECRET`; veja `docs/agendador-instagram.md`). Insights: `lib/publishing/insights.ts` e o job `POST /api/jobs/coletar-insights` (mesmo segredo; uma linha nova de `PostInsight` por coleta, nunca atualizada). Só `/api/public/media/` (JPEG por endereço assinado) e `/api/jobs/` (segredo conferido na rota) ficam fora do login.
 - Helpers das rotas em `lib/`: `ai-clients.ts` (provedores, retry, fallback), `db.ts` (workspace, erros do banco), `keepalive.ts`, `formats.ts`, `brand.ts`.
 - Tela de gerar post: `app/page.tsx` guarda o estado e os efeitos; os blocos de tela e o pedido à API (`generate-request.ts`) ficam em `app/_home/` (pasta privada, não vira rota).
 - Spec original, só como contexto histórico: `docs/spec-original.md`.
@@ -38,7 +38,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 
 ## Known pitfalls
 
-- `/api/generate`, `/api/analyze`, `POST /api/publications` e o job respondem 200 na hora e mandam espaços até terminar (`withKeepAlive`, por causa do 504 do proxy). Erros vão no corpo como `{ error }`: leia o corpo, não o status. Na tela, leia essas respostas com `readKeepAliveJson` (e `errorFrom` para as demais) de `lib/api-client.ts`; para as outras rotas use `apiJson`.
+- `/api/generate`, `/api/analyze`, `POST /api/publications` e os jobs respondem 200 na hora e mandam espaços até terminar (`withKeepAlive`, por causa do 504 do proxy). Erros vão no corpo como `{ error }`: leia o corpo, não o status. Na tela, leia essas respostas com `readKeepAliveJson` (e `errorFrom` para as demais) de `lib/api-client.ts`; para as outras rotas use `apiJson`.
 - `mariadb` em `package.json` é exato e tem de ser a versão que `@prisma/adapter-mariadb` pede (veja `npm view @prisma/adapter-mariadb dependencies`); ao subir um, suba o outro, senão o `node_modules` fica com duas cópias do driver. O `npm audit` ainda lista `prisma`, `@prisma/config` e `effect` (CLI de desenvolvimento); a correção só vem com o Prisma 8, hoje em RC.
 - `allowPublicKeyRetrieval` em `lib/prisma.ts` é de propósito (MySQL 8 com `caching_sha2`); não remova.
 

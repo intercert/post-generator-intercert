@@ -1,7 +1,8 @@
 // Provedor de publicação do Instagram pela Meta (API com login do Facebook, graph.facebook.com).
 // O fetch é injetável para os testes. O token vai só no parâmetro access_token e nunca entra em mensagem de erro.
 import { ApiError } from '@/lib/api-error';
-import type { ContainerStatus, PublishingProvider } from '@/lib/publishing/types';
+import { INSIGHT_LABEL, INSIGHT_METRICS, type InsightMetric } from '@/lib/publishing/constants';
+import type { ContainerStatus, InsightValues, PublishingProvider } from '@/lib/publishing/types';
 
 const GRAPH = 'https://graph.facebook.com';
 const REJECT_MESSAGE: Record<number, string> = {
@@ -12,10 +13,22 @@ const REJECT_MESSAGE: Record<number, string> = {
   9007: 'A Meta ainda está processando a imagem. Tente de novo em instantes.',
   9004: 'A Meta não conseguiu baixar a imagem do endereço enviado. Confira se PUBLIC_BASE_URL aponta para um endereço público.'
 };
+/** Recusas que não passam por tentar métrica por métrica: token inválido ou sem permissão (190, 10, 200, 102). */
+const ACCESS_CODES: readonly number[] = [190, 10, 200, 102];
 const STATUSES: readonly ContainerStatus[] = ['FINISHED', 'IN_PROGRESS', 'ERROR', 'EXPIRED', 'PUBLISHED'];
 
 interface MetaErrorBody {
   error?: { message?: unknown; code?: unknown; error_subcode?: unknown };
+}
+
+/** Recusa da Meta (400), com o código dela para quem precisar decidir o que fazer. */
+export class MetaRefusal extends ApiError {
+  constructor(
+    message: string,
+    public code: number | undefined
+  ) {
+    super(message, 400);
+  }
 }
 
 /** Texto da Meta sem o token (a Meta não costuma devolvê-lo, mas o painel nunca repete o que não controla). */
@@ -57,7 +70,10 @@ export function metaProvider(fetchImpl: typeof fetch = fetch): PublishingProvide
       throw new ApiError('A Meta respondeu algo que o painel não entendeu. Tente de novo em instantes.', 502);
     }
 
-    if (!res.ok) throw new ApiError(reasonFrom((body ?? {}) as MetaErrorBody, token), 400);
+    if (!res.ok) {
+      const meta = (body ?? {}) as MetaErrorBody;
+      throw new MetaRefusal(reasonFrom(meta, token), typeof meta.error?.code === 'number' ? meta.error.code : undefined);
+    }
     return body;
   }
 
@@ -66,6 +82,21 @@ export function metaProvider(fetchImpl: typeof fetch = fetch): PublishingProvide
     if (typeof id !== 'string' || !id) throw new ApiError(`A Meta não devolveu ${what}.`, 502);
     return id;
   };
+
+  /** Lê as métricas pedidas de uma mídia; o que a Meta não devolve fica de fora do mapa. */
+  async function readMetrics(token: string, mediaId: string, metrics: readonly InsightMetric[]): Promise<Map<InsightMetric, number | null>> {
+    const body = (await call('GET', `${encodeURIComponent(mediaId)}/insights`, token, { metric: metrics.join(',') })) as {
+      data?: Array<{ name?: unknown; values?: Array<{ value?: unknown }> }>;
+    };
+    const found = new Map<InsightMetric, number | null>();
+    for (const item of Array.isArray(body.data) ? body.data : []) {
+      const metric = metrics.find((m) => m === item?.name);
+      if (!metric) continue;
+      const value = item.values?.[0]?.value;
+      found.set(metric, typeof value === 'number' && Number.isFinite(value) ? value : null);
+    }
+    return found;
+  }
 
   return {
     async verificarConta(token, igUserId) {
@@ -118,6 +149,30 @@ export function metaProvider(fetchImpl: typeof fetch = fetch): PublishingProvide
     async publicarConteiner(token, igUserId, creationId) {
       const body = await call('POST', `${encodeURIComponent(igUserId)}/media_publish`, token, { creation_id: creationId });
       return { mediaId: idOf(body, 'o identificador do post publicado') };
+    },
+
+    async lerInsights(token, mediaId) {
+      const valores = Object.fromEntries(INSIGHT_METRICS.map((m) => [m, null])) as InsightValues;
+      try {
+        for (const [metric, value] of await readMetrics(token, mediaId, INSIGHT_METRICS)) valores[metric] = value;
+        return { valores };
+      } catch (error) {
+        // Só uma recusa sobre as métricas pede nova tentativa uma a uma. Token ruim, rede e resposta ilegível sobem.
+        if (!(error instanceof MetaRefusal) || (error.code !== undefined && ACCESS_CODES.includes(error.code))) throw error;
+        const faltaram: InsightMetric[] = [];
+        for (const metric of INSIGHT_METRICS) {
+          try {
+            const one = await readMetrics(token, mediaId, [metric]);
+            if (one.has(metric)) valores[metric] = one.get(metric) ?? null;
+            else faltaram.push(metric);
+          } catch (inner) {
+            if (!(inner instanceof MetaRefusal) || (inner.code !== undefined && ACCESS_CODES.includes(inner.code))) throw inner;
+            faltaram.push(metric);
+          }
+        }
+        if (faltaram.length === INSIGHT_METRICS.length) throw error;
+        return { valores, aviso: `Parte dos números não veio da Meta: ${faltaram.map((m) => INSIGHT_LABEL[m]).join(', ')}.` };
+      }
     }
   };
 }

@@ -33,6 +33,7 @@ model Workspace {
   posts             Post[]
   instagramAccounts InstagramAccount[]
   publications      Publication[]
+  postInsights      PostInsight[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -190,8 +191,34 @@ model Publication {
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  insights  PostInsight[]
 
   @@index([workspaceId, date, slot])
   @@index([workspaceId, estado])
+}
+
+/// Uma coleta de números de um post publicado, com sucesso ou falha. Nunca é atualizada: cada coleta é uma linha nova.
+model PostInsight {
+  id                String   @id @default(cuid())
+  workspaceId       String
+  publicationId     String
+  collectedAt       DateTime
+  /// false quando a coleta falhou; o motivo fica em `motivo`
+  ok                Boolean
+  /// Motivo da falha, ou aviso quando só parte das métricas veio (português, mostrado ao dono)
+  motivo            String?  @db.Text
+  /// Alcance estimado. Nulo quando a Meta não devolveu o número (nunca zero no lugar de "sem dado")
+  reach             Int?
+  saved             Int?
+  shares            Int?
+  likes             Int?
+  comments          Int?
+  totalInteractions Int?
+  createdAt         DateTime @default(now())
+
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  publication Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, publicationId, collectedAt])
 }

@@ -74,6 +74,7 @@ function provider(over: Partial<PublishingProvider> = {}, statuses: ContainerSta
   const calls: string[] = [];
   const p: PublishingProvider = {
     verificarConta: vi.fn(),
+    lerInsights: vi.fn(),
     lerLimite: vi.fn(async () => {
       calls.push('lerLimite');
       return { usado: 2, total: 100 };

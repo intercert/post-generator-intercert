@@ -108,4 +108,85 @@ describe('provedor do Instagram pela Meta', () => {
     expect(error.message).toContain('código 9004');
     expect(error.message).not.toContain(TOKEN);
   });
+
+  describe('insights de um post (E03-REQ-01, E03-REQ-04, E03-REQ-07)', () => {
+    const MEDIA = '17900000000000001';
+    const item = (name: string, value?: unknown) => ({ name, period: 'lifetime', values: value === undefined ? [] : [{ value }], id: `${MEDIA}/insights/${name}/lifetime` });
+    const all = (over: Record<string, unknown> = {}) =>
+      ['reach', 'saved', 'shares', 'likes', 'comments', 'total_interactions'].map((name) => item(name, name in over ? over[name] : 10));
+
+    it('pede as seis métricas de uma vez, sem period, e devolve os números', async () => {
+      const fetchImpl = reply(200, { data: all({ reach: 120, saved: 7 }) });
+      const result = await metaProvider(fetchImpl as unknown as typeof fetch).lerInsights(TOKEN, MEDIA);
+      expect(result.aviso).toBeUndefined();
+      expect(result.valores).toMatchObject({ reach: 120, saved: 7, shares: 10, likes: 10, comments: 10, total_interactions: 10 });
+      const [url, init] = fetchImpl.mock.calls[0] as unknown as [URL, RequestInit];
+      expect(init.method).toBe('GET');
+      expect(url.pathname).toBe(`/${MEDIA}/insights`);
+      expect(url.searchParams.get('metric')).toBe('reach,saved,shares,likes,comments,total_interactions');
+      expect(url.searchParams.has('period')).toBe(false);
+      expect(url.searchParams.get('access_token')).toBe(TOKEN);
+    });
+
+    it('zero verdadeiro continua zero; métrica ausente, sem valor ou não numérica vira nula', async () => {
+      const data = [item('reach', 0), item('saved', 0), item('shares'), item('likes', 'muitas'), item('comments', null)];
+      const { valores } = await metaProvider(reply(200, { data }) as unknown as typeof fetch).lerInsights(TOKEN, MEDIA);
+      expect(valores).toEqual({ reach: 0, saved: 0, shares: null, likes: null, comments: null, total_interactions: null });
+    });
+
+    it('lista vazia ou sem data: tudo nulo, sem erro', async () => {
+      for (const body of [{ data: [] }, {}]) {
+        const { valores } = await metaProvider(reply(200, body) as unknown as typeof fetch).lerInsights(TOKEN, MEDIA);
+        expect(Object.values(valores).every((v) => v === null)).toBe(true);
+      }
+    });
+
+    it('ignora métrica que não foi pedida', async () => {
+      const { valores } = await metaProvider(reply(200, { data: [item('impressions', 99), item('reach', 5)] }) as unknown as typeof fetch).lerInsights(TOKEN, MEDIA);
+      expect(valores.reach).toBe(5);
+      expect(Object.keys(valores)).not.toContain('impressions');
+    });
+
+    it('lote recusado: tenta uma a uma e avisa o que faltou', async () => {
+      const fetchImpl = vi.fn(async (input: URL | string) => {
+        const metric = new URL(String(input)).searchParams.get('metric') ?? '';
+        if (metric.includes(',') || metric === 'saved' || metric === 'shares') {
+          return new Response(JSON.stringify({ error: { message: 'metric not supported', code: 100, error_subcode: 33 } }), { status: 400 });
+        }
+        return new Response(JSON.stringify({ data: [item(metric, 4)] }), { status: 200 });
+      });
+      const result = await metaProvider(fetchImpl as unknown as typeof fetch).lerInsights(TOKEN, MEDIA);
+      expect(result.valores).toEqual({ reach: 4, saved: null, shares: null, likes: 4, comments: 4, total_interactions: 4 });
+      expect(result.aviso).toBe('Parte dos números não veio da Meta: salvamentos, compartilhamentos.');
+      expect(fetchImpl).toHaveBeenCalledTimes(7);
+    });
+
+    it('lote e todas as métricas recusadas: falha com o motivo do lote', async () => {
+      const body = { error: { message: 'Unsupported get request', code: 100 } };
+      const error = await failure(metaProvider(reply(400, body) as unknown as typeof fetch).lerInsights(TOKEN, MEDIA));
+      expect(error.status).toBe(400);
+      expect(error.message).toContain('código 100');
+    });
+
+    it('token inválido ou sem permissão: falha logo, sem tentar uma a uma, e sem repetir o token', async () => {
+      for (const code of [190, 10, 200, 102]) {
+        const fetchImpl = reply(400, { error: { message: `Sem permissão ${TOKEN}`, code } });
+        const error = await failure(metaProvider(fetchImpl as unknown as typeof fetch).lerInsights(TOKEN, MEDIA));
+        expect(error.status, String(code)).toBe(400);
+        expect(error.message).toContain(`código ${code}`);
+        expect(error.message).not.toContain(TOKEN);
+        expect(fetchImpl).toHaveBeenCalledTimes(1);
+      }
+    });
+
+    it('rede fora do ar: 502 direto, sem tentar uma a uma', async () => {
+      const fetchImpl = vi.fn(async () => {
+        throw new Error('ECONNRESET');
+      });
+      const error = await failure(metaProvider(fetchImpl as unknown as typeof fetch).lerInsights(TOKEN, MEDIA));
+      expect(error.status).toBe(502);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    });
+  });
 });
+

@@ -49,6 +49,18 @@ describe('proxy: Instagram só com login', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
+  it('E03-REQ-05: o job de insights também passa pelo proxy e se protege pelo segredo', async () => {
+    const res = await proxy(request('/api/jobs/coletar-insights', false));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+  });
+
+  it('E03-REQ-12: as rotas de insights da tela, quando existirem, seguem atrás do login', async () => {
+    for (const path of ['/api/insights', '/api/insights/atualizar', '/insights']) {
+      expect((await proxy(request(path, false))).status, path).not.toBe(200);
+    }
+  });
+
   it('E02-REQ-05/10: publicações, posts, geração e jobs futuros seguem atrás do login', async () => {
     for (const path of [
       '/api/publications',

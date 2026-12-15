@@ -143,6 +143,15 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Ponto de atenção:** posts fechados pelo job de presas (história 2.2) podem ficar sem `mediaId`; a 3.1 os mostra como "sem ID" em vez de tentar.
 - **Perguntas ao dono:** a janela de 30 dias e o intervalo de 6 h servem? O `cron` do VPS ganha a linha de `coletar-insights`?
 
+### História 3.1 construída (2026-12-15, branch `feat/coletar-insights`)
+
+- **O que existe agora:** tabela `PostInsight` (migração `20261215120000_insights`, gerada sem banco; só cria a tabela e as chaves) e o job `POST /api/jobs/coletar-insights`, protegido por `JOBS_SECRET` como o de publicar. A cada rodada lê na Meta `reach`, `saved`, `shares`, `likes`, `comments` e `total_interactions` de cada post publicado nos últimos 30 dias, de 6 em 6 horas na primeira semana e a cada 24 horas depois, e grava uma linha nova por coleta (com sucesso ou falha, e o motivo). Número ausente é nulo, nunca zero; se a Meta não devolve nenhum, a linha vira falha explicando que pode levar até 48 horas. Sem tela ainda (3.2).
+- **Tolerância da Meta:** o pedido é em lote; se a Meta o recusa por causa das métricas (não por token), o painel tenta uma a uma e grava o que veio, com aviso do que faltou. Token inválido, sem permissão ou rede fora do ar falham logo, sem repetir o pedido seis vezes.
+- **Garantias provadas por teste (Meta e banco simulados):** o job recusa sem o segredo e nem consulta o banco; cada empresa usa a própria conta e a falha de uma não impede as outras; conta vencida, revogada ou de outro ID falha sem chamar a Meta; post sem ID do post registra uma falha só; a rodada coleta no máximo 40 posts; token e segredo não aparecem em linha, resposta nem log.
+- **Verificação:** 278 testes passam (244 antes), `typecheck` 0, `lint` só com o aviso antigo, `next build` compila a rota nova, `prisma validate` válido, varredura de tokens limpa.
+- **Não foi testado de verdade:** a leitura de insights na Meta (nomes das métricas, `period` omitido, o erro 400 relatado em fórum, a permissão do token do dono). Esse teste depende de um post publicado de verdade (história 2.1).
+- **Falta do dono:** aplicar a migração `insights` (`npm run db:migrate`), acrescentar a linha de `coletar-insights` ao `cron` (receita em `docs/agendador-instagram.md`) e conferir os números de um post contra o aplicativo do Instagram. Se o token não tem `instagram_manage_insights`, a linha de insight traz esse motivo.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

@@ -13,7 +13,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-07 | Marcar o item do calendário como "postado" sozinho | Vai ter | 1 | E02 | construída na história 2.1; falta publicar de verdade (teste do dono no servidor) |
 | R-08 | Se a publicação falhar, mostrar o motivo e não marcar como postado | Vai ter | 1 | E02 | construída na história 2.1; falta publicar de verdade (teste do dono no servidor) |
 | R-09 | Respeitar o limite diário de publicações da Meta | Vai ter | 1 | E02 | construída na história 2.1; falta publicar de verdade (teste do dono no servidor) |
-| R-10 | Coletar os números de cada post publicado | Vai ter | 1 | E03 | fatiada (história 3.1) |
+| R-10 | Coletar os números de cada post publicado | Vai ter | 1 | E03 | construída na história 3.1; falta aplicar a migração, ligar o cron e testar com a Meta |
 | R-11 | Tela com os números de cada post | Vai ter | 1 | E03 | fatiada (história 3.2) |
 | R-12 | Botão "Atualizar insights" | Vai ter | 1 | E03 | fatiada (história 3.2) |
 | R-13 | Comparar posts e ordenar por desempenho | Vai ter | 1 | E03 | fatiada (história 3.2) |
