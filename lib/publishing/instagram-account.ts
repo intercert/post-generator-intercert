@@ -20,6 +20,11 @@ export interface AccountRepo {
   /** Uma conta por empresa na tela: grava a nova no lugar da anterior. */
   replace(workspaceId: string, data: { igUserId: string; username: string; tokenCifrado: string }): Promise<StoredAccount>;
   remove(workspaceId: string): Promise<void>;
+  /**
+   * Muda o estado e o motivo da conta que ainda tem este token cifrado. Devolve false se a conta foi trocada ou
+   * apagada nesse meio tempo (então nada muda).
+   */
+  markState(workspaceId: string, tokenCifrado: string, estado: InstagramEstado, motivo: string | null): Promise<boolean>;
 }
 
 const MIN_TOKEN_LENGTH = 20;

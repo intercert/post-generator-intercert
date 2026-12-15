@@ -51,6 +51,21 @@ export default function InstagramConnect() {
     }
   }
 
+  async function check() {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const view = await apiJson<AccountView>('/api/instagram/account/verificar', jsonRequest('POST'));
+      setAccount(view);
+      if (view.conectada && (view.estado === 'conectada' || view.estado === 'perto_de_vencer')) setNotice('A Meta aceitou o token da conta.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível conferir a conta.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function disconnect() {
     if (!window.confirm('Desconectar o Instagram? O token guardado será apagado.')) return;
     setBusy(true);
@@ -93,7 +108,16 @@ export default function InstagramConnect() {
             Estado: <strong>{ESTADOS[connected.estado]}</strong>
             {connected.motivo ? ` (${connected.motivo})` : ''}. Conectada em {new Date(connected.conectadaEm).toLocaleDateString('pt-BR')}.
           </p>
+          {(connected.estado === 'vencida' || connected.estado === 'revogada') && (
+            <p role="alert" className="error">
+              <strong>A Meta recusou o token desta conta.</strong> Nada será publicado nem medido até você gerar um token novo no painel da
+              Meta e colá-lo no formulário abaixo. Se já trocou o token na Meta e acha que foi engano, use &quot;Conferir agora&quot;.
+            </p>
+          )}
           <div className="actions">
+            <button type="button" className="btn btn-quiet" onClick={check} disabled={busy}>
+              {busy ? 'Conferindo com a Meta…' : 'Conferir agora'}
+            </button>
             <button type="button" className="btn btn-quiet btn-danger" onClick={disconnect} disabled={busy}>
               Desconectar
             </button>

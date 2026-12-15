@@ -28,6 +28,12 @@ function memoryRepo() {
     },
     async remove(workspaceId) {
       rows.delete(workspaceId);
+    },
+    async markState(workspaceId, tokenCifrado, estado, motivo) {
+      const row = rows.get(workspaceId);
+      if (!row || row.tokenCifrado !== tokenCifrado) return false;
+      rows.set(workspaceId, { ...row, estado, motivo });
+      return true;
     }
   };
   return { repo, rows };

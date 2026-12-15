@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api-error';
+import { MetaRefusal } from '@/lib/publishing/instagram-meta';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
 import { verifyMediaToken } from '@/lib/publishing/media-token';
 import { PLACEHOLDER_IMAGE_PROVIDER } from '@/lib/publishing/constants';
@@ -103,11 +104,13 @@ function run(over: Partial<PublishArgs> & { m?: ReturnType<typeof memory>; pv?: 
   const accounts: AccountRepo = {
     find: async () => (over.acc === undefined ? account() : over.acc),
     replace: vi.fn(),
-    remove: vi.fn()
+    remove: vi.fn(),
+    markState: vi.fn(async () => true)
   };
   return {
     m,
     pv,
+    accounts,
     result: approveAndPublish({
       repo: m.repo,
       accounts,
@@ -170,6 +173,32 @@ describe('aprovar e publicar agora', () => {
     await run({ pv: pr.p, sleep }).result;
     expect(pr.p.statusConteiner).toHaveBeenCalledTimes(3);
     expect(sleep).toHaveBeenCalledTimes(2);
+  });
+
+  it('E01-REQ-07: a Meta recusa o token ao publicar: a conta é marcada e o erro segue', async () => {
+    const recusa = new MetaRefusal('O token foi recusado pela Meta. Resposta da Meta: Session has expired (código 190)', 190, 'Session has expired');
+    const pr = provider({ criarConteiner: vi.fn(async () => { throw recusa; }) });
+    const { m, accounts, result } = run({ pv: pr.p });
+    const error = await failure(result);
+    expect(error.message).toContain('código 190');
+    expect(accounts.markState).toHaveBeenCalledWith('w1', expect.any(String), 'vencida', expect.stringContaining('Session has expired'));
+    expect(m.rows.get('pub1')).toMatchObject({ estado: 'falhou' });
+  });
+
+  it('E01-REQ-07: a recusa já na cota diária (antes de gravar) também marca a conta', async () => {
+    const recusa = new MetaRefusal('x (código 190)', 190, 'The user has revoked access');
+    const pr = provider({ lerLimite: vi.fn(async () => { throw recusa; }) });
+    const { m, accounts, result } = run({ pv: pr.p });
+    await failure(result);
+    expect(accounts.markState).toHaveBeenCalledWith('w1', expect.any(String), 'revogada', expect.any(String));
+    expect(m.calls).not.toContain('create');
+  });
+
+  it('E01-REQ-11: recusa de permissão (200) não muda o estado da conta', async () => {
+    const pr = provider({ criarConteiner: vi.fn(async () => { throw new MetaRefusal('sem permissão (código 200)', 200, 'Permissions error'); }) });
+    const { accounts, result } = run({ pv: pr.p });
+    await failure(result);
+    expect(accounts.markState).not.toHaveBeenCalled();
   });
 
   it('E02-REQ-07: a Meta recusa o contêiner, a publicação falha com o motivo e o calendário não muda', async () => {

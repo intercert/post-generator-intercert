@@ -2,6 +2,7 @@
 // dentro da janela de coleta e guarda cada leitura como uma linha nova. Sem Next e sem Prisma: repositório, contas e
 // provedor entram por parâmetro, então os testes não usam banco, rede nem chave de API.
 import { ApiError } from '@/lib/api-error';
+import { guardProvider, isTokenRefusal } from '@/lib/publishing/account-health';
 import { INSIGHT_METRICS } from '@/lib/publishing/constants';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
 import { decryptToken, readEncryptionKey, type Env } from '@/lib/publishing/token-vault';
@@ -110,7 +111,7 @@ const NO_NUMBERS = 'A Meta ainda não devolveu números deste post. Eles podem l
 /** Coleta um post e devolve a linha a gravar. Nunca lança: toda falha vira uma linha `ok=false` com o motivo (INV-4). */
 async function collectOne(
   c: InsightCandidate,
-  ctx: { accountOf: (workspaceId: string) => Promise<StoredAccount | null>; key: Buffer; provider: InsightsJobArgs['provider']; now: () => Date }
+  ctx: { accounts: AccountRepo; accountOf: (workspaceId: string) => Promise<StoredAccount | null>; forget: (workspaceId: string) => void; key: Buffer; provider: InsightsJobArgs['provider']; now: () => Date }
 ): Promise<NewInsight> {
   const base = { workspaceId: c.workspaceId, publicationId: c.publicationId };
   const fail = (motivo: string): NewInsight => ({ ...base, collectedAt: ctx.now(), ok: false, motivo, valores: null });
@@ -121,10 +122,14 @@ async function collectOne(
     const problem = accountProblem(account, c.igUserId);
     if (problem || !account) return fail(problem ?? 'Conecte o Instagram para coletar os números (menu Instagram).');
 
-    const { valores, aviso } = await ctx.provider.lerInsights(decryptToken(account.tokenCifrado, ctx.key), c.mediaId);
+    // Se a Meta recusar o token, a conta é marcada (INV-6)
+    const provider = guardProvider(ctx.provider, { accounts: ctx.accounts, workspaceId: c.workspaceId, account });
+    const { valores, aviso } = await provider.lerInsights(decryptToken(account.tokenCifrado, ctx.key), c.mediaId);
     if (INSIGHT_METRICS.every((m) => valores[m] === null)) return fail(NO_NUMBERS);
     return { ...base, collectedAt: ctx.now(), ok: true, motivo: aviso ?? null, valores };
   } catch (error) {
+    // A conta acabou de ser marcada: os próximos posts dela leem o estado novo e nem chamam a Meta
+    if (isTokenRefusal(error)) ctx.forget(c.workspaceId);
     if (error instanceof ApiError) return fail(error.message);
     console.error('Falha ao coletar insights:', error instanceof Error ? error.name : 'erro desconhecido');
     return fail('Erro interno ao coletar os números.');
@@ -160,8 +165,10 @@ export async function runInsightsJob(args: InsightsJobArgs): Promise<InsightsSum
     return found;
   };
 
+  const forget = (id: string) => void cache.delete(id);
+
   for (const candidate of batch) {
-    const insight = await collectOne(candidate, { accountOf, key, provider, now });
+    const insight = await collectOne(candidate, { accounts, accountOf, forget, key, provider, now });
     try {
       await repo.record(insight);
       if (insight.ok) summary.coletadas++;

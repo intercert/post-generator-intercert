@@ -192,6 +192,15 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Aguardam o dono:** "Aprovar 1.2" para construir; e a resposta de qual tipo de token ele gerou (nunca expira ou 60 dias), que decide a 1.3.
 - Não verificado: o código 190 e a separação entre vencido e revogado (a regra usa o texto "expired" da Meta, suposição marcada na história).
 
+### História 1.2 construída: token recusado avisa (2026-12-15, branch `feat/token-recusado-avisa`)
+
+- Aprovada pelo dono ("Aprovar 1.2"). Quando a Meta recusa o token (código 190) ao publicar, agendar (inclusive fechar presas) ou coletar números, a conta vira `vencida` ou `revogada` com o motivo; a tela do Instagram mostra o aviso e ganhou "Conferir agora" (`POST /api/instagram/account/verificar`, atrás do login). Recusa de permissão, limite ou rede não mudam o estado. A marca só vale para o mesmo token gravado.
+- Defeito pego na revisão: no job de insights a conta ficava em cache e até 40 posts chamavam a Meta com o token já recusado; agora o cache é esquecido após a recusa.
+- Mutação: sem o guarda em publicar 2 testes falham; com qualquer recusa marcando, 8.
+- Verificado: `npm test` 360 passam (eram 327), `tsc` 0, lint 0 erros, `next build` compila, nenhum token real no diff.
+- **Não verificado:** a tela do aviso renderizada; o código 190 e a separação vencida/revogada na Meta de verdade (regra pelo texto "expired"). Sem migração, sem variável nova.
+- Continua pendente: história 1.3 (renovar o token), que espera o tipo de token do dono e o segredo do app.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

@@ -5,7 +5,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | ID | Funcionalidade | Decisão do dono | Fase proposta | Épico | Estado |
 |---|---|---|---|---|---|
 | R-01 | Conectar a conta colando o token gerado no painel da Meta | Não vai ter (decisão do dono em 2026-12-14: só o login do Instagram) | - | E01 | descartado |
-| R-02 | Mostrar o estado da conta (conectada, perto de vencer, vencida, revogada) | Vai ter | 1 | E01 | construída na história 1.1 (mostra o estado); a história 1.2 (detalhada, aguardando aprovação) marca vencida/revogada e avisa; falta testar com o banco real |
+| R-02 | Mostrar o estado da conta (conectada, perto de vencer, vencida, revogada) | Vai ter | 1 | E01 | construída na história 1.1 (mostra o estado); a história 1.2 (construída) marca vencida/revogada quando a Meta recusa o token e avisa na tela, com "Conferir agora"; falta ver na Meta de verdade; falta testar com o banco real |
 | R-03 | Renovar o token sozinho antes de vencer | Vai ter | 1 | E01 | fatiada (história 1.3, depende do tipo de token do dono e do segredo do app) |
 | R-04 | Desconectar a conta | Vai ter | 1 | E01 | construída na história 1.1; falta testar com o banco real |
 | R-05 | Botão "Aprovar e publicar" na tela do post | Vai ter | 1 | E02 | construída na história 2.1; falta publicar de verdade (teste do dono no servidor) |

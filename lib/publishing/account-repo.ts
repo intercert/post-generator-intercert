@@ -35,6 +35,14 @@ export function prismaAccountRepo(): AccountRepo {
     },
     async remove(workspaceId) {
       await prisma.instagramAccount.deleteMany({ where: { workspaceId } });
+    },
+    async markState(workspaceId, tokenCifrado, estado, motivo) {
+      try {
+        const { count } = await prisma.instagramAccount.updateMany({ where: { workspaceId, tokenCifrado }, data: { estado, motivo } });
+        return count > 0;
+      } catch (error) {
+        throw withoutSecret(error, tokenCifrado);
+      }
     }
   };
 }

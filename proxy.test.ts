@@ -23,6 +23,12 @@ describe('proxy: Instagram só com login', () => {
     expect(await res.json()).toEqual({ error: 'Não autenticado.' });
   });
 
+  it('E01-REQ-10: "Conferir agora" sem login responde 401 e não consulta a Meta', async () => {
+    const res = await proxy(request('/api/instagram/account/verificar', false));
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: 'Não autenticado.' });
+  });
+
   it('a tela /instagram sem login redireciona para o login', async () => {
     const res = await proxy(request('/instagram', false));
     expect(res.status).toBe(307);
@@ -30,7 +36,7 @@ describe('proxy: Instagram só com login', () => {
   });
 
   it('com login a rota e a tela passam', async () => {
-    for (const path of ['/api/instagram/account', '/instagram']) {
+    for (const path of ['/api/instagram/account', '/api/instagram/account/verificar', '/instagram']) {
       const res = await proxy(request(path, true));
       expect(res.headers.get('location')).toBeNull();
       expect(res.status).toBe(200);

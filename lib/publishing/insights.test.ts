@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api-error';
+import { MetaRefusal } from '@/lib/publishing/instagram-meta';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
 import {
   EARLY_INTERVAL_MS,
@@ -64,10 +65,11 @@ const account = (igUserId: string, token: string, over: Partial<StoredAccount> =
   createdAt: NOW,
   ...over
 });
-const accountsFor = (map: Record<string, StoredAccount | null>): AccountRepo & { find: ReturnType<typeof vi.fn> } => ({
+const accountsFor = (map: Record<string, StoredAccount | null>): AccountRepo & { find: ReturnType<typeof vi.fn>; markState: ReturnType<typeof vi.fn> } => ({
   find: vi.fn(async (w: string) => map[w] ?? null),
   replace: vi.fn(),
-  remove: vi.fn()
+  remove: vi.fn(),
+  markState: vi.fn(async () => true)
 });
 const OK = { w1: account('ig-1', TOKEN_1) };
 
@@ -188,6 +190,39 @@ describe('job de insights', () => {
     expect(await run(m, p)).toMatchObject({ coletadas: 1, falhas: 1 });
     expect(m.rows[0]).toMatchObject({ ok: false, valores: null });
     expect(m.rows[0].motivo).toContain('código 190');
+  });
+
+  it('E01-REQ-07: a Meta recusa o token na coleta: a conta é marcada e a falha vira linha com o motivo', async () => {
+    const m = memory([candidate()]);
+    const accounts = accountsFor(OK);
+    const p = provider(async () => {
+      throw new MetaRefusal('O token foi recusado (código 190)', 190, 'Session has expired');
+    });
+    expect(await run(m, p, accounts)).toMatchObject({ coletadas: 0, falhas: 1 });
+    expect(m.rows[0]).toMatchObject({ ok: false });
+    expect(accounts.markState).toHaveBeenCalledWith('w1', OK.w1.tokenCifrado, 'vencida', expect.stringContaining('código 190'));
+  });
+
+  it('E01-REQ-07: depois da recusa, os outros posts da mesma conta nem chamam a Meta', async () => {
+    const stored = { w1: account('ig-1', TOKEN_1) as StoredAccount };
+    const accounts = accountsFor(stored);
+    accounts.markState = vi.fn(async (_w: string, _t: string, estado: StoredAccount['estado'], motivo: string | null) => {
+      stored.w1 = { ...stored.w1, estado, motivo };
+      return true;
+    });
+    const m = memory([candidate(), candidate(), candidate()]);
+    const p = provider(async () => {
+      throw new MetaRefusal('recusado (código 190)', 190, 'Session has expired');
+    });
+    expect(await run(m, p, accounts)).toMatchObject({ coletadas: 0, falhas: 3 });
+    expect(p.lerInsights).toHaveBeenCalledTimes(1);
+    expect(m.rows[1].motivo).toContain('vencida');
+  });
+
+  it('E01-REQ-11: erro de permissão na coleta não muda o estado da conta', async () => {
+    const accounts = accountsFor(OK);
+    await run(memory([candidate()]), provider(async () => { throw new MetaRefusal('sem permissão (código 10)', 10, 'denied'); }), accounts);
+    expect(accounts.markState).not.toHaveBeenCalled();
   });
 
   it('E03-REQ-07: números parciais são gravados com o aviso', async () => {
