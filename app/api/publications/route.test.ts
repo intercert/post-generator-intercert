@@ -14,7 +14,7 @@ const h = vi.hoisted(() => {
     pubs: [] as Array<Record<string, unknown>>,
     calendar: [] as Array<Record<string, unknown>>
   };
-  const viewOf = (p: Record<string, unknown>) => ({ id: p.id, estado: p.estado, motivo: p.motivo ?? null, mediaId: p.mediaId ?? null, approvedAt: p.approvedAt, publishedAt: p.publishedAt ?? null });
+  const viewOf = (p: Record<string, unknown>) => ({ id: p.id, estado: p.estado, motivo: p.motivo ?? null, mediaId: p.mediaId ?? null, approvedAt: p.approvedAt, agendadaPara: p.agendadaPara ?? null, publishedAt: p.publishedAt ?? null });
   const prisma = {
     workspace: { upsert: async () => ({ id: 'workspace-teste' }) },
     instagramAccount: {
@@ -46,7 +46,10 @@ const h = vi.hoisted(() => {
         Object.assign(row, data);
         return viewOf(row);
       },
-      findFirst: async () => {
+      findUniqueOrThrow: async ({ where }: { where: { id: string } }) => viewOf(state.pubs.find((p) => p.id === where.id)!),
+      findFirst: async ({ where }: { where: { estado?: { in: string[] }; id?: { not: string } } }) => {
+        // Com "estado in": a checagem de duplicada; sem ele: a última publicação do dia
+        if (where.estado) return state.pubs.find((p) => where.estado!.in.includes(p.estado as string) && p.id !== where.id?.not) ?? null;
         const row = state.pubs[state.pubs.length - 1];
         return row ? viewOf(row) : null;
       }
@@ -65,6 +68,7 @@ const h = vi.hoisted(() => {
 vi.mock('@/lib/prisma', () => ({ getPrisma: () => h.prisma }));
 vi.mock('next/server', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/server')>()), connection: async () => {} }));
 
+import { DELETE } from '@/app/api/publications/[id]/route';
 import { GET, POST } from '@/app/api/publications/route';
 import { encryptToken } from '@/lib/publishing/token-vault';
 
@@ -165,5 +169,49 @@ describe('/api/publications', () => {
   it('GET sem publicação devolve null', async () => {
     const res = await GET(new Request('http://localhost/api/publications?date=2026-12-20&slot=1'));
     expect(await res.json()).toEqual({ publication: null });
+  });
+
+  describe('agendar e cancelar (2.2)', () => {
+    const later = () => new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+
+    it('E02-REQ-12: com agendarPara só agenda: nada é publicado nem chamado na Meta', async () => {
+      const fetchMock = metaFetch();
+      vi.stubGlobal('fetch', fetchMock);
+      const text = await (await post({ date: '2026-12-20', slot: 1, agendarPara: later() })).text();
+      const body = JSON.parse(text);
+      expect(body.publication).toMatchObject({ estado: 'agendada' });
+      expect(body.publication.agendadaPara).toBeTruthy();
+      expect(text).not.toContain(TOKEN);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(h.state.pubs[0]).toMatchObject({ estado: 'agendada' });
+      expect(h.state.pubs[0].jpeg).toBeInstanceOf(Uint8Array);
+      expect(h.state.calendar).toHaveLength(0);
+    });
+
+    it('horário ruim: o erro vai no corpo e nada é gravado', async () => {
+      vi.stubGlobal('fetch', metaFetch());
+      expect((await readJson(await post({ date: '2026-12-20', slot: 1, agendarPara: 'amanhã' }))).error).toContain('data e a hora');
+      expect((await readJson(await post({ date: '2026-12-20', slot: 1, agendarPara: new Date().toISOString() }))).error).toContain('5 minutos');
+      expect(h.state.pubs).toHaveLength(0);
+    });
+
+    it('com um agendamento ativo, publicar agora é recusado, e cancelar libera', async () => {
+      vi.stubGlobal('fetch', metaFetch());
+      const agendada = JSON.parse(await (await post({ date: '2026-12-20', slot: 1, agendarPara: later() })).text()).publication;
+
+      const bloqueado = await readJson(await post({ date: '2026-12-20', slot: 1 }));
+      expect(bloqueado.error).toContain('já está agendado');
+
+      const cancelada = await DELETE(new Request(`http://localhost/api/publications/${agendada.id}`, { method: 'DELETE' }), { params: Promise.resolve({ id: agendada.id }) });
+      expect((await cancelada.json()).publication).toMatchObject({ estado: 'aprovada', agendadaPara: null });
+
+      const publicada = await readJson(await post({ date: '2026-12-20', slot: 1 }));
+      expect(publicada.publication).toMatchObject({ estado: 'publicada' });
+    });
+
+    it('cancelar o que não está agendado: 409', async () => {
+      const res = await DELETE(new Request('http://localhost/api/publications/nao-existe', { method: 'DELETE' }), { params: Promise.resolve({ id: 'nao-existe' }) });
+      expect(res.status).toBe(409);
+    });
   });
 });

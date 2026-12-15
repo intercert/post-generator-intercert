@@ -127,6 +127,14 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **História 2.2 detalhada** (`epic-aprovar-e-publicar/tickets/story-o-dono-agenda-um-post-e-o-painel-o-publica-na-hora-marcada.md`), à espera da aprovação do dono, na branch `feat/agendar-post`. O painel agenda sozinho (a Meta recusa por API); um job protegido por `JOBS_SECRET`, chamado a cada 5 minutos pelo `cron` do VPS, publica na hora; cancelar agendamento; o job fecha publicações presas em `publicando`.
 - **Falta do dono para o teste real:** `cron` no VPS, `JOBS_SECRET`, e as respostas sobre o prazo de 6 horas e o limite de 5 posts por rodada.
 
+### História 2.2 construída (2026-12-15, branch `feat/agendar-post`)
+
+- **O que existe agora:** agendar um post escolhendo data e hora na tela do post (mínimo de 5 minutos à frente), cancelar o agendamento, e o job `POST /api/jobs/publicar-agendadas`, protegido por `JOBS_SECRET` (cabeçalho `Authorization: Bearer`, comparado em tempo constante), que publica as agendadas que venceram pelo mesmo caminho da 2.1 e fecha as publicações presas em `publicando` perguntando à Meta. Receita do `cron` em `docs/agendador-instagram.md`. Nenhuma migração nova.
+- **Garantias provadas por teste (Meta, banco e `sharp` simulados):** o job só publica o que uma pessoa aprovou e agendou, nunca cria nem aprova; sem o segredo (ou sem `JOBS_SECRET` configurado) o job recusa e nem consulta o banco de publicações; falha do agendado deixa `falhou` com o motivo e não é tentada de novo; passou de 6 horas da hora, falha em vez de publicar fora de hora; limite diário esgotado adia para a rodada seguinte; cada empresa usa a própria conta e uma falha não impede a outra; cancelar impede a publicação; publicar agora é recusado com um agendamento ativo; presas são fechadas (contêiner pronto publica, já publicado fecha, com erro falha, ainda processando espera até 1 hora); o proxy só abre `/api/public/media/` e `/api/jobs/`.
+- **Verificação:** 244 testes passam (201 antes), `typecheck` 0, `lint` só com o aviso antigo, `next build` compila as rotas novas.
+- **Não foi testado de verdade:** o agendamento no servidor, com o cron chamando o job e a Meta publicando. O núcleo de publicar é o mesmo da 2.1, que também ainda não foi provado com a Meta real.
+- **Falta do dono:** ligar o `cron` no VPS e definir `JOBS_SECRET` (receita em `docs/agendador-instagram.md`); definir `PUBLIC_BASE_URL` e `TOKEN_ENCRYPTION_KEY`; aplicar as migrações; publicar um post de teste (2.1) e agendar outro (2.2). Cada teste cria um post real em `@intercertsolucoes`, que o dono apaga depois.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

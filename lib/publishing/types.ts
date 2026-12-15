@@ -47,5 +47,7 @@ export interface PublicationView {
   motivo: string | null;
   mediaId: string | null;
   approvedAt: string;
+  /** Quando o painel vai publicar, se a publicação está agendada. */
+  agendadaPara: string | null;
   publishedAt: string | null;
 }

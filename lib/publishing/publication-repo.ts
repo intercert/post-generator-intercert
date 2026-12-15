@@ -3,7 +3,7 @@ import { getPrisma } from '@/lib/prisma';
 import type { PublicationRepo } from '@/lib/publishing/publish';
 import type { PublicationEstado, PublicationView } from '@/lib/publishing/types';
 
-const viewSelect = { id: true, estado: true, motivo: true, mediaId: true, approvedAt: true, publishedAt: true } as const;
+const viewSelect = { id: true, estado: true, motivo: true, mediaId: true, approvedAt: true, agendadaPara: true, publishedAt: true } as const;
 
 type ViewRow = {
   id: string;
@@ -11,6 +11,7 @@ type ViewRow = {
   motivo: string | null;
   mediaId: string | null;
   approvedAt: Date;
+  agendadaPara: Date | null;
   publishedAt: Date | null;
 };
 
@@ -21,6 +22,7 @@ function viewOf(row: ViewRow): PublicationView {
     motivo: row.motivo,
     mediaId: row.mediaId,
     approvedAt: row.approvedAt.toISOString(),
+    agendadaPara: row.agendadaPara ? row.agendadaPara.toISOString() : null,
     publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null
   };
 }
@@ -37,21 +39,22 @@ export function prismaPublicationRepo(): PublicationRepo {
     },
 
     async blocking(workspaceId, date, slot, exceptId) {
-      const count = await prisma.publication.count({
-        where: { workspaceId, date, slot, estado: { in: ['publicando', 'publicada'] }, ...(exceptId ? { id: { not: exceptId } } : {}) }
+      const row = await prisma.publication.findFirst({
+        where: { workspaceId, date, slot, estado: { in: ['publicando', 'publicada', 'agendada'] }, ...(exceptId ? { id: { not: exceptId } } : {}) },
+        select: { estado: true }
       });
-      return count > 0;
+      return row ? row.estado : null;
     },
 
     async create(workspaceId, data) {
       return prisma.publication.create({
-        data: { workspaceId, ...data, jpeg: new Uint8Array(data.jpeg), estado: 'aprovada' },
+        data: { workspaceId, ...data, jpeg: new Uint8Array(data.jpeg), estado: data.agendadaPara ? 'agendada' : 'aprovada' },
         select: { id: true }
       });
     },
 
-    async claim(id) {
-      const { count } = await prisma.publication.updateMany({ where: { id, estado: 'aprovada' }, data: { estado: 'publicando' } });
+    async claim(id, from = 'aprovada') {
+      const { count } = await prisma.publication.updateMany({ where: { id, estado: from }, data: { estado: 'publicando' } });
       return count === 1;
     },
 
@@ -75,6 +78,34 @@ export function prismaPublicationRepo(): PublicationRepo {
     async latestOfDay(workspaceId, date, slot) {
       const row = await prisma.publication.findFirst({ where: { workspaceId, date, slot }, orderBy: { createdAt: 'desc' }, select: viewSelect });
       return row ? viewOf(row) : null;
+    },
+
+    async due(now, limit) {
+      const rows = await prisma.publication.findMany({
+        where: { estado: 'agendada', agendadaPara: { lte: now } },
+        orderBy: { agendadaPara: 'asc' },
+        take: limit,
+        select: { id: true, workspaceId: true, date: true, slot: true, igUserId: true, legenda: true, agendadaPara: true, creationId: true }
+      });
+      return rows.flatMap((r) => (r.agendadaPara ? [{ ...r, agendadaPara: r.agendadaPara }] : []));
+    },
+
+    async stuck(before, limit) {
+      return prisma.publication.findMany({
+        where: { estado: 'publicando', updatedAt: { lt: before } },
+        orderBy: { updatedAt: 'asc' },
+        take: limit,
+        select: { id: true, workspaceId: true, date: true, slot: true, igUserId: true, creationId: true, updatedAt: true }
+      });
+    },
+
+    async cancelScheduled(workspaceId, id) {
+      const { count } = await prisma.publication.updateMany({
+        where: { id, workspaceId, estado: 'agendada' },
+        data: { estado: 'aprovada', agendadaPara: null }
+      });
+      if (count !== 1) return null;
+      return viewOf(await prisma.publication.findUniqueOrThrow({ where: { id }, select: viewSelect }));
     },
 
     async jpegOf(id) {

@@ -1,15 +1,16 @@
-// Aprovar e publicar um post agora no Instagram. Sem Next e sem Prisma: repositórios, provedor, conversão de imagem e
-// espera entram por parâmetro, então os testes rodam sem banco, sem rede e sem publicar nada de verdade.
+// Publicar um post no Instagram: aprovar e publicar agora (2.1), e o núcleo que o job de agendados reaproveita (2.2).
+// Sem Next e sem Prisma: repositórios, provedor, conversão de imagem e espera entram por parâmetro, então os testes
+// rodam sem banco, sem rede e sem publicar nada de verdade.
 import { ApiError } from '@/lib/api-error';
 import { CAPTION_LIMIT, PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
 import { mediaPath, signMediaToken } from '@/lib/publishing/media-token';
-import type { AccountRepo } from '@/lib/publishing/instagram-account';
+import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
 import { decryptToken, readEncryptionKey, type Env } from '@/lib/publishing/token-vault';
-import type { PublicationView, PublishingProvider } from '@/lib/publishing/types';
+import type { PublicationEstado, PublicationView, PublishingProvider } from '@/lib/publishing/types';
 
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLLS = 30;
-const AMBIGUOUS_NOTE = ' Confira no Instagram se o post foi publicado antes de tentar de novo.';
+export const AMBIGUOUS_NOTE = ' Confira no Instagram se o post foi publicado antes de tentar de novo.';
 
 export interface DayPost {
   formatId: string;
@@ -17,26 +18,63 @@ export interface DayPost {
   image: Uint8Array;
 }
 
+/** Publicação agendada cuja hora chegou. */
+export interface DuePublication {
+  id: string;
+  workspaceId: string;
+  date: string;
+  slot: number;
+  igUserId: string;
+  legenda: string;
+  agendadaPara: Date;
+  creationId: string | null;
+}
+
+/** Publicação parada em `publicando` por tempo demais. */
+export interface StuckPublication {
+  id: string;
+  workspaceId: string;
+  date: string;
+  slot: number;
+  igUserId: string;
+  creationId: string | null;
+  updatedAt: Date;
+}
+
 export interface PublicationRepo {
   postOfDay(workspaceId: string, date: string, slot: number): Promise<DayPost | null>;
-  /** Há uma publicação `publicando` ou `publicada` para este post (fora a de `exceptId`, se vier)? */
-  blocking(workspaceId: string, date: string, slot: number, exceptId?: string): Promise<boolean>;
+  /** Estado da publicação que impede outra deste post (`publicando`, `publicada` ou `agendada`), ou null. `exceptId` a ignora. */
+  blocking(workspaceId: string, date: string, slot: number, exceptId?: string): Promise<PublicationEstado | null>;
+  /** Com `agendadaPara` a publicação nasce `agendada`; sem ele, `aprovada`. */
   create(
     workspaceId: string,
-    data: { date: string; slot: number; igUserId: string; legenda: string; jpeg: Uint8Array; approvedAt: Date }
+    data: { date: string; slot: number; igUserId: string; legenda: string; jpeg: Uint8Array; approvedAt: Date; agendadaPara?: Date }
   ): Promise<{ id: string }>;
-  /** Passa `aprovada` para `publicando` de forma atômica. false quando outro pedido já a pegou. */
-  claim(id: string): Promise<boolean>;
+  /** Passa `from` (padrão `aprovada`) para `publicando` de forma atômica. false quando outro pedido já a pegou. */
+  claim(id: string, from?: 'aprovada' | 'agendada'): Promise<boolean>;
   saveCreationId(id: string, creationId: string): Promise<void>;
-  /** Marca `publicada` e o item do calendário como `postado`, na mesma transação. */
-  markPublished(args: { workspaceId: string; id: string; date: string; slot: number; mediaId: string; publishedAt: Date }): Promise<PublicationView>;
+  /** Marca `publicada` e o item do calendário como `postado`, na mesma transação. `mediaId` é null quando a Meta não o informa. */
+  markPublished(args: { workspaceId: string; id: string; date: string; slot: number; mediaId: string | null; publishedAt: Date }): Promise<PublicationView>;
   markFailed(id: string, motivo: string): Promise<PublicationView>;
   latestOfDay(workspaceId: string, date: string, slot: number): Promise<PublicationView | null>;
   /** JPEG de uma publicação, para a rota pública (a empresa vem da própria linha). */
   jpegOf(id: string): Promise<Uint8Array | null>;
+  /** Agendadas com a hora vencida, das mais antigas às mais novas, de todas as empresas. */
+  due(now: Date, limit: number): Promise<DuePublication[]>;
+  /** Em `publicando` sem mexer desde antes de `before`, de todas as empresas. */
+  stuck(before: Date, limit: number): Promise<StuckPublication[]>;
+  /** `agendada` volta a `aprovada`. null quando a publicação não está (mais) agendada ou é de outra empresa. */
+  cancelScheduled(workspaceId: string, id: string): Promise<PublicationView | null>;
 }
 
-export interface PublishArgs {
+export interface Timing {
+  now?: () => Date;
+  sleep?: (ms: number) => Promise<void>;
+  pollMs?: number;
+  maxPolls?: number;
+}
+
+export interface PublishArgs extends Timing {
   repo: PublicationRepo;
   accounts: AccountRepo;
   provider: PublishingProvider;
@@ -44,11 +82,7 @@ export interface PublishArgs {
   date: string;
   slot: number;
   env?: Env;
-  now?: () => Date;
   toJpeg: (png: Uint8Array) => Promise<Uint8Array>;
-  sleep?: (ms: number) => Promise<void>;
-  pollMs?: number;
-  maxPolls?: number;
 }
 
 const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -65,7 +99,7 @@ export function publicBaseUrl(env: Env = process.env): string {
   return raw;
 }
 
-/** Tudo que pode ser conferido antes de qualquer chamada à Meta ou gravação. */
+/** Tudo que pode ser conferido do post antes de qualquer chamada à Meta ou gravação. */
 function checkPost(post: DayPost | null): DayPost {
   if (!post) throw new ApiError('Este dia ainda não tem post salvo. Gere e salve o post antes de publicar.', 404);
   if (!PUBLISHABLE_FORMATS.includes(post.formatId)) {
@@ -77,6 +111,23 @@ function checkPost(post: DayPost | null): DayPost {
   return post;
 }
 
+/** Conta usável para publicar; recusa conta vencida ou revogada. */
+export function usableAccount(account: StoredAccount | null): StoredAccount {
+  if (!account) throw new ApiError('Conecte o Instagram antes de publicar (menu Instagram).', 400);
+  if (account.estado === 'vencida' || account.estado === 'revogada') {
+    throw new ApiError(`A conta do Instagram está ${account.estado}. Conecte-a de novo no menu Instagram.`, 400);
+  }
+  return account;
+}
+
+export function blockedMessage(estado: PublicationEstado): string {
+  return estado === 'agendada'
+    ? 'Este post já está agendado. Cancele o agendamento antes de publicar agora ou de agendar de novo.'
+    : 'Este post já foi publicado ou está sendo publicado agora.';
+}
+
+export const CONCURRENT_NOTE = 'Outro pedido de publicação do mesmo post estava em andamento. Confira o Instagram e tente de novo se for preciso.';
+
 function reasonOf(error: unknown, step: 'preparar' | 'publicar'): string {
   if (error instanceof ApiError) {
     // Falha de rede ou resposta ilegível na hora de publicar: a Meta pode ter publicado
@@ -85,26 +136,98 @@ function reasonOf(error: unknown, step: 'preparar' | 'publicar'): string {
   return step === 'publicar' ? `Erro interno ao publicar.${AMBIGUOUS_NOTE}` : 'Erro interno ao publicar.';
 }
 
+/** Tudo que `prepare` confere antes de gravar: serve a publicar agora e a agendar. */
+export interface Prepared {
+  baseUrl: string;
+  key: Buffer;
+  account: StoredAccount;
+  post: DayPost;
+  token: string;
+}
+
+export async function prepare(args: { repo: PublicationRepo; accounts: AccountRepo; workspaceId: string; date: string; slot: number; env?: Env }): Promise<Prepared> {
+  const { repo, accounts, workspaceId, date, slot, env } = args;
+  const baseUrl = publicBaseUrl(env);
+  const key = readEncryptionKey(env);
+  const account = usableAccount(await accounts.find(workspaceId));
+  const post = checkPost(await repo.postOfDay(workspaceId, date, slot));
+  const blocked = await repo.blocking(workspaceId, date, slot);
+  if (blocked) throw new ApiError(blockedMessage(blocked), 409);
+  return { baseUrl, key, account, post, token: decryptToken(account.tokenCifrado, key) };
+}
+
+export async function makeJpeg(toJpeg: PublishArgs['toJpeg'], image: Uint8Array): Promise<Uint8Array> {
+  try {
+    return await toJpeg(image);
+  } catch {
+    throw new ApiError('Não foi possível converter a imagem do post em JPEG. Gere a arte de novo.', 400);
+  }
+}
+
+/** Dados de uma publicação já reservada (`publicando`) para o núcleo de publicar. */
+export interface ClaimedPublication extends Timing {
+  repo: PublicationRepo;
+  provider: PublishingProvider;
+  env?: Env;
+  baseUrl: string;
+  token: string;
+  igUserId: string;
+  id: string;
+  workspaceId: string;
+  date: string;
+  slot: number;
+  legenda: string;
+}
+
+/**
+ * Do contêiner à publicação, para uma publicação já reservada. Qualquer erro deixa a publicação `falhou` com o motivo
+ * (INV-4) e sobe como ApiError. Usado por "publicar agora" e pelo job de agendadas.
+ */
+export async function runClaimed(c: ClaimedPublication): Promise<PublicationView> {
+  const now = c.now ?? (() => new Date());
+  const sleep = c.sleep ?? realSleep;
+  const pollMs = c.pollMs ?? POLL_INTERVAL_MS;
+  const maxPolls = c.maxPolls ?? MAX_POLLS;
+
+  let step: 'preparar' | 'publicar' = 'preparar';
+  try {
+    const imageUrl = `${c.baseUrl}${mediaPath(c.id, signMediaToken(c.id, now(), c.env))}`;
+    const { creationId } = await c.provider.criarConteiner(c.token, c.igUserId, { imageUrl, legenda: c.legenda });
+    await c.repo.saveCreationId(c.id, creationId);
+
+    let ready = false;
+    for (let i = 0; i < maxPolls && !ready; i++) {
+      const { status, detalhe } = await c.provider.statusConteiner(c.token, creationId);
+      if (status === 'FINISHED') ready = true;
+      else if (status === 'ERROR' || status === 'EXPIRED') {
+        throw new ApiError(`A Meta não conseguiu processar a imagem${detalhe ? ` (${detalhe})` : ''}.`, 400);
+      } else if (status === 'PUBLISHED') {
+        throw new ApiError('A Meta informa que este contêiner já foi publicado. Confira no Instagram.', 409);
+      } else await sleep(pollMs);
+    }
+    if (!ready) throw new ApiError('A Meta demorou demais para processar a imagem. Tente de novo em instantes.', 504);
+
+    step = 'publicar';
+    const { mediaId } = await c.provider.publicarConteiner(c.token, c.igUserId, creationId);
+    return await c.repo.markPublished({ workspaceId: c.workspaceId, id: c.id, date: c.date, slot: c.slot, mediaId, publishedAt: now() });
+  } catch (error) {
+    const motivo = reasonOf(error, step);
+    if (!(error instanceof ApiError)) console.error('Falha ao publicar no Instagram:', error instanceof Error ? error.name : 'erro desconhecido');
+    try {
+      await c.repo.markFailed(c.id, motivo);
+    } catch {
+      console.error('Não foi possível gravar a falha da publicação.');
+    }
+    throw new ApiError(motivo, error instanceof ApiError ? error.status : 500);
+  }
+}
+
 export async function approveAndPublish(args: PublishArgs): Promise<PublicationView> {
   const { repo, accounts, provider, workspaceId, date, slot, env, toJpeg } = args;
   const now = args.now ?? (() => new Date());
-  const sleep = args.sleep ?? realSleep;
-  const pollMs = args.pollMs ?? POLL_INTERVAL_MS;
-  const maxPolls = args.maxPolls ?? MAX_POLLS;
 
   // 1. Guardas: nada disto grava nem chama a Meta
-  const baseUrl = publicBaseUrl(env);
-  const key = readEncryptionKey(env);
-  const account = await accounts.find(workspaceId);
-  if (!account) throw new ApiError('Conecte o Instagram antes de publicar (menu Instagram).', 400);
-  if (account.estado === 'vencida' || account.estado === 'revogada') {
-    throw new ApiError(`A conta do Instagram está ${account.estado}. Conecte-a de novo no menu Instagram.`, 400);
-  }
-  const post = checkPost(await repo.postOfDay(workspaceId, date, slot));
-  if (await repo.blocking(workspaceId, date, slot)) {
-    throw new ApiError('Este post já foi publicado ou está sendo publicado agora.', 409);
-  }
-  const token = decryptToken(account.tokenCifrado, key);
+  const { baseUrl, account, post, token } = await prepare({ repo, accounts, workspaceId, date, slot, env });
 
   // 2. Cota diária da Meta
   const limit = await provider.lerLimite(token, account.igUserId);
@@ -116,52 +239,32 @@ export async function approveAndPublish(args: PublishArgs): Promise<PublicationV
   }
 
   // 3. JPEG e aprovação (INV-1: só chega aqui por uma pessoa logada, e a rota exige a sessão)
-  let jpeg: Uint8Array;
-  try {
-    jpeg = await toJpeg(post.image);
-  } catch {
-    throw new ApiError('Não foi possível converter a imagem do post em JPEG. Gere a arte de novo.', 400);
-  }
+  const jpeg = await makeJpeg(toJpeg, post.image);
   const { id } = await repo.create(workspaceId, { date, slot, igUserId: account.igUserId, legenda: post.legenda, jpeg, approvedAt: now() });
-  if (!(await repo.claim(id))) throw new ApiError('Este post já foi publicado ou está sendo publicado agora.', 409);
+  if (!(await repo.claim(id))) throw new ApiError(blockedMessage('publicando'), 409);
   // Dois cliques quase juntos passam pela primeira checagem; depois de reservar, confere de novo. Se os dois se virem,
   // os dois desistem: o lado seguro é não publicar duas vezes.
   if (await repo.blocking(workspaceId, date, slot, id)) {
-    const motivo = 'Outro pedido de publicação do mesmo post estava em andamento. Confira o Instagram e tente de novo se for preciso.';
-    await repo.markFailed(id, motivo);
-    throw new ApiError(motivo, 409);
+    await repo.markFailed(id, CONCURRENT_NOTE);
+    throw new ApiError(CONCURRENT_NOTE, 409);
   }
 
-  // 4. Publicar. Daqui em diante qualquer erro deixa a publicação `falhou` com o motivo (INV-4)
-  let step: 'preparar' | 'publicar' = 'preparar';
-  try {
-    const imageUrl = `${baseUrl}${mediaPath(id, signMediaToken(id, now(), env))}`;
-    const { creationId } = await provider.criarConteiner(token, account.igUserId, { imageUrl, legenda: post.legenda });
-    await repo.saveCreationId(id, creationId);
-
-    let ready = false;
-    for (let i = 0; i < maxPolls && !ready; i++) {
-      const { status, detalhe } = await provider.statusConteiner(token, creationId);
-      if (status === 'FINISHED') ready = true;
-      else if (status === 'ERROR' || status === 'EXPIRED') {
-        throw new ApiError(`A Meta não conseguiu processar a imagem${detalhe ? ` (${detalhe})` : ''}.`, 400);
-      } else if (status === 'PUBLISHED') {
-        throw new ApiError('A Meta informa que este contêiner já foi publicado. Confira no Instagram.', 409);
-      } else await sleep(pollMs);
-    }
-    if (!ready) throw new ApiError('A Meta demorou demais para processar a imagem. Tente de novo em instantes.', 504);
-
-    step = 'publicar';
-    const { mediaId } = await provider.publicarConteiner(token, account.igUserId, creationId);
-    return await repo.markPublished({ workspaceId, id, date, slot, mediaId, publishedAt: now() });
-  } catch (error) {
-    const motivo = reasonOf(error, step);
-    if (!(error instanceof ApiError)) console.error('Falha ao publicar no Instagram:', error instanceof Error ? error.name : 'erro desconhecido');
-    try {
-      await repo.markFailed(id, motivo);
-    } catch {
-      console.error('Não foi possível gravar a falha da publicação.');
-    }
-    throw new ApiError(motivo, error instanceof ApiError ? error.status : 500);
-  }
+  // 4. Publicar
+  return runClaimed({
+    repo,
+    provider,
+    env,
+    baseUrl,
+    token,
+    igUserId: account.igUserId,
+    id,
+    workspaceId,
+    date,
+    slot,
+    legenda: post.legenda,
+    now: args.now,
+    sleep: args.sleep,
+    pollMs: args.pollMs,
+    maxPolls: args.maxPolls
+  });
 }

@@ -8,6 +8,7 @@ import { metaProvider } from '@/lib/publishing/instagram-meta';
 import { pngToJpeg } from '@/lib/publishing/jpeg';
 import { prismaPublicationRepo } from '@/lib/publishing/publication-repo';
 import { approveAndPublish } from '@/lib/publishing/publish';
+import { schedulePost } from '@/lib/publishing/schedule';
 
 // Esperar a Meta processar a imagem pode levar um minuto; o resto da rota é rápido
 export const maxDuration = 120;
@@ -15,7 +16,10 @@ export const maxDuration = 120;
 // Publicações no Instagram. A rota fica atrás do login (proxy.ts): só uma pessoa logada aprova (INV-1, E02-REQ-10).
 // Nenhuma resposta traz o token, o JPEG nem o endereço assinado.
 
-/** Aprova o post do dia e o publica agora. Responde 200 na hora e manda espaços até terminar (erros vão no corpo). */
+/**
+ * Aprova o post do dia e o publica agora; com `agendarPara` (ISO 8601) só o agenda, e o job publica na hora.
+ * Responde 200 na hora e manda espaços até terminar (erros vão no corpo).
+ */
 export async function POST(req: Request) {
   return withKeepAlive(() =>
     handle(async () => {
@@ -26,6 +30,19 @@ export async function POST(req: Request) {
       if (!slot) throw new ApiError('Posição inválida do post no dia.', 400);
 
       const workspaceId = await currentWorkspaceId();
+      if (body.agendarPara !== undefined) {
+        const publication = await schedulePost({
+          repo: prismaPublicationRepo(),
+          accounts: prismaAccountRepo(),
+          workspaceId,
+          date,
+          slot,
+          agendarPara: body.agendarPara,
+          env: process.env,
+          toJpeg: pngToJpeg
+        });
+        return NextResponse.json({ publication });
+      }
       const publication = await approveAndPublish({
         repo: prismaPublicationRepo(),
         accounts: prismaAccountRepo(),

@@ -28,11 +28,12 @@ function memory(opts: { post?: DayPost | null; blocking?: boolean; blockingAfter
     motivo: rows.get(id)!.motivo ?? null,
     mediaId: rows.get(id)!.mediaId ?? null,
     approvedAt: NOW.toISOString(),
+    agendadaPara: null,
     publishedAt: null
   });
   const repo: PublicationRepo = {
     postOfDay: async () => (opts.post === undefined ? post() : opts.post),
-    blocking: async (_w, _d, _s, exceptId) => (exceptId ? (opts.blockingAfterClaim ?? false) : (opts.blocking ?? false)),
+    blocking: async (_w, _d, _s, exceptId) => ((exceptId ? opts.blockingAfterClaim : opts.blocking) ? 'publicando' : null),
     create: async () => {
       calls.push('create');
       rows.set('pub1', { estado: 'aprovada' });
@@ -60,7 +61,10 @@ function memory(opts: { post?: DayPost | null; blocking?: boolean; blockingAfter
       return view(id);
     },
     latestOfDay: async () => null,
-    jpegOf: async () => null
+    jpegOf: async () => null,
+    due: async () => [],
+    stuck: async () => [],
+    cancelScheduled: async () => null
   };
   return { repo, calls, rows, calendar };
 }

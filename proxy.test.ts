@@ -1,4 +1,5 @@
-// INV-5 e E02-REQ-05: tudo exige login, exceto o login e o endereço assinado da imagem. Cada rota nova nasce protegida.
+// INV-5 e E02-REQ-05: tudo exige login, exceto o login, o endereço assinado da imagem e os jobs do agendador (que se
+// protegem pelo JOBS_SECRET). Cada rota nova nasce protegida.
 import { NextRequest } from 'next/server';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SESSION_COOKIE, createSessionToken } from '@/lib/auth';
@@ -42,12 +43,20 @@ describe('proxy: Instagram só com login', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
+  it('E02-REQ-14: os jobs do agendador passam pelo proxy; o segredo é conferido dentro da rota', async () => {
+    const res = await proxy(request('/api/jobs/publicar-agendadas', false));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+  });
+
   it('E02-REQ-05/10: publicações, posts, geração e jobs futuros seguem atrás do login', async () => {
     for (const path of [
       '/api/publications',
       '/api/posts/2026-12-20/image',
       '/api/generate',
-      '/api/jobs/publicar-agendadas',
+      '/api/jobs',
+      '/api/jobsx/publicar-agendadas',
+      '/api/publications/abc',
       '/api/public',
       '/api/public/outra-coisa',
       '/api/public/media',

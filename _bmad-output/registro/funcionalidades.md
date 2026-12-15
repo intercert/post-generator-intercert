@@ -20,7 +20,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-14 | Publicar stories | Vai ter | 2 | E02+ | decidido, não iniciado |
 | R-15 | Publicar carrossel | Vai ter | 2 | E02+ | decidido, não iniciado |
 | R-16 | Publicar reels e vídeo | Vai ter | 2 | E02+ | decidido, não iniciado |
-| R-17 | Agendar a publicação para um dia e hora | Vai ter, **prioridade máxima do dono** | 1 (último passo, depois de publicar) | E02+ | fatiada (história 2.2) |
+| R-17 | Agendar a publicação para um dia e hora | Vai ter, **prioridade máxima do dono** | 1 (último passo, depois de publicar) | E02+ | construída na história 2.2; falta ligar o cron e testar no servidor |
 | R-18 | Publicar em outras redes (Facebook, LinkedIn) | Depois | - | novo | decidido, não iniciado |
 | R-19 | Escolher Claude, OpenAI ou Gemini por tarefa | Vai ter | 2 | E04 | decidido, não iniciado |
 | R-20 | Registrar provedor, modelo e custo de cada chamada de IA | Depois (proposta: subir para Vai ter, pois R-21 depende) | 2 | E04 | decidido, não iniciado |

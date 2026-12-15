@@ -8,9 +8,13 @@ export async function proxy(request: NextRequest) {
 
   if (pathname === '/api/login') return NextResponse.next();
 
-  // Única rota pública além do login: a Meta busca a imagem do post por aqui. A rota confere a assinatura e a validade
+  // Rota pública além do login: a Meta busca a imagem do post por aqui. A rota confere a assinatura e a validade
   // do endereço (lib/publishing/media-token.ts); sem isso ela recusa.
   if (pathname.startsWith('/api/public/media/')) return NextResponse.next();
+
+  // Jobs do agendador do servidor (cron): não há pessoa logada. Cada rota confere o JOBS_SECRET (lib/jobs-auth.ts) e
+  // recusa sem ele.
+  if (pathname.startsWith('/api/jobs/')) return NextResponse.next();
 
   if (pathname === '/login') {
     return logged ? NextResponse.redirect(new URL('/', request.url)) : NextResponse.next();

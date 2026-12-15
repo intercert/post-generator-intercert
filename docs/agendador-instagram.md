@@ -1,0 +1,47 @@
+# Agendador de posts do Instagram
+
+A Meta não deixa o painel agendar posts pela API deste app. Por isso o painel guarda a data e a hora e um **job** publica
+na hora marcada. O job é a rota `POST /api/jobs/publicar-agendadas`. Alguém precisa chamá-la a cada 5 minutos: o `cron`
+do servidor.
+
+Sem o agendador ligado, os posts agendados **não saem**. Se ele ficar parado por mais de 6 horas depois da hora marcada,
+o painel não publica fora de hora: marca o agendamento como falhou ("passou da hora") e pede para agendar de novo.
+
+## O que configurar no servidor
+
+| Variável | Para quê | Como obter |
+|---|---|---|
+| `JOBS_SECRET` | Senha que o `cron` envia para o job aceitar o pedido | `openssl rand -base64 32` |
+| `PUBLIC_BASE_URL` | Endereço HTTPS público do painel (a Meta busca a imagem nele) | o endereço do servidor |
+| `TOKEN_ENCRYPTION_KEY` | Chave que cifra o token do Instagram | `openssl rand -base64 32` |
+
+Defina no ambiente do app e reinicie. Nunca coloque essas senhas no chat nem no repositório.
+
+## A linha do cron
+
+Guarde o segredo num arquivo só seu (por exemplo `/etc/painel-jobs.env`, com a linha `JOBS_SECRET=...` e permissão `600`)
+e use `crontab -e`:
+
+```cron
+*/5 * * * * . /etc/painel-jobs.env && curl -fsS --max-time 330 -X POST -H "Authorization: Bearer $JOBS_SECRET" https://SEU-ENDERECO/api/jobs/publicar-agendadas >/dev/null
+```
+
+- `-f` faz o `curl` falhar quando o painel recusa (segredo errado, 503), e o `cron` registra o erro.
+- `--max-time 330`: uma rodada pode levar vários minutos, porque o painel espera a Meta processar cada imagem.
+
+## Conferir se funciona
+
+1. Sem o segredo, o job deve recusar:
+   `curl -i -X POST https://SEU-ENDERECO/api/jobs/publicar-agendadas` → `401`.
+2. Com o segredo, deve responder com contagens, sem publicar nada se não há agendados:
+   `{"ok":true,"publicadas":0,"falhas":0,"adiadas":0,"fechadas":0,"aguardando":0}`.
+3. No painel, agende um post para daqui a 10 minutos e espere. Ele aparece no Instagram e o item do calendário vira
+   `postado`.
+
+## O que cada contagem quer dizer
+
+- `publicadas`: agendados que o job publicou agora.
+- `falhas`: agendados que falharam; o motivo fica na publicação e aparece na tela do post. O job não tenta de novo.
+- `adiadas`: venceram, mas a cota diária da Meta acabou (ou a Meta estava fora do ar). Ficam para a rodada seguinte.
+- `fechadas`: publicações que tinham travado no meio e o job resolveu.
+- `aguardando`: travadas que ainda esperam a Meta terminar de processar a imagem.

@@ -8,7 +8,7 @@ okrs: [OKR-1]
 invariants: [INV-1, INV-2, INV-3, INV-4]
 context: [_bmad-output/arch-painel-marketing/arch-painel-marketing.md, prisma/schema.prisma, proxy.ts, lib/publishing/publish.ts, lib/publishing/publication-repo.ts, app/_home/PublishBlock.tsx]
 after: [1]
-refined: false
+refined: true
 hitl: true
 risk: medium
 ---
