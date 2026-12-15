@@ -166,6 +166,16 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **R-42, testes automáticos no GitHub** (`_bmad-output/backlog/story-testes-rodam-sozinhos-a-cada-mudanca.md`). Um arquivo de fluxo (`.github/workflows/ci.yml`) que roda `npm ci`, `npm test`, `npm run typecheck` e `npm run lint` a cada envio, sem segredos e com permissão só de leitura. **Verificado de verdade:** com o ambiente vazio os três comandos passam (314 testes) e o `prisma generate` do `postinstall` não precisa de banco. O repositório já tem remoto no GitHub. A versão das ações (`checkout`, `setup-node`) vem de uma busca web que apontou a 7, não confirmada na página de releases; a primeira rodada confirma. Monitoramento em produção, a outra metade do R-42, fica de fora.
 - **Aguardam aprovação do dono** ("Aprovar R-22" e "Aprovar R-42"). Perguntas: REQ-06 pode ficar? "Tentar de novo" refazer o texto também serve? Node 24 e só `push` servem no CI? Quer `next build` no fluxo?
 
+### R-22 construída: erro no lugar da foto padrão (2026-12-15, branch `feat/erro-sem-foto-padrao`)
+
+- Aprovada pelo dono ("Aprovar R-22"), com REQ-06 e "tentar de novo refaz tudo".
+- `generateImage` não devolve mais a foto do Unsplash: lança `ImageFailure`. A rota responde `{ error, imageError: true, texto }` com o texto já escrito (sem a marca). A tela mostra o motivo, o texto, "Copiar legenda" e "Tentar de novo" (`ImageFailureBlock`), e não salva nada nem muda o status do dia.
+- A publicação recusa posts já salvos com a foto padrão antiga (aprovar, publicar, agendar e o job das agendadas).
+- Defeito herdado corrigido na revisão: "Nenhuma IA configurada" aparecia também quando as IAs respondiam sem imagem.
+- Verificado: `npm test` 321 passam (eram 314), `tsc` 0, lint 0 erros (só o aviso antigo), `next build` compila, nenhum `unsplash` em `lib/` nem `app/` fora de testes. Snapshots de 402 e 429 mudaram de propósito.
+- **Não verificado:** a tela do erro não foi vista renderizada (exige login, banco e uma falha real de imagem). O dono confere desligando as chaves de imagem.
+- `imageWarning` segue na resposta de sucesso (sempre vazio) e no banco; posts antigos ainda mostram o aviso de placeholder no calendário.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

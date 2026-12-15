@@ -1,16 +1,47 @@
 // Pedido de um post às rotas do app e o que se faz com a resposta. Sem React: a tela só liga o estado.
-import { errorFrom, readKeepAliveJson } from '@/lib/api-client';
+import { errorFrom, KeepAliveError, readKeepAliveJson } from '@/lib/api-client';
 import { withoutLogos, type Brand } from '@/lib/brand';
 import type { CalendarEntry } from '@/lib/calendar';
 import type { PostFormat } from '@/lib/formats';
 import { coverToPng } from '@/lib/image-tools';
 import type { PostInput } from '@/lib/post-store';
 import type { ArtMode } from '@/lib/samples';
-import type { GeneratedPost, Provider } from './types';
+import type { FailedPostText, GeneratedPost, Provider } from './types';
 
 // A resposta da geração tem muitos campos; a tela lê só os que usa
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type PostResponse = any;
+
+/** A imagem não saiu, mas o texto sim: a tela mostra o motivo e o texto, e não salva nada. */
+export class ImageFailedError extends Error {
+  constructor(
+    message: string,
+    readonly texto: FailedPostText
+  ) {
+    super(message);
+  }
+}
+
+/** O texto que veio com o erro de imagem, ou null se o corpo não é um erro de imagem completo. */
+function failedTextOf(body: unknown): FailedPostText | null {
+  if (typeof body !== 'object' || body === null || !('imageError' in body) || body.imageError !== true) return null;
+  const texto = 'texto' in body ? body.texto : null;
+  if (typeof texto !== 'object' || texto === null) return null;
+  const t = texto as Partial<FailedPostText>;
+  if (typeof t.titulo !== 'string' || typeof t.legenda !== 'string') return null;
+  return {
+    layout: t.layout ?? 'cartao',
+    eyebrow: t.eyebrow ?? '',
+    titulo: t.titulo.replace(/\*\*/g, ''),
+    subtitulo: t.subtitulo ?? '',
+    itens: Array.isArray(t.itens) ? t.itens.filter((i): i is string => typeof i === 'string') : [],
+    cta: t.cta ?? '',
+    legenda: t.legenda,
+    usedProvider: t.usedProvider ?? '',
+    modoAviso: t.modoAviso ?? '',
+    formato: t.formato ?? ''
+  };
+}
 
 export interface PostRequest {
   topic: string;
@@ -48,7 +79,15 @@ export async function requestPost(
     signal
   });
   if (!res.ok) throw new Error(await errorFrom(res, 'Não foi possível gerar o texto do post.'));
-  const data = await readKeepAliveJson<PostResponse>(res, 'Não foi possível gerar o texto do post.');
+  let data: PostResponse;
+  try {
+    data = await readKeepAliveJson<PostResponse>(res, 'Não foi possível gerar o texto do post.');
+  } catch (err) {
+    // Antes de qualquer pedido de arte ou gravação: sem imagem, nada segue
+    const texto = err instanceof KeepAliveError ? failedTextOf(err.body) : null;
+    if (texto && err instanceof Error) throw new ImageFailedError(err.message, texto);
+    throw err;
+  }
 
   onArt();
   let blob: Blob;

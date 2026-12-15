@@ -5,6 +5,16 @@ function errorMessageOf(data: unknown): string | null {
   return typeof data === 'object' && data !== null && 'error' in data && typeof data.error === 'string' ? data.error : null;
 }
 
+/** Erro de uma resposta com keep-alive; leva o corpo inteiro para quem precisa de mais que a mensagem. */
+export class KeepAliveError extends Error {
+  constructor(
+    message: string,
+    readonly body: unknown
+  ) {
+    super(message);
+  }
+}
+
 export async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
@@ -50,7 +60,7 @@ export async function errorFrom(res: Response, fallback: string): Promise<string
 export async function readKeepAliveJson<T>(res: Response, fallback: string): Promise<T> {
   const data: unknown = await res.json();
   const message = errorMessageOf(data);
-  if (message !== null) throw new Error(message);
+  if (message !== null) throw new KeepAliveError(message, data);
   if (typeof data !== 'object' || data === null) throw new Error(fallback);
   return data as T;
 }

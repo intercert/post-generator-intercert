@@ -15,7 +15,8 @@ import { useToday } from '@/lib/use-today';
 import ArtModePicker from './_home/ArtModePicker';
 import { PROVIDERS, STEP_MESSAGES } from './_home/constants';
 import DayCard from './_home/DayCard';
-import { requestPost, toGeneratedPost, toSavePayload } from './_home/generate-request';
+import { ImageFailedError, requestPost, toGeneratedPost, toSavePayload } from './_home/generate-request';
+import ImageFailureBlock from './_home/ImageFailureBlock';
 import FormatPicker from './_home/FormatPicker';
 import PendingStrip from './_home/PendingStrip';
 import ProviderPicker from './_home/ProviderPicker';
@@ -23,7 +24,7 @@ import PublishBlock from './_home/PublishBlock';
 import ResultPanel from './_home/ResultPanel';
 import Stage from './_home/Stage';
 import TopicBlock from './_home/TopicBlock';
-import type { CopyState, GeneratedPost, Provider, Step } from './_home/types';
+import type { CopyState, FailedPostText, GeneratedPost, Provider, Step } from './_home/types';
 
 
 /** Marca de tempo para nomear o arquivo baixado. */
@@ -95,6 +96,7 @@ export default function GeneratorPage() {
   const [generating, setGenerating] = useState<PostFormat | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GeneratedPost | null>(null);
+  const [failedText, setFailedText] = useState<FailedPostText | null>(null);
   const [captionEdit, setCaption] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<CopyState>('idle');
 
@@ -178,6 +180,7 @@ export default function GeneratorPage() {
       urlRef.current = imageUrl;
 
       setResult(toGeneratedPost(data, format, imageUrl, timestamp()));
+      setFailedText(null);
       setCaption(data.legenda);
       setCopyState('idle');
       if (entry) {
@@ -188,6 +191,8 @@ export default function GeneratorPage() {
       if (entry?.status === 'pendente') setEntryStatus(entry, 'gerado');
     } catch (err) {
       if (signal.aborted) return;
+      // Sem imagem não há arte: o texto fica na tela e nada é salvo
+      setFailedText(err instanceof ImageFailedError ? err.texto : null);
       setError(
         err instanceof TypeError
           ? 'Não foi possível falar com o servidor. Verifique a conexão e tente de novo.'
@@ -306,6 +311,8 @@ export default function GeneratorPage() {
             showEmpty={showEmpty}
             outdated={outdated}
           />
+
+          {failedText && !loading && <ImageFailureBlock texto={failedText} onRetry={() => void generate()} />}
 
           {current && !loading && (
             <ResultPanel

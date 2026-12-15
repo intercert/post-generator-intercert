@@ -25,3 +25,17 @@ export interface GeneratedPost {
   postJson: string;
   brandJson: string;
 }
+
+/** O texto do post que a IA escreveu e que veio junto com o erro da imagem. */
+export interface FailedPostText {
+  layout: LayoutKind;
+  eyebrow: string;
+  titulo: string;
+  subtitulo: string;
+  itens: string[];
+  cta: string;
+  legenda: string;
+  usedProvider: string;
+  modoAviso: string;
+  formato: string;
+}

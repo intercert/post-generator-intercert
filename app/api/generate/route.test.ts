@@ -242,31 +242,74 @@ describe('G-05 imagem de fundo', () => {
     expect(h.geminiGenerate.mock.calls[0][0]).toMatchSnapshot('pedido de imagem ao Gemini');
   });
 
-  it('com falta de créditos (402), cai na imagem padrão e avisa', async () => {
-    h.openaiImage.mockRejectedValue(failure(400));
-    h.geminiGenerate.mockRejectedValue(failure(402));
-    const res = await call({ topic: 'Tema', formato: FEED });
-    expect(res.imageProvider).toBe('Imagem padrão (as IAs de imagem falharam)');
-    expect(res.bgImageUrl).toMatch(/^https:\/\/images\.unsplash\.com\//);
-    expect(res.imageWarning).toMatchSnapshot('aviso 402');
-  });
+  describe('R-22 sem imagem não há foto padrão: a rota responde o motivo e leva o texto', () => {
+    const failed = async () => call({ topic: 'Tema', formato: FEED });
 
-  it('sem cota (429), cai na imagem padrão e avisa', async () => {
-    h.openaiImage.mockRejectedValue(failure(429));
-    h.geminiGenerate.mockResolvedValue({ candidates: [] });
-    const res = await call({ topic: 'Tema', formato: FEED });
-    expect(res.bgImageUrl).toMatch(/^https:\/\/images\.unsplash\.com\//);
-    expect(res.imageWarning).toMatchSnapshot('aviso 429');
-  });
+    it('com falta de créditos (402), responde o erro com o motivo e o texto', async () => {
+      h.openaiImage.mockRejectedValue(failure(400));
+      h.geminiGenerate.mockRejectedValue(failure(402));
+      const res = await failed();
+      expect(res.imageError).toBe(true);
+      expect(res.error).toMatchSnapshot('erro 402');
+      expect(res.texto).toMatchSnapshot('texto que acompanha o erro');
+      expect(JSON.stringify(res).toLowerCase()).not.toContain('unsplash');
+    });
 
-  it('outro erro de imagem usa o aviso genérico; sem erro nenhum, o aviso de não configurado', async () => {
-    h.openaiImage.mockRejectedValue(failure(400));
-    h.geminiGenerate.mockRejectedValue(failure(400));
-    expect((await call({ topic: 'Tema', formato: FEED })).imageWarning).toBe('A IA de imagem não respondeu.');
+    it('sem cota (429), responde o erro com o motivo da cota', async () => {
+      h.openaiImage.mockRejectedValue(failure(429));
+      h.geminiGenerate.mockResolvedValue({ candidates: [] });
+      const res = await failed();
+      expect(res.imageError).toBe(true);
+      expect(res.error).toMatchSnapshot('erro 429');
+    });
 
-    h.openaiImage.mockResolvedValue({ data: [] });
-    h.geminiGenerate.mockResolvedValue({ candidates: [] });
-    expect((await call({ topic: 'Tema', formato: FEED })).imageWarning).toBe('Nenhuma IA de imagem está configurada.');
+    it('outro erro usa o motivo genérico; resposta sem imagem e sem erro também', async () => {
+      h.openaiImage.mockRejectedValue(failure(400));
+      h.geminiGenerate.mockRejectedValue(failure(400));
+      expect((await failed()).error).toBe('A imagem do post não foi gerada. A IA de imagem não respondeu.');
+
+      h.openaiImage.mockResolvedValue({ data: [] });
+      h.geminiGenerate.mockResolvedValue({ candidates: [] });
+      expect((await failed()).error).toBe('A imagem do post não foi gerada. A IA de imagem não respondeu.');
+    });
+
+    it('o texto vai junto, sem a marca, sem logo e sem chave', async () => {
+      h.openaiImage.mockRejectedValue(failure(400));
+      h.geminiGenerate.mockRejectedValue(failure(400));
+      const res = await call({ topic: 'Tema', formato: FEED, brand: { nome: 'Acme', logo: LOGO } });
+      expect(res.texto).toMatchObject({
+        layout: 'cartao',
+        titulo: 'Um **título** de teste',
+        legenda: 'Legenda do post #teste',
+        formato: FEED,
+        itens: ['Item um', 'Item dois']
+      });
+      expect(res).not.toHaveProperty('brand');
+      expect(res).not.toHaveProperty('bgImageUrl');
+      const body = JSON.stringify(res);
+      expect(body).not.toContain(LOGO);
+      for (const key of ['teste-openai', 'teste-gemini', 'teste-claude']) expect(body).not.toContain(key);
+    });
+
+    it('arte com referências e foto de fundo falham: o mesmo erro, com o texto', async () => {
+      h.pickReferences.mockResolvedValue(refs);
+      h.generateArt.mockRejectedValue(failure(402));
+      h.openaiImage.mockRejectedValue(failure(400));
+      h.geminiGenerate.mockRejectedValue(failure(400));
+      const res = await call({ topic: 'Tema', formato: FEED, modoArte: 'referencias', brand: { nome: 'Acme', logo: LOGO } });
+      expect(res.imageError).toBe(true);
+      expect(res.texto.legenda).toBe('Legenda do post #teste');
+      expect(res.texto.modoAviso).toContain('A arte com referências não deu certo');
+    });
+
+    it('com imagem gerada, a resposta não tem campo de erro e o aviso continua vazio', async () => {
+      h.openaiImage.mockRejectedValue(failure(400));
+      h.geminiGenerate.mockResolvedValue(geminiImage());
+      const res = await failed();
+      expect(res).not.toHaveProperty('error');
+      expect(res).not.toHaveProperty('imageError');
+      expect(res.imageWarning).toBe('');
+    });
   });
 });
 

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { normalizeBrand } from '@/lib/brand';
 import type { CalendarEntry } from '@/lib/calendar';
 import { DEFAULT_FORMAT_ID, getFormat } from '@/lib/formats';
-import { requestPost, toGeneratedPost, toSavePayload, type PostRequest } from './generate-request';
+import { ImageFailedError, requestPost, toGeneratedPost, toSavePayload, type PostRequest } from './generate-request';
 
 const format = getFormat(DEFAULT_FORMAT_ID)!;
 const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg';
@@ -192,5 +192,49 @@ describe('H-05 erros do pedido', () => {
       vi.fn(async (url: string) => (url === '/api/generate' ? Response.json(data) : new Response('falhou', { status: 500 })))
     );
     await expect(requestPost(request, new AbortController().signal, () => {})).rejects.toThrow('Não foi possível montar a arte do post.');
+  });
+});
+
+describe('R-22 erro de imagem no pedido', () => {
+  const texto = {
+    layout: 'cartao',
+    eyebrow: 'DATA',
+    titulo: '**Olá** mundo',
+    subtitulo: 'Apoio',
+    itens: ['a', 'b', 3],
+    cta: 'Saiba mais',
+    legenda: 'Legenda gerada',
+    usedProvider: 'OpenAI',
+    modoAviso: '',
+    formato: format.id
+  };
+  const imageError = { error: 'A imagem do post não foi gerada. A IA de imagem não respondeu.', imageError: true, texto };
+
+  it('lança um erro com a mensagem e o texto, sem pedir a arte nem salvar nada', async () => {
+    const fetchMock = vi.fn(async () => Response.json(imageError));
+    vi.stubGlobal('fetch', fetchMock);
+    const onArt = vi.fn();
+    const error = await requestPost(request, new AbortController().signal, onArt).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ImageFailedError);
+    const failed = error as ImageFailedError;
+    expect(failed.message).toBe('A imagem do post não foi gerada. A IA de imagem não respondeu.');
+    // título sem os asteriscos; só itens de texto
+    expect(failed.texto).toMatchObject({ titulo: 'Olá mundo', legenda: 'Legenda gerada', itens: ['a', 'b'], usedProvider: 'OpenAI' });
+    expect(onArt).not.toHaveBeenCalled();
+    // só o /api/generate foi chamado: nem /api/og nem /api/posts
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('/api/generate');
+  });
+
+  it('um erro comum, ou um imageError sem texto utilizável, segue como erro simples', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Informe um tema.' })));
+    const plain = await requestPost(request, new AbortController().signal, () => {}).catch((e: unknown) => e);
+    expect(plain).toBeInstanceOf(Error);
+    expect(plain).not.toBeInstanceOf(ImageFailedError);
+
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Sem texto.', imageError: true })));
+    const noText = await requestPost(request, new AbortController().signal, () => {}).catch((e: unknown) => e);
+    expect(noText).not.toBeInstanceOf(ImageFailedError);
+    expect((noText as Error).message).toBe('Sem texto.');
   });
 });

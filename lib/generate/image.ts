@@ -1,5 +1,7 @@
-// Prompt da foto de fundo e geração da imagem, com fallback entre provedores.
+// Prompt da foto de fundo e geração da imagem, com fallback entre provedores. Se nenhum entrega a imagem, falha:
+// o painel nunca troca a foto por uma imagem padrão.
 import { gemini, openai, tryModels } from '@/lib/ai-clients';
+import { ApiError } from '@/lib/api-error';
 import { type Brand, type LayoutKind } from '@/lib/brand';
 import { NETWORK_LABELS, type PostFormat } from '@/lib/formats';
 import { ORIENTATION_EN } from '@/lib/generate/post-prompt';
@@ -16,6 +18,9 @@ export const LAYOUT_IMAGE_HINT: Record<LayoutKind, string> = {
 };
 
 export const NEGATIVE_PROMPT = 'text, letters, words, logo, watermark, signature, cartoon, clutter, low quality, blurry';
+
+/** Nenhuma IA de imagem entregou a imagem. Não tem imagem de reserva: a rota responde o motivo e o texto já gerado. */
+export class ImageFailure extends ApiError {}
 
 export function describeImageFailure(err: unknown): string {
   const status = (err as { status?: unknown }).status;
@@ -62,7 +67,7 @@ export function buildImagePrompt(content: PostContent, format: PostFormat, brand
 // Geração de imagem com fallback; tamanho e proporção seguem o formato
 export async function generateImage(content: PostContent, format: PostFormat, brand: Brand): Promise<ImageResult> {
   const { prompt, json } = buildImagePrompt(content, format, brand);
-  const done = (url: string, provider: string, warning?: string): ImageResult => ({ url, provider, prompt, json, warning });
+  const done = (url: string, provider: string): ImageResult => ({ url, provider, prompt, json });
   let failure: unknown;
 
   // 1. Tentar DALL-E 3
@@ -102,10 +107,9 @@ export async function generateImage(content: PostContent, format: PostFormat, br
     }
   }
 
-  // Fallback visual neutro de segurança se as APIs de imagem falharem
-  return done(
-    'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1080&auto=format&fit=crop',
-    'Imagem padrão (as IAs de imagem falharam)',
-    failure ? describeImageFailure(failure) : 'Nenhuma IA de imagem está configurada.'
-  );
+  // Sem imagem não há arte: o dono vê o motivo em vez de uma foto sem relação com o post
+  const prefix = 'A imagem do post não foi gerada.';
+  if (!openai && !gemini) throw new ImageFailure(`${prefix} Nenhuma IA de imagem está configurada.`, 503);
+  // Configurada mas sem imagem na resposta (sem erro): ainda é "não respondeu", não "não configurada"
+  throw new ImageFailure(`${prefix} ${failure ? describeImageFailure(failure) : 'A IA de imagem não respondeu.'}`, 502);
 }
