@@ -121,6 +121,12 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Não foi testado de verdade:** publicar no Instagram real (a Meta é simulada). Falta o dono, com o app no servidor de endereço público: definir `PUBLIC_BASE_URL`, aplicar as duas migrações, abrir um post salvo e clicar "Aprovar e publicar agora". Cria um post real em `@intercertsolucoes`, que o dono apaga depois.
 - **Suposições a conferir no teste real:** proporções de imagem aceitas, tamanho máximo do arquivo (8 MB), limite de legenda (2.200), códigos de erro da Meta usados nas mensagens (de memória) e a permissão de publicar do token.
 
+### Main atualizada com a 2.1 e história 2.2 detalhada (2026-12-15)
+
+- **Merge local:** a `main` avançou para `fb47602` (histórias 1.1 e 2.1). 12 commits à frente da origem, nada enviado.
+- **História 2.2 detalhada** (`epic-aprovar-e-publicar/tickets/story-o-dono-agenda-um-post-e-o-painel-o-publica-na-hora-marcada.md`), à espera da aprovação do dono, na branch `feat/agendar-post`. O painel agenda sozinho (a Meta recusa por API); um job protegido por `JOBS_SECRET`, chamado a cada 5 minutos pelo `cron` do VPS, publica na hora; cancelar agendamento; o job fecha publicações presas em `publicando`.
+- **Falta do dono para o teste real:** `cron` no VPS, `JOBS_SECRET`, e as respostas sobre o prazo de 6 horas e o limite de 5 posts por rodada.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.
