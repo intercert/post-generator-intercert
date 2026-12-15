@@ -2,7 +2,7 @@
 // Sem Next e sem Prisma: repositórios, provedor, conversão de imagem e espera entram por parâmetro, então os testes
 // rodam sem banco, sem rede e sem publicar nada de verdade.
 import { ApiError } from '@/lib/api-error';
-import { CAPTION_LIMIT, PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
+import { CAPTION_LIMIT, PLACEHOLDER_IMAGE_PROVIDER, PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
 import { mediaPath, signMediaToken } from '@/lib/publishing/media-token';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
 import { decryptToken, readEncryptionKey, type Env } from '@/lib/publishing/token-vault';
@@ -16,6 +16,8 @@ export interface DayPost {
   formatId: string;
   legenda: string;
   image: Uint8Array;
+  /** Quem gerou a imagem; posts antigos podem ter a foto padrão que o painel usava quando as IAs falhavam. */
+  imageProvider: string;
 }
 
 /** Publicação agendada cuja hora chegou. */
@@ -104,6 +106,9 @@ function checkPost(post: DayPost | null): DayPost {
   if (!post) throw new ApiError('Este dia ainda não tem post salvo. Gere e salve o post antes de publicar.', 404);
   if (!PUBLISHABLE_FORMATS.includes(post.formatId)) {
     throw new ApiError('Por enquanto o painel só publica posts de feed (quadrado ou retrato). Stories ainda não.', 400);
+  }
+  if (post.imageProvider === PLACEHOLDER_IMAGE_PROVIDER) {
+    throw new ApiError('A imagem deste post é a foto padrão antiga, que não tem relação com o assunto. Gere o post de novo antes de publicar.', 400);
   }
   if (post.legenda.length > CAPTION_LIMIT) {
     throw new ApiError(`A legenda tem ${post.legenda.length} caracteres e o Instagram aceita até ${CAPTION_LIMIT}. Reduza a legenda.`, 400);

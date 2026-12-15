@@ -45,7 +45,7 @@ function memory() {
   const rows: Row[] = [];
   const calendar: Array<{ workspaceId: string; date: string; slot: number }> = [];
   let seq = 0;
-  const post: DayPost = { formatId: 'instagram-feed-quadrado', legenda: 'Legenda do post', image: new Uint8Array([1, 2, 3]) };
+  const post: DayPost = { formatId: 'instagram-feed-quadrado', legenda: 'Legenda do post', image: new Uint8Array([1, 2, 3]), imageProvider: 'DALL-E 3' };
   const view = (r: Row): PublicationView => ({
     id: r.id,
     estado: r.estado,

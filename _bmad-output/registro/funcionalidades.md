@@ -25,7 +25,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-19 | Escolher Claude, OpenAI ou Gemini por tarefa | Vai ter | 2 | E04 | decidido, não iniciado |
 | R-20 | Registrar provedor, modelo e custo de cada chamada de IA | Depois (proposta: subir para Vai ter, pois R-21 depende) | 2 | E04 | decidido, não iniciado |
 | R-21 | Teto de gasto de IA com aviso | Vai ter | 2 | E04 | decidido, não iniciado |
-| R-22 | Mostrar erro em vez da foto padrão do Unsplash quando as IAs de imagem falham | Vai ter | 1 (fatia rápida) | E04 | fatiada (história avulsa em backlog/) |
+| R-22 | Mostrar erro em vez da foto padrão do Unsplash quando as IAs de imagem falham | Vai ter | 1 (fatia rápida) | E04 | construída em `feat/erro-sem-foto-padrao` (falta o dono ver na tela) |
 | R-23 | Agente de pauta | Vai ter | 3 | E05 | decidido, não iniciado |
 | R-24 | Agente de texto | Vai ter | 3 | E05 | decidido, não iniciado |
 | R-25 | Agente de arte | Vai ter | 3 | E05 | decidido, não iniciado |
@@ -45,7 +45,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-39 | Registro de auditoria | Vai ter | 4 | E06 | decidido, não iniciado |
 | R-40 | Alertas (token, falha ao publicar, custo) | Vai ter | 2 | transversal | decidido, não iniciado |
 | R-41 | Sugestão de resposta a comentários pela IA, com aprovação | Vai ter | 3 | E05+ | decidido, não iniciado |
-| R-42 | Monitoramento e testes automáticos a cada mudança (CI) | Vai ter | 1 (fatia rápida) | transversal | fatiada (história avulsa em backlog/) |
+| R-42 | Monitoramento e testes automáticos a cada mudança (CI) | Vai ter | 1 (fatia rápida) | transversal | detalhada (história avulsa em backlog/), aguardando aprovação |
 
 Já existem e funcionam (R-00a a R-00d): gerar post com texto e arte e a marca; calendário de datas; marca aprendida de posts de exemplo; texto com Claude, OpenAI ou Gemini, com troca automática.
 

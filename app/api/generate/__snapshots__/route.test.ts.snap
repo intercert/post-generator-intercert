@@ -579,9 +579,127 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido no seguinte formato:
 }
 `;
 
-exports[`G-05 imagem de fundo > com falta de créditos (402), cai na imagem padrão e avisa > aviso 402 1`] = `"Os créditos pré-pagos do Gemini acabaram. Adicione saldo em ai.studio/projects (projeto da sua chave) e tente de novo."`;
+exports[`G-05 imagem de fundo > R-22 sem imagem não há foto padrão: a rota responde o motivo e leva o texto > com falta de créditos (402), responde o erro com o motivo e o texto > erro 402 1`] = `"A imagem do post não foi gerada. Os créditos pré-pagos do Gemini acabaram. Adicione saldo em ai.studio/projects (projeto da sua chave) e tente de novo."`;
 
-exports[`G-05 imagem de fundo > sem cota (429), cai na imagem padrão e avisa > aviso 429 1`] = `"Sem cota para gerar imagens nesta chave (o plano gratuito do Gemini não inclui imagens). Ative o faturamento no Gemini ou configure OPENAI_API_KEY."`;
+exports[`G-05 imagem de fundo > R-22 sem imagem não há foto padrão: a rota responde o motivo e leva o texto > com falta de créditos (402), responde o erro com o motivo e o texto > texto que acompanha o erro 1`] = `
+{
+  "cta": "Fale conosco",
+  "eyebrow": "DIA DO TESTE",
+  "formato": "instagram-feed-quadrado",
+  "imageJson": {
+    "aspect_ratio": "1:1",
+    "camera": "35mm",
+    "color_palette": {
+      "accent": "#00D084",
+      "background": "#FFFFFF",
+      "primary": "#0052FF",
+    },
+    "composition": "centered",
+    "layout": "cartao",
+    "lighting": "soft",
+    "mood": "calm",
+    "negative_prompt": "text, letters, words, logo, watermark, signature, cartoon, clutter, low quality, blurry, Texto dentro da imagem, marcas d’água, ilustração cartunesca.",
+    "prompt": "Pessoas em uma reunião de trabalho, subject centered and well framed for a rounded card crop, medium shot, no important detail at the edges, square 1:1 aspect ratio, color palette: #0052FF primary, #00D084 accent, #FFFFFF light background, no text, no watermark",
+    "scene": "office",
+    "size": "1024x1024",
+    "style": "Fotografia realista e limpa, luz natural suave, estilo corporativo moderno.",
+    "subject": "team",
+    "target": "Instagram - Feed quadrado (1080x1080px)",
+  },
+  "imagePrompt": "Pessoas em uma reunião de trabalho, subject centered and well framed for a rounded card crop, medium shot, no important detail at the edges, square 1:1 aspect ratio, color palette: #0052FF primary, #00D084 accent, #FFFFFF light background, no text, no watermark",
+  "itens": [
+    "Item um",
+    "Item dois",
+  ],
+  "layout": "cartao",
+  "legenda": "Legenda do post #teste",
+  "modoAviso": "",
+  "postJson": {
+    "avoid": "Texto dentro da imagem, marcas d’água, ilustração cartunesca.",
+    "background_motif": null,
+    "brand_manual_rules": null,
+    "canvas": {
+      "aspect_ratio": "1:1",
+      "format": "Feed quadrado",
+      "height": 1080,
+      "network": "Instagram",
+      "width": 1080,
+    },
+    "colors": {
+      "accent": "#00D084",
+      "background": "#FFFFFF",
+      "primary": "#0052FF",
+      "text": "#0B132B",
+    },
+    "layout": {
+      "description": "Foto dentro de um cartão arredondado sobre fundo claro; o título fica numa caixa por cima.",
+      "type": "cartao",
+    },
+    "logo": {
+      "description": null,
+      "position": "Rodapé, no centro",
+      "use_attached_file": true,
+      "width_percent": 22,
+    },
+    "official_palette": null,
+    "photo": {
+      "composition": "subject centered and well framed for a rounded card crop, medium shot, no important detail at the edges",
+      "prompt": "Pessoas em uma reunião de trabalho.",
+      "style": "Fotografia realista e limpa, luz natural suave, estilo corporativo moderno.",
+    },
+    "recurring_elements": null,
+    "texts": {
+      "closing": "Fale conosco",
+      "eyebrow": "DIA DO TESTE",
+      "highlight_style": "negrito colorido",
+      "language": "pt-BR",
+      "list": [
+        "Item um",
+        "Item dois",
+      ],
+      "note": "escrever exatamente, sem acrescentar palavras",
+      "subtitle": "Apoio ao título",
+      "title": "Um título de teste",
+      "title_highlight": [
+        "título",
+      ],
+    },
+    "typography": "Sans-serif geométrica, títulos curtos alinhados à esquerda.",
+  },
+  "postPrompt": "Crie a ARTE FINAL de um post de Instagram (Feed quadrado, 1080×1080px, proporção 1:1) para a marca SUA EMPRESA, pronta para publicar: a foto, TODOS os textos, os cards e a logo já aplicados na própria imagem. Se houver imagens de referência anexadas, siga fielmente o estilo delas (composição, cores, fontes, cards, logo e desenho de fundo).
+
+1) FOTO / CENA
+Pessoas em uma reunião de trabalho. subject centered and well framed for a rounded card crop, medium shot, no important detail at the edges.
+
+2) LAYOUT (Cartão)
+Foto dentro de um cartão arredondado sobre fundo claro; o título fica numa caixa por cima.
+
+3) TEXTOS NA ARTE (escreva exatamente como abaixo, em português do Brasil, com a acentuação correta; não traduza, não invente e não acrescente nenhuma outra palavra)
+- Rótulo superior (caixa alta, pequeno, com espaçamento entre letras): "DIA DO TESTE"
+- Título: "Um título de teste". Destaque "título" em negrito na cor de destaque (#00D084)
+- Texto de apoio (dentro de um card): "Apoio ao título"
+- Lista (cada item com um ícone de check): "Item um", "Item dois"
+- Fechamento: "Fale conosco"
+
+4) LOGO
+Use a logo oficial anexada, sem redesenhar, sem trocar cores ou proporções e sem inventar outra.
+Posição: centralizada na parte inferior, em tamanho pequeno (cerca de 20 a 25% da largura da arte). Se nenhuma logo for anexada, reproduza a logo exatamente como descrita acima.
+
+5) DESENHO DE FUNDO
+Sem desenho de fundo; fundo limpo.
+
+6) CORES E TIPOGRAFIA
+Cores: principal #0052FF, destaque #00D084, fundo claro #FFFFFF, texto #0B132B. Tipografia: Sans-serif geométrica, títulos curtos alinhados à esquerda.
+
+7) NÃO FAÇA
+Não escreva texto além do informado; sem erros de ortografia; sem logo diferente da anexada; sem marca d'água. Texto dentro da imagem, marcas d’água, ilustração cartunesca.",
+  "subtitulo": "Apoio ao título",
+  "titulo": "Um **título** de teste",
+  "usedProvider": "OpenAI (GPT-4o)",
+}
+`;
+
+exports[`G-05 imagem de fundo > R-22 sem imagem não há foto padrão: a rota responde o motivo e leva o texto > sem cota (429), responde o erro com o motivo da cota > erro 429 1`] = `"A imagem do post não foi gerada. Sem cota para gerar imagens nesta chave (o plano gratuito do Gemini não inclui imagens). Ative o faturamento no Gemini ou configure OPENAI_API_KEY."`;
 
 exports[`G-05 imagem de fundo > usa o Gemini quando o DALL-E falha > pedido de imagem ao Gemini 1`] = `
 {

@@ -39,6 +39,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 ## Known pitfalls
 
 - `/api/generate`, `/api/analyze`, `POST /api/publications` e os jobs respondem 200 na hora e mandam espaços até terminar (`withKeepAlive`, por causa do 504 do proxy). Erros vão no corpo como `{ error }`: leia o corpo, não o status. Na tela, leia essas respostas com `readKeepAliveJson` (e `errorFrom` para as demais) de `lib/api-client.ts`; para as outras rotas use `apiJson`.
+- Não existe foto padrão. Se nenhuma IA de imagem entrega a imagem, `/api/generate` responde `{ error, imageError: true, texto }` (o texto já escrito vai junto, sem a marca); a tela lê isso como `ImageFailedError` em `app/_home/generate-request.ts`, mostra `ImageFailureBlock` e não salva nada. Posts antigos gravados com `PLACEHOLDER_IMAGE_PROVIDER` (`lib/publishing/constants.ts`) são recusados na publicação.
 - `mariadb` em `package.json` é exato e tem de ser a versão que `@prisma/adapter-mariadb` pede (veja `npm view @prisma/adapter-mariadb dependencies`); ao subir um, suba o outro, senão o `node_modules` fica com duas cópias do driver. O `npm audit` ainda lista `prisma`, `@prisma/config` e `effect` (CLI de desenvolvimento); a correção só vem com o Prisma 8, hoje em RC.
 - `allowPublicKeyRetrieval` em `lib/prisma.ts` é de propósito (MySQL 8 com `caching_sha2`); não remova.
 

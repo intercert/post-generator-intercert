@@ -5,7 +5,7 @@ import { normalizeBrand, withoutLogos } from '@/lib/brand';
 import { formatDay, parseISO } from '@/lib/calendar';
 import { getFormat } from '@/lib/formats';
 import { generateFullArt } from '@/lib/generate/full-art';
-import { buildImagePrompt, describeImageFailure, generateImage } from '@/lib/generate/image';
+import { buildImagePrompt, describeImageFailure, generateImage, ImageFailure } from '@/lib/generate/image';
 import { parsePost } from '@/lib/generate/parse-post';
 import { buildPostPrompt } from '@/lib/generate/post-prompt';
 import { RUNNERS } from '@/lib/generate/providers';
@@ -87,10 +87,38 @@ async function generatePost(req: Request): Promise<Response> {
       }
     }
 
-    const image = fullArt
-      ? { ...buildImagePrompt(content, format, brand), url: '', provider: fullArt.provider, warning: undefined as string | undefined }
-      : await generateImage(content, format, brand);
     const post = buildPostPrompt(content, format, brand);
+    let image;
+    try {
+      image = fullArt ? { ...buildImagePrompt(content, format, brand), url: '', provider: fullArt.provider } : await generateImage(content, format, brand);
+    } catch (err) {
+      if (!(err instanceof ImageFailure)) throw err;
+      // O texto já foi escrito: vai junto com o erro para a pessoa não perdê-lo (sem a marca, que carrega os logos)
+      const failed = buildImagePrompt(content, format, brand);
+      return NextResponse.json(
+        {
+          error: err.message,
+          imageError: true,
+          texto: {
+            layout: content.layout,
+            eyebrow: content.eyebrow,
+            titulo: content.titulo,
+            subtitulo: content.subtitulo,
+            itens: content.itens,
+            cta: content.cta,
+            legenda: content.legenda,
+            usedProvider,
+            modoAviso: modeNotice,
+            formato: format.id,
+            imagePrompt: failed.prompt,
+            imageJson: failed.json,
+            postPrompt: post.prompt,
+            postJson: post.json
+          }
+        },
+        { status: err.status }
+      );
+    }
     console.log('Prompt da imagem:', image.prompt);
 
     return NextResponse.json({
@@ -108,7 +136,7 @@ async function generatePost(req: Request): Promise<Response> {
       refsUsadas: fullArt?.refCount ?? 0,
       bgImageUrl: image.url,
       imageProvider: image.provider,
-      imageWarning: image.warning ?? '',
+      imageWarning: '',
       imagePrompt: image.prompt,
       imageJson: fullArt ? { ...image.json, modo: 'referencias', referencias: fullArt.refNames } : image.json,
       postPrompt: post.prompt,

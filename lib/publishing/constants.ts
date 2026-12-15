@@ -20,3 +20,6 @@ export const INSIGHT_LABEL: Record<InsightMetric, string> = {
   total_interactions: 'interações'
 };
 
+/** Nome que o painel gravava em `Post.imageProvider` quando as IAs de imagem falhavam e entrava uma foto fixa. Posts antigos ainda o têm. */
+export const PLACEHOLDER_IMAGE_PROVIDER = 'Imagem padrão (as IAs de imagem falharam)';
+

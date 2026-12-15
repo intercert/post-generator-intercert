@@ -160,6 +160,22 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Não foi visto na tela:** a tela exige login e dados do banco do dono, que não uso; o desenho visual e o comportamento do navegador (ordenar clicando, botão) ficam para o dono conferir. A lógica por trás está coberta por testes.
 - **Falta do dono:** aplicar a migração `insights`, ligar o `cron` do `coletar-insights`, abrir Insights com um post publicado de verdade e clicar em "Atualizar insights". Se o token não tem `instagram_manage_insights`, a linha mostra esse motivo.
 
+### Histórias avulsas detalhadas: R-22 e R-42 (2026-12-15, branch `feat/backlog-detalhado`)
+
+- **R-22, erro em vez da foto padrão do Unsplash** (`_bmad-output/backlog/story-mostrar-erro-em-vez-da-foto-padrao.md`). Hoje, quando as IAs de imagem falham, o painel põe uma foto fixa do Unsplash e deixa salvar e publicar. O desenho: sem imagem não existe arte; a rota responde `{ error, imageError: true, texto }`, **levando junto o texto que a IA já escreveu** para a legenda não se perder; a tela mostra o motivo, o texto e "Tentar de novo"; nada é salvo nem muda o status do dia. O JSON de sucesso de `/api/generate` não muda. Acrescentei um requisito que o dono não pediu (REQ-06): a publicação recusa posts já salvos com a foto padrão, porque a história 2.1 tornou real o risco de publicá-los. Os snapshots dos avisos de 402 e 429 mudam de propósito.
+- **R-42, testes automáticos no GitHub** (`_bmad-output/backlog/story-testes-rodam-sozinhos-a-cada-mudanca.md`). Um arquivo de fluxo (`.github/workflows/ci.yml`) que roda `npm ci`, `npm test`, `npm run typecheck` e `npm run lint` a cada envio, sem segredos e com permissão só de leitura. **Verificado de verdade:** com o ambiente vazio os três comandos passam (314 testes) e o `prisma generate` do `postinstall` não precisa de banco. O repositório já tem remoto no GitHub. A versão das ações (`checkout`, `setup-node`) vem de uma busca web que apontou a 7, não confirmada na página de releases; a primeira rodada confirma. Monitoramento em produção, a outra metade do R-42, fica de fora.
+- **Aguardam aprovação do dono** ("Aprovar R-22" e "Aprovar R-42"). Perguntas: REQ-06 pode ficar? "Tentar de novo" refazer o texto também serve? Node 24 e só `push` servem no CI? Quer `next build` no fluxo?
+
+### R-22 construída: erro no lugar da foto padrão (2026-12-15, branch `feat/erro-sem-foto-padrao`)
+
+- Aprovada pelo dono ("Aprovar R-22"), com REQ-06 e "tentar de novo refaz tudo".
+- `generateImage` não devolve mais a foto do Unsplash: lança `ImageFailure`. A rota responde `{ error, imageError: true, texto }` com o texto já escrito (sem a marca). A tela mostra o motivo, o texto, "Copiar legenda" e "Tentar de novo" (`ImageFailureBlock`), e não salva nada nem muda o status do dia.
+- A publicação recusa posts já salvos com a foto padrão antiga (aprovar, publicar, agendar e o job das agendadas).
+- Defeito herdado corrigido na revisão: "Nenhuma IA configurada" aparecia também quando as IAs respondiam sem imagem.
+- Verificado: `npm test` 321 passam (eram 314), `tsc` 0, lint 0 erros (só o aviso antigo), `next build` compila, nenhum `unsplash` em `lib/` nem `app/` fora de testes. Snapshots de 402 e 429 mudaram de propósito.
+- **Não verificado:** a tela do erro não foi vista renderizada (exige login, banco e uma falha real de imagem). O dono confere desligando as chaves de imagem.
+- `imageWarning` segue na resposta de sucesso (sempre vazio) e no banco; posts antigos ainda mostram o aviso de placeholder no calendário.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

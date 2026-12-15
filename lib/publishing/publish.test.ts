@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api-error';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
 import { verifyMediaToken } from '@/lib/publishing/media-token';
+import { PLACEHOLDER_IMAGE_PROVIDER } from '@/lib/publishing/constants';
 import { approveAndPublish, type DayPost, type PublicationRepo, type PublishArgs } from '@/lib/publishing/publish';
 import { encryptToken } from '@/lib/publishing/token-vault';
 import type { ContainerStatus, PublicationView, PublishingProvider } from '@/lib/publishing/types';
@@ -16,7 +17,7 @@ function account(over: Partial<StoredAccount> = {}): StoredAccount {
   return { igUserId: '17841400000000001', username: 'intercertsolucoes', tokenCifrado: encryptToken(TOKEN, KEY), estado: 'conectada', motivo: null, createdAt: NOW, ...over };
 }
 
-const post = (over: Partial<DayPost> = {}): DayPost => ({ formatId: 'instagram-feed-quadrado', legenda: 'Legenda do post', image: new Uint8Array([1, 2, 3]), ...over });
+const post = (over: Partial<DayPost> = {}): DayPost => ({ formatId: 'instagram-feed-quadrado', legenda: 'Legenda do post', image: new Uint8Array([1, 2, 3]), imageProvider: 'DALL-E 3', ...over });
 
 function memory(opts: { post?: DayPost | null; blocking?: boolean; blockingAfterClaim?: boolean; claim?: boolean } = {}) {
   const calls: string[] = [];
@@ -267,6 +268,8 @@ describe('aprovar e publicar agora', () => {
     it('E01-REQ-09: sem a chave de cifra', () => refused({ env: { PUBLIC_BASE_URL: ENV.PUBLIC_BASE_URL } }, 503, 'TOKEN_ENCRYPTION_KEY'));
     it('sem post salvo no dia', () => refused({ m: memory({ post: null }) }, 404, 'ainda não tem post'));
     it('story não é publicado', () => refused({ m: memory({ post: post({ formatId: 'instagram-story' }) }) }, 400, 'feed'));
+    it('R-22: post salvo com a foto padrão antiga não se publica', () =>
+      refused({ m: memory({ post: post({ imageProvider: PLACEHOLDER_IMAGE_PROVIDER }) }) }, 400, 'foto padrão antiga'));
     it('legenda acima de 2.200 caracteres', () => refused({ m: memory({ post: post({ legenda: 'a'.repeat(2201) }) }) }, 400, '2200'));
     it('a conversão do JPEG falha', async () => {
       const m = memory();

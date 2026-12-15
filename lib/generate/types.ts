@@ -46,8 +46,6 @@ export interface ImageResult {
   prompt: string;
   /** Pacote estruturado para reaproveitar em outra IA de imagem. */
   json: Record<string, unknown>;
-  /** Preenchido quando a imagem real não pôde ser gerada. */
-  warning?: string;
 }
 
 export interface FullArt {
