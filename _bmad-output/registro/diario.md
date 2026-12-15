@@ -176,6 +176,14 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Não verificado:** a tela do erro não foi vista renderizada (exige login, banco e uma falha real de imagem). O dono confere desligando as chaves de imagem.
 - `imageWarning` segue na resposta de sucesso (sempre vazio) e no banco; posts antigos ainda mostram o aviso de placeholder no calendário.
 
+### R-42 construída: testes automáticos no GitHub (2026-12-15, branch `feat/ci-github-actions`)
+
+- Aprovada pelo dono ("Aprovar R-42") com os padrões da história: Node 24, só `push` (mais o botão manual), sem `next build`.
+- `.github/workflows/ci.yml`: `npm ci`, `npm test`, `npm run typecheck`, `npm run lint`; `permissions: contents: read`; sem `env` nem `secrets`; uma rodada nova da mesma branch cancela a anterior; limite de 15 minutos. `lib/ci-workflow.test.ts` lê o arquivo (sem rede) e confere comandos, ordem, falta de segredos, permissão e Node dentro do `engines`; mutando o arquivo de propósito 3 dos 6 testes falham.
+- Verificado: as versões `actions/checkout@v7` e `actions/setup-node@v7` existem nas tags públicas do GitHub; o YAML é válido; os três comandos passam com o ambiente vazio (327 testes, `tsc` 0, lint 0 erros).
+- **Não verificado:** o fluxo nunca rodou no GitHub. A primeira rodada acontece quando o dono enviar a branch; o token usado no envio precisa de permissão de workflow, senão o GitHub recusa o arquivo.
+- Fora desta história: monitoramento em produção (erros, disponibilidade, alertas), `next build` no CI, proteção de branch.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

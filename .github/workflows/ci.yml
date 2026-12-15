@@ -1,0 +1,42 @@
+# Testes automáticos (R-42): a cada envio ao GitHub roda os mesmos três comandos que se rodam na mão.
+# Não usa banco, rede externa, chaves de API nem segredos: os testes simulam tudo isso.
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+# Só leitura do repositório; nada aqui publica, faz deploy ou escreve de volta
+permissions:
+  contents: read
+
+# Uma rodada nova da mesma branch cancela a anterior
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Testes, tipos e lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # O postinstall roda `prisma generate`, que não precisa de banco
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes
+        run: npm test
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
