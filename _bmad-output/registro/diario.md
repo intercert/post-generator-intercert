@@ -135,6 +135,14 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Não foi testado de verdade:** o agendamento no servidor, com o cron chamando o job e a Meta publicando. O núcleo de publicar é o mesmo da 2.1, que também ainda não foi provado com a Meta real.
 - **Falta do dono:** ligar o `cron` no VPS e definir `JOBS_SECRET` (receita em `docs/agendador-instagram.md`); definir `PUBLIC_BASE_URL` e `TOKEN_ENCRYPTION_KEY`; aplicar as migrações; publicar um post de teste (2.1) e agendar outro (2.2). Cada teste cria um post real em `@intercertsolucoes`, que o dono apaga depois.
 
+### Insights detalhados (2026-12-15, branch `feat/insights-detalhado`)
+
+- **Verificado na documentação oficial da Meta** (página de insights de mídia, lida hoje): para post de feed existem `reach` (estimado), `saved`, `shares`, `likes`, `comments`, `total_interactions` e `views`; `impressions` está depreciada para posts criados depois de 2/7/2024; `views` e `total_interactions` estão "em desenvolvimento"; os dados podem atrasar até 48 horas e ficam guardados por 2 anos; sem dado, a API devolve lista vazia (não zero); permissão com token de usuário de sistema: `instagram_manage_insights`.
+- **Ainda não verificado:** limites de taxa, código de erro para métrica incompatível, o relato de fórum (uma fonte) de erro 400 com `reach,saved,shares` desde maio de 2026, e se o token do dono tem a permissão de insights. O desenho tolera os três: tenta em lote, cai para métrica por métrica, e grava o motivo da falha à vista do dono.
+- **Épico 3 refinado:** 13 requisitos (`E03-REQ-01..13`), duas histórias. **3.1** coleta e guarda os números por job (`coletar-insights`, tabela `PostInsight` com uma linha por coleta, migração `insights`, a cada 6 h na primeira semana e a cada 24 h até o 30º dia). **3.2** tela `/insights` com ordenação por coluna, botão "Atualizar insights" e aviso de números provisórios nas primeiras 48 h. Sem tela de gráficos, sem views, sem posts de fora do painel.
+- **Ponto de atenção:** posts fechados pelo job de presas (história 2.2) podem ficar sem `mediaId`; a 3.1 os mostra como "sem ID" em vez de tentar.
+- **Perguntas ao dono:** a janela de 30 dias e o intervalo de 6 h servem? O `cron` do VPS ganha a linha de `coletar-insights`?
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.
