@@ -1,7 +1,7 @@
 ---
 title: 'O painel mostra o erro em vez da foto padrão quando a IA de imagem falha'
 type: feature
-ticket: 'backlog/1'
+ticket: '1'
 created: '2026-12-15'
 status: built
 baseline_revision: '152874c99c17023e2f0707225474680af27666b8'

@@ -1,7 +1,7 @@
 ---
 title: 'O dono agenda um post e o painel o publica na hora marcada'
 type: feature
-ticket: '2.2'
+ticket: '2'
 created: '2026-12-15'
 status: built
 baseline_revision: '2581144c186c9534775a34b85ebf40600e1fa8e4'

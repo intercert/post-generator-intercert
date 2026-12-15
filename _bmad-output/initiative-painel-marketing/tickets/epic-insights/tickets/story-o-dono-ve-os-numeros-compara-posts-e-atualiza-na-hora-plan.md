@@ -1,7 +1,7 @@
 ---
 title: 'O dono vê os números, compara os posts e atualiza na hora'
 type: feature
-ticket: '3.2'
+ticket: '2'
 created: '2026-12-15'
 status: built
 baseline_revision: '01f9eab04e450c6e34d9c3fe0210bbe6dec748df'

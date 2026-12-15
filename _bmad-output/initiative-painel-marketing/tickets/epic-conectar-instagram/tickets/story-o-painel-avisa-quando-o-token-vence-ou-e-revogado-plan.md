@@ -1,7 +1,7 @@
 ---
 title: 'O painel avisa quando o token vence ou é revogado'
 type: feature
-ticket: 'epic-conectar-instagram/2'
+ticket: '2'
 created: '2026-12-15'
 status: built
 route: full

@@ -1,7 +1,7 @@
 ---
 title: 'O dono aprova e publica um post agora'
 type: feature
-ticket: '2.1'
+ticket: '1'
 created: '2026-12-14'
 status: built
 baseline_revision: 'dfb39e282ab1663bcc51bef0f930276d2ad6892a'
