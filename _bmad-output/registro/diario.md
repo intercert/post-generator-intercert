@@ -201,6 +201,13 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Não verificado:** a tela do aviso renderizada; o código 190 e a separação vencida/revogada na Meta de verdade (regra pelo texto "expired"). Sem migração, sem variável nova.
 - Continua pendente: história 1.3 (renovar o token), que espera o tipo de token do dono e o segredo do app.
 
+### Token que nunca expira: história 1.3 descartada (2026-12-15, branch `docs/token-nunca-expira`)
+
+- O dono respondeu que o token que gerou **nunca expira**. A história 1.3 (renovar o token, E01-REQ-08) fica `dropped` no BMAD e R-03 passa a "descartada por ora". O painel não precisa do ID nem do segredo do app, e a pergunta aberta sobre `debug_token` e renovação deixa de importar.
+- Um token sem vencimento ainda pode ser revogado ou invalidado; a história 1.2 (avisar e "Conferir agora") já cobre isso. Reabrir a 1.3 só se o dono passar a um token de 60 dias.
+- Arrumei o quadro do BMAD: o campo `ticket` dos planos das histórias construídas (2.1, 2.2, 3.1, 3.2, 1.2 e R-22) usava um formato que a ferramenta não reconhecia, então o `status` ignorava esses planos e listava problemas. Agora o `status` não tem problemas e mostra todas como `built`/em revisão, a 1.3 como `dropped` e o R-42 como construído.
+- Só documentação foi alterada.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

@@ -58,7 +58,7 @@ Nenhum OKR é medido neste épico; a medição de publicações fica em E02.
 | --- | --- | --- | --- | --- |
 | **S1** | O dono conecta a conta pela tela protegida, confere o estado e desconecta | E01-REQ-01, E01-REQ-02, E01-REQ-03, E01-REQ-04, E01-REQ-05, E01-REQ-06, E01-REQ-09 | INV-2, INV-3, INV-5 | |
 | **S2** | O painel avisa quando o token vence ou é revogado | E01-REQ-07, E01-REQ-10, E01-REQ-11, E01-REQ-12, E01-REQ-13 | INV-2, INV-3, INV-5, INV-6 | |
-| **S3** | O painel renova o token que está perto de vencer | E01-REQ-08 | INV-2, INV-6 | |
+| **S3** | O painel renova o token que está perto de vencer (descartada: o token do dono nunca expira) | E01-REQ-08 | INV-2, INV-6 | |
 
 ## Done when
 
@@ -85,5 +85,5 @@ Nenhum OKR é medido neste épico; a medição de publicações fica em E02.
 - Assumption: a tela de conexão fica em uma página do painel atrás do login (por exemplo em Configurações). O dono pode mudar o lugar.
 - Verified (2026-12-15, páginas oficiais da Meta): o token de usuário de sistema tem dois tipos, "nunca expira" e "válido por 60 dias". O de 60 dias se renova com `GET /oauth/access_token` (`grant_type=fb_exchange_token`, `client_id`, `client_secret`, `set_token_expires_in_60_days=true`, `fb_exchange_token`); a resposta traz o novo `access_token` e `expires_in`; o token antigo funciona até o próprio vencimento; é preciso renovar dentro dos 60 dias, sem janela mínima documentada. Renovar exige o **segredo do app**, que o painel não tem hoje.
 - Not verified: o valor de `expires_at` do `debug_token` para token sem vencimento; o formato do token usado para chamar o `debug_token`; o que acontece ao renovar um token "nunca expira" (risco: virar um de 60 dias). Por isso a 1.3 só renova quando o vencimento é conhecido.
-- Decision: S2 (avisar e conferir) não depende do tipo de token e vai antes; S3 (renovar) espera o dono dizer qual tipo gerou e dar o ID e o segredo do app.
-- Open question: tipo do token do dono (nunca expira ou 60 dias). Dono, no painel da Meta.
+- Decision: S2 (avisar e conferir) não depende do tipo de token e vai antes.
+- Decision (2026-12-15): o dono gerou um token que **nunca expira**, então S3 (renovar) está descartada e o painel não precisa do ID nem do segredo do app. Um token sem vencimento ainda pode ser revogado, e isso a S2 já cobre. E01-REQ-08 fica sem construção; reabrir S3 só se o dono passar a um token de 60 dias.

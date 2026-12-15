@@ -1,7 +1,7 @@
 ---
 title: 'O painel coleta os números de cada post publicado'
 type: feature
-ticket: '3.1'
+ticket: '1'
 created: '2026-12-15'
 status: built
 baseline_revision: '2aabbbbbcb509a52d33a7fc6835820c6c3f9e238'
