@@ -2,6 +2,7 @@
 // este app (teste real, erro 3), então o painel guarda a data e a hora e um job, chamado a cada poucos minutos por um
 // agendador do servidor, publica. Sem Next e sem Prisma: tudo entra por parâmetro e os testes não publicam nada.
 import { ApiError } from '@/lib/api-error';
+import { guardProvider } from '@/lib/publishing/account-health';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
 import {
   AMBIGUOUS_NOTE,
@@ -155,7 +156,7 @@ export async function runScheduledJob(args: JobArgs): Promise<JobSummary> {
 type DueOutcome = 'publicada' | 'falhou' | 'adiada' | 'ignorada';
 
 async function publishDue(args: JobArgs & { due: DuePublication; baseUrl: string; key: Buffer }): Promise<DueOutcome> {
-  const { repo, accounts, provider, env, due, baseUrl, key } = args;
+  const { repo, accounts, env, due, baseUrl, key } = args;
   const now = args.now ?? (() => new Date());
 
   // Reserva primeiro (agendada -> publicando) só para falhar de forma definitiva; o resto reserva depois de conferir
@@ -172,10 +173,13 @@ async function publishDue(args: JobArgs & { due: DuePublication; baseUrl: string
 
   let token: string;
   let igUserId: string;
+  let provider: PublishingProvider;
   try {
     const found = await accountFor(accounts, due.workspaceId, due.igUserId, key);
     token = found.token;
     igUserId = found.account.igUserId;
+    // Se a Meta recusar o token, a conta é marcada (INV-6)
+    provider = guardProvider(args.provider, { accounts, workspaceId: due.workspaceId, account: found.account });
   } catch (error) {
     return failNow(error instanceof ApiError ? error.message : 'Não foi possível ler a conta do Instagram.');
   }
@@ -224,7 +228,7 @@ type StuckOutcome = 'publicada' | 'falhou' | 'aguardando';
 
 /** Fecha uma publicação parada em `publicando` perguntando à Meta o que houve com o contêiner. */
 async function closeStuck(args: JobArgs & { stuck: StuckPublication; key: Buffer }): Promise<StuckOutcome> {
-  const { repo, accounts, provider, stuck, key } = args;
+  const { repo, accounts, stuck, key } = args;
   const now = (args.now ?? (() => new Date()))();
   const fail = async (motivo: string): Promise<StuckOutcome> => {
     await repo.markFailed(stuck.id, motivo);
@@ -234,8 +238,11 @@ async function closeStuck(args: JobArgs & { stuck: StuckPublication; key: Buffer
   if (!stuck.creationId) return fail('O painel não chegou a criar o contêiner na Meta; nada foi publicado. Tente de novo.');
 
   let token: string;
+  let provider: PublishingProvider;
   try {
-    token = (await accountFor(accounts, stuck.workspaceId, stuck.igUserId, key)).token;
+    const found = await accountFor(accounts, stuck.workspaceId, stuck.igUserId, key);
+    token = found.token;
+    provider = guardProvider(args.provider, { accounts, workspaceId: stuck.workspaceId, account: found.account });
   } catch (error) {
     return fail(`${error instanceof ApiError ? error.message : 'Não foi possível ler a conta.'}${AMBIGUOUS_NOTE}`);
   }

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api-error';
+import { MetaRefusal } from '@/lib/publishing/instagram-meta';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
 import type { DayPost, DuePublication, PublicationRepo, StuckPublication } from '@/lib/publishing/publish';
 import {
@@ -148,7 +149,7 @@ function memory() {
 }
 
 function accountsFor(map: Record<string, StoredAccount | null>): AccountRepo {
-  return { find: async (w) => map[w] ?? null, replace: vi.fn(), remove: vi.fn() };
+  return { find: async (w) => map[w] ?? null, replace: vi.fn(), remove: vi.fn(), markState: vi.fn(async () => true) };
 }
 const account = (igUserId: string, token: string, over: Partial<StoredAccount> = {}): StoredAccount => ({
   igUserId,
@@ -347,6 +348,25 @@ describe('job de agendadas', () => {
     expect(again.criarConteiner).not.toHaveBeenCalled();
   });
 
+  it('E01-REQ-07: a Meta recusa o token na hora de publicar a agendada: a conta é marcada', async () => {
+    const m = memory();
+    const r = m.seed({});
+    const accounts = accountsFor(OK_ACCOUNTS);
+    const p = provider({ criarConteiner: vi.fn(async () => { throw new MetaRefusal('recusado (código 190)', 190, 'Session has expired'); }) });
+    expect(await job(m, p, accounts)).toMatchObject({ publicadas: 0, falhas: 1 });
+    expect(m.get(r.id)).toMatchObject({ estado: 'falhou' });
+    expect(accounts.markState).toHaveBeenCalledWith('w1', OK_ACCOUNTS.w1.tokenCifrado, 'vencida', expect.stringContaining('código 190'));
+  });
+
+  it('E01-REQ-07: a recusa já ao ler o limite diário marca a conta e falha a agendada', async () => {
+    const m = memory();
+    m.seed({});
+    const accounts = accountsFor(OK_ACCOUNTS);
+    const p = provider({ lerLimite: vi.fn(async () => { throw new MetaRefusal('recusado (código 190)', 190, 'revoked'); }) });
+    expect(await job(m, p, accounts)).toMatchObject({ falhas: 1 });
+    expect(accounts.markState).toHaveBeenCalledWith('w1', OK_ACCOUNTS.w1.tokenCifrado, 'revogada', expect.any(String));
+  });
+
   it('E02-REQ-15: passou de 6 horas da hora marcada, falha sem publicar', async () => {
     const m = memory();
     const r = m.seed({ agendadaPara: new Date(NOW.getTime() - LATE_LIMIT_MS - MIN) });
@@ -451,6 +471,15 @@ describe('job de agendadas', () => {
 describe('job: publicações presas em publicando (E02-REQ-17)', () => {
   const stale = (over: Partial<Row> = {}) => ({ estado: 'publicando' as const, agendadaPara: null, creationId: 'cont-1', updatedAt: new Date(NOW.getTime() - STUCK_AFTER_MS - MIN), ...over });
   const job = (m: ReturnType<typeof memory>, p: PublishingProvider) => runScheduledJob({ repo: m.repo, accounts: accountsFor(OK_ACCOUNTS), provider: p, env: ENV, now, sleep });
+
+  it('E01-REQ-07: a recusa do token ao fechar uma presa também marca a conta', async () => {
+    const m = memory();
+    m.seed({ estado: 'publicando', creationId: 'cont-1', updatedAt: new Date(NOW.getTime() - 20 * 60 * 1000) });
+    const accounts = accountsFor(OK_ACCOUNTS);
+    const p = provider({ statusConteiner: vi.fn(async () => { throw new MetaRefusal('recusado (código 190)', 190, 'Session has expired'); }) });
+    await runScheduledJob({ repo: m.repo, accounts, provider: p, env: ENV, now, sleep });
+    expect(accounts.markState).toHaveBeenCalledWith('w1', OK_ACCOUNTS.w1.tokenCifrado, 'vencida', expect.any(String));
+  });
 
   it('contêiner pronto: publica e fecha como publicada', async () => {
     const m = memory();

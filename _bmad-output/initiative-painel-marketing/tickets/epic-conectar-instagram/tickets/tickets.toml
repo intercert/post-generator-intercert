@@ -16,14 +16,28 @@ refine = true
 [[entry]]
 id = 2
 type = "story"
-title = "O painel avisa e renova o token que vence"
-description = "O painel marca a conta como vencida ou revogada quando a Meta recusa o token, avisa na tela e renova o token que está perto de vencer por um job protegido por segredo."
-verify = "Com um token recusado simulado a conta fica vencida e a tela avisa; com um token perto de vencer simulado o job o renova."
-covers = ["E01-REQ-07", "E01-REQ-08"]
+title = "O painel avisa quando o token vence ou é revogado"
+description = "Quando a Meta recusa o token guardado, em qualquer uso, o painel marca a conta como vencida ou revogada, grava o motivo e a tela do Instagram avisa. Um botão Conferir agora faz a checagem na hora."
+verify = "Com a Meta simulada recusando o token a conta fica vencida ou revogada e a tela mostra o aviso e o motivo; falha de rede ou de permissão não muda o estado; Conferir agora com token aceito volta a conectada."
+covers = ["E01-REQ-07", "E01-REQ-10", "E01-REQ-11", "E01-REQ-12", "E01-REQ-13"]
+okrs = []
+invariants = ["INV-2", "INV-3", "INV-5", "INV-6"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "O painel renova o token que está perto de vencer"
+description = "Para token de 60 dias, o painel lê o vencimento, mostra perto_de_vencer e renova o token por um job protegido por segredo, sem perder o token antigo se a renovação falhar. Precisa do ID e do segredo do app, só no servidor."
+verify = "Com a Meta simulada, um token com vencimento em até 30 dias é trocado por um novo e o antigo é mantido se a troca falhar; sem o segredo do app o painel não renova e diz o que falta."
+covers = ["E01-REQ-08"]
 okrs = []
 invariants = ["INV-2", "INV-6"]
-after = [1]
-unknown = "O token de usuário de sistema do dono vence e como renova? A resposta decide se esta história existe como está."
+after = [2]
+unknown = "Qual tipo de token o dono gerou (nunca expira ou 60 dias)? Se nunca expira, esta história não é necessária. Também falta confirmar o debug_token e o efeito de renovar um token sem vencimento."
 hitl = true
 risk = "medium"
 refine = true

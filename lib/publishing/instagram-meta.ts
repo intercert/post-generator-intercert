@@ -25,7 +25,9 @@ interface MetaErrorBody {
 export class MetaRefusal extends ApiError {
   constructor(
     message: string,
-    public code: number | undefined
+    public code: number | undefined,
+    /** Texto original da Meta, sem o token; vazio se ela não mandou. */
+    public detail: string = ''
   ) {
     super(message, 400);
   }
@@ -72,7 +74,8 @@ export function metaProvider(fetchImpl: typeof fetch = fetch): PublishingProvide
 
     if (!res.ok) {
       const meta = (body ?? {}) as MetaErrorBody;
-      throw new MetaRefusal(reasonFrom(meta, token), typeof meta.error?.code === 'number' ? meta.error.code : undefined);
+      const detail = typeof meta.error?.message === 'string' ? meta.error.message.split(token).join('[token]') : '';
+      throw new MetaRefusal(reasonFrom(meta, token), typeof meta.error?.code === 'number' ? meta.error.code : undefined, detail);
     }
     return body;
   }

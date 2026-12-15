@@ -2,6 +2,7 @@
 // Sem Next e sem Prisma: repositórios, provedor, conversão de imagem e espera entram por parâmetro, então os testes
 // rodam sem banco, sem rede e sem publicar nada de verdade.
 import { ApiError } from '@/lib/api-error';
+import { guardProvider } from '@/lib/publishing/account-health';
 import { CAPTION_LIMIT, PLACEHOLDER_IMAGE_PROVIDER, PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
 import { mediaPath, signMediaToken } from '@/lib/publishing/media-token';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
@@ -228,11 +229,13 @@ export async function runClaimed(c: ClaimedPublication): Promise<PublicationView
 }
 
 export async function approveAndPublish(args: PublishArgs): Promise<PublicationView> {
-  const { repo, accounts, provider, workspaceId, date, slot, env, toJpeg } = args;
+  const { repo, accounts, workspaceId, date, slot, env, toJpeg } = args;
   const now = args.now ?? (() => new Date());
 
   // 1. Guardas: nada disto grava nem chama a Meta
   const { baseUrl, account, post, token } = await prepare({ repo, accounts, workspaceId, date, slot, env });
+  // Daqui em diante, se a Meta recusar o token, a conta é marcada (INV-6)
+  const provider = guardProvider(args.provider, { accounts, workspaceId, account });
 
   // 2. Cota diária da Meta
   const limit = await provider.lerLimite(token, account.igUserId);

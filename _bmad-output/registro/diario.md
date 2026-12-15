@@ -184,6 +184,23 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Não verificado:** o fluxo nunca rodou no GitHub. A primeira rodada acontece quando o dono enviar a branch; o token usado no envio precisa de permissão de workflow, senão o GitHub recusa o arquivo.
 - Fora desta história: monitoramento em produção (erros, disponibilidade, alertas), `next build` no CI, proteção de branch.
 
+### História 1.2 detalhada e renovação separada (2026-12-15, branch `feat/historia-1-2-detalhada`)
+
+- **Achado no código:** `estado` (`vencida`, `revogada`) e `venceEm` existem no banco e publicar, agendar e coletar já recusam conta nesses estados, mas **nada grava** esses valores. Hoje uma recusa da Meta vira só um erro solto e a conta continua `conectada` na tela.
+- **Verificado na doc oficial da Meta** (páginas lidas por um subagente web-fetch; o relatório é dado): o token de usuário de sistema tem dois tipos, "nunca expira" e "válido por 60 dias"; o de 60 dias se renova com `GET /oauth/access_token` (`fb_exchange_token`, **ID e segredo do app**, `set_token_expires_in_60_days=true`) e o token antigo funciona até vencer; não consta janela mínima. **Não consta:** o valor de `expires_at` para "nunca expira", o formato do token do `debug_token`, e o que acontece ao renovar um token "nunca expira".
+- **Decisão de fatiamento (Sofia):** a 1.2 passa a ser "o painel avisa quando o token vence ou é revogado" (E01-REQ-07, 10..13): marca `vencida`/`revogada` quando a Meta recusa o token (código 190) em publicar, agendar ou coletar, botão "Conferir agora", aviso na tela. Não exige variável nova, migração nem pacote. A renovação (E01-REQ-08) vira a **história 1.3**, que só faz sentido se o token do dono expira e exige o segredo do app no servidor; o painel só renovará quando o vencimento for conhecido, para não transformar um token sem vencimento em um de 60 dias.
+- **Aguardam o dono:** "Aprovar 1.2" para construir; e a resposta de qual tipo de token ele gerou (nunca expira ou 60 dias), que decide a 1.3.
+- Não verificado: o código 190 e a separação entre vencido e revogado (a regra usa o texto "expired" da Meta, suposição marcada na história).
+
+### História 1.2 construída: token recusado avisa (2026-12-15, branch `feat/token-recusado-avisa`)
+
+- Aprovada pelo dono ("Aprovar 1.2"). Quando a Meta recusa o token (código 190) ao publicar, agendar (inclusive fechar presas) ou coletar números, a conta vira `vencida` ou `revogada` com o motivo; a tela do Instagram mostra o aviso e ganhou "Conferir agora" (`POST /api/instagram/account/verificar`, atrás do login). Recusa de permissão, limite ou rede não mudam o estado. A marca só vale para o mesmo token gravado.
+- Defeito pego na revisão: no job de insights a conta ficava em cache e até 40 posts chamavam a Meta com o token já recusado; agora o cache é esquecido após a recusa.
+- Mutação: sem o guarda em publicar 2 testes falham; com qualquer recusa marcando, 8.
+- Verificado: `npm test` 360 passam (eram 327), `tsc` 0, lint 0 erros, `next build` compila, nenhum token real no diff.
+- **Não verificado:** a tela do aviso renderizada; o código 190 e a separação vencida/revogada na Meta de verdade (regra pelo texto "expired"). Sem migração, sem variável nova.
+- Continua pendente: história 1.3 (renovar o token), que espera o tipo de token do dono e o segredo do app.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.
