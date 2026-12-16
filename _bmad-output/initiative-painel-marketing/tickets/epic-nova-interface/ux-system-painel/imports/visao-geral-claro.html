@@ -1,0 +1,461 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visão geral (Tema claro) — Painel de marketing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#3D6BFF',
+        'signal-lime': '#C8FF4D',
+        'signal-violet': '#8B5CF6',
+        'signal-red': '#EF4444',
+        'light-surface': '#F7F7F8',
+        'light-on-surface': '#0A0A0B',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#0A0A0B',
+        'light-surface-container-high': '#EFEFF2',
+        'light-on-surface-container-high': '#0A0A0B',
+        'light-surface-variant': '#E4E4E9',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-primary': '#2A57F0',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#2A57F0',
+        'light-positive': '#384E00',
+        'light-on-positive': '#FFFFFF',
+        'light-scheduled': '#5516BE',
+        'light-on-scheduled': '#FFFFFF',
+        'light-danger': '#BA1A1A',
+        'light-on-danger': '#FFFFFF',
+        'dark-surface': '#0A0A0B',
+        'dark-on-surface': '#F4F4F6',
+        'dark-surface-container': '#111113',
+        'dark-on-surface-container': '#F4F4F6',
+        'dark-surface-container-high': '#17171A',
+        'dark-on-surface-container-high': '#F4F4F6',
+        'dark-surface-variant': '#1F1F23',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#52525B',
+        'dark-outline-variant': '#27272A',
+        'dark-primary': '#2F5BFF',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent': '#6989FF',
+        'dark-positive': '#C8FF4D',
+        'dark-on-positive': '#141F00',
+        'dark-scheduled': '#A078FF',
+        'dark-on-scheduled': '#1E0052',
+        'dark-danger': '#FF5449',
+        'dark-on-danger': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        'page': '32px',
+        'page-mobile': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-xl': ['36px', { lineHeight: '40px', letterSpacing: '-1px', fontWeight: '500' }],
+        'mono-xl-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pill-morph': '220ms',
+        'drawer-enter': '260ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pill-morph': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pill-morph': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .ambient-glow-light {
+      background: radial-gradient(60% 45% at 50% 8%, rgba(61, 107, 255, 0.06) 0%, rgba(61, 107, 255, 0.0) 100%);
+    }
+    .liquid-dock-light {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 32px rgba(10, 10, 11, 0.08);
+    }
+    .signature-underline {
+      text-decoration: underline;
+      text-decoration-color: rgba(42, 87, 240, 0.45);
+      text-underline-offset: 6px;
+      text-decoration-thickness: 2px;
+    }
+    .tile-duotone-1 { background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #2345B8 100%); }
+    .tile-duotone-2 { background: linear-gradient(135deg, #18181B 0%, #27272A 65%, #1E3A8A 100%); }
+    .tile-duotone-3 { background: linear-gradient(135deg, #312E81 0%, #4F46E5 100%); }
+    .tile-duotone-4 { background: linear-gradient(135deg, #1F2937 0%, #374151 100%); }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <div class="relative min-h-[1024px] flex flex-col pb-4xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="pointer-events-none fixed inset-0 z-0 ambient-glow-light" aria-hidden="true"></div>
+
+    <!-- Slim Top Bar -->
+    <header class="relative z-20 w-full max-w-[1360px] mx-auto px-page pt-xl pb-lg flex items-center justify-between gap-lg">
+      <button type="button" class="inline-flex items-center gap-md px-md py-sm rounded-full hover:bg-light-surface-container-high transition duration-state-change ease-state-change">
+        <span class="w-3xl h-3xl rounded-sm bg-light-primary flex items-center justify-center text-light-on-primary" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="5" height="5" rx="1.2" fill="currentColor"></rect>
+            <rect x="9" y="2" width="5" height="5" rx="1.2" fill="currentColor" fill-opacity="0.5"></rect>
+            <rect x="2" y="9" width="5" height="5" rx="1.2" fill="currentColor" fill-opacity="0.5"></rect>
+            <rect x="9" y="9" width="5" height="5" rx="1.2" fill="#C8FF4D"></rect>
+          </svg>
+        </span>
+        <span class="flex items-center gap-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Intercert Soluções</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Painel de marketing</span>
+        </span>
+        <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">unfold_more</span>
+      </button>
+
+      <div class="flex-1 max-w-md">
+        <label data-component-id="input-field-icon-light" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-full rounded-full bg-light-surface-container border border-light-outline-variant px-lg py-sm gap-sm focus-within:border-light-primary cursor-text">
+          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">auto_awesome</span>
+          <input type="search" placeholder="Pedir ou buscar…" aria-label="Pedir ou buscar com IA" class="w-full bg-transparent border-0 p-0 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant px-sm py-xs rounded-sm bg-light-surface-container-high border border-light-outline-variant shrink-0">⌘K</kbd>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <div class="inline-flex items-center gap-sm px-md py-sm rounded-full bg-light-surface-container border border-light-outline-variant">
+          <span class="relative flex h-sm w-sm" aria-hidden="true">
+            <span class="relative inline-flex rounded-full h-sm w-sm bg-light-positive"></span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">@intercertsolucoes</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-positive">Conectada</span>
+        </div>
+        <div class="w-3xl h-3xl rounded-full bg-light-surface-container border border-light-outline-variant flex items-center justify-center" title="Marina Costa · Sócia de Marketing">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">MC</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 w-full max-w-[1360px] mx-auto px-page pt-xl pb-4xl flex flex-col gap-2xl">
+      <section class="flex flex-col gap-xl">
+        <div class="flex flex-wrap items-center justify-between gap-lg">
+          <div data-component-id="tabs-horizontal-light" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-wrap items-center gap-md">
+            <div role="tablist" aria-label="Período de análise" class="inline-flex items-center p-xs rounded-full bg-light-surface-container border border-light-outline-variant gap-xs">
+              <button role="tab" aria-selected="false" tabindex="-1" class="px-lg py-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition duration-pill-morph ease-pill-morph">
+                <span data-design-text-token="label-md" class="font-label text-label-md">7 dias</span>
+              </button>
+              <button role="tab" aria-selected="true" tabindex="0" class="px-lg py-xs rounded-full bg-light-primary text-light-on-primary transition duration-pill-morph ease-pill-morph">
+                <span data-design-text-token="label-md" class="font-label text-label-md">30 dias</span>
+              </button>
+              <button role="tab" aria-selected="false" tabindex="-1" class="px-lg py-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition duration-pill-morph ease-pill-morph">
+                <span data-design-text-token="label-md" class="font-label text-label-md">90 dias</span>
+              </button>
+              <button role="tab" aria-selected="false" tabindex="-1" class="inline-flex items-center gap-xs px-lg py-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition duration-pill-morph ease-pill-morph">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Escolher datas</span>
+              </button>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Comparando com os 30 dias antes (17/10 a 15/11/2026)</span>
+          </div>
+
+          <button type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition duration-state-change ease-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">G depois P</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Ir para Posts</span>
+          </button>
+        </div>
+
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface max-w-4xl text-balance">
+          A conta cresceu <span class="text-light-primary">96 seguidores</span> nos últimos 30 dias, e os <span class="signature-underline">reels foram o que mais alcançou</span>.
+        </h1>
+      </section>
+
+      <!-- Bento Grid -->
+      <section class="grid grid-cols-12 gap-lg items-stretch">
+        <article class="col-span-8 row-span-2 rounded-lg bg-light-surface-container border border-light-outline-variant p-2xl flex flex-col justify-between gap-xl">
+          <div class="flex items-start justify-between gap-lg">
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Alcance por dia</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-high border border-light-outline-variant">
+                  <span class="material-symbols-outlined text-label-md text-light-primary" aria-hidden="true">auto_awesome</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Picos às terças e quintas às 19h</span>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-md">
+                <p data-design-text-token="mono-xl" class="font-mono text-mono-xl tabular-nums text-light-on-surface">48,2 mil</p>
+                <span data-design-text-token="mono-md" class="inline-flex items-center gap-xs font-mono text-mono-md text-light-positive">
+                  <span aria-hidden="true">↗</span> +12%
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-lg">
+              <div class="flex items-center gap-xs">
+                <span class="w-md h-xs rounded-full bg-light-primary inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Atual</span>
+              </div>
+              <div class="flex items-center gap-xs">
+                <span class="w-md h-xs border-t border-dashed border-light-outline inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">30 dias antes</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full h-56">
+            <svg viewBox="0 0 760 210" class="w-full h-full overflow-visible" role="img" aria-label="Gráfico de alcance diário nos últimos 30 dias">
+              <defs>
+                <linearGradient id="reachFadeLight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2A57F0" stop-opacity="0.18"></stop>
+                  <stop offset="100%" stop-color="#2A57F0" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M 0 164 C 48 158, 72 142, 110 148 C 148 154, 175 130, 220 135 C 265 140, 290 112, 330 118 C 370 124, 410 136, 450 122 C 490 108, 525 126, 565 112 C 605 98, 650 108, 700 94 L 748 98" fill="none" stroke="#A1A1AA" stroke-width="1.5" stroke-dasharray="4 4"></path>
+              <path d="M 0 148 C 40 132, 75 140, 110 118 C 145 96, 185 112, 220 92 C 255 72, 295 88, 330 66 C 365 44, 405 78, 450 58 C 495 38, 530 62, 565 44 C 600 26, 650 48, 700 28 L 748 22 L 748 195 L 0 195 Z" fill="url(#reachFadeLight)"></path>
+              <path d="M 0 148 C 40 132, 75 140, 110 118 C 145 96, 185 112, 220 92 C 255 72, 295 88, 330 66 C 365 44, 405 78, 450 58 C 495 38, 530 62, 565 44 C 600 26, 650 48, 700 28 L 748 22" fill="none" stroke="#2A57F0" stroke-width="1.5" stroke-linecap="round"></path>
+              <circle cx="748" cy="22" r="5" fill="#2A57F0"></circle>
+              <circle cx="748" cy="22" r="2.5" fill="#FFFFFF"></circle>
+            </svg>
+            <div class="flex items-center justify-between pt-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">17/11</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">24/11</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">01/12</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">08/12</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">16/12</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="col-span-4 rounded-lg bg-light-surface-container border border-light-outline-variant p-xl flex flex-col justify-between gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Interações</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-positive">↗ +8%</span>
+          </div>
+          <div class="flex items-end justify-between gap-md">
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-on-surface">3.940</p>
+            <svg width="96" height="32" viewBox="0 0 96 32" class="shrink-0" aria-hidden="true">
+              <path d="M 2 24 L 18 20 L 34 22 L 50 14 L 66 16 L 82 8 L 94 6" fill="none" stroke="#384E00" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+          </div>
+        </article>
+
+        <article class="col-span-4 rounded-lg bg-light-surface-container border border-light-outline-variant p-xl flex flex-col justify-between gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Seguidores</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-positive">+96 no período</span>
+          </div>
+          <div class="flex items-end justify-between gap-md">
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-on-surface">4.612</p>
+            <svg width="96" height="32" viewBox="0 0 96 32" class="shrink-0" aria-hidden="true">
+              <path d="M 2 26 L 18 24 L 34 21 L 50 18 L 66 14 L 82 10 L 94 5" fill="none" stroke="#2A57F0" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+          </div>
+        </article>
+
+        <article class="col-span-4 rounded-lg bg-light-surface-container border border-light-outline-variant p-xl flex flex-col justify-between gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Toques no perfil</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-danger">↘ -4%</span>
+          </div>
+          <div class="flex items-end justify-between gap-md">
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-on-surface">212</p>
+            <svg width="96" height="32" viewBox="0 0 96 32" class="shrink-0" aria-hidden="true">
+              <path d="M 2 10 L 18 14 L 34 12 L 50 18 L 66 16 L 82 22 L 94 24" fill="none" stroke="#BA1A1A" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+          </div>
+        </article>
+
+        <article class="col-span-8 rounded-lg bg-light-surface-container border border-light-outline-variant p-2xl flex items-center justify-between gap-2xl">
+          <div class="flex flex-col gap-sm max-w-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Quando seus seguidores estão online</span>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+              <span class="text-light-positive">19h às 21h</span> é o melhor horário
+            </p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Média de 1.240 seguidores ativos nesse intervalo.</p>
+          </div>
+          <div class="flex items-end gap-sm h-24 pt-md" role="img" aria-label="Atividade por horário de 9h às 23h">
+            <div class="flex flex-col items-center gap-xs">
+              <div class="w-md h-6 rounded-sm bg-light-surface-variant"></div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">9h</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs">
+              <div class="w-md h-10 rounded-sm bg-light-surface-variant"></div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">12h</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs">
+              <div class="w-md h-12 rounded-sm bg-light-surface-variant"></div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">15h</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs">
+              <div class="w-md h-14 rounded-sm bg-light-primary"></div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">18h</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs">
+              <div class="w-md h-20 rounded-sm bg-signal-lime"></div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-positive">19h</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs">
+              <div class="w-md h-16 rounded-sm bg-signal-lime"></div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-positive">21h</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs">
+              <div class="w-md h-8 rounded-sm bg-light-surface-variant"></div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">23h</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="flex flex-col gap-lg">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">O que mais alcançou neste período</h2>
+          <a href="../posts/Posts.html" class="inline-flex items-center gap-xs text-label-md font-label text-light-primary hover:underline">
+            <span>Ver todos os posts</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-4 gap-lg items-stretch">
+          <article class="rounded-lg bg-light-surface-container border border-light-outline-variant p-lg flex flex-col gap-md">
+            <div class="w-full h-36 rounded-md tile-duotone-1 p-md flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-light-surface text-light-on-surface">Reel</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded-full bg-signal-lime text-dark-on-positive">Melhor</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">e-CPF na hora: 3 passos</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">12/12/2026</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">14,8 mil</span>
+            </div>
+          </article>
+
+          <article class="rounded-lg bg-light-surface-container border border-light-outline-variant p-lg flex flex-col gap-md">
+            <div class="w-full h-36 rounded-md tile-duotone-2 p-md flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-light-surface text-light-on-surface">Reel</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">Certificado A1 vs A3</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">08/12/2026</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">11,3 mil</span>
+            </div>
+          </article>
+
+          <article class="rounded-lg bg-light-surface-container border border-light-outline-variant p-lg flex flex-col gap-md">
+            <div class="w-full h-36 rounded-md tile-duotone-3 p-md flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-light-surface text-light-on-surface">Feed</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">Horário de Natal 2026</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">04/12/2026</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">7,6 mil</span>
+            </div>
+          </article>
+
+          <article class="rounded-lg bg-light-surface-container border border-light-outline-variant p-lg flex flex-col gap-md">
+            <div class="w-full h-36 rounded-md tile-duotone-4 p-md flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-light-surface text-light-on-surface">Feed</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">Checklist MEI 2027</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">29/11/2026</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">5,9 mil</span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Liquid Glass Dock (Light) -->
+    <nav aria-label="Navegação principal" class="fixed bottom-2xl left-1/2 -translate-x-1/2 z-40 liquid-dock-light rounded-full border border-light-outline-variant px-sm py-xs flex items-center gap-xs">
+      <a href="../visao-geral/VisaoGeral.html" aria-current="page" class="inline-flex items-center gap-sm px-lg py-sm rounded-full bg-light-surface-container-high text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">Visão geral</span>
+      </a>
+      <a href="../posts/Posts.html" title="Posts" aria-label="Posts" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+      </a>
+      <button type="button" title="Stories" aria-label="Stories" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">amp_stories</span>
+      </button>
+      <a href="../publico/Publico.html" title="Público" aria-label="Público" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+      </a>
+      <button type="button" title="Relatórios" aria-label="Relatórios" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+      </button>
+      <div class="w-px h-lg bg-light-outline-variant mx-xs" aria-hidden="true"></div>
+      <a href="../criar-post/CriarPost.html" title="Criar post" aria-label="Criar post" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full bg-light-primary text-light-on-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+      </a>
+      <button type="button" title="Calendário" aria-label="Calendário" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+      </button>
+      <button type="button" title="Identidade" aria-label="Identidade" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span>
+      </button>
+    </nav>
+  </div>
+
+
+</body></html>

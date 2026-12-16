@@ -1,0 +1,41 @@
+# Histórias do épico "O dono vê todos os posts, reels e stories da conta com os números". A ordem é a ordem de construção.
+
+[[entry]]
+id = 1
+type = "story"
+title = "O painel traz todos os posts da conta e coleta os números de cada um"
+description = "O job de insights passa a listar todos os posts e reels da conta, inclusive os publicados fora do painel, e a coletar os números de cada um, com mais métricas que hoje e as dos reels. Cada coleta é uma linha nova."
+verify = "Depois de uma coleta real, um post publicado pelo celular aparece no banco com números, e um tipo de mídia sem números fica como sem números."
+covers = ["E10-REQ-01", "E10-REQ-02", "E10-REQ-03", "E10-REQ-04", "E10-REQ-05", "E10-REQ-06", "E10-REQ-07", "E10-REQ-08", "E10-REQ-11"]
+invariants = ["INV-2", "INV-3", "INV-6"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "O painel coleta os stories antes de expirarem"
+description = "Um job a cada poucas horas lista os stories ativos da conta e grava os números deles antes de expirarem em 24 horas. Um story com poucos espectadores fica registrado como tal."
+verify = "Depois de publicar um story de teste e rodar o job, o banco tem os números dele, e um story com poucos espectadores aparece como poucos espectadores."
+covers = ["E10-REQ-09", "E10-REQ-10"]
+invariants = ["INV-2", "INV-3", "INV-6"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "O dono vê todos os posts e stories na tela nova"
+description = "Uma tela lista todos os posts, reels e stories da conta com os números, filtra por tipo e período, ordena por coluna e abre o detalhe de cada um com a evolução. Um botão atualiza na hora. O visual vem de `_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md` e `EXPERIENCE.md`, aprovados pelo dono em 2026-12-16."
+verify = "O dono filtra por reels, ordena por alcance, abre um post e vê a evolução a cada coleta, e clica em atualizar."
+covers = ["E10-REQ-12", "E10-REQ-13", "E10-REQ-14", "E10-REQ-15", "E10-REQ-16"]
+invariants = ["INV-3", "INV-5"]
+after = [1, 2]
+unknown = "A tela de Stories ainda não tem desenho próprio; só Posts tem. Antes de construir a parte de Stories, a Sally desenha essa tela (ux-epic) e o dono a aprova."
+hitl = true
+risk = "low"
+refine = true

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visão geral · mockup</title>
+<link rel="stylesheet" href="painel.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" aria-label="Principal">
+    <div class="nav-brand"><span class="nav-mark">I</span>Intercert</div>
+    <span class="nav-group">Instagram</span>
+    <a href="visao-geral.html" aria-current="page"><i>▦</i>Visão geral</a>
+    <a href="posts.html"><i>▣</i>Posts</a>
+    <a href="#"><i>◔</i>Stories</a>
+    <a href="publico.html"><i>◍</i>Público</a>
+    <a href="#"><i>≋</i>Relatórios</a>
+    <span class="nav-group">Criar</span>
+    <a href="criar-post.html"><i>✦</i>Criar post</a>
+    <a href="#"><i>▤</i>Calendário</a>
+    <span class="nav-group">Marca</span>
+    <a href="#"><i>⬡</i>Identidade</a>
+    <div class="nav-foot">
+      <div><strong style="color:#fff">Dezembro</strong> · 9 de 20 postados
+        <div class="nav-bar" style="margin-top:6px"><i style="width:45%;background:var(--pop)"></i><i style="width:15%;background:#7a56d9"></i></div></div>
+      <a href="#" class="nav-account"><span class="dot"></span>@intercertsolucoes</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="page-head"><h1>Visão geral</h1><span class="tag-demo">Dados de exemplo</span></div>
+    <p class="summary">A conta cresceu <b>96 seguidores</b> nos últimos 30 dias, e os <b>reels</b> foram o que mais alcançou.</p>
+
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Período">
+        <button aria-pressed="false">7 dias</button><button aria-pressed="true">30 dias</button><button aria-pressed="false">90 dias</button><button aria-pressed="false">Escolher datas</button>
+      </div>
+      <span class="note">Comparando com os 30 dias antes</span>
+      <span style="margin-left:auto" class="note">Atualizado há 2 h · <span class="chip chip-warn">os 2 últimos dias são provisórios</span></span>
+      <button class="btn">Atualizar agora</button>
+    </div>
+
+    <div class="grid g4">
+      <div class="card metric"><div class="label">Alcance</div><div class="value">48,2 mil</div><div class="delta up">▲ 12%</div>
+        <svg viewBox="0 0 100 26" width="100%" height="26" aria-hidden="true"><polyline points="0,22 15,17 30,19 45,11 60,13 75,7 100,3" fill="none" stroke="#0052ff" stroke-width="2"/></svg></div>
+      <div class="card metric"><div class="label">Interações</div><div class="value">3.940</div><div class="delta up">▲ 8%</div>
+        <svg viewBox="0 0 100 26" width="100%" height="26" aria-hidden="true"><polyline points="0,15 15,19 30,13 45,15 60,9 75,11 100,6" fill="none" stroke="#0052ff" stroke-width="2"/></svg></div>
+      <div class="card metric"><div class="label">Seguidores</div><div class="value">4.612</div><div class="delta up">▲ 96 no período</div>
+        <svg viewBox="0 0 100 26" width="100%" height="26" aria-hidden="true"><polyline points="0,22 25,18 50,14 75,10 100,5" fill="none" stroke="#0052ff" stroke-width="2"/></svg></div>
+      <div class="card metric"><div class="label">Toques no perfil</div><div class="value">212</div><div class="delta down">▼ 4%</div>
+        <svg viewBox="0 0 100 26" width="100%" height="26" aria-hidden="true"><polyline points="0,6 20,10 40,8 60,14 80,13 100,18" fill="none" stroke="#0052ff" stroke-width="2"/></svg></div>
+    </div>
+
+    <div class="grid split" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-top:14px">
+      <section class="card" aria-label="Alcance por dia">
+        <h2>Alcance por dia</h2>
+        <svg viewBox="0 0 640 170" width="100%" height="170" role="img" aria-label="Linha do alcance por dia neste período e no anterior">
+          <line x1="0" y1="150" x2="640" y2="150" stroke="#d3d8e4"/>
+          <polyline points="0,120 64,112 128,118 192,100 256,104 320,92 384,98 448,84 512,90 576,76 640,80" fill="none" stroke="#b8c2d8" stroke-width="2" stroke-dasharray="5 4"/>
+          <polyline points="0,110 64,96 128,104 192,74 256,82 320,56 384,66 448,40 512,52 576,30 640,36" fill="none" stroke="#0052ff" stroke-width="3"/>
+        </svg>
+        <p class="note"><span style="color:var(--brand)">━</span> neste período &nbsp; <span style="color:#b8c2d8">╌</span> período anterior</p>
+      </section>
+      <section class="card" aria-label="Melhores horários">
+        <h2>Quando seus seguidores estão online</h2>
+        <div style="display:flex;gap:4px;align-items:flex-end;height:90px" role="img" aria-label="Maior presença entre 19h e 21h">
+          <i style="flex:1;background:var(--brand-wash);height:30%"></i><i style="flex:1;background:var(--brand-wash);height:42%"></i><i style="flex:1;background:var(--brand-soft);height:62%"></i><i style="flex:1;background:var(--brand);height:100%"></i><i style="flex:1;background:var(--brand-soft);height:78%"></i><i style="flex:1;background:var(--brand-wash);height:40%"></i><i style="flex:1;background:var(--brand-wash);height:24%"></i>
+        </div>
+        <p class="note" style="display:flex;justify-content:space-between;margin-top:4px"><span>15h</span><span>18h</span><span>21h</span></p>
+        <p style="margin-top:8px;font-size:14px"><strong>19h às 21h</strong> é o melhor horário.</p>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:14px" aria-label="O que mais alcançou">
+      <h2>O que mais alcançou neste período</h2>
+      <div class="grid g4">
+        <div class="tile" style="background:#0052ff"><span class="chip tl">Reel</span><div class="nums"><span>8,1 mil alcance</span></div></div>
+        <div class="tile" style="background:#00c27a"><span class="chip tl">Feed</span><div class="nums"><span>5,4 mil alcance</span></div></div>
+        <div class="tile" style="background:#10152b"><span class="chip tl">Reel</span><div class="nums"><span>3,2 mil alcance</span></div></div>
+        <div class="tile" style="background:#7ea3ff"><span class="chip tl">Feed</span><div class="nums"><span>2,9 mil alcance</span></div></div>
+      </div>
+      <p class="note" style="margin-top:8px"><a href="posts.html">Ver todos os posts</a></p>
+    </section>
+  </main>
+</div>
+</body>
+</html>

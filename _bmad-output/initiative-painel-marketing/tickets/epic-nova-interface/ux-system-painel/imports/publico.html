@@ -1,0 +1,481 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Público — Painel de marketing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#3D6BFF',
+        'signal-lime': '#C8FF4D',
+        'signal-violet': '#8B5CF6',
+        'signal-red': '#EF4444',
+        'light-surface': '#F7F7F8',
+        'light-on-surface': '#0A0A0B',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#0A0A0B',
+        'light-surface-container-high': '#EFEFF2',
+        'light-on-surface-container-high': '#0A0A0B',
+        'light-surface-variant': '#E4E4E9',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-primary': '#2A57F0',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#2A57F0',
+        'light-positive': '#384E00',
+        'light-on-positive': '#FFFFFF',
+        'light-scheduled': '#5516BE',
+        'light-on-scheduled': '#FFFFFF',
+        'light-danger': '#BA1A1A',
+        'light-on-danger': '#FFFFFF',
+        'dark-surface': '#0A0A0B',
+        'dark-on-surface': '#F4F4F6',
+        'dark-surface-container': '#111113',
+        'dark-on-surface-container': '#F4F4F6',
+        'dark-surface-container-high': '#17171A',
+        'dark-on-surface-container-high': '#F4F4F6',
+        'dark-surface-variant': '#1F1F23',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#52525B',
+        'dark-outline-variant': '#27272A',
+        'dark-primary': '#2F5BFF',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent': '#6989FF',
+        'dark-positive': '#C8FF4D',
+        'dark-on-positive': '#141F00',
+        'dark-scheduled': '#A078FF',
+        'dark-on-scheduled': '#1E0052',
+        'dark-danger': '#FF5449',
+        'dark-on-danger': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        'page': '32px',
+        'page-mobile': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-xl': ['36px', { lineHeight: '40px', letterSpacing: '-1px', fontWeight: '500' }],
+        'mono-xl-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pill-morph': '220ms',
+        'drawer-enter': '260ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pill-morph': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pill-morph': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .film-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    }
+    .ambient-glow {
+      background: radial-gradient(60% 45% at 50% 8%, rgba(61, 107, 255, 0.09) 0%, rgba(61, 107, 255, 0.0) 100%);
+    }
+    .liquid-dock {
+      background: rgba(23, 23, 26, 0.72);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .signature-underline {
+      text-decoration: underline;
+      text-decoration-color: rgba(61, 107, 255, 0.45);
+      text-underline-offset: 6px;
+      text-decoration-thickness: 2px;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex flex-col pb-4xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="pointer-events-none fixed inset-0 z-0 opacity-[0.025] film-grain" aria-hidden="true"></div>
+    <div class="pointer-events-none fixed inset-0 z-0 ambient-glow" aria-hidden="true"></div>
+
+    <!-- Slim Top Bar (Shell Parity) -->
+    <header class="relative z-20 w-full max-w-[1360px] mx-auto px-page pt-xl pb-lg flex items-center justify-between gap-lg">
+      <button type="button" class="inline-flex items-center gap-md px-md py-sm rounded-full hover:bg-dark-surface-container-high transition duration-state-change ease-state-change">
+        <span class="w-3xl h-3xl rounded-sm bg-dark-primary flex items-center justify-center text-dark-on-primary" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="5" height="5" rx="1.2" fill="currentColor"></rect>
+            <rect x="9" y="2" width="5" height="5" rx="1.2" fill="currentColor" fill-opacity="0.5"></rect>
+            <rect x="2" y="9" width="5" height="5" rx="1.2" fill="currentColor" fill-opacity="0.5"></rect>
+            <rect x="9" y="9" width="5" height="5" rx="1.2" fill="#C8FF4D"></rect>
+          </svg>
+        </span>
+        <span class="flex items-center gap-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Intercert Soluções</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Painel de marketing</span>
+        </span>
+        <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">unfold_more</span>
+      </button>
+
+      <div class="flex-1 max-w-md">
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-full rounded-full bg-dark-surface-container-high border border-dark-outline-variant px-lg py-sm gap-sm focus-within:border-electric-blue cursor-text">
+          <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">auto_awesome</span>
+          <input type="search" placeholder="Pedir ou buscar…" aria-label="Pedir ou buscar com IA" class="w-full bg-transparent border-0 p-0 text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0">
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant px-sm py-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant shrink-0">⌘K</kbd>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <div class="inline-flex items-center gap-sm px-md py-sm rounded-full bg-dark-surface-container border border-dark-outline-variant">
+          <span class="relative flex h-sm w-sm" aria-hidden="true">
+            <span class="relative inline-flex rounded-full h-sm w-sm bg-signal-lime"></span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">@intercertsolucoes</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-positive">Conectada</span>
+        </div>
+        <div class="w-3xl h-3xl rounded-full bg-dark-surface-container-high border border-dark-outline-variant flex items-center justify-center">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">MC</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 w-full max-w-[1360px] mx-auto px-page pt-xl pb-4xl flex flex-col gap-2xl">
+      <!-- Signature Editorial Sentence -->
+      <section class="flex flex-col gap-md">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">4.612 seguidores ativos · Brasil (98%)</span>
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-dark-on-surface max-w-4xl text-balance">
+          Seu público tem entre <span class="text-electric-blue">25 e 44 anos</span> em São Paulo, e fica mais ativo <span class="signature-underline">às quintas entre 19h e 21h</span>.
+        </h1>
+      </section>
+
+      <!-- Bento Grid -->
+      <section class="grid grid-cols-12 gap-lg items-stretch">
+        <!-- Age & Gender Bars (6 cols) -->
+        <article class="col-span-6 rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl flex flex-col justify-between gap-xl">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Idade e gênero</span>
+            <div class="flex items-center gap-lg">
+              <div class="flex items-center gap-xs">
+                <span class="w-sm h-sm rounded-full bg-electric-blue" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Homens (54%)</span>
+              </div>
+              <div class="flex items-center gap-xs">
+                <span class="w-sm h-sm rounded-full bg-signal-lime" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Mulheres (46%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-md">
+            <!-- 18-24 -->
+            <div class="grid grid-cols-12 items-center gap-md">
+              <span data-design-text-token="mono-sm" class="col-span-2 font-mono text-mono-sm text-dark-on-surface-variant">18–24</span>
+              <div class="col-span-8 h-md rounded-full bg-dark-surface-variant overflow-hidden flex">
+                <div class="h-full bg-electric-blue" style="width: 12%"></div>
+                <div class="h-full bg-signal-lime" style="width: 9%"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="col-span-2 text-right font-mono text-mono-sm tabular-nums text-dark-on-surface">21%</span>
+            </div>
+            <!-- 25-34 -->
+            <div class="grid grid-cols-12 items-center gap-md">
+              <span data-design-text-token="mono-sm" class="col-span-2 font-mono text-mono-sm text-dark-on-surface">25–34</span>
+              <div class="col-span-8 h-md rounded-full bg-dark-surface-variant overflow-hidden flex">
+                <div class="h-full bg-electric-blue" style="width: 24%"></div>
+                <div class="h-full bg-signal-lime" style="width: 19%"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="col-span-2 text-right font-mono text-mono-sm tabular-nums text-dark-positive">43%</span>
+            </div>
+            <!-- 35-44 -->
+            <div class="grid grid-cols-12 items-center gap-md">
+              <span data-design-text-token="mono-sm" class="col-span-2 font-mono text-mono-sm text-dark-on-surface-variant">35–44</span>
+              <div class="col-span-8 h-md rounded-full bg-dark-surface-variant overflow-hidden flex">
+                <div class="h-full bg-electric-blue" style="width: 14%"></div>
+                <div class="h-full bg-signal-lime" style="width: 12%"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="col-span-2 text-right font-mono text-mono-sm tabular-nums text-dark-on-surface">26%</span>
+            </div>
+            <!-- 45-54 -->
+            <div class="grid grid-cols-12 items-center gap-md">
+              <span data-design-text-token="mono-sm" class="col-span-2 font-mono text-mono-sm text-dark-on-surface-variant">45–54</span>
+              <div class="col-span-8 h-md rounded-full bg-dark-surface-variant overflow-hidden flex">
+                <div class="h-full bg-electric-blue" style="width: 4%"></div>
+                <div class="h-full bg-signal-lime" style="width: 4%"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="col-span-2 text-right font-mono text-mono-sm tabular-nums text-dark-on-surface">8%</span>
+            </div>
+            <!-- 55+ -->
+            <div class="grid grid-cols-12 items-center gap-md">
+              <span data-design-text-token="mono-sm" class="col-span-2 font-mono text-mono-sm text-dark-on-surface-variant">55+</span>
+              <div class="col-span-8 h-md rounded-full bg-dark-surface-variant overflow-hidden flex">
+                <div class="h-full bg-electric-blue" style="width: 1%"></div>
+                <div class="h-full bg-signal-lime" style="width: 1%"></div>
+              </div>
+              <span data-design-text-token="mono-sm" class="col-span-2 text-right font-mono text-mono-sm tabular-nums text-dark-on-surface">2%</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Top Cities & Country (6 cols) -->
+        <article class="col-span-6 rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl flex flex-col justify-between gap-xl">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Principais cidades e país</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant">
+              <span class="material-symbols-outlined text-label-md text-electric-blue" aria-hidden="true">public</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Brasil · 98,2%</span>
+            </span>
+          </div>
+
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-md">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface w-40">São Paulo, SP</span>
+              <div class="flex-1 h-sm rounded-full bg-dark-surface-variant overflow-hidden">
+                <div class="h-full bg-electric-blue rounded-full" style="width: 34%"></div>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface w-14 text-right">34,1%</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-md">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface w-40">Campinas, SP</span>
+              <div class="flex-1 h-sm rounded-full bg-dark-surface-variant overflow-hidden">
+                <div class="h-full bg-electric-blue rounded-full" style="width: 16%"></div>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface w-14 text-right">16,4%</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-md">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface w-40">Belo Horizonte, MG</span>
+              <div class="flex-1 h-sm rounded-full bg-dark-surface-variant overflow-hidden">
+                <div class="h-full bg-electric-blue rounded-full" style="width: 11%"></div>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface w-14 text-right">11,2%</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-md">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface w-40">Rio de Janeiro, RJ</span>
+              <div class="flex-1 h-sm rounded-full bg-dark-surface-variant overflow-hidden">
+                <div class="h-full bg-electric-blue rounded-full" style="width: 8%"></div>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface w-14 text-right">8,5%</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-md">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant w-40">Curitiba, PR</span>
+              <div class="flex-1 h-sm rounded-full bg-dark-surface-variant overflow-hidden">
+                <div class="h-full bg-dark-outline rounded-full" style="width: 6%"></div>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface-variant w-14 text-right">6,1%</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Weekly Heatmap: Days by Hours (12 cols) -->
+        <article class="col-span-12 rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl flex flex-col gap-xl">
+          <div class="flex flex-wrap items-center justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Mapa de calor semanal · Seguidores online</span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant">
+                <span class="material-symbols-outlined text-label-md text-electric-blue" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Pico: Quinta às 19h (1.420 pessoas)</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Menos</span>
+              <span class="w-md h-md rounded-sm bg-dark-surface-variant inline-block" aria-hidden="true"></span>
+              <span class="w-md h-md rounded-sm bg-dark-primary opacity-40 inline-block" aria-hidden="true"></span>
+              <span class="w-md h-md rounded-sm bg-dark-primary inline-block" aria-hidden="true"></span>
+              <span class="w-md h-md rounded-sm bg-signal-lime inline-block" aria-hidden="true"></span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Mais</span>
+            </div>
+          </div>
+
+          <!-- Heatmap Grid: 7 rows (days) x 8 time blocks -->
+          <div class="flex flex-col gap-sm">
+            <!-- Header hours -->
+            <div class="grid grid-cols-9 gap-sm items-center">
+              <span class="sr-only">Dia</span>
+              <span data-design-text-token="mono-sm" class="col-start-2 text-center font-mono text-mono-sm text-dark-on-surface-variant">6h</span>
+              <span data-design-text-token="mono-sm" class="text-center font-mono text-mono-sm text-dark-on-surface-variant">9h</span>
+              <span data-design-text-token="mono-sm" class="text-center font-mono text-mono-sm text-dark-on-surface-variant">12h</span>
+              <span data-design-text-token="mono-sm" class="text-center font-mono text-mono-sm text-dark-on-surface-variant">15h</span>
+              <span data-design-text-token="mono-sm" class="text-center font-mono text-mono-sm text-dark-on-surface-variant">18h</span>
+              <span data-design-text-token="mono-sm" class="text-center font-mono text-mono-sm text-dark-positive">19h</span>
+              <span data-design-text-token="mono-sm" class="text-center font-mono text-mono-sm text-dark-positive">21h</span>
+              <span data-design-text-token="mono-sm" class="text-center font-mono text-mono-sm text-dark-on-surface-variant">23h</span>
+            </div>
+
+            <!-- Seg -->
+            <div class="grid grid-cols-9 gap-sm items-center">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Seg</span>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-40"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary"></div>
+              <div class="h-xl rounded-sm bg-dark-primary"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+            </div>
+            <!-- Ter -->
+            <div class="grid grid-cols-9 gap-sm items-center">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Ter</span>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-40"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-75"></div>
+              <div class="h-xl rounded-sm bg-dark-primary"></div>
+              <div class="h-xl rounded-sm bg-signal-lime opacity-85"></div>
+              <div class="h-xl rounded-sm bg-dark-primary"></div>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+            </div>
+            <!-- Qua -->
+            <div class="grid grid-cols-9 gap-sm items-center">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Qua</span>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-40"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary"></div>
+              <div class="h-xl rounded-sm bg-dark-primary"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-75"></div>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+            </div>
+            <!-- Qui -->
+            <div class="grid grid-cols-9 gap-sm items-center">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-positive">Qui</span>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-75"></div>
+              <div class="h-xl rounded-sm bg-dark-primary"></div>
+              <div class="h-xl rounded-sm bg-dark-primary"></div>
+              <div class="h-xl rounded-sm bg-signal-lime"></div>
+              <div class="h-xl rounded-sm bg-signal-lime opacity-85"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-40"></div>
+            </div>
+            <!-- Sex -->
+            <div class="grid grid-cols-9 gap-sm items-center">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Sex</span>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-40"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-75"></div>
+              <div class="h-xl rounded-sm bg-dark-primary"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+            </div>
+            <!-- Sáb -->
+            <div class="grid grid-cols-9 gap-sm items-center">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Sáb</span>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-40"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-40"></div>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+            </div>
+            <!-- Dom -->
+            <div class="grid grid-cols-9 gap-sm items-center">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Dom</span>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-40"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-75"></div>
+              <div class="h-xl rounded-sm bg-dark-primary opacity-60"></div>
+              <div class="h-xl rounded-sm bg-dark-surface-variant"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Floating Liquid Glass Dock -->
+    <nav aria-label="Navegação principal" class="fixed bottom-2xl left-1/2 -translate-x-1/2 z-40 liquid-dock rounded-full border border-dark-outline-variant px-sm py-xs flex items-center gap-xs">
+      <a href="../visao-geral/VisaoGeral.html" title="Visão geral" aria-label="Visão geral" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+      </a>
+      <a href="../posts/Posts.html" title="Posts" aria-label="Posts" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+      </a>
+      <button type="button" title="Stories" aria-label="Stories" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">amp_stories</span>
+      </button>
+      <!-- Active item: Público -->
+      <a href="../publico/Publico.html" aria-current="page" class="inline-flex items-center gap-sm px-lg py-sm rounded-full bg-dark-surface-variant text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md text-electric-blue" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">Público</span>
+      </a>
+      <button type="button" title="Relatórios" aria-label="Relatórios" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+      </button>
+      <div class="w-px h-lg bg-dark-outline-variant mx-xs" aria-hidden="true"></div>
+      <a href="../criar-post/CriarPost.html" title="Criar post" aria-label="Criar post" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full bg-dark-primary text-dark-on-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+      </a>
+      <button type="button" title="Calendário" aria-label="Calendário" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+      </button>
+      <button type="button" title="Identidade" aria-label="Identidade" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span>
+      </button>
+    </nav>
+  </div>
+
+
+</body></html>

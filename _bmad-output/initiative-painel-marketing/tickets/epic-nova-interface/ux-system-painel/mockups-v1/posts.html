@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posts · mockup</title>
+<link rel="stylesheet" href="painel.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" aria-label="Principal">
+    <div class="nav-brand"><span class="nav-mark">I</span>Intercert</div>
+    <span class="nav-group">Instagram</span>
+    <a href="visao-geral.html"><i>▦</i>Visão geral</a>
+    <a href="posts.html" aria-current="page"><i>▣</i>Posts</a>
+    <a href="#"><i>◔</i>Stories</a>
+    <a href="publico.html"><i>◍</i>Público</a>
+    <a href="#"><i>≋</i>Relatórios</a>
+    <span class="nav-group">Criar</span>
+    <a href="criar-post.html"><i>✦</i>Criar post</a>
+    <a href="#"><i>▤</i>Calendário</a>
+    <span class="nav-group">Marca</span>
+    <a href="#"><i>⬡</i>Identidade</a>
+    <div class="nav-foot"><a href="#" class="nav-account"><span class="dot"></span>@intercertsolucoes</a></div>
+  </nav>
+
+  <main class="main">
+    <div class="page-head"><h1>Posts</h1><span class="tag-demo">Dados de exemplo</span></div>
+    <p class="summary">Os <b>reels</b> alcançam em média <b>3 vezes mais</b> que os posts de feed.</p>
+
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Tipo">
+        <button aria-pressed="true">Todos</button><button aria-pressed="false">Feed</button><button aria-pressed="false">Reels</button><button aria-pressed="false">Carrossel</button>
+      </div>
+      <div class="seg" role="group" aria-label="Origem">
+        <button aria-pressed="true">Qualquer origem</button><button aria-pressed="false">Feitos no painel</button><button aria-pressed="false">Feitos fora</button>
+      </div>
+      <label class="note" style="margin-left:auto">Ordenar por <select style="font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 8px"><option>Alcance</option><option>Interações</option><option>Mais recentes</option></select></label>
+    </div>
+
+    <div class="grid split" style="grid-template-columns:minmax(0,1fr) 340px;align-items:start">
+      <div class="grid g3" role="listbox" aria-label="Posts da conta">
+        <div class="tile" role="option" aria-selected="true" style="background:#0052ff"><span class="chip tl">Reel</span><div class="nums"><span>8,1 mil</span><span>612 int.</span></div></div>
+        <div class="tile" role="option" aria-selected="false" style="background:#00c27a"><span class="chip tl">Feed</span><div class="nums"><span>5,4 mil</span><span>388 int.</span></div></div>
+        <div class="tile" role="option" aria-selected="false" style="background:#10152b"><span class="chip tl">Reel</span><div class="nums"><span>3,2 mil</span><span>201 int.</span></div></div>
+        <div class="tile" role="option" aria-selected="false" style="background:#7ea3ff"><span class="chip tl">Feed</span><span class="chip chip-ok" style="position:absolute;right:8px;top:8px">Pelo painel</span><div class="nums"><span>2,9 mil</span><span>176 int.</span></div></div>
+        <div class="tile" role="option" aria-selected="false" style="background:#cfdcff"><span class="chip tl">Carrossel</span><div class="nums"><span>2,1 mil</span><span>150 int.</span></div></div>
+        <div class="tile" role="option" aria-selected="false" style="background:#b8c2d8"><span class="chip tl">Feed</span><div class="nums"><span>1,8 mil</span><span>97 int.</span></div></div>
+      </div>
+
+      <aside class="card" aria-label="Detalhe do post selecionado">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>Reel · 12 de dezembro</strong><span class="chip">Reel</span></div>
+        <p class="note" style="margin-bottom:10px">"Três sinais de que sua certificação digital vai vencer…"</p>
+        <div class="grid g2" style="gap:8px">
+          <div class="metric"><div class="label">Alcance</div><div class="value" style="font-size:22px">8.140</div></div>
+          <div class="metric"><div class="label">Visualizações</div><div class="value" style="font-size:22px">11,3 mil</div></div>
+          <div class="metric"><div class="label">Curtidas</div><div class="value" style="font-size:22px">402</div></div>
+          <div class="metric"><div class="label">Salvamentos</div><div class="value" style="font-size:22px">96</div></div>
+          <div class="metric"><div class="label">Tempo médio</div><div class="value" style="font-size:22px">9,4 s</div></div>
+          <div class="metric"><div class="label">Pulam no início</div><div class="value" style="font-size:22px">38%</div></div>
+        </div>
+        <h2 style="margin-top:14px">Como os números evoluíram</h2>
+        <svg viewBox="0 0 300 80" width="100%" height="80" role="img" aria-label="Alcance a cada coleta: sobe e estabiliza"><polyline points="0,70 40,40 80,24 120,16 160,12 200,10 240,9 300,9" fill="none" stroke="#0052ff" stroke-width="2.5"/></svg>
+        <p class="note">Coletado 8 vezes. A Meta pode ajustar os números por até 48 h.</p>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

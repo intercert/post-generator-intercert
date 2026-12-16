@@ -17,9 +17,9 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-11 | Tela com os números de cada post | Vai ter | 1 | E03 | construída na história 3.2; falta o dono ver com dados reais |
 | R-12 | Botão "Atualizar insights" | Vai ter | 1 | E03 | construída na história 3.2; falta o dono ver com dados reais |
 | R-13 | Comparar posts e ordenar por desempenho | Vai ter | 1 | E03 | construída na história 3.2 (ordenar por coluna e taxa de interação); falta o dono ver com dados reais |
-| R-14 | Publicar stories | Vai ter | 2 | E02+ | decidido, não iniciado |
-| R-15 | Publicar carrossel | Vai ter | 2 | E02+ | decidido, não iniciado |
-| R-16 | Publicar reels e vídeo | Vai ter | 2 | E02+ | decidido, não iniciado |
+| R-14 | Publicar stories | Vai ter | 2 | E13 | fatiado em 2026-12-16 (épico fino, falta ler a doc e decidir a origem do conteúdo); não iniciado |
+| R-15 | Publicar carrossel | Vai ter | 2 | E13 | fatiado em 2026-12-16 (épico fino; limite de itens 10 ou 20 a confirmar); não iniciado |
+| R-16 | Publicar reels e vídeo | Vai ter | 2 | E13 | fatiado em 2026-12-16 (épico fino; o painel não gera vídeo, falta decidir a origem); não iniciado |
 | R-17 | Agendar a publicação para um dia e hora | Vai ter, **prioridade máxima do dono** | 1 (último passo, depois de publicar) | E02+ | construída na história 2.2; falta ligar o cron e testar no servidor |
 | R-18 | Publicar em outras redes (Facebook, LinkedIn) | Depois | - | novo | decidido, não iniciado |
 | R-19 | Escolher Claude, OpenAI ou Gemini por tarefa | Vai ter | 2 | E04 | decidido, não iniciado |
@@ -46,7 +46,17 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-40 | Alertas (token, falha ao publicar, custo) | Vai ter | 2 | transversal | decidido, não iniciado |
 | R-41 | Sugestão de resposta a comentários pela IA, com aprovação | Vai ter | 3 | E05+ | decidido, não iniciado |
 | R-42 | Monitoramento e testes automáticos a cada mudança (CI) | Vai ter | 1 (fatia rápida) | transversal | construída em `feat/ci-github-actions` (só a parte de testes; monitoramento em produção fica de fora; falta a primeira rodada no GitHub) |
+| R-43 | Números da conta por dia: alcance, visualizações, interações, curtidas, comentários, salvamentos, compartilhamentos, reposts, contas engajadas e toques no perfil | Vai ter (pedido do dono em 2026-12-16: todas as informações que a API der) | 2 | E09 | fatiado (histórias 9.1 e 9.3); não iniciado |
+| R-44 | Seguidores por dia e quem seguiu e deixou de seguir | Vai ter | 2 | E09 | fatiado (história 9.1); não iniciado |
+| R-45 | Público por idade, cidade, país e gênero, e melhores horários dos seguidores | Vai ter | 2 | E09 | fatiado (histórias 9.2 e 9.3); não iniciado |
+| R-46 | Todos os posts e reels da conta, inclusive os publicados fora do painel, com números | Vai ter | 2 | E10 | fatiado (histórias 10.1 e 10.3); não iniciado |
+| R-47 | Números dos stories (só ficam 24 horas na Meta) | Vai ter | 2 | E10 | fatiado (histórias 10.2 e 10.3); não iniciado |
+| R-48 | Menções, marcações e comentários da conta | Vai ter | 3 | E11 | épico fino; falta ler a doc da Meta |
+| R-49 | Responder e esconder comentários pelo painel | Vai ter, se a Meta permitir | 3 | E11 | épico fino; não verificado se a API permite |
+| R-50 | Pesquisar hashtags e acompanhar contas de concorrentes | Vai ter | 3 | E12 | épico fino; limites e permissões não verificados |
+| R-51 | Relatórios: comparar posts, formatos e períodos, melhores horários para publicar | Vai ter | 3 | E14 | épico fino; depende de E09 e E10 |
+| R-52 | Nova interface do painel (sistema visual e telas redesenhadas) | Vai ter (o dono pediu mudanças "drásticas e gigantescas") | 2 | E15 | épico fino; começa pela Sally (`ux-system`) em conversa nova |
 
 Já existem e funcionam (R-00a a R-00d): gerar post com texto e arte e a marca; calendário de datas; marca aprendida de posts de exemplo; texto com Claude, OpenAI ou Gemini, com troca automática.
 
-Contagem: 37 Vai ter, 4 Depois, 1 Não vai ter (R-01, descartado depois da lista inicial de 37, 5 e 0).
+Contagem: 37 Vai ter, 4 Depois, 1 Não vai ter (R-01, descartado depois da lista inicial de 37, 5 e 0). Em 2026-12-16 entraram mais 10 Vai ter (R-43 a R-52), pedidos pelo dono.

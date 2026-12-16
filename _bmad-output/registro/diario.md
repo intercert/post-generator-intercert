@@ -216,6 +216,36 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Verificado:** sem `.next`, o script antigo reproduz o erro exato do GitHub; o novo passa, e com ambiente vazio `npm test` (360), `typecheck` e `lint` terminam com código 0.
 - **Não verificado:** a rodada verde no GitHub. Só aparece quando o dono enviar esta correção.
 
+### Instagram completo: nove épicos e histórias, sem código (2026-12-16, branch `docs/instagram-completo`)
+
+- **Pedido do dono:** ver "todas as informações e funcionalidades" que a API do Instagram der, com "mudanças drásticas e gigantescas no front-end". A conta `@intercertsolucoes` tem mais de 4.500 seguidores (dono, 2026-12-16), então os mínimos de 100 seguidores da Meta não limitam.
+- **Levantamento na doc oficial da Meta (lida em 2026-12-16):** métricas de conta por dia, público (idade, cidade, país, gênero; os 45 maiores), melhores horários (30 dias), números por post e por reel, stories (24 horas de vida), menções e marcações, busca por hashtag e business discovery. Fontes: páginas de insights de conta e de mídia (lidas inteiras) e resultados de busca sobre publicação, `IG User` e `IG User Media`.
+- **Contradições da doc, registradas e não resolvidas:** `follower_count` ("novos" numa página, "total" noutra); `reach` contra `viewers`; período de insights de mídia (`lifetime` fixo ou vários); carrossel de 10 ou 20 itens; limite de 50 ou 100 publicações por 24 horas.
+- **Não verificado:** permissão `pages_read_engagement` no token do dono; responder e moderar comentários; limites e dados de hashtag e business discovery; webhook `story_insights`; reels e stories (URL e formato do vídeo).
+- **Plano:** sete épicos novos na iniciativa, ids 9 a 15 (pulam E04 a E08 do PRD): E09 visão geral da conta, E10 todos os posts, reels e stories, E15 nova interface, E14 relatórios, E11 interações, E12 descoberta, E13 publicar mais formatos. E09 e E10 estão refinados e fatiados em seis histórias (9.1 a 9.3 e 10.1 a 10.3); os outros cinco ficam finos, porque dependem de doc ainda não lida ou de decisão do dono.
+- **Regra de ordem:** as histórias de coleta (9.1, 9.2, 10.1, 10.2) não esperam o novo visual; as de tela (9.3, 10.3) esperam uma pergunta pendente: o sistema visual da Sally aprovado.
+- **Verificado:** `tickets.py status` sem problemas, `undeclared_after` e `order_conflict` vazios; `trace` sem lacunas; `spec_lint` com zero achados em todos os épicos e na iniciativa. Nenhum código do app foi tocado.
+- **Registro:** CAP-6 a CAP-8 na iniciativa; R-43 a R-52 em `funcionalidades.md`; R-14 a R-16 reapontados ao E13.
+
+### Sistema visual do painel em rascunho (2026-12-16, branch `docs/instagram-completo`)
+
+- **O que houve:** a Sally conduziu o `ux-system` do épico E15 (nova interface) nesta mesma conversa. O dono viu três direções para a visão geral da conta (centro de comando, relatório editorial, feed em primeiro lugar), perguntou qual era a mais indicada e escolheu a mistura recomendada: centro de comando como base, frase de relatório no topo de cada tela, grade de posts nas telas de conteúdo, fundo claro.
+- **Entregue (rascunho, status `draft`):** `ux-system-painel/` dentro do épico, com `DESIGN.md` (27 cores, 7 estilos de texto, componentes), `EXPERIENCE.md` (menu com três grupos, vozes, estados, três fluxos) e quatro mockups HTML (visão geral, posts, público, criar post). Nenhum código do app foi alterado.
+- **Verificado:** os 39 tokens referenciados no `DESIGN.md` resolvem; os pares de cor foram medidos (texto sobre fundo de 4,6 a 18,04; texto branco sobre o verde da marca dá 2,33, por isso o verde leva texto escuro); os mockups foram vistos renderizados no navegador interno, e a correção de empilhamento abaixo de 1180 px saiu de um defeito visto ali. `tickets.py status` sem problemas.
+- **Não verificado:** a aprovação do `DESIGN.md` pelo dono; os mockups de Stories, Relatórios, Calendário, Identidade e conexão do Instagram não existem; a fonte Schibsted vem da rede nos mockups.
+- **Próximo:** o dono aprova o `DESIGN.md`; a Sofia remove a pergunta pendente das entradas 9.3 e 10.3.
+
+### Sistema visual versão 2, gerado no Stitch (2026-12-16, branch `docs/instagram-completo`)
+
+- **O que houve:** o dono achou a versão 1 genérica ("tudo que as IAs fazem sai igual") e pediu algo moderno. A Sally escreveu um pedido novo para o Google Stitch (`stitch-prompt.md`): escuro como tema principal, sem menu lateral, barra superior, campo de comando ⌘K e dock flutuante de vidro. O dono gerou as telas e mandou os arquivos.
+- **Entregue (rascunho):** exportações do Stitch em `ux-system-painel/imports/` (sete telas em HTML e cinco capturas), `DESIGN.md` e `EXPERIENCE.md` na versão 2 e índice atualizado. Os mockups da versão 1 foram para `mockups-v1/`.
+- **Medido:** contraste dos pares de cor do Stitch. Três falhas corrigidas no `DESIGN.md`: azul de marca como texto no escuro (4,26 a 4,47, troca por `dark-accent` 5,95), lima nas barras do tema claro (1,18, troca por verde escuro 5,10) e borda de campo no escuro (2,31, sobe para 3,70). As três fontes existem em `next/font/google` (conferido no Next 16.4.6 do repositório).
+- **Defeitos do desenho achados nas capturas:** o dock cobre o título da faixa de posts (faltam 112 px de folga); a gaveta de detalhe cobre a pílula de conexão e o avatar; a tela de Posts tem dois botões fortes; o menu de hoje tinha resumo do mês e "próximo post", que o desenho tirou (voltam ao Calendário).
+- **Funções que o Stitch inventou e não existem em requisito:** paleta que executa pedidos em linguagem livre, "Criar variação deste reel", dica de IA nos cartões, mapa de calor por dia e hora, seletor de espaço de trabalho, tom do texto. Ficaram marcadas como perguntas abertas no `EXPERIENCE.md`; nenhuma entra na primeira construção sem decisão do John e do Winston. O mapa de calor por dia e hora **não foi verificado** na documentação da Meta.
+- **Não verificado / falta:** aprovação do `DESIGN.md` pelo dono; o Stitch não entregou o celular; Stories, Relatórios, Calendário, Identidade e conexão sem tela nova; fonte de ícones (Material Symbols por CDN) e porte para Tailwind 4 ficam para a história de construção.
+- **Aprovado em 2026-12-16:** o dono aprovou o `DESIGN.md` versão 2, com todos os nomes do dock aparecendo quando o mouse passa sobre ele. O `EXPERIENCE.md` continua em rascunho por causa das perguntas abertas (funções fora dos requisitos, celular, telas que faltam).
+- **Quadro:** a Sofia tirou a pergunta "o visual já está aprovado?" das entradas 9.3 e 10.3 e citou o `DESIGN.md` na descrição. A 10.3 ganhou uma pergunta menor: a tela de Stories ainda não tem desenho. O quadro ficou sem problemas e nada está pronto para começar, porque as histórias dos épicos 1 a 3 ainda esperam o teste real do dono (a 9.1 é a primeira a liberar).
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

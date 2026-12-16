@@ -25,3 +25,68 @@ description = "O painel coleta e mostra os insights de cada post publicado em at
 covers = ["CAP-3"]
 okrs = ["OKR-2"]
 after = [{ epic = 2, needs = "publicações com o identificador do post na Meta" }]
+
+# ---- 2026-12-16: o dono pediu todas as informações e funcionalidades do Instagram e um front-end novo ----
+# Os ids 9 a 15 pulam E04 a E08 do PRD (IA por tarefa, agentes, empresas, white label, cobrança), que seguem guardados.
+
+[[epic]]
+id = 15
+slug = "epic-nova-interface"
+title = "O dono usa um painel redesenhado, com o Instagram no centro"
+description = "O painel ganha um sistema visual novo e telas redesenhadas, em que visão geral, posts, stories, público, calendário e criação convivem."
+covers = ["CAP-8"]
+okrs = []
+
+[[epic]]
+id = 9
+slug = "epic-visao-geral-da-conta"
+title = "O dono vê como está a conta do Instagram"
+description = "O painel coleta todo dia os números da conta, o público e os melhores horários, e uma tela mostra o período escolhido contra o anterior."
+covers = ["CAP-6"]
+okrs = []
+after = [{ epic = 1, needs = "a conta do Instagram conectada com token cifrado" }]
+
+[[epic]]
+id = 10
+slug = "epic-todos-os-posts-e-stories"
+title = "O dono vê todos os posts, reels e stories da conta com os números"
+description = "O painel traz todos os posts, reels e stories da conta, inclusive os publicados fora dele, e guarda os números de cada um a cada coleta."
+covers = ["CAP-6"]
+okrs = []
+after = [{ epic = 3, needs = "a coleta de insights por job, a tabela de leitura e o guardProvider" }]
+
+[[epic]]
+id = 14
+slug = "epic-relatorios-do-painel"
+title = "O dono compara posts e períodos e descobre o que funciona"
+description = "O painel compara posts, formatos e períodos e mostra os melhores horários, sobre o histórico guardado."
+covers = ["CAP-6"]
+okrs = []
+after = [{ epic = 9, needs = "o histórico dos números da conta" }, { epic = 10, needs = "o histórico dos números de cada post" }, { epic = 15, needs = "o sistema visual novo" }]
+
+[[epic]]
+id = 11
+slug = "epic-interacoes"
+title = "O dono acompanha menções, marcações e comentários"
+description = "O painel mostra quem marcou ou mencionou a conta e os comentários dos posts, e responde ou esconde comentários se a Meta permitir."
+covers = ["CAP-7"]
+okrs = []
+after = [{ epic = 1, needs = "a conta do Instagram conectada com token cifrado" }]
+
+[[epic]]
+id = 12
+slug = "epic-descoberta"
+title = "O dono pesquisa hashtags e acompanha outras contas"
+description = "O painel pesquisa hashtags e mostra dados de contas profissionais de concorrentes e parceiros."
+covers = ["CAP-7"]
+okrs = []
+after = [{ epic = 1, needs = "a conta do Instagram conectada com token cifrado" }]
+
+[[epic]]
+id = 13
+slug = "epic-publicar-mais-formatos"
+title = "O dono publica carrossel, reels e stories pelo painel"
+description = "O painel aprova e publica ou agenda carrossel, reels e stories, além do post de uma imagem."
+covers = ["CAP-2"]
+okrs = ["OKR-1"]
+after = [{ epic = 2, needs = "a publicação de uma imagem provada com um post real" }]

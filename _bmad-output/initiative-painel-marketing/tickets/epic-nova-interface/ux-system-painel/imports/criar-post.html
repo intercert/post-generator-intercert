@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar post — Painel de marketing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#3D6BFF',
+        'signal-lime': '#C8FF4D',
+        'signal-violet': '#8B5CF6',
+        'signal-red': '#EF4444',
+        'light-surface': '#F7F7F8',
+        'light-on-surface': '#0A0A0B',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#0A0A0B',
+        'light-surface-container-high': '#EFEFF2',
+        'light-on-surface-container-high': '#0A0A0B',
+        'light-surface-variant': '#E4E4E9',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-primary': '#2A57F0',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#2A57F0',
+        'light-positive': '#384E00',
+        'light-on-positive': '#FFFFFF',
+        'light-scheduled': '#5516BE',
+        'light-on-scheduled': '#FFFFFF',
+        'light-danger': '#BA1A1A',
+        'light-on-danger': '#FFFFFF',
+        'dark-surface': '#0A0A0B',
+        'dark-on-surface': '#F4F4F6',
+        'dark-surface-container': '#111113',
+        'dark-on-surface-container': '#F4F4F6',
+        'dark-surface-container-high': '#17171A',
+        'dark-on-surface-container-high': '#F4F4F6',
+        'dark-surface-variant': '#1F1F23',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#52525B',
+        'dark-outline-variant': '#27272A',
+        'dark-primary': '#2F5BFF',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent': '#6989FF',
+        'dark-positive': '#C8FF4D',
+        'dark-on-positive': '#141F00',
+        'dark-scheduled': '#A078FF',
+        'dark-on-scheduled': '#1E0052',
+        'dark-danger': '#FF5449',
+        'dark-on-danger': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        'page': '32px',
+        'page-mobile': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-xl': ['36px', { lineHeight: '40px', letterSpacing: '-1px', fontWeight: '500' }],
+        'mono-xl-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pill-morph': '220ms',
+        'drawer-enter': '260ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pill-morph': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pill-morph': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .film-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    }
+    .ambient-glow {
+      background: radial-gradient(60% 45% at 70% 20%, rgba(61, 107, 255, 0.10) 0%, rgba(61, 107, 255, 0.0) 100%);
+    }
+    .liquid-dock {
+      background: rgba(23, 23, 26, 0.72);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .art-preview-bg {
+      background: radial-gradient(120% 100% at 15% 15%, #2345B8 0%, #172554 52%, #0A0A0B 100%);
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex flex-col pb-4xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="pointer-events-none fixed inset-0 z-0 opacity-[0.025] film-grain" aria-hidden="true"></div>
+    <div class="pointer-events-none fixed inset-0 z-0 ambient-glow" aria-hidden="true"></div>
+
+    <!-- Slim Top Bar (Shell Parity) -->
+    <header class="relative z-20 w-full max-w-[1360px] mx-auto px-page pt-xl pb-lg flex items-center justify-between gap-lg">
+      <button type="button" class="inline-flex items-center gap-md px-md py-sm rounded-full hover:bg-dark-surface-container-high transition duration-state-change ease-state-change">
+        <span class="w-3xl h-3xl rounded-sm bg-dark-primary flex items-center justify-center text-dark-on-primary" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="5" height="5" rx="1.2" fill="currentColor"></rect>
+            <rect x="9" y="2" width="5" height="5" rx="1.2" fill="currentColor" fill-opacity="0.5"></rect>
+            <rect x="2" y="9" width="5" height="5" rx="1.2" fill="currentColor" fill-opacity="0.5"></rect>
+            <rect x="9" y="9" width="5" height="5" rx="1.2" fill="#C8FF4D"></rect>
+          </svg>
+        </span>
+        <span class="flex items-center gap-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Intercert Soluções</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Painel de marketing</span>
+        </span>
+        <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">unfold_more</span>
+      </button>
+
+      <div class="flex-1 max-w-md">
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-full rounded-full bg-dark-surface-container-high border border-dark-outline-variant px-lg py-sm gap-sm focus-within:border-electric-blue cursor-text">
+          <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">auto_awesome</span>
+          <input type="search" placeholder="Pedir ou buscar…" aria-label="Pedir ou buscar com IA" class="w-full bg-transparent border-0 p-0 text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0">
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant px-sm py-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant shrink-0">⌘K</kbd>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <div class="inline-flex items-center gap-sm px-md py-sm rounded-full bg-dark-surface-container border border-dark-outline-variant">
+          <span class="relative flex h-sm w-sm" aria-hidden="true">
+            <span class="relative inline-flex rounded-full h-sm w-sm bg-signal-lime"></span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">@intercertsolucoes</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-positive">Conectada</span>
+        </div>
+        <div class="w-3xl h-3xl rounded-full bg-dark-surface-container-high border border-dark-outline-variant flex items-center justify-center">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">MC</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split View -->
+    <main class="relative z-10 w-full max-w-[1360px] mx-auto px-page pt-xl pb-4xl grid grid-cols-12 gap-2xl items-start">
+      <!-- Left: Command-style Form (5 cols) -->
+      <section class="col-span-5 rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl flex flex-col gap-2xl">
+        <header class="flex flex-col gap-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-accent">Estúdio com IA</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Criar novo post</h1>
+        </header>
+
+        <form class="flex flex-col gap-xl">
+          <!-- Tema (textarea) -->
+          <label class="flex flex-col gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Tema</span>
+            <textarea rows="4" class="w-full rounded-DEFAULT bg-dark-surface-container-high border border-dark-outline-variant p-lg text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">Campanha de Natal 2026: lembrar clientes de renovar o certificado digital e-CNPJ antes do recesso de fim de ano.</textarea>
+          </label>
+
+          <!-- Formato (segmented control) -->
+          <div class="flex flex-col gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Formato</span>
+            <div role="tablist" aria-label="Formato do post" class="grid grid-cols-3 p-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant gap-xs">
+              <button role="tab" aria-selected="true" type="button" class="py-sm rounded-full bg-dark-primary text-dark-on-primary text-center">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Quadrado</span>
+              </button>
+              <button role="tab" aria-selected="false" type="button" class="py-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface text-center">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Retrato</span>
+              </button>
+              <button role="tab" aria-selected="false" type="button" class="py-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface text-center">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Story</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- IA do texto (segmented control) -->
+          <div class="flex flex-col gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">IA do texto</span>
+            <div role="tablist" aria-label="Modelo de IA" class="grid grid-cols-3 p-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant gap-xs">
+              <button role="tab" aria-selected="true" type="button" class="py-sm rounded-full bg-dark-surface-variant text-dark-on-surface text-center">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Claude</span>
+              </button>
+              <button role="tab" aria-selected="false" type="button" class="py-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface text-center">
+                <span data-design-text-token="label-md" class="font-label text-label-md">OpenAI</span>
+              </button>
+              <button role="tab" aria-selected="false" type="button" class="py-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface text-center">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Gemini</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="inline-flex items-center justify-center gap-sm px-xl py-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface hover:border-electric-blue transition duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Gerar post</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right: Generated Art Preview + Caption + Publish Card (7 cols) -->
+      <section class="col-span-7 flex flex-col gap-xl">
+        <div class="grid grid-cols-12 gap-xl rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl items-start">
+          <!-- Art Preview (Square 1:1) -->
+          <div class="col-span-6 aspect-square rounded-md art-preview-bg p-2xl flex flex-col justify-between border border-dark-outline-variant">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-primary">Intercert Soluções</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded-full bg-dark-positive text-dark-on-positive">Natal 2026</span>
+            </div>
+            <div class="flex flex-col gap-sm">
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-primary text-balance">Não deixe seu e-CNPJ vencer no recesso.</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-primary">Renovação 100% online em menos de 15 minutos.</p>
+            </div>
+          </div>
+
+          <!-- Generated Caption -->
+          <div class="col-span-6 flex flex-col justify-between h-full gap-lg">
+            <div class="flex flex-col gap-md">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Legenda gerada</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">186 de 2.200 caracteres</span>
+              </div>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface text-pretty">
+                Fim de ano chegando e a sua empresa não pode parar por causa de certificado vencido. Renove seu e-CNPJ por videoconferência hoje mesmo e garanta a emissão de notas durante todo o recesso.
+              </p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-accent">#certificadodigital #ecnpj #intercertsolucoes #natal2026</p>
+            </div>
+
+            <div class="flex items-center gap-sm pt-md border-t border-dark-outline-variant">
+              <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Escrita com Claude · Tom direto para donos de negócio</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Publish / Schedule Card -->
+        <article class="rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl flex flex-col gap-xl">
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Publicar em @intercertsolucoes</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Melhor horário sugerido: quinta-feira às 19h.</p>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-md py-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-positive">Pronto para envio</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-lg">
+            <!-- Single Primary Button -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm px-2xl py-md rounded-full bg-dark-primary text-dark-on-primary font-label hover:opacity-90">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Aprovar e publicar agora</span>
+            </button>
+
+            <!-- Date-Time Picker + Secondary Violet Button -->
+            <div class="flex items-center gap-md">
+              <div class="inline-flex items-center gap-sm px-lg py-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant">
+                <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">event</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">18/12/2026 · 19h</span>
+              </div>
+              <button data-component-id="button-secondary-scheduled" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm px-xl py-md rounded-full bg-dark-scheduled text-dark-on-scheduled font-label hover:opacity-90">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Aprovar e agendar</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Floating Liquid Glass Dock -->
+    <nav aria-label="Navegação principal" class="fixed bottom-2xl left-1/2 -translate-x-1/2 z-40 liquid-dock rounded-full border border-dark-outline-variant px-sm py-xs flex items-center gap-xs">
+      <a href="../visao-geral/VisaoGeral.html" title="Visão geral" aria-label="Visão geral" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+      </a>
+      <a href="../posts/Posts.html" title="Posts" aria-label="Posts" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+      </a>
+      <button type="button" title="Stories" aria-label="Stories" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">amp_stories</span>
+      </button>
+      <a href="../publico/Publico.html" title="Público" aria-label="Público" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+      </a>
+      <button type="button" title="Relatórios" aria-label="Relatórios" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+      </button>
+      <div class="w-px h-lg bg-dark-outline-variant mx-xs" aria-hidden="true"></div>
+      <!-- Active item: Criar post -->
+      <a href="../criar-post/CriarPost.html" aria-current="page" class="inline-flex items-center gap-sm px-lg py-sm rounded-full bg-dark-primary text-dark-on-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">Criar post</span>
+      </a>
+      <button type="button" title="Calendário" aria-label="Calendário" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+      </button>
+      <button type="button" title="Identidade" aria-label="Identidade" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span>
+      </button>
+    </nav>
+  </div>
+
+
+</body></html>
