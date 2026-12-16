@@ -2183,3 +2183,28 @@
     overflow-wrap: anywhere;
   }
 }
+
+@media (max-width: 639px) {
+  /* faixas de aviso: a pílula inteira não serve quando o texto quebra em várias linhas */
+  .conn-banner {
+    border-radius: var(--radius-card);
+  }
+
+  .conn-banner a,
+  .data-banner a,
+  .data-banner button,
+  .migration-banner .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* paleta ⌘K: a dica de teclado não serve ao toque e a caixa sobe para dar espaço à lista */
+  .cmdk {
+    margin-top: 8vh;
+  }
+
+  .cmdk-foot {
+    display: none;
+  }
+}
