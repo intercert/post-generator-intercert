@@ -1,7 +1,11 @@
 import { PROVIDERS } from './constants';
+import Segmented from './Segmented';
 import type { Provider } from './types';
 
-/** Ajustes: a IA que escreve o texto; as sem chave no servidor ficam desabilitadas. */
+/** Ordem de leitura do desenho. `PROVIDERS` guarda a ordem de preferência do servidor e não muda. */
+const DISPLAY_ORDER: readonly Provider[] = ['claude', 'openai', 'gemini'];
+
+/** A IA que escreve o texto; as sem chave no servidor ficam desabilitadas. */
 export default function ProviderPicker({
   activeProvider,
   available,
@@ -11,28 +15,19 @@ export default function ProviderPicker({
   available: Record<Provider, boolean>;
   onProvider: (provider: Provider) => void;
 }) {
+  const options = DISPLAY_ORDER.map((id) => {
+    const label = PROVIDERS.find((p) => p.id === id)?.label ?? id;
+    return { value: id, label, disabled: !available[id], note: available[id] ? undefined : 'sem chave' };
+  });
   return (
-    <details className="adjust">
-      <summary>Ajustes</summary>
-      <fieldset className="fs">
-        <legend className="sub-q">IA que escreve o texto</legend>
-        <div className="row">
-          {PROVIDERS.map((p) => (
-            <label key={p.id} className="pick">
-              <input
-                type="radio"
-                name="modelo"
-                value={p.id}
-                checked={activeProvider === p.id}
-                disabled={!available[p.id]}
-                onChange={() => onProvider(p.id)}
-              />
-              <span className="face face-pill">{available[p.id] ? p.label : `${p.label} (sem chave)`}</span>
-            </label>
-          ))}
-        </div>
-        <p className="hint">Se essa IA falhar, a próxima disponível assume.</p>
-      </fieldset>
-    </details>
+    <Segmented
+      legend="IA do texto"
+      name="modelo"
+      value={activeProvider}
+      options={options}
+      onChange={onProvider}
+      tone="quiet"
+      hint="Se essa IA falhar, a próxima disponível assume."
+    />
   );
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ArtMode } from '@/lib/samples';
 import { ART_MODE_OPTIONS } from './constants';
+import Segmented from './Segmented';
 
 /** Como criar a arte: por IA com referências (só com posts de exemplo guardados) ou por template. */
 export default function ArtModePicker({
@@ -13,34 +14,24 @@ export default function ArtModePicker({
   onArtMode: (mode: ArtMode) => void;
 }) {
   return (
-    <div className="block">
-      <fieldset className="fs">
-        <legend className="sub-q">Como criar a arte?</legend>
-        <div className="row">
-          {ART_MODE_OPTIONS.map((m) => {
-            const disabled = m.id === 'referencias' && !hasSamples;
-            return (
-              <label key={m.id} className="pick">
-                <input
-                  type="radio"
-                  name="modo-arte"
-                  value={m.id}
-                  checked={artMode === m.id}
-                  disabled={disabled}
-                  onChange={() => onArtMode(m.id)}
-                />
-                <span className="face face-pill">{disabled ? `${m.label} (sem referências)` : m.label}</span>
-              </label>
-            );
-          })}
-        </div>
-        <p className="hint">{ART_MODE_OPTIONS.find((m) => m.id === artMode)?.hint}</p>
-        {!hasSamples && (
-          <p className="hint">
-            Para usar referências, guarde posts de exemplo em <Link href="/marca">Identidade</Link> com “Analisar novos posts”.
-          </p>
-        )}
-      </fieldset>
+    <div className="cp-field">
+      <Segmented
+        legend="Como criar a arte?"
+        name="modo-arte"
+        value={artMode}
+        options={ART_MODE_OPTIONS.map((m) => {
+          const disabled = m.id === 'referencias' && !hasSamples;
+          return { value: m.id, label: m.label, disabled, note: disabled ? 'sem referências' : undefined };
+        })}
+        onChange={onArtMode}
+        tone="quiet"
+        hint={ART_MODE_OPTIONS.find((m) => m.id === artMode)?.hint}
+      />
+      {!hasSamples && (
+        <p className="cp-hint">
+          Para usar referências, guarde posts de exemplo em <Link href="/marca">Identidade</Link> com “Analisar novos posts”.
+        </p>
+      )}
     </div>
   );
 }

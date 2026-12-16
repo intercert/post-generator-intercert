@@ -6,7 +6,10 @@ import type { Slot } from '@/lib/calendar';
 import { updatePostCaption } from '@/lib/post-store';
 import { CAPTION_LIMIT, PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
 import type { PublicationView } from '@/lib/publishing/types';
+import { ICON_CALENDAR_SMALL } from '@/components/nav-icons';
 import { calendarStore } from '@/lib/use-calendar';
+import { useAccountView } from '@/lib/use-account-view';
+import BestTimeHint from './BestTimeHint';
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -22,6 +25,8 @@ export default function PublishBlock({ date, slot, formatId, caption }: { date: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [when, setWhen] = useState('');
+  const account = useAccountView();
+  const title = account?.conectada ? `Publicar em @${account.username}` : 'Publicar no Instagram';
 
   const fetchLatest = useCallback(
     () => apiJson<{ publication: PublicationView | null }>(`/api/publications?date=${date}&slot=${slot}`, { cache: 'no-store' }),
@@ -41,7 +46,12 @@ export default function PublishBlock({ date, slot, formatId, caption }: { date: 
 
   if (!PUBLISHABLE_FORMATS.includes(formatId)) {
     return (
-      <p className="hint">Por enquanto o painel só publica posts de feed (quadrado ou retrato) no Instagram. Stories ainda não.</p>
+      <section className="cp-card cp-publish" aria-labelledby="publicar-titulo">
+        <h2 id="publicar-titulo" className="cp-title">
+          {title}
+        </h2>
+        <p className="cp-hint">Por enquanto o painel só publica posts de feed (quadrado ou retrato) no Instagram. Stories ainda não.</p>
+      </section>
     );
   }
 
@@ -105,68 +115,84 @@ export default function PublishBlock({ date, slot, formatId, caption }: { date: 
     }
   }
 
+  const status = done
+    ? { label: 'Publicado', tone: 'ok' }
+    : scheduled
+      ? { label: 'Agendado', tone: 'sched' }
+      : publication?.estado === 'publicando'
+        ? { label: 'Publicando…', tone: 'sched' }
+        : overLimit || publication?.estado === 'falhou'
+          ? { label: overLimit ? 'Legenda longa demais' : 'Falhou', tone: 'bad' }
+          : { label: 'Pronto para envio', tone: 'ok' };
+
   return (
-    <section className="block" aria-labelledby="publicar-titulo">
-      <h3 id="publicar-titulo" className="q">
-        Publicar no Instagram
-      </h3>
+    <section className="cp-card cp-publish" aria-labelledby="publicar-titulo">
+      <div className="cp-publish-head">
+        <div>
+          <h2 id="publicar-titulo" className="cp-title">
+            {title}
+          </h2>
+          <p className="cp-sub">
+            <BestTimeHint />
+          </p>
+        </div>
+        <span className="cp-status" data-tone={status.tone}>
+          {status.label}
+        </span>
+      </div>
+
       {done && publication?.publishedAt && (
-        <p className="notice-ok" role="status">
+        <p className="cp-note cp-note-ok" role="status">
           Publicado no Instagram em {fmt(publication.publishedAt)}. O item do calendário está como postado.
         </p>
       )}
       {scheduled && publication?.agendadaPara && (
-        <p className="notice-ok" role="status">
+        <p className="cp-note cp-note-sched" role="status">
           Agendado para {fmt(publication.agendadaPara)}. O painel publica sozinho nessa hora, desde que o agendador do servidor esteja
           ligado; pode atrasar até {MIN_LEAD_MINUTES} minutos.
         </p>
       )}
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="cp-error">
           {error}
         </p>
       )}
       {!error && publication?.estado === 'falhou' && publication.motivo && (
-        <p role="alert" className="error">
+        <p role="alert" className="cp-error">
           A última tentativa falhou: {publication.motivo}
         </p>
       )}
       {overLimit && (
-        <p role="alert" className="error">
+        <p role="alert" className="cp-error">
           A legenda passa de {CAPTION_LIMIT} caracteres, o limite do Instagram. Reduza a legenda para publicar.
         </p>
       )}
 
-      <div className="actions">
-        <button type="button" className="btn btn-primary" onClick={publishNow} disabled={locked}>
+      <div className="cp-publish-actions">
+        <button type="button" className="cp-btn cp-btn-primary" onClick={publishNow} disabled={locked}>
           {busy ? 'Aguarde… pode levar até um minuto' : done ? 'Já publicado' : 'Aprovar e publicar agora'}
         </button>
         {scheduled && (
-          <button type="button" className="btn btn-quiet btn-danger" onClick={cancel} disabled={busy}>
+          <button type="button" className="cp-btn cp-btn-danger" onClick={cancel} disabled={busy}>
             Cancelar agendamento
           </button>
+        )}
+        {!done && !scheduled && (
+          <div className="cp-schedule">
+            <label className="cp-datetime" htmlFor="agendar-quando">
+              <span className="sr-only">Agendar para (data e hora)</span>
+              <span aria-hidden="true">{ICON_CALENDAR_SMALL}</span>
+              <input id="agendar-quando" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+            </label>
+            <button type="button" className="cp-btn cp-btn-sched" onClick={schedule} disabled={locked || !when}>
+              Aprovar e agendar
+            </button>
+          </div>
         )}
       </div>
 
       {!done && !scheduled && (
-        <div className="field">
-          <label htmlFor="agendar-quando" className="label">
-            Ou agendar para
-          </label>
-          <p className="hint field-hint">O horário vale no fuso do seu navegador. Mínimo de {MIN_LEAD_MINUTES} minutos à frente.</p>
-          <input
-            id="agendar-quando"
-            className="input input-date"
-            type="datetime-local"
-            value={when}
-            onChange={(e) => setWhen(e.target.value)}
-          />
-          <div className="actions">
-            <button type="button" className="btn" onClick={schedule} disabled={locked || !when}>
-              Aprovar e agendar
-            </button>
-          </div>
-        </div>
+        <p className="cp-hint">O horário vale no fuso do seu navegador. Mínimo de {MIN_LEAD_MINUTES} minutos à frente.</p>
       )}
     </section>
   );
