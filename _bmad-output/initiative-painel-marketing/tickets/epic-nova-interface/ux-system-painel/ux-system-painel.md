@@ -2,7 +2,7 @@
 title: "Sistema visual do painel de marketing"
 template: ux-system
 label: "System UX Design"
-version: 1.0.0
+version: 2.0.0
 category: ux-product
 description: "Initiative UX system: DESIGN.md visual tokens and EXPERIENCE.md shared IA, components, and accessibility."
 companions: [DESIGN.md, EXPERIENCE.md]
@@ -15,6 +15,7 @@ sources:
   - "_bmad-output/initiative-painel-marketing/tickets/epic-visao-geral-da-conta/epic-visao-geral-da-conta.md"
   - "_bmad-output/initiative-painel-marketing/tickets/epic-todos-os-posts-e-stories/epic-todos-os-posts-e-stories.md"
   - "app/globals.css, components/Sidebar.tsx, app/layout.tsx, lib/brand.ts (visual de hoje)"
+  - "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/imports/ (exportações do Google Stitch, 2026-12-16)"
 view: offer
 mode: freeform
 ---
@@ -34,19 +35,19 @@ mode: freeform
 
 ## Design brief and foundation
 
-Contratos desta run: [DESIGN.md](DESIGN.md) (tokens e componentes visuais) e [EXPERIENCE.md](EXPERIENCE.md) (navegação, estados, voz e fluxos). Origem: o épico [epic-nova-interface](../epic-nova-interface.md), em que o dono pediu mudanças "drásticas e gigantescas" no front-end (2026-12-16). Aplicação web em Next.js 16 e Tailwind 4, sem biblioteca de componentes de terceiros. O sistema estabelece uma camada de marca nova sobre o visual de hoje, com as cores vindas da identidade da empresa para preparar o white label.
+Contratos desta run: [DESIGN.md](DESIGN.md) (tokens e componentes visuais) e [EXPERIENCE.md](EXPERIENCE.md) (navegação, estados, voz, fluxos e perguntas abertas). Origem: o épico [epic-nova-interface](../epic-nova-interface.md), em que o dono pediu mudanças "drásticas e gigantescas" no front-end e, depois, "algo moderno, sem cara de template" (2026-12-16). Aplicação web em Next.js 16 e Tailwind 4, sem biblioteca de componentes de terceiros. A versão 2 substitui a versão 1 (menu lateral escuro, fundo claro), que ficou em [mockups-v1](mockups-v1/).
 
 ## Visual identity and tokens
 
-Direção escolhida pelo dono em 2026-12-16: **mistura de três ideias**. Base de **centro de comando** (menu lateral escuro, cartões de número), **frase de relatório** no topo de cada tela, e **grade de posts** nas telas de conteúdo. Fundo claro; modo escuro fica para depois. Uma família de fonte (Schibsted Grotesk, a de hoje), cantos de 10, 14 e 12 px, sem sombras. Contrastes medidos: texto sobre fundo de 4,6 a 18,04; o verde da marca exige texto escuro (branco dá 2,33). Detalhes em [DESIGN.md](DESIGN.md).
+Direção da versão 2: **escuro como tema principal** (claro como variante), **sem menu lateral**, com barra superior fina, campo de comando ⌘K e **dock flutuante de vidro**; frase grande abrindo cada tela; blocos bento de tamanhos diferentes; números em fonte monoespaçada; uma cor de sinal (azul) e um lima só para o que subiu. Fontes: Bricolage Grotesque, Instrument Sans e Geist Mono (as três existem em `next/font/google`). Contrastes medidos, com três correções sobre o Stitch (azul como texto no escuro, lima no claro, borda de campo). Detalhes em [DESIGN.md](DESIGN.md).
 
 ## Information architecture
 
-Menu lateral com três grupos (Instagram, Criar, Marca) e o estado da conta no rodapé. Visão geral, Posts, Stories, Público e Relatórios no grupo Instagram; Criar post e Calendário no grupo Criar; Identidade em Marca. Interações (E11) e Descoberta (E12) são reservas. Tabela completa e mapa de cada tela para os requisitos E09-REQ-14 a 16 e E10-REQ-12 a 16 em [EXPERIENCE.md](EXPERIENCE.md#information-architecture).
+Navegação em três peças: dock (Visão geral, Posts, Stories, Público, Relatórios, Criar post, Calendário, Identidade), barra superior com pílula de conexão e campo de comando ⌘K. O resumo do mês e o "próximo post" do menu de hoje passam para o Calendário; "Insights" vira parte de Posts. Tabela completa e mapa de cada tela para os requisitos E09-REQ-14 a 16 e E10-REQ-12 a 16 em [EXPERIENCE.md](EXPERIENCE.md#information-architecture).
 
 ## Component and state patterns
 
-Componentes: cartão de número, seletor de período, grade e detalhe de posts, barras horizontais, gráfico de linha, chips de estado, bloco de publicar ([DESIGN.md](DESIGN.md#components), [EXPERIENCE.md](EXPERIENCE.md#component-patterns)). Estados globais: carregando, vazio, sem dado, provisório, coleta falhou, conta vencida, sem internet, falta permissão e publicação falhou ([EXPERIENCE.md](EXPERIENCE.md#state-patterns)).
+Componentes: frase de abertura, cartão de número, gráfico de linha, seletor de período, grade de posts com gaveta de detalhe, barras e mapa de calor, bloco de publicar, paleta de comandos ([DESIGN.md](DESIGN.md#components), [EXPERIENCE.md](EXPERIENCE.md#component-patterns)). Estados: carregando, vazio, sem dado, provisório, coleta falhou, conta vencida, sem internet, falta permissão, publicação falhou e imagem da IA falhou ([EXPERIENCE.md](EXPERIENCE.md#state-patterns)).
 
 ## Interaction and accessibility
 
@@ -58,12 +59,11 @@ Três fluxos da protagonista Marina: segunda de manhã na Visão geral, publicar
 
 ## Artifacts and handoffs
 
-Mockups promovidos em [mockups/](mockups/), com o estilo comum em [painel.css](mockups/painel.css): [visão geral](mockups/visao-geral.html), [posts](mockups/posts.html), [público](mockups/publico.html) e [criar post](mockups/criar-post.html). Os dados são de exemplo. O `DESIGN.md` e o `EXPERIENCE.md` vencem em caso de conflito com os mockups. Nenhuma ferramenta externa de design foi usada.
+Exportações do Stitch em [imports/](imports/): [visão geral escuro](imports/visao-geral-escuro.html), [claro](imports/visao-geral-claro.html), [posts](imports/posts.html), [público](imports/publico.html), [criar post](imports/criar-post.html), [paleta de comandos](imports/paleta-de-comandos.html) e [estados do sistema](imports/estados-do-sistema.html), mais as capturas de tela. O pedido ao Stitch está em [stitch-prompt.md](stitch-prompt.md). A versão 1 está em [mockups-v1](mockups-v1/). Os dados são de exemplo. `DESIGN.md` e `EXPERIENCE.md` vencem em caso de conflito com as exportações.
 
 ## Open questions
 
-- Mockups de Stories, Relatórios, Calendário, Identidade e conexão do Instagram não existem; seguem o padrão. Pedir um `ux-epic` à Sally antes da história 10.3 e do refinamento do E14.
-- A frase de abertura vem de regras ou de IA? Decisão de produto e arquitetura, com custo (E04).
-- O item "Insights" de hoje é absorvido por "Posts". O dono confirma?
-- Modo escuro: o dono quer, e quando?
+- Funções que o Stitch pôs na tela e que não existem nos requisitos (paleta que executa pedidos em linguagem livre, "Criar variação deste reel", dica de IA nos cartões, mapa de calor por dia e hora, seletor de espaço de trabalho): decisão antes de entrarem em história. Detalhe em [EXPERIENCE.md](EXPERIENCE.md#open-questions).
+- Nomes no dock: só o ativo ou todos? A Sally recomenda mostrar todos. O dono escolhe.
+- Falta desenhar o celular (o Stitch não entregou), Stories, Relatórios, Calendário, Identidade e a conexão.
 - Aprovação: o `DESIGN.md` só vira final quando o dono aprovar. Depois, a Sofia remove a pergunta pendente das entradas 9.3 e 10.3.

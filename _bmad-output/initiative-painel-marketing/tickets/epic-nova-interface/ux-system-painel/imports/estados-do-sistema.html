@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estados do sistema — Painel de marketing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#3D6BFF',
+        'signal-lime': '#C8FF4D',
+        'signal-violet': '#8B5CF6',
+        'signal-red': '#EF4444',
+        'light-surface': '#F7F7F8',
+        'light-on-surface': '#0A0A0B',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#0A0A0B',
+        'light-surface-container-high': '#EFEFF2',
+        'light-on-surface-container-high': '#0A0A0B',
+        'light-surface-variant': '#E4E4E9',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-primary': '#2A57F0',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#2A57F0',
+        'light-positive': '#384E00',
+        'light-on-positive': '#FFFFFF',
+        'light-scheduled': '#5516BE',
+        'light-on-scheduled': '#FFFFFF',
+        'light-danger': '#BA1A1A',
+        'light-on-danger': '#FFFFFF',
+        'dark-surface': '#0A0A0B',
+        'dark-on-surface': '#F4F4F6',
+        'dark-surface-container': '#111113',
+        'dark-on-surface-container': '#F4F4F6',
+        'dark-surface-container-high': '#17171A',
+        'dark-on-surface-container-high': '#F4F4F6',
+        'dark-surface-variant': '#1F1F23',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#52525B',
+        'dark-outline-variant': '#27272A',
+        'dark-primary': '#2F5BFF',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent': '#6989FF',
+        'dark-positive': '#C8FF4D',
+        'dark-on-positive': '#141F00',
+        'dark-scheduled': '#A078FF',
+        'dark-on-scheduled': '#1E0052',
+        'dark-danger': '#FF5449',
+        'dark-on-danger': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        'page': '32px',
+        'page-mobile': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-xl': ['36px', { lineHeight: '40px', letterSpacing: '-1px', fontWeight: '500' }],
+        'mono-xl-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pill-morph': '220ms',
+        'drawer-enter': '260ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pill-morph': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pill-morph': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes shimmer {
+      0% { opacity: 0.45; }
+      50% { opacity: 0.85; }
+      100% { opacity: 0.45; }
+    }
+    .skeleton-pulse {
+      animation: shimmer 1.6s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .skeleton-pulse { animation: none; opacity: 0.6; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full max-w-[1360px] mx-auto px-page py-3xl flex flex-col gap-3xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="flex flex-col gap-xs">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-accent">Folha de estados</span>
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Estados do sistema</h1>
+    </header>
+
+    <!-- 1. Error Banner -->
+    <section class="flex flex-col gap-md">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Banner de erro de conexão</span>
+      <div role="alert" class="rounded-lg bg-dark-danger text-dark-on-danger px-2xl py-lg flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-md">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">error</span>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg">
+            O Instagram recusou o acesso. Reconecte a conta para voltar a ver os números.
+          </p>
+        </div>
+        <button type="button" class="px-lg py-sm rounded-full bg-dark-surface text-dark-on-surface hover:opacity-90 shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Reconectar agora</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Empty State + 3. Loading Skeletons -->
+    <section class="grid grid-cols-12 gap-lg items-stretch">
+      <!-- Empty State -->
+      <article class="col-span-6 rounded-lg bg-dark-surface-container border border-dark-outline-variant p-3xl flex flex-col items-start justify-center gap-lg">
+        <span class="w-4xl h-4xl rounded-full bg-dark-surface-container-high border border-dark-outline-variant flex items-center justify-center text-electric-blue">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">insights</span>
+        </span>
+        <div class="flex flex-col gap-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Ainda não temos os números desta conta</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Faça a primeira leitura do Instagram para liberar os gráficos e recomendações de horário.</p>
+        </div>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm px-xl py-md rounded-full bg-dark-primary text-dark-on-primary font-label hover:opacity-90">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Coletar agora</span>
+        </button>
+      </article>
+
+      <!-- Loading Skeletons matching Bento card shapes -->
+      <article class="col-span-6 rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl flex flex-col justify-between gap-lg" aria-label="Carregando métricas">
+        <div class="flex items-center justify-between">
+          <div class="w-28 h-4 rounded-full bg-dark-surface-variant skeleton-pulse"></div>
+          <div class="w-16 h-4 rounded-full bg-dark-surface-variant skeleton-pulse"></div>
+        </div>
+        <div class="w-40 h-10 rounded-md bg-dark-surface-variant skeleton-pulse"></div>
+        <div class="w-full h-32 rounded-md bg-dark-surface-container-high skeleton-pulse"></div>
+      </article>
+    </section>
+
+    <!-- 4. Provisional Days, "sem dado", and Publication Status Chips -->
+    <section class="grid grid-cols-12 gap-lg items-stretch">
+      <!-- Provisional & "sem dado" -->
+      <article class="col-span-6 rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl flex flex-col gap-lg">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Últimos dias e ausência de leitura</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant">provisório</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-md">
+          <div class="rounded-md bg-dark-surface-container-high border border-dark-outline-variant p-lg flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">15/12</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-accent">provisório</span>
+            </div>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">1.840</span>
+          </div>
+
+          <div class="rounded-md bg-dark-surface-container-high border border-dark-outline-variant p-lg flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">16/12</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-accent">provisório</span>
+            </div>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">912</span>
+          </div>
+
+          <div class="rounded-md bg-dark-surface-container-high border border-dark-outline-variant p-lg flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Toques no site</span>
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant">sem dado</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Publication Status Chips -->
+      <article class="col-span-6 rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl flex flex-col justify-between gap-lg">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Chips de status de publicação</span>
+        <div class="flex flex-wrap items-center gap-lg">
+          <span data-component-id="chip-status-scheduled" data-component-type="chip" data-component-variant="assist" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-dark-scheduled text-dark-on-scheduled">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Agendado</span>
+          </span>
+
+          <span data-component-id="chip-status-published" data-component-type="chip" data-component-variant="assist" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-dark-positive text-dark-on-positive">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Publicado</span>
+          </span>
+
+          <span data-component-id="chip-status-failed" data-component-type="chip" data-component-variant="assist" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-dark-danger text-dark-on-danger">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">error</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Falhou</span>
+          </span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Violeta reservado para Agendado, lima para Publicado e vermelho para Falhou.</p>
+      </article>
+    </section>
+  </div>
+
+
+</body></html>

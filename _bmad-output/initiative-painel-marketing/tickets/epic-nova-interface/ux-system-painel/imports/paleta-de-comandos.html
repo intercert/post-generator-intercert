@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paleta de comandos (⌘K) — Painel de marketing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#3D6BFF',
+        'signal-lime': '#C8FF4D',
+        'signal-violet': '#8B5CF6',
+        'signal-red': '#EF4444',
+        'light-surface': '#F7F7F8',
+        'light-on-surface': '#0A0A0B',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#0A0A0B',
+        'light-surface-container-high': '#EFEFF2',
+        'light-on-surface-container-high': '#0A0A0B',
+        'light-surface-variant': '#E4E4E9',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-primary': '#2A57F0',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#2A57F0',
+        'light-positive': '#384E00',
+        'light-on-positive': '#FFFFFF',
+        'light-scheduled': '#5516BE',
+        'light-on-scheduled': '#FFFFFF',
+        'light-danger': '#BA1A1A',
+        'light-on-danger': '#FFFFFF',
+        'dark-surface': '#0A0A0B',
+        'dark-on-surface': '#F4F4F6',
+        'dark-surface-container': '#111113',
+        'dark-on-surface-container': '#F4F4F6',
+        'dark-surface-container-high': '#17171A',
+        'dark-on-surface-container-high': '#F4F4F6',
+        'dark-surface-variant': '#1F1F23',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#52525B',
+        'dark-outline-variant': '#27272A',
+        'dark-primary': '#2F5BFF',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent': '#6989FF',
+        'dark-positive': '#C8FF4D',
+        'dark-on-positive': '#141F00',
+        'dark-scheduled': '#A078FF',
+        'dark-on-scheduled': '#1E0052',
+        'dark-danger': '#FF5449',
+        'dark-on-danger': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        'page': '32px',
+        'page-mobile': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-xl': ['36px', { lineHeight: '40px', letterSpacing: '-1px', fontWeight: '500' }],
+        'mono-xl-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pill-morph': '220ms',
+        'drawer-enter': '260ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pill-morph': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pill-morph': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .palette-glass {
+      background: rgba(17, 17, 19, 0.92);
+      backdrop-filter: blur(32px) saturate(180%);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 32px 80px rgba(0, 0, 0, 0.72);
+    }
+    .backdrop-scrim {
+      background: rgba(10, 10, 11, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Dimmed Background Screen 1 (Visão geral) -->
+    <div class="opacity-35 pointer-events-none select-none flex flex-col" aria-hidden="true">
+      <header class="w-full max-w-[1360px] mx-auto px-page pt-xl pb-lg flex items-center justify-between gap-lg">
+        <div class="inline-flex items-center gap-md px-md py-sm">
+          <span class="w-3xl h-3xl rounded-sm bg-dark-primary flex items-center justify-center text-dark-on-primary">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.2" fill="currentColor"></rect><rect x="9" y="9" width="5" height="5" rx="1.2" fill="#C8FF4D"></rect></svg>
+          </span>
+          <span class="font-title text-title-md text-dark-on-surface">Intercert Soluções</span>
+        </div>
+        <div class="inline-flex items-center gap-sm px-md py-sm rounded-full bg-dark-surface-container border border-dark-outline-variant">
+          <span class="w-sm h-sm rounded-full bg-signal-lime"></span>
+          <span class="font-label text-label-md">@intercertsolucoes · Conectada</span>
+        </div>
+      </header>
+
+      <main class="w-full max-w-[1360px] mx-auto px-page pt-xl flex flex-col gap-2xl">
+        <h1 class="font-headline text-display-lg text-dark-on-surface max-w-4xl">
+          A conta cresceu <span class="text-electric-blue">96 seguidores</span> nos últimos 30 dias, e os reels foram o que mais alcançou.
+        </h1>
+        <div class="grid grid-cols-12 gap-lg">
+          <div class="col-span-8 h-72 rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl">
+            <span class="font-mono text-mono-xl text-dark-on-surface">48,2 mil</span>
+          </div>
+          <div class="col-span-4 h-72 rounded-lg bg-dark-surface-container border border-dark-outline-variant p-2xl">
+            <span class="font-mono text-mono-lg text-dark-on-surface">3.940</span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Scrim + Centered Command Palette (⌘K) -->
+    <div class="fixed inset-0 z-50 backdrop-scrim flex items-start justify-center pt-4xl px-lg" role="dialog" aria-modal="true" aria-label="Paleta de comandos">
+      <div class="w-full max-w-2xl rounded-xl palette-glass border border-dark-outline-variant overflow-hidden flex flex-col">
+        <!-- Input Row -->
+        <div class="flex items-center gap-md px-2xl py-xl border-b border-dark-outline-variant">
+          <span class="material-symbols-outlined text-headline-md text-electric-blue" aria-hidden="true">auto_awesome</span>
+          <input type="text" autofocus placeholder="Pedir à IA ou ir para uma tela…" aria-label="Pedir à IA ou buscar" class="w-full bg-transparent border-0 p-0 text-title-lg text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0">
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant px-sm py-xs rounded-sm bg-dark-surface-container-high border border-dark-outline-variant">ESC</kbd>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="p-md flex flex-col gap-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant px-md py-sm">Sugestões</span>
+
+          <!-- Active suggestion -->
+          <button type="button" class="w-full flex items-center justify-between px-md py-md rounded-DEFAULT bg-dark-surface-variant text-dark-on-surface text-left">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-lg text-electric-blue" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg">Criar post sobre Natal</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">↵ Executar</span>
+          </button>
+
+          <button type="button" class="w-full flex items-center justify-between px-md py-md rounded-DEFAULT text-dark-on-surface hover:bg-dark-surface-container-high text-left">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-lg text-dark-on-surface-variant" aria-hidden="true">movie</span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg">Ver reels do mês</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Posts</span>
+          </button>
+
+          <button type="button" class="w-full flex items-center justify-between px-md py-md rounded-DEFAULT text-dark-on-surface hover:bg-dark-surface-container-high text-left">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-lg text-dark-scheduled" aria-hidden="true">schedule</span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg">Agendar para quinta às 19h</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-scheduled">Agendar</span>
+          </button>
+
+          <button type="button" class="w-full flex items-center justify-between px-md py-md rounded-DEFAULT text-dark-on-surface hover:bg-dark-surface-container-high text-left">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-lg text-dark-on-surface-variant" aria-hidden="true">calendar_month</span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg">Abrir Calendário</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">G depois C</span>
+          </button>
+        </div>
+
+        <!-- Footer Hints -->
+        <div class="px-2xl py-md bg-dark-surface-container border-t border-dark-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-lg">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">↑↓ navegar</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">↵ selecionar</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">IA conectada a @intercertsolucoes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

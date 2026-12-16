@@ -57,7 +57,8 @@ Nenhum OKR do PRD cobre este épico.
 ## Notes
 
 - Decision: 2026-12-16, o dono quer mudanças drásticas e gigantescas no front-end.
-- Decision: 2026-12-16, o dono escolheu a mistura de três direções: centro de comando como base, frase de relatório no topo de cada tela e grade de posts nas telas de conteúdo, com fundo claro. A Sally escreveu o `DESIGN.md` e o `EXPERIENCE.md` em rascunho, em `ux-system-painel/`, com quatro mockups. Falta o dono aprovar o `DESIGN.md`.
-- Source conflict: o menu de hoje tem "Insights" e "Instagram" como itens; o novo desenho absorve "Insights" em "Posts" e move a conexão do Instagram para o rodapé do menu. O dono confirma.
+- Decision: 2026-12-16, o dono rejeitou a versão 1 (menu lateral escuro, fundo claro) como genérica e pediu algo moderno. A versão 2 foi gerada no Google Stitch (escuro como principal, barra superior, campo ⌘K e dock flutuante de vidro) e a Sally a conferiu em `ux-system-painel/`: `DESIGN.md` e `EXPERIENCE.md` versão 2, em rascunho, com as exportações em `imports/`. Falta o dono aprovar o `DESIGN.md`.
+- Source conflict: o menu de hoje tem "Insights" e "Instagram" como itens e um resumo do mês; o novo desenho absorve "Insights" em "Posts", move a conexão do Instagram para a pílula de conexão e o resumo do mês para o Calendário. O dono confirma.
+- Open question: funções que o Stitch pôs na tela e que não existem nos requisitos (paleta que executa pedidos em linguagem livre, "Criar variação deste reel", dica de IA nos cartões, mapa de calor por dia e hora, seletor de espaço de trabalho). John e Winston decidem antes de virarem história; veja `EXPERIENCE.md`.
 - Waits on a aprovação do `DESIGN.md` pelo dono. Depois dela, a Sofia remove a pergunta pendente (`unknown`) das entradas 9.3 e 10.3 e o épico pode ser refinado.
 - Open question: stories, relatórios, calendário, identidade e conexão do Instagram não têm mockup próprio. A Sally faz um `ux-epic` antes da história 10.3 e do refinamento do E14.

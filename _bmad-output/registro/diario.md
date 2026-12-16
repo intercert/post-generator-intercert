@@ -235,6 +235,16 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Não verificado:** a aprovação do `DESIGN.md` pelo dono; os mockups de Stories, Relatórios, Calendário, Identidade e conexão do Instagram não existem; a fonte Schibsted vem da rede nos mockups.
 - **Próximo:** o dono aprova o `DESIGN.md`; a Sofia remove a pergunta pendente das entradas 9.3 e 10.3.
 
+### Sistema visual versão 2, gerado no Stitch (2026-12-16, branch `docs/instagram-completo`)
+
+- **O que houve:** o dono achou a versão 1 genérica ("tudo que as IAs fazem sai igual") e pediu algo moderno. A Sally escreveu um pedido novo para o Google Stitch (`stitch-prompt.md`): escuro como tema principal, sem menu lateral, barra superior, campo de comando ⌘K e dock flutuante de vidro. O dono gerou as telas e mandou os arquivos.
+- **Entregue (rascunho):** exportações do Stitch em `ux-system-painel/imports/` (sete telas em HTML e cinco capturas), `DESIGN.md` e `EXPERIENCE.md` na versão 2 e índice atualizado. Os mockups da versão 1 foram para `mockups-v1/`.
+- **Medido:** contraste dos pares de cor do Stitch. Três falhas corrigidas no `DESIGN.md`: azul de marca como texto no escuro (4,26 a 4,47, troca por `dark-accent` 5,95), lima nas barras do tema claro (1,18, troca por verde escuro 5,10) e borda de campo no escuro (2,31, sobe para 3,70). As três fontes existem em `next/font/google` (conferido no Next 16.4.6 do repositório).
+- **Defeitos do desenho achados nas capturas:** o dock cobre o título da faixa de posts (faltam 112 px de folga); a gaveta de detalhe cobre a pílula de conexão e o avatar; a tela de Posts tem dois botões fortes; o menu de hoje tinha resumo do mês e "próximo post", que o desenho tirou (voltam ao Calendário).
+- **Funções que o Stitch inventou e não existem em requisito:** paleta que executa pedidos em linguagem livre, "Criar variação deste reel", dica de IA nos cartões, mapa de calor por dia e hora, seletor de espaço de trabalho, tom do texto. Ficaram marcadas como perguntas abertas no `EXPERIENCE.md`; nenhuma entra na primeira construção sem decisão do John e do Winston. O mapa de calor por dia e hora **não foi verificado** na documentação da Meta.
+- **Não verificado / falta:** aprovação do `DESIGN.md` pelo dono; o Stitch não entregou o celular; Stories, Relatórios, Calendário, Identidade e conexão sem tela nova; fonte de ícones (Material Symbols por CDN) e porte para Tailwind 4 ficam para a história de construção.
+- **Próximo:** o dono decide os nomes no dock e aprova o `DESIGN.md`; depois a Sofia remove a pergunta pendente das entradas 9.3 e 10.3.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

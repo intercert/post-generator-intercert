@@ -1,0 +1,467 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Posts — Painel de marketing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#3D6BFF',
+        'signal-lime': '#C8FF4D',
+        'signal-violet': '#8B5CF6',
+        'signal-red': '#EF4444',
+        'light-surface': '#F7F7F8',
+        'light-on-surface': '#0A0A0B',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#0A0A0B',
+        'light-surface-container-high': '#EFEFF2',
+        'light-on-surface-container-high': '#0A0A0B',
+        'light-surface-variant': '#E4E4E9',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-primary': '#2A57F0',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#2A57F0',
+        'light-positive': '#384E00',
+        'light-on-positive': '#FFFFFF',
+        'light-scheduled': '#5516BE',
+        'light-on-scheduled': '#FFFFFF',
+        'light-danger': '#BA1A1A',
+        'light-on-danger': '#FFFFFF',
+        'dark-surface': '#0A0A0B',
+        'dark-on-surface': '#F4F4F6',
+        'dark-surface-container': '#111113',
+        'dark-on-surface-container': '#F4F4F6',
+        'dark-surface-container-high': '#17171A',
+        'dark-on-surface-container-high': '#F4F4F6',
+        'dark-surface-variant': '#1F1F23',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#52525B',
+        'dark-outline-variant': '#27272A',
+        'dark-primary': '#2F5BFF',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent': '#6989FF',
+        'dark-positive': '#C8FF4D',
+        'dark-on-positive': '#141F00',
+        'dark-scheduled': '#A078FF',
+        'dark-on-scheduled': '#1E0052',
+        'dark-danger': '#FF5449',
+        'dark-on-danger': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        'page': '32px',
+        'page-mobile': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-xl': ['36px', { lineHeight: '40px', letterSpacing: '-1px', fontWeight: '500' }],
+        'mono-xl-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pill-morph': '220ms',
+        'drawer-enter': '260ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pill-morph': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pill-morph': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .film-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    }
+    .ambient-glow {
+      background: radial-gradient(60% 45% at 40% 8%, rgba(61, 107, 255, 0.08) 0%, rgba(61, 107, 255, 0.0) 100%);
+    }
+    .liquid-dock {
+      background: rgba(23, 23, 26, 0.72);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .drawer-glass {
+      background: rgba(17, 17, 19, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: -24px 0 60px rgba(0, 0, 0, 0.55);
+    }
+    .tile-duotone-1 { background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #2345B8 100%); }
+    .tile-duotone-2 { background: linear-gradient(135deg, #18181B 0%, #27272A 65%, #1E3A8A 100%); }
+    .tile-duotone-3 { background: linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%); }
+    .tile-duotone-4 { background: linear-gradient(135deg, #141F00 0%, #27272A 100%); }
+    .tile-duotone-5 { background: linear-gradient(135deg, #27272A 0%, #3F3F46 100%); }
+    .tile-duotone-6 { background: linear-gradient(135deg, #23005C 0%, #5516BE 100%); }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex flex-col pb-4xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="pointer-events-none fixed inset-0 z-0 opacity-[0.025] film-grain" aria-hidden="true"></div>
+    <div class="pointer-events-none fixed inset-0 z-0 ambient-glow" aria-hidden="true"></div>
+
+    <!-- Slim Top Bar (Shell Parity) -->
+    <header class="relative z-20 w-full max-w-[1360px] mx-auto px-page pt-xl pb-lg flex items-center justify-between gap-lg">
+      <button type="button" class="inline-flex items-center gap-md px-md py-sm rounded-full hover:bg-dark-surface-container-high transition duration-state-change ease-state-change">
+        <span class="w-3xl h-3xl rounded-sm bg-dark-primary flex items-center justify-center text-dark-on-primary" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="5" height="5" rx="1.2" fill="currentColor"></rect>
+            <rect x="9" y="2" width="5" height="5" rx="1.2" fill="currentColor" fill-opacity="0.5"></rect>
+            <rect x="2" y="9" width="5" height="5" rx="1.2" fill="currentColor" fill-opacity="0.5"></rect>
+            <rect x="9" y="9" width="5" height="5" rx="1.2" fill="#C8FF4D"></rect>
+          </svg>
+        </span>
+        <span class="flex items-center gap-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Intercert Soluções</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Painel de marketing</span>
+        </span>
+        <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">unfold_more</span>
+      </button>
+
+      <div class="flex-1 max-w-md">
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-full rounded-full bg-dark-surface-container-high border border-dark-outline-variant px-lg py-sm gap-sm focus-within:border-electric-blue cursor-text">
+          <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">auto_awesome</span>
+          <input type="search" placeholder="Pedir ou buscar…" aria-label="Pedir ou buscar com IA" class="w-full bg-transparent border-0 p-0 text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0">
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant px-sm py-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant shrink-0">⌘K</kbd>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <div class="inline-flex items-center gap-sm px-md py-sm rounded-full bg-dark-surface-container border border-dark-outline-variant">
+          <span class="relative flex h-sm w-sm" aria-hidden="true">
+            <span class="relative inline-flex rounded-full h-sm w-sm bg-signal-lime"></span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">@intercertsolucoes</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-positive">Conectada</span>
+        </div>
+        <div class="w-3xl h-3xl rounded-full bg-dark-surface-container-high border border-dark-outline-variant flex items-center justify-center">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">MC</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content (leaving room visually while Inspector Drawer overlays on the right) -->
+    <main class="relative z-10 w-full max-w-[1360px] mx-auto px-page pt-xl pb-4xl flex flex-col gap-2xl">
+      <!-- Signature Sentence -->
+      <section class="flex flex-col gap-xl pr-96">
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-dark-on-surface text-balance">
+          Foram <span class="text-electric-blue">18 publicações</span> nos últimos 30 dias, com os <span class="text-dark-positive">Reels</span> puxando 71% do alcance.
+        </h1>
+
+        <!-- Filter Chips & Sort Menu -->
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-wrap items-center gap-sm">
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="inline-flex items-center px-md py-xs rounded-full bg-dark-primary text-dark-on-primary">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Todos (18)</span>
+            </button>
+            <button type="button" aria-pressed="false" class="inline-flex items-center px-md py-xs rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Reel</span>
+            </button>
+            <button type="button" aria-pressed="false" class="inline-flex items-center px-md py-xs rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Feed</span>
+            </button>
+            <button type="button" aria-pressed="false" class="inline-flex items-center px-md py-xs rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Carrossel</span>
+            </button>
+            <button type="button" aria-pressed="false" class="inline-flex items-center px-md py-xs rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Pelo painel</span>
+            </button>
+          </div>
+
+          <button type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">sort</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Maior alcance</span>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Posts Grid (3 cols, leaving right space clear for the Inspector Drawer) -->
+      <section class="grid grid-cols-3 gap-lg pr-96" aria-label="Grade de publicações">
+        <!-- Selected Tile -->
+        <article role="button" tabindex="0" class="rounded-lg bg-dark-surface-container border-2 border-electric-blue p-lg flex flex-col gap-md cursor-pointer">
+          <div class="w-full h-40 rounded-md tile-duotone-1 p-md flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-dark-surface text-dark-on-surface">Reel</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-dark-surface-container-high text-dark-on-surface">Pelo painel</span>
+            </div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-primary">e-CPF na hora: 3 passos</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Alcance</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">14,8 mil</span>
+            </div>
+            <div class="flex flex-col items-end">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Interações</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-positive">1.284</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tile 2 -->
+        <article role="button" tabindex="0" class="rounded-lg bg-dark-surface-container border border-dark-outline-variant p-lg flex flex-col gap-md cursor-pointer hover:border-dark-outline">
+          <div class="w-full h-40 rounded-md tile-duotone-2 p-md flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-dark-surface text-dark-on-surface">Reel</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-dark-surface-container-high text-dark-on-surface">Pelo painel</span>
+            </div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-primary">Certificado A1 vs A3</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Alcance</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">11,3 mil</span>
+            </div>
+            <div class="flex flex-col items-end">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Interações</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">892</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tile 3 -->
+        <article role="button" tabindex="0" class="rounded-lg bg-dark-surface-container border border-dark-outline-variant p-lg flex flex-col gap-md cursor-pointer hover:border-dark-outline">
+          <div class="w-full h-40 rounded-md tile-duotone-3 p-md flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-dark-surface text-dark-on-surface">Carrossel</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-dark-surface-container-high text-dark-on-surface">Pelo painel</span>
+            </div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-primary">5 erros na emissão</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Alcance</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">8,4 mil</span>
+            </div>
+            <div class="flex flex-col items-end">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Interações</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">740</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tile 4 -->
+        <article role="button" tabindex="0" class="rounded-lg bg-dark-surface-container border border-dark-outline-variant p-lg flex flex-col gap-md cursor-pointer hover:border-dark-outline">
+          <div class="w-full h-40 rounded-md tile-duotone-4 p-md flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-dark-surface text-dark-on-surface">Feed</span>
+            </div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-primary">Horário de Natal 2026</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Alcance</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">7,6 mil</span>
+            </div>
+            <div class="flex flex-col items-end">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Interações</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">418</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tile 5 -->
+        <article role="button" tabindex="0" class="rounded-lg bg-dark-surface-container border border-dark-outline-variant p-lg flex flex-col gap-md cursor-pointer hover:border-dark-outline">
+          <div class="w-full h-40 rounded-md tile-duotone-5 p-md flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-dark-surface text-dark-on-surface">Feed</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-dark-surface-container-high text-dark-on-surface">Pelo painel</span>
+            </div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-primary">Checklist MEI 2027</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Alcance</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">5,9 mil</span>
+            </div>
+            <div class="flex flex-col items-end">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Interações</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">386</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tile 6 -->
+        <article role="button" tabindex="0" class="rounded-lg bg-dark-surface-container border border-dark-outline-variant p-lg flex flex-col gap-md cursor-pointer hover:border-dark-outline">
+          <div class="w-full h-40 rounded-md tile-duotone-6 p-md flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-dark-surface text-dark-on-surface">Carrossel</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-dark-scheduled text-dark-on-scheduled">Agendado</span>
+            </div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-primary">Nota fiscal sem erro</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Publicação</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-scheduled">18/12 · 19h</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Right-side Inspector Drawer (slides over) -->
+    <aside aria-label="Inspetor da publicação" class="fixed top-0 right-0 bottom-0 z-30 w-96 drawer-glass border-l border-dark-outline-variant p-2xl flex flex-col justify-between gap-xl overflow-y-auto">
+      <div class="flex flex-col gap-xl">
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-sm py-xs rounded-full bg-dark-surface-container-high text-dark-on-surface">Reel</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-full bg-dark-positive text-dark-on-positive">Publicado</span>
+          </div>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Fechar inspetor" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-variant">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Preview Tile -->
+        <div class="w-full h-44 rounded-lg tile-duotone-1 p-xl flex flex-col justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-primary">12/12/2026 às 19h · Pelo painel</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-primary">e-CPF na hora: 3 passos</h2>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="grid grid-cols-2 gap-md">
+          <div class="rounded-md bg-dark-surface-container-high border border-dark-outline-variant p-md flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Alcance</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">14,8 mil</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container-high border border-dark-outline-variant p-md flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Visualizações</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">18,2 mil</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container-high border border-dark-outline-variant p-md flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Curtidas</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">942</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container-high border border-dark-outline-variant p-md flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Salvamentos</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-dark-positive">342</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container-high border border-dark-outline-variant p-md flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Tempo médio</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">19s</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container-high border border-dark-outline-variant p-md flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Retenção</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">pulam no início <strong class="font-mono text-dark-danger">38%</strong></span>
+          </div>
+        </div>
+
+        <!-- Small Chart: Como os números evoluíram -->
+        <div class="rounded-md bg-dark-surface-container-high border border-dark-outline-variant p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Como os números evoluíram</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">7 dias</span>
+          </div>
+          <svg viewBox="0 0 280 80" class="w-full h-20 overflow-visible" role="img" aria-label="Evolução de alcance do post">
+            <defs>
+              <linearGradient id="postEvoFade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3D6BFF" stop-opacity="0.25"></stop>
+                <stop offset="100%" stop-color="#3D6BFF" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M 0 68 C 40 40, 80 18, 120 22 C 160 26, 200 38, 240 46 L 276 50 L 276 76 L 0 76 Z" fill="url(#postEvoFade)"></path>
+            <path d="M 0 68 C 40 40, 80 18, 120 22 C 160 26, 200 38, 240 46 L 276 50" fill="none" stroke="#3D6BFF" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="276" cy="50" r="3.5" fill="#3D6BFF"></circle>
+          </svg>
+        </div>
+      </div>
+
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded-full bg-dark-primary text-dark-on-primary font-label hover:opacity-90">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Criar variação deste reel</span>
+      </button>
+    </aside>
+
+    <!-- Floating Liquid Glass Dock -->
+    <nav aria-label="Navegação principal" class="fixed bottom-2xl left-1/2 -translate-x-1/2 z-40 liquid-dock rounded-full border border-dark-outline-variant px-sm py-xs flex items-center gap-xs">
+      <a href="../visao-geral/VisaoGeral.html" title="Visão geral" aria-label="Visão geral" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+      </a>
+      <!-- Active item: Posts -->
+      <a href="../posts/Posts.html" aria-current="page" class="inline-flex items-center gap-sm px-lg py-sm rounded-full bg-dark-surface-variant text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md text-electric-blue" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_view</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">Posts</span>
+      </a>
+      <button type="button" title="Stories" aria-label="Stories" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">amp_stories</span>
+      </button>
+      <a href="../publico/Publico.html" title="Público" aria-label="Público" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+      </a>
+      <button type="button" title="Relatórios" aria-label="Relatórios" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+      </button>
+      <div class="w-px h-lg bg-dark-outline-variant mx-xs" aria-hidden="true"></div>
+      <a href="../criar-post/CriarPost.html" title="Criar post" aria-label="Criar post" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full bg-dark-primary text-dark-on-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+      </a>
+      <button type="button" title="Calendário" aria-label="Calendário" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+      </button>
+      <button type="button" title="Identidade" aria-label="Identidade" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span>
+      </button>
+    </nav>
+  </div>
+
+
+</body></html>
