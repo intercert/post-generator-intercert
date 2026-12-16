@@ -1,0 +1,77 @@
+# Histórias do épico "O dono publica carrossel, reels e stories pelo painel". A ordem é a ordem de construção.
+
+[[entry]]
+id = 1
+type = "story"
+title = "O dono publica ou agenda um story de imagem"
+description = "O dono aprova um post no formato Story e o painel o publica como story, agora ou na hora marcada, sem legenda. A publicação passa a guardar o tipo, para os formatos seguintes usarem o mesmo caminho."
+verify = "O dono aprova um post Story de teste, publica agora e o story aparece no app do Instagram; agenda outro para daqui a 10 minutos e ele sai sozinho. A Meta recusando mantém o post como gerado e mostra o motivo."
+covers = ["E13-REQ-01", "E13-REQ-02", "E13-REQ-03", "E13-REQ-04", "E13-REQ-05", "E13-REQ-06"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = [
+  "_bmad-output/arch-painel-marketing/arch-painel-marketing.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+notes = ["Ação do dono: provar antes a publicação de uma imagem de feed com um post real (história 2.1) e aceitar que o teste crie um story real em @intercertsolucoes, que ele apaga depois; aplicar a migração do tipo (npm run db:migrate). Risco: a faixa de proporção do story não consta na doc; o teste real decide."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "O dono monta e publica ou agenda um carrossel de imagens"
+description = "O dono envia de 2 a 20 imagens e uma legenda, confere e reordena, e o painel publica o carrossel agora ou na hora marcada: um contêiner por imagem, depois o do carrossel. Uma imagem que falha impede o carrossel inteiro e o painel diz qual foi."
+verify = "O dono envia 3 imagens, reordena, aprova e o carrossel aparece no Instagram na ordem certa e com a legenda; um arquivo fora das regras é recusado antes de qualquer chamada à Meta."
+covers = ["E13-REQ-07", "E13-REQ-08", "E13-REQ-09", "E13-REQ-10", "E13-REQ-11", "E13-REQ-12", "E13-REQ-13", "E13-REQ-14", "E13-REQ-15", "E13-REQ-16", "E13-REQ-17"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = [
+  "_bmad-output/arch-painel-marketing/arch-painel-marketing.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md",
+]
+after = [1]
+hitl = true
+risk = "high"
+refine = true
+notes = ["Risco alto: tabela e fluxo novos (vários contêineres, falha no meio, contêiner que expira em 24 horas) e publicação visível na conta. Verificação além dos critérios: um teste com a Meta simulada em que o terceiro contêiner falha e nada é publicado. Ação do dono: migração nova, e conferir o carrossel de teste no app do Instagram e apagá-lo."]
+
+[[entry]]
+id = 3
+type = "story"
+title = "O dono envia um vídeo e publica ou agenda um reel"
+description = "O dono envia um MP4 pronto, confere e o painel o publica como reel, agora ou na hora marcada, também no feed. A checagem do processamento da Meta continua entre as rodadas do job, sem travar o clique."
+verify = "O dono envia um MP4 curto, aprova e o reel aparece no Instagram, mesmo que a Meta leve minutos para processar; um vídeo acima de 300 MB, ou fora de 3 s a 15 min, é recusado com o limite."
+covers = ["E13-REQ-18", "E13-REQ-19", "E13-REQ-20", "E13-REQ-21", "E13-REQ-22", "E13-REQ-23", "E13-REQ-24", "E13-REQ-25"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = [
+  "_bmad-output/arch-painel-marketing/arch-painel-marketing.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md",
+]
+after = [2]
+unknown = "De onde vem o vídeo dos reels: o dono envia um MP4 pronto (recomendado) ou o painel deve gerá-lo?"
+hitl = true
+risk = "high"
+refine = true
+notes = ["Risco alto: arquivo de até 300 MB (disco do servidor, limite do proxy, URL pública para a Meta baixar). Ações do dono: responder a pergunta, definir a pasta de vídeos no servidor, subir o limite de corpo do proxy do VPS e aplicar a migração. Se a Meta recusar a URL pública, trocar para o envio em partes da Meta (exige Facebook Login for Business, não confirmado)."]
+
+[[entry]]
+id = 4
+type = "story"
+title = "O dono publica ou agenda um story em vídeo"
+description = "O dono envia um vídeo de até 60 segundos e 100 MB e o painel o publica como story, agora ou na hora marcada, pelo mesmo caminho do reel."
+verify = "O dono envia um MP4 de 15 segundos, aprova e o story aparece no Instagram; um vídeo de 90 segundos é recusado com o limite de 60."
+covers = ["E13-REQ-26", "E13-REQ-27", "E13-REQ-28"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-6"]
+context = [
+  "_bmad-output/arch-painel-marketing/arch-painel-marketing.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+]
+after = [3]
+hitl = true
+risk = "low"
+refine = true
+notes = ["Reaproveita o envio, o armazenamento e o endereço assinado do vídeo da 13.3; a diferença é o tipo e os limites. Ação do dono: conferir o story de teste e apagá-lo."]

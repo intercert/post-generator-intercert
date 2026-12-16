@@ -1,0 +1,75 @@
+# Histórias do épico "O dono pesquisa hashtags e acompanha outras contas". A ordem é a ordem de construção.
+
+[[entry]]
+id = 1
+type = "story"
+title = "O dono acompanha contas de concorrentes"
+description = "O dono adiciona o @ de uma conta profissional, e um job diário grava seguidores, total de posts e posts recentes com curtidas e comentários; a tela Concorrentes mostra a variação no período. A Meta só entrega dados públicos: sem alcance, sem seguidores um a um, sem stories."
+verify = "O dono adiciona uma conta profissional de verdade, vê os seguidores e os posts recentes e confere com o app do Instagram; um @ pessoal ou inexistente é recusado com o motivo."
+covers = ["E12-REQ-01", "E12-REQ-02", "E12-REQ-03", "E12-REQ-04", "E12-REQ-05", "E12-REQ-06", "E12-REQ-07", "E12-REQ-08", "E12-REQ-09", "E12-REQ-10"]
+invariants = ["INV-2", "INV-3", "INV-5", "INV-6"]
+context = [
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md",
+  "_bmad-output/arch-painel-marketing/arch-painel-marketing.md",
+]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+notes = ["Ação do dono: ligar uma linha no cron para o job diário (receita em docs/agendador-instagram.md) e conferir se o token tem as permissões de descoberta; se a Meta pedir instagram_manage_insights ou pages_read_engagement, gerar um token novo com elas. Risco: as permissões do token do dono não foram provadas; o primeiro teste real decide."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "O dono pesquisa hashtags e vê a cota da semana"
+description = "O dono pesquisa uma hashtag e vê os posts mais populares e os recentes dela (sem o autor), e a tela mostra quantas das 30 hashtags da semana a Meta já contou, pedindo confirmação antes de gastar uma nova."
+verify = "O dono pesquisa uma hashtag real, vê os posts com curtidas e comentários e a cota subir uma unidade; com 30 usadas, uma hashtag nova é recusada sem chamar a Meta."
+covers = ["E12-REQ-11", "E12-REQ-12", "E12-REQ-13", "E12-REQ-14", "E12-REQ-15", "E12-REQ-16"]
+invariants = ["INV-2", "INV-3", "INV-5", "INV-6"]
+context = [
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md",
+]
+after = [1]
+unknown = "O dono aceita pedir à Meta a revisão do app para 'Instagram Public Content Access', se a pesquisa de hashtag for recusada? As páginas de hashtag a exigem; a tabela de revisão diz que acesso padrão basta para o próprio negócio."
+hitl = true
+risk = "high"
+refine = true
+notes = ["Risco alto: pode depender de revisão do app pela Meta (prazo que o painel não controla), e a hashtag pesquisada gasta uma das 30 da semana. Ação do dono: se a Meta recusar a busca, pedir 'Instagram Public Content Access' no painel de apps. A primeira chamada é a prova; esta história só segue se ela passar."]
+
+[[entry]]
+id = 3
+type = "story"
+title = "O dono acompanha hashtags do nicho dia a dia"
+description = "O dono salva hashtags e um job diário grava os posts populares e recentes de cada uma, com o histórico; a tela mostra os posts coletados, dia a dia. O painel aceita no máximo 25 hashtags acompanhadas, para sobrar cota."
+verify = "O dono salva uma hashtag, o job roda dois dias e a tela mostra os posts de cada dia; a 26ª hashtag é recusada com o motivo."
+covers = ["E12-REQ-17", "E12-REQ-18", "E12-REQ-19", "E12-REQ-20", "E12-REQ-21"]
+invariants = ["INV-2", "INV-3", "INV-5", "INV-6"]
+context = [
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md",
+]
+after = [1, 2]
+hitl = true
+risk = "medium"
+refine = true
+notes = ["Ação do dono: nenhuma além do cron do job diário, que a 12.1 já liga; a revisão da Meta, se for pedida, é da 12.2. Risco: a Meta muda o comportamento de top_media em 16/02/2027."]
+
+[[entry]]
+id = 4
+type = "story"
+title = "O dono vê o que está bombando em Tendências"
+description = "Uma tela ordena os posts guardados dos concorrentes pela taxa de interação e, quando há hashtags acompanhadas, os posts delas por curtidas e comentários, por período. Não chama a Meta."
+verify = "O dono abre Tendências, troca o período de 7 para 30 dias e a lista reordena sem chamada à Meta; sem dados coletados, a tela diz o que acompanhar primeiro."
+covers = ["E12-REQ-22", "E12-REQ-23", "E12-REQ-24", "E12-REQ-25"]
+invariants = ["INV-3", "INV-5"]
+context = [
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md",
+]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+notes = ["Mostra os posts de hashtag só se a 12.3 já existir; por isso a 12.4 espera só a 12.1."]

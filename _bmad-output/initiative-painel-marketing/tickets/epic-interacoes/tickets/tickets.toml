@@ -1,0 +1,76 @@
+# Histórias do épico "O dono acompanha menções, marcações e comentários". A ordem é a ordem de construção.
+
+[[entry]]
+id = 1
+type = "story"
+title = "O dono lê os comentários e as marcações da conta no painel"
+description = "Um job lê na Meta os comentários dos posts recentes e as mídias em que a conta foi marcada, e a tela Interações lista os comentários, filtra e atualiza na hora. Só lê: nada muda na conta. O dono chama o job pelo cron e confere o que a Meta devolve com o token dele."
+verify = "O dono clica em atualizar, vê na tela os comentários de um post real e confere com o app do Instagram; se o token não tem a permissão, a tela mostra o motivo da Meta em vez de lista vazia."
+covers = ["E11-REQ-01", "E11-REQ-02", "E11-REQ-03", "E11-REQ-04", "E11-REQ-05", "E11-REQ-06", "E11-REQ-07", "E11-REQ-08", "E11-REQ-09", "E11-REQ-10"]
+invariants = ["INV-2", "INV-3", "INV-5", "INV-6"]
+context = [
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md",
+  "_bmad-output/arch-painel-marketing/arch-painel-marketing.md",
+]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+notes = ["Ação do dono: ligar uma linha no cron para o job (receita em docs/agendador-instagram.md) e conferir se o token lê comentários. Risco: a doc da Meta é contraditória sobre pages_read_engagement; o primeiro teste real decide."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "O dono responde, esconde ou apaga um comentário"
+description = "Na tela Interações o dono responde a um comentário, esconde ou reexibe e apaga com confirmação, sempre por um clique seu. A Meta recusando mantém o comentário como estava e mostra o motivo."
+verify = "O dono responde a um comentário de teste e esconde outro; os dois aparecem assim no app do Instagram. Um comentário que é resposta, ou está escondido, não mostra o botão de responder."
+covers = ["E11-REQ-11", "E11-REQ-12", "E11-REQ-13", "E11-REQ-14", "E11-REQ-15", "E11-REQ-16", "E11-REQ-17"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-6"]
+context = [
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md",
+]
+after = [1]
+hitl = true
+risk = "high"
+refine = true
+notes = ["Risco alto: escreve na conta pública do dono e apagar não se desfaz. Verificação além dos critérios: o teste usa um comentário feito pelo próprio dono em um post de teste. Ação do dono: fazer esse comentário e conferir no app do Instagram."]
+
+[[entry]]
+id = 3
+type = "story"
+title = "O painel recebe e mostra as menções por webhook"
+description = "A Meta avisa por webhook quando a conta é mencionada em um comentário ou legenda, e o painel grava a menção e a lista em Interações. O dono cria o endereço e o código do webhook no painel de apps da Meta."
+verify = "De outra conta, o dono menciona @intercertsolucoes em um comentário; a menção aparece em Interações, e um aviso sem assinatura válida é recusado."
+covers = ["E11-REQ-18", "E11-REQ-19", "E11-REQ-20", "E11-REQ-21", "E11-REQ-22"]
+invariants = ["INV-2", "INV-3", "INV-5"]
+context = [
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+  "_bmad-output/arch-painel-marketing/arch-painel-marketing.md",
+]
+after = [1]
+unknown = "O dono topa expor um endereço público de webhook e configurá-lo no painel de apps da Meta? Sem isso as menções não chegam, e o nome do campo de webhook de menções ainda não foi lido."
+hitl = true
+risk = "high"
+refine = true
+notes = ["Risco alto: abre uma rota pública nova (exceção ao login em proxy.ts, como /api/jobs/); a assinatura do aviso é o único controle e o teste do proxy precisa provar que a exceção não abre mais do que o previsto. Ação do dono: criar o webhook e a assinatura da conta no painel de apps da Meta, e definir o código de verificação no servidor."]
+
+[[entry]]
+id = 4
+type = "story"
+title = "O dono lê e responde mensagens diretas"
+description = "Um job lê as conversas e mensagens recentes e a tela Mensagens as lista; o dono responde dentro da janela de resposta da Meta, e fora dela o painel explica por que não envia."
+verify = "O dono manda uma mensagem de outra conta, vê a conversa em Mensagens e responde pelo painel; a resposta chega no app do Instagram. Fora da janela, o painel recusa e diz o motivo."
+covers = ["E11-REQ-23", "E11-REQ-24", "E11-REQ-25", "E11-REQ-26", "E11-REQ-27"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-5", "INV-6"]
+context = [
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md",
+  "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md",
+]
+after = [1, 2]
+unknown = "O dono quer mesmo mensagens diretas pelo painel? A API de mensagens (ler por job, janela de 24 horas, revisão do app) ainda não foi lida por inteiro e pode exigir revisão da Meta."
+hitl = true
+risk = "high"
+refine = true
+notes = ["Risco alto: dado privado de terceiros no banco e API ainda não lida. Antes de refinar, ler as páginas de Conversations API e Send API da Meta; se exigirem revisão do app, esta história vira outro épico."]
