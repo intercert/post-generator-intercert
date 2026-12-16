@@ -50,7 +50,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-44 | Seguidores por dia e quem seguiu e deixou de seguir | Vai ter | 2 | E09 | fatiado (história 9.1); não iniciado |
 | R-45 | Público por idade, cidade, país e gênero, e melhores horários dos seguidores | Vai ter | 2 | E09 | fatiado (histórias 9.2 e 9.3); não iniciado |
 | R-46 | Todos os posts e reels da conta, inclusive os publicados fora do painel, com números | Vai ter | 2 | E10 | fatiado (histórias 10.1 e 10.3); não iniciado |
-| R-47 | Números dos stories (só ficam 24 horas na Meta) | Vai ter | 2 | E10 | fatiado (histórias 10.2 e 10.3); não iniciado |
+| R-47 | Números dos stories (só ficam 24 horas na Meta) | Vai ter | 2 | E10 | coleta de 3 em 3 horas e tela Stories com dados reais construídas em 2026-12-16 (história 10.2 e a parte de stories da 10.3); falta aplicar a migração `stories_reais`, ligar o cron e conferir com um story real |
 | R-48 | Menções, marcações e comentários da conta | Vai ter | 3 | E11 | épico fino; falta ler a doc da Meta |
 | R-49 | Responder e esconder comentários pelo painel | Vai ter, se a Meta permitir | 3 | E11 | épico fino; não verificado se a API permite |
 | R-50 | Pesquisar hashtags e acompanhar contas de concorrentes | Vai ter | 3 | E12 | épico fino; limites e permissões não verificados |
