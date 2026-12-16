@@ -87,6 +87,7 @@ O dono aprova um post gerado, publica ou agenda no Instagram pelo painel e vê o
 - Decision: 2026-12-16, a ordem proposta é: provar a publicação real (passo do dono), depois E09 e E10 (coleta), em paralelo E15 (Sally), depois as telas, E14, E11, E12 e E13. O PRD precisa de revisão do John para incluir CAP-6 a CAP-8.
 - Open question: o dono quer metas (OKR) para CAP-6 a CAP-8? Hoje nenhuma. Dono.
 - Open question: Winston (`arch-epic`) deve desenhar as tabelas novas de E09 e E10 antes de construir? Recomendado, em chat novo. Dono.
+- Decision: 2026-12-16, os épicos E11 (interações), E12 (descoberta) e E13 (mais formatos) foram refinados e fatiados em quatro histórias cada, com os limites da Meta lidos na documentação oficial. As perguntas abertas ao dono estão nas Notes de cada épico.
 - Decision: 2026-12-14, o dono pediu que agendar um post no Instagram pelo painel seja a prioridade. A ordem é conectar, publicar agora, agendar, insights.
 - Decision: 2026-12-14, o dono escolheu começar guardando o token numa tela protegida do painel, nunca pelo chat. O login (OAuth) vem depois.
 - Decision: 2026-12-14, o teste real com a Meta recusou o agendamento por API (erro 3). O painel guarda data e hora e um job publica na hora marcada.
