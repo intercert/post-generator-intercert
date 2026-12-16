@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { buildCommands, filterCommands, isActivePath, moveIndex, NAV_ITEMS, normalizeText } from './nav';
+import { parseThemeMode, toggledTheme } from './theme';
+
+describe('normalizeText', () => {
+  it('tira acentos e caixa', () => {
+    expect(normalizeText('  Calendário ')).toBe('calendario');
+  });
+});
+
+describe('filterCommands', () => {
+  const commands = buildCommands();
+
+  it('sem texto devolve tudo', () => {
+    expect(filterCommands(commands, '  ')).toHaveLength(commands.length);
+  });
+
+  it('acha pelo começo do nome, sem acento', () => {
+    expect(filterCommands(commands, 'cal').map((c) => c.id)).toContain('calendario');
+  });
+
+  it('acha por palavra-chave', () => {
+    expect(filterCommands(commands, 'cores').map((c) => c.id)).toEqual(expect.arrayContaining(['marca', 'tema']));
+  });
+
+  it('exige todas as palavras digitadas', () => {
+    expect(filterCommands(commands, 'criar cores')).toEqual([]);
+  });
+
+  it('não devolve nada para texto sem correspondência', () => {
+    expect(filterCommands(commands, 'zzzz')).toEqual([]);
+  });
+
+  it('inclui a conexão do Instagram e as ações rápidas', () => {
+    const ids = commands.map((c) => c.id);
+    expect(ids).toEqual(expect.arrayContaining(['instagram', 'tema', 'sair']));
+    expect(commands.find((c) => c.id === 'sair')?.href).toBeUndefined();
+  });
+});
+
+describe('NAV_ITEMS', () => {
+  it('a tela Posts é achada também por "insights"', () => {
+    expect(filterCommands(buildCommands(), 'insights').map((c) => c.id)).toContain('posts');
+  });
+
+  it('tem uma única ação principal, o Criar post', () => {
+    expect(NAV_ITEMS.filter((i) => i.create).map((i) => i.id)).toEqual(['criar']);
+  });
+});
+
+describe('isActivePath', () => {
+  it('a raiz só vale para a raiz', () => {
+    expect(isActivePath('/', '/')).toBe(true);
+    expect(isActivePath('/', '/calendario')).toBe(false);
+  });
+  it('vale para a rota e para o que fica dentro dela', () => {
+    expect(isActivePath('/posts', '/posts')).toBe(true);
+    expect(isActivePath('/posts', '/posts/x')).toBe(true);
+    expect(isActivePath('/posts', '/postsx')).toBe(false);
+  });
+});
+
+describe('moveIndex', () => {
+  it('dá a volta nas duas pontas', () => {
+    expect(moveIndex(0, -1, 4)).toBe(3);
+    expect(moveIndex(3, 1, 4)).toBe(0);
+    expect(moveIndex(0, 1, 0)).toBe(0);
+  });
+});
+
+describe('tema', () => {
+  it('abre em escuro e só reconhece o claro guardado', () => {
+    expect(parseThemeMode(null)).toBe('dark');
+    expect(parseThemeMode('azul')).toBe('dark');
+    expect(parseThemeMode('light')).toBe('light');
+  });
+  it('alterna entre os dois', () => {
+    expect(toggledTheme('dark')).toBe('light');
+    expect(toggledTheme('light')).toBe('dark');
+  });
+});

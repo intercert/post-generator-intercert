@@ -246,6 +246,14 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Aprovado em 2026-12-16:** o dono aprovou o `DESIGN.md` versão 2, com todos os nomes do dock aparecendo quando o mouse passa sobre ele. O `EXPERIENCE.md` continua em rascunho por causa das perguntas abertas (funções fora dos requisitos, celular, telas que faltam).
 - **Quadro:** a Sofia tirou a pergunta "o visual já está aprovado?" das entradas 9.3 e 10.3 e citou o `DESIGN.md` na descrição. A 10.3 ganhou uma pergunta menor: a tela de Stories ainda não tem desenho. O quadro ficou sem problemas e nada está pronto para começar, porque as histórias dos épicos 1 a 3 ainda esperam o teste real do dono (a 9.1 é a primeira a liberar).
 
+### Nova interface, primeira fatia construída (2026-12-16, branch `feat/nova-interface`)
+
+- **O que houve:** o dono pediu o front novo pronto no mesmo dia, sem perguntas. A Sofia fatiou o épico E15 em quatro histórias (15.1 a 15.4, 22 requisitos `E15-REQ`) e eu construí as quatro na branch `feat/nova-interface`, sem push. Fora da fatia, por dependerem de dados da Meta ou de desenho: Visão geral, Público, Stories, Relatórios, celular, paleta com IA, mapa de calor, dicas de IA.
+- **Construído:** tokens do `DESIGN.md` versão 2 como tema (escuro padrão, claro como variante, escolha guardada, cores da marca vindas da identidade salva); fontes Bricolage Grotesque, Instrument Sans e Geist Mono; barra superior (empresa, campo ⌘K, pílula de conexão com o estado do token, tema, avatar com Sair); dock flutuante com os nomes ao passar o mouse e ponto de pendência no Calendário; paleta ⌘K só de telas e atalhos; resumo do mês no topo do Calendário; tela Posts (grade com miniatura, filtros pela situação dos números, ordenação, gaveta de detalhe, "sem dado" nunca como zero) no lugar de Insights, com `/insights` redirecionando. O menu lateral (`components/Sidebar.tsx`) saiu.
+- **Decisões minhas, para o dono corrigir:** a grade filtra pela situação dos números e não por tipo (hoje só há posts de feed); sem gráfico de evolução (só existe a última coleta); o Login manteve o visual espacial e só ganhou as fontes; ícones em SVG próprio, nada instalado.
+- **Verificado:** `npm test` (33 arquivos, 385 testes), `npm run typecheck` e `npm run lint` com código 0; `tickets.py status` sem problemas.
+- **Não verificado:** **nada foi visto no navegador.** O servidor de desenvolvimento na porta 3000 é do dono e pede login, e o dono pediu para seguir sem conferir. As telas antigas (Criar post, Identidade, conexão) herdam o visual novo pelas variáveis de cor, sem ajuste tela a tela; contraste e layout do dock, da gaveta e do tema claro precisam de olho humano.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

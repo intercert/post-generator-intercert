@@ -37,6 +37,7 @@ import {
   useCalendarStatus,
   type EntryRef
 } from '@/lib/use-calendar';
+import { describeMonthSummary, summarizeMonth } from '@/lib/month-summary';
 import { useToday } from '@/lib/use-today';
 
 /** "quinta-feira, 22 de outubro de 2026", ou um aviso se a data não for válida. */
@@ -635,6 +636,7 @@ export default function CalendarPage() {
   const { year, month } = view ?? { year: now.year, month: now.month };
   const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
   const monthEntries = entries.filter((e) => e.date.startsWith(prefix));
+  const summary = summarizeMonth(monthEntries);
   const next = entries.find((e) => e.date >= today && needsWork(e.status));
   const weeks = monthWeeks(year, month);
 
@@ -706,6 +708,23 @@ export default function CalendarPage() {
           já com tudo preenchido e no padrão da marca.
         </p>
       </header>
+
+      {summary.total > 0 && (
+        <section className="month-summary" aria-label="Resumo do mês">
+          <p>
+            <strong>{MONTH_NAMES[month].charAt(0).toUpperCase() + MONTH_NAMES[month].slice(1)}</strong>
+            <span>{describeMonthSummary(summary)}</span>
+          </p>
+          <div
+            className="month-bar"
+            role="img"
+            aria-label={`${summary.postados} postados e ${summary.agendados} agendados, de ${summary.total} posts em ${MONTH_NAMES[month]}`}
+          >
+            <i data-kind="postado" style={{ width: `${(summary.postados / summary.total) * 100}%` }} />
+            <i data-kind="agendado" style={{ width: `${(summary.agendados / summary.total) * 100}%` }} />
+          </div>
+        </section>
+      )}
 
       {notice && (
         <p className="notice-ok" role="status">
