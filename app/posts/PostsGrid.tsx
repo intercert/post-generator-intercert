@@ -57,6 +57,8 @@ export default function PostsGrid() {
         if (!alive) return;
         setPosts(data.posts);
         setLoadedAt(Date.now());
+        // O Next guarda a tela ao sair dela; ao voltar, uma falha antiga não pode ficar sobre os dados novos.
+        setLoadError('');
       })
       .catch((err: unknown) => alive && setLoadError(err instanceof Error ? err.message : 'Não foi possível ler os posts.'));
     return () => {

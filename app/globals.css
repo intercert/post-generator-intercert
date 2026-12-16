@@ -1084,7 +1084,7 @@ kbd {
 }
 
 /* Paleta de comandos (⌘K) */
-.palette {
+.cmdk {
   width: min(672px, calc(100vw - 32px));
   margin: 14vh auto auto;
   padding: 0;
@@ -1096,11 +1096,11 @@ kbd {
   color: var(--ink);
 }
 
-.palette::backdrop {
+.cmdk::backdrop {
   background: rgba(0, 0, 0, 0.55);
 }
 
-.palette-input {
+.cmdk-input {
   display: block;
   width: 100%;
   padding: 18px 22px;
@@ -1112,11 +1112,11 @@ kbd {
   font-size: 1.0625rem;
 }
 
-.palette-input:focus-visible {
+.cmdk-input:focus-visible {
   outline-offset: -3px;
 }
 
-.palette-list {
+.cmdk-list {
   max-height: min(52vh, 420px);
   margin: 0;
   padding: 8px;
@@ -1124,7 +1124,7 @@ kbd {
   list-style: none;
 }
 
-.palette-list li[role="option"] {
+.cmdk-list li[role="option"] {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1134,34 +1134,34 @@ kbd {
   cursor: pointer;
 }
 
-.palette-list li[data-active] {
+.cmdk-list li[data-active] {
   background: var(--surface-variant);
   color: var(--ink);
 }
 
-.palette-icon {
+.cmdk-icon {
   display: grid;
   flex: none;
   place-items: center;
   width: 20px;
 }
 
-.palette-label {
+.cmdk-label {
   flex: 1;
   font-weight: 500;
 }
 
-.palette-list small {
+.cmdk-list small {
   color: var(--ink-soft);
   font-size: 0.75rem;
 }
 
-.palette-empty {
+.cmdk-empty {
   padding: 18px 14px;
   color: var(--ink-soft);
 }
 
-.palette-foot {
+.cmdk-foot {
   display: flex;
   gap: 18px;
   padding: 10px 22px;
@@ -1170,7 +1170,7 @@ kbd {
   font-size: 0.75rem;
 }
 
-.palette-foot kbd {
+.cmdk-foot kbd {
   margin-right: 4px;
 }
 
@@ -3544,6 +3544,8 @@ body:has(dialog[open]) {
   position: sticky;
   top: calc(var(--topbar-h) + 16px);
   display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: 4px;
   max-height: calc(100vh - 84px - var(--dock-clearance));
   padding: 20px;

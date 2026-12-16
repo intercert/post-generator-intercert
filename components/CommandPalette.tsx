@@ -58,11 +58,11 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   }
 
   return (
-    <dialog ref={dialogRef} className="palette" aria-label="Paleta de comandos" onClose={close} onClick={(e) => e.target === dialogRef.current && close()}>
-      <div className="palette-box" onKeyDown={onKeyDown}>
+    <dialog ref={dialogRef} className="cmdk" aria-label="Paleta de comandos" onClose={close} onClick={(e) => e.target === dialogRef.current && close()}>
+      <div className="cmdk-box" onKeyDown={onKeyDown}>
         <input
           ref={inputRef}
-          className="palette-input"
+          className="cmdk-input"
           type="text"
           role="combobox"
           aria-expanded="true"
@@ -77,7 +77,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             setActive(0);
           }}
         />
-        <ul id={listId} className="palette-list" role="listbox">
+        <ul id={listId} className="cmdk-list" role="listbox">
           {results.map((command, index) => (
             <li
               key={command.id}
@@ -88,14 +88,14 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
               onMouseEnter={() => setActive(index)}
               onClick={() => run(command)}
             >
-              <span className="palette-icon">{NAV_ICONS[command.id]}</span>
-              <span className="palette-label">{command.label}</span>
+              <span className="cmdk-icon">{NAV_ICONS[command.id]}</span>
+              <span className="cmdk-label">{command.label}</span>
               <small>{command.group}</small>
             </li>
           ))}
-          {results.length === 0 && <li className="palette-empty">Nada encontrado para “{query}”.</li>}
+          {results.length === 0 && <li className="cmdk-empty">Nada encontrado para “{query}”.</li>}
         </ul>
-        <footer className="palette-foot">
+        <footer className="cmdk-foot">
           <span><kbd>↑</kbd><kbd>↓</kbd> navegar</span>
           <span><kbd>↵</kbd> selecionar</span>
           <span><kbd>Esc</kbd> fechar</span>
