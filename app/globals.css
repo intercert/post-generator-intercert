@@ -1402,6 +1402,202 @@ kbd {
   }
 }
 
+/* Calendário: cartão do mês, coluna lateral e lista de posts em cartões */
+.cal-head {
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+
+.cal-head .masthead,
+.cal-head h1 {
+  margin-bottom: 0;
+}
+
+.cal-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cal-layout {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.cal-aside {
+  order: -1;
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 1180px) {
+  .cal-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+  }
+
+  .cal-aside {
+    order: 0;
+    position: sticky;
+    top: calc(var(--topbar-h) + 12px);
+  }
+}
+
+.cal-card {
+  padding: 20px;
+}
+
+.cal-bar {
+  margin-bottom: 14px;
+}
+
+.cal-title {
+  font-family: var(--ff-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.cal-legend {
+  margin-bottom: 14px;
+}
+
+.cal-card .cal-grid {
+  gap: 6px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.cal-card .cal-weekday {
+  padding: 4px 8px;
+  background: transparent;
+  font-family: var(--ff-numeric);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cal-card .cal-day {
+  min-height: 112px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.cal-card .cal-day[data-weekend="true"] {
+  background: var(--surface-variant);
+}
+
+.cal-card .cal-blank {
+  border-color: transparent;
+  background: transparent;
+}
+
+.cal-card .cal-day[data-today="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.cal-card .cal-num {
+  font-family: var(--ff-numeric);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.cal-card .cal-chip {
+  border-radius: 9999px;
+}
+
+.cal-aside .next-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  margin-bottom: 0;
+  padding: 22px;
+  border-radius: var(--radius-card);
+}
+
+.cal-aside .next-date {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  align-self: flex-start;
+  gap: 6px;
+  width: auto;
+  padding: 6px 14px;
+  border-radius: 9999px;
+}
+
+.cal-aside .next-date strong {
+  font-family: var(--ff-numeric);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.cal-aside .next-label {
+  font-family: var(--ff-numeric);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cal-aside .next-title {
+  font-family: var(--ff-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.cal-aside .next-body {
+  flex: none;
+}
+
+.cal-aside .next-card .btn {
+  justify-content: center;
+}
+
+.cal-aside .month-summary {
+  max-width: none;
+  margin-bottom: 0;
+  padding: 20px;
+}
+
+.agenda {
+  margin-top: 32px;
+}
+
+.agenda-list {
+  display: grid;
+  gap: 12px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.agenda-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.agenda-item + .agenda-item {
+  border-top: 1px solid var(--line);
+}
+
+.agenda-item[data-status="postado"] {
+  background: var(--surface);
+}
+
+.agenda-date strong,
+.agenda-date small {
+  font-family: var(--ff-numeric);
+}
+
 /* Sem animação para quem pede movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   *,

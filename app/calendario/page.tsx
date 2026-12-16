@@ -701,30 +701,28 @@ export default function CalendarPage() {
 
   return (
     <main className="shell">
-      <header className="masthead">
-        <h1>Calendário de posts</h1>
-        <p className="lead">
+      <header className="masthead page-head cal-head">
+        <div>
+          <p className="eyebrow">Planejamento</p>
+          <h1>Calendário de posts</h1>
+          <p className="lead">
           Planeje os dias com antecedência: datas comemorativas e o objetivo de cada post. No dia, é só abrir e gerar,
           já com tudo preenchido e no padrão da marca.
         </p>
-      </header>
-
-      {summary.total > 0 && (
-        <section className="month-summary" aria-label="Resumo do mês">
-          <p>
-            <strong>{MONTH_NAMES[month].charAt(0).toUpperCase() + MONTH_NAMES[month].slice(1)}</strong>
-            <span>{describeMonthSummary(summary)}</span>
-          </p>
-          <div
-            className="month-bar"
-            role="img"
-            aria-label={`${summary.postados} postados e ${summary.agendados} agendados, de ${summary.total} posts em ${MONTH_NAMES[month]}`}
+        </div>
+        <div className="cal-tools">
+          <button type="button" className="btn btn-quiet btn-small" onClick={() => setImporting(true)}>
+            Importar de um texto
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary btn-small"
+            onClick={() => setEditing({ entry: null, date: nextOpenDate(today) })}
           >
-            <i data-kind="postado" style={{ width: `${(summary.postados / summary.total) * 100}%` }} />
-            <i data-kind="agendado" style={{ width: `${(summary.agendados / summary.total) * 100}%` }} />
-          </div>
-        </section>
-      )}
+            Adicionar post
+          </button>
+        </div>
+      </header>
 
       {notice && (
         <p className="notice-ok" role="status">
@@ -737,29 +735,8 @@ export default function CalendarPage() {
         </p>
       )}
 
-      {next && (
-        <section className="next-card" aria-labelledby="next-title">
-          <div className="next-date" aria-hidden="true">
-            <strong>{Number(next.date.slice(8))}</strong>
-            <span>{MONTH_NAMES[Number(next.date.slice(5, 7)) - 1].slice(0, 3)}</span>
-          </div>
-          <div className="next-body">
-            <h2 id="next-title" className="next-label">
-              {next.date === today ? 'Para postar hoje' : 'Próximo post'}
-              <span className="sr-only">, {formatDay(next.date)}</span>
-            </h2>
-            <p className="next-title">
-              {entryLabel(next)}
-              {next.ocasioes.length > 1 && ` +${next.ocasioes.length - 1}`}
-            </p>
-            {next.objetivo && next.ocasioes.length > 0 && <p className="next-goal">{next.objetivo}</p>}
-          </div>
-          <Link className="btn btn-on-brand" href={`/?data=${next.date}&pos=${next.slot}&auto=1`}>
-            Gerar post
-          </Link>
-        </section>
-      )}
-
+      <div className="cal-layout">
+      <section className="card cal-card" aria-label="Calendário do mês">
       <div className="cal-bar">
         <div className="cal-nav">
           <h2 className="cal-title">
@@ -778,18 +755,6 @@ export default function CalendarPage() {
               Hoje
             </button>
           )}
-        </div>
-        <div className="cal-tools">
-          <button type="button" className="btn btn-quiet btn-small" onClick={() => setImporting(true)}>
-            Importar de um texto
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary btn-small"
-            onClick={() => setEditing({ entry: null, date: nextOpenDate(today) })}
-          >
-            Adicionar post
-          </button>
         </div>
       </div>
 
@@ -868,6 +833,51 @@ export default function CalendarPage() {
             </div>
           );
         })}
+      </div>
+
+      </section>
+
+      <aside className="cal-aside">
+      {next && (
+        <section className="next-card" aria-labelledby="next-title">
+          <div className="next-date" aria-hidden="true">
+            <strong>{Number(next.date.slice(8))}</strong>
+            <span>{MONTH_NAMES[Number(next.date.slice(5, 7)) - 1].slice(0, 3)}</span>
+          </div>
+          <div className="next-body">
+            <h2 id="next-title" className="next-label">
+              {next.date === today ? 'Para postar hoje' : 'Próximo post'}
+              <span className="sr-only">, {formatDay(next.date)}</span>
+            </h2>
+            <p className="next-title">
+              {entryLabel(next)}
+              {next.ocasioes.length > 1 && ` +${next.ocasioes.length - 1}`}
+            </p>
+            {next.objetivo && next.ocasioes.length > 0 && <p className="next-goal">{next.objetivo}</p>}
+          </div>
+          <Link className="btn btn-on-brand" href={`/?data=${next.date}&pos=${next.slot}&auto=1`}>
+            Gerar post
+          </Link>
+        </section>
+      )}
+
+      {summary.total > 0 && (
+        <section className="month-summary" aria-label="Resumo do mês">
+          <p>
+            <strong>{MONTH_NAMES[month].charAt(0).toUpperCase() + MONTH_NAMES[month].slice(1)}</strong>
+            <span>{describeMonthSummary(summary)}</span>
+          </p>
+          <div
+            className="month-bar"
+            role="img"
+            aria-label={`${summary.postados} postados e ${summary.agendados} agendados, de ${summary.total} posts em ${MONTH_NAMES[month]}`}
+          >
+            <i data-kind="postado" style={{ width: `${(summary.postados / summary.total) * 100}%` }} />
+            <i data-kind="agendado" style={{ width: `${(summary.agendados / summary.total) * 100}%` }} />
+          </div>
+        </section>
+      )}
+      </aside>
       </div>
 
       <section aria-labelledby="agenda-title" className="agenda">
