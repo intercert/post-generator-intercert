@@ -576,7 +576,7 @@ export default function BrandPage() {
                 </button>
               </div>
               <p className="hint">
-                Guardada neste navegador. Em outro computador ou navegador, ela precisa ser feita de novo.
+                Guardada no banco, na conta da empresa. Quem entra no painel em outro computador ou navegador vê a mesma identidade.
               </p>
             </div>
 
