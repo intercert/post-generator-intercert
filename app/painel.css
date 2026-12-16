@@ -15,6 +15,15 @@
   --on-sched: #ffffff;
 }
 
+/* Preenchimento de gráfico com o destaque da marca: o lima não tem contraste sobre fundo claro, então no claro vai o tom escuro */
+:root {
+  --pop-fill: var(--pop);
+}
+
+:root[data-theme="light"] {
+  --pop-fill: var(--pop-ink);
+}
+
 /* ---------- Casca ---------- */
 
 .app::before {
@@ -575,7 +584,7 @@
 }
 
 .pn-hour i[data-highlight="pop"] {
-  background: var(--pop);
+  background: var(--pop-fill);
 }
 
 .pn-hour span {
@@ -1252,7 +1261,7 @@
 }
 
 .pn-stack i[data-color="pop"] {
-  background: var(--pop);
+  background: var(--pop-fill);
 }
 
 .pn-stack i[data-color="muted"] {
@@ -1285,7 +1294,7 @@
 }
 
 .pn-key i[data-color="pop"] {
-  background: var(--pop);
+  background: var(--pop-fill);
 }
 
 .pn-cities {
@@ -1380,7 +1389,7 @@
 }
 
 .pn-heat-row i[data-level="4"] {
-  background: var(--pop);
+  background: var(--pop-fill);
 }
 
 .pn-heat-scale {
@@ -1603,7 +1612,7 @@
 }
 
 .cal-card .cal-legend [data-status="gerado"] i {
-  background: var(--pop);
+  background: var(--pop-fill);
 }
 
 .cal-card .cal-legend [data-status="agendado"] i {
@@ -1766,11 +1775,11 @@
 }
 
 .month-bar [data-kind="postado"] {
-  background: var(--pop);
+  background: var(--pop-fill);
 }
 
 .month-bar [data-kind="gerado"] {
-  background: var(--pop);
+  background: var(--pop-fill);
   opacity: 0.55;
 }
 
@@ -1903,7 +1912,7 @@
 }
 
 .layout-summary li {
-  border-left: 2px solid var(--pop);
+  border-left: 2px solid var(--pop-fill);
 }
 
 .layout-summary strong {
@@ -1950,4 +1959,227 @@
 .facts > div[data-wide="true"] + div[data-wide="true"] {
   padding-top: 0;
   border-top: 0;
+}
+
+/* ---------- Celular e tablet: dock vira barra de abas ---------- */
+
+@media (max-width: 639px) {
+  :root {
+    --dock-clearance: 84px;
+  }
+
+  /* oito itens só cabem em 390 px sem os nomes: a barra ocupa a largura toda e cada item divide o espaço */
+  .dock {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-width: none;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 0;
+    transform: none;
+  }
+
+  .dock ul {
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .dock-entry {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .dock-divider {
+    display: none;
+  }
+
+  .dock-item {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 44px;
+    height: 48px;
+    padding: 0;
+  }
+
+  .dock-item .dock-label,
+  .dock:hover .dock-label,
+  .dock:focus-within .dock-label,
+  .dock-item[aria-current="page"] .dock-label {
+    display: none;
+  }
+
+  .dock-dot {
+    top: 8px;
+    right: 10px;
+  }
+}
+
+@media (max-width: 899px) {
+  /* alvos de toque de 44 px nos controles da barra de período */
+  .pn-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pn-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pn-tabs button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 16px;
+    white-space: nowrap;
+  }
+
+  .pn-ghost {
+    min-height: 44px;
+    padding: 0 16px;
+  }
+
+  .pn-ghost kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  /* a barra de período não pode empurrar a página: o grupo ocupa a largura e as abas rolam por dentro */
+  .pn-bar,
+  .pn-bar-start {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pn-bar-start {
+    width: 100%;
+  }
+
+  /* barra superior: o ícone da busca é um span e o globals.css esconde os spans do campo */
+  .command-field span.command-spark {
+    display: inline-flex;
+  }
+
+  .command-field {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .topbar-icon,
+  .avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .conn-pill {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .topbar-end {
+    gap: 6px;
+  }
+}
+
+/* Gaveta de Posts: o dock fica por cima dela (a casca cria uma camada própria), então o fim do conteúdo precisa de folga */
+.pn-drawer {
+  padding-bottom: calc(24px + var(--dock-clearance) + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 899px) {
+  .pn-pill,
+  .pn-select {
+    min-height: 44px;
+  }
+
+  .pn-select {
+    padding-inline: 16px;
+  }
+
+  .pn-drawer-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pn-post .pn-art {
+    aspect-ratio: 2 / 1;
+  }
+
+  .pn-post-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  /* faixa de exemplo: o ponto fica ao lado do texto e o botão ganha área de toque */
+  .pn-demo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 6px 10px;
+  }
+
+  .pn-demo-dot {
+    margin-top: 6px;
+  }
+
+  .pn-demo button {
+    grid-column: 2;
+    justify-self: start;
+    min-height: 44px;
+    margin-left: 0;
+  }
+
+  .pn-section-head {
+    flex-wrap: wrap;
+  }
+
+  .pn-link {
+    min-height: 44px;
+  }
+
+  /* indicadores curtos em duas colunas e cartões de story mais baixos */
+  .pn-grid > .pn-span-3 {
+    grid-column: span 6;
+  }
+
+  .pn-story .pn-art {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+@media (max-width: 899px) {
+  /* Calendário: setas do mês e ações da lista com alvo de toque de 44 px */
+  .cal-card .cal-stepper button,
+  .cal-card .cal-stepper button + button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .agenda .btn,
+  .agenda select,
+  .agenda .input {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Identidade: três paletas lado a lado não cabem em 390 px, os nomes se sobrepunham */
+  .palette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .palette li {
+    min-width: 0;
+  }
+
+  .palette li > *,
+  .palette code,
+  .palette small {
+    overflow-wrap: anywhere;
+  }
 }

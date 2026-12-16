@@ -100,7 +100,7 @@ function DemoAudience() {
               <i style={{ background: 'var(--surface-variant)' }} />
               <i style={{ background: 'color-mix(in srgb, var(--brand) 40%, var(--surface-variant))' }} />
               <i style={{ background: 'var(--brand)' }} />
-              <i style={{ background: 'var(--pop)' }} />
+              <i style={{ background: 'var(--pop-fill)' }} />
               Mais
             </div>
           </div>
@@ -270,7 +270,7 @@ function RealAudience() {
               <i style={{ background: 'var(--surface-variant)' }} />
               <i style={{ background: 'color-mix(in srgb, var(--brand) 40%, var(--surface-variant))' }} />
               <i style={{ background: 'var(--brand)' }} />
-              <i style={{ background: 'var(--pop)' }} />
+              <i style={{ background: 'var(--pop-fill)' }} />
               Mais
             </div>
           </div>
