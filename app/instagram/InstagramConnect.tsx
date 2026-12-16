@@ -84,7 +84,7 @@ export default function InstagramConnect() {
   const connected = account?.conectada ? account : null;
 
   return (
-    <>
+    <div className="ig-layout">
       {account === null && !loadError && (
         <p className="hint" role="status">
           Carregando a conta…
@@ -102,16 +102,20 @@ export default function InstagramConnect() {
       )}
 
       {connected && (
-        <section className="callout" aria-labelledby="ig-conta">
-          <h2 id="ig-conta">@{connected.username}</h2>
-          <p>
-            Estado: <strong>{ESTADOS[connected.estado]}</strong>
-            {connected.motivo ? ` (${connected.motivo})` : ''}. Conectada em {new Date(connected.conectadaEm).toLocaleDateString('pt-BR')}.
+        <section className="card ig-account" aria-labelledby="ig-conta">
+          <div className="ig-account-head">
+            <h2 id="ig-conta">@{connected.username}</h2>
+            <span className="ig-state" data-estado={connected.estado}>
+              {ESTADOS[connected.estado]}
+            </span>
+          </div>
+          <p className="hint">
+            {connected.motivo ? `${connected.motivo}. ` : ''}Conectada em {new Date(connected.conectadaEm).toLocaleDateString('pt-BR')}.
           </p>
           {(connected.estado === 'vencida' || connected.estado === 'revogada') && (
             <p role="alert" className="error">
               <strong>A Meta recusou o token desta conta.</strong> Nada será publicado nem medido até você gerar um token novo no painel da
-              Meta e colá-lo no formulário abaixo. Se já trocou o token na Meta e acha que foi engano, use &quot;Conferir agora&quot;.
+              Meta e colá-lo no formulário de trocar a conta. Se já trocou o token na Meta e acha que foi engano, use &quot;Conferir agora&quot;.
             </p>
           )}
           <div className="actions">
@@ -126,7 +130,7 @@ export default function InstagramConnect() {
       )}
 
       {account !== null && (
-        <form className="fields" onSubmit={connect} autoComplete="off">
+        <form className="fields card ig-form" onSubmit={connect} autoComplete="off">
           <h2>{connected ? 'Trocar a conta' : 'Conectar a conta'}</h2>
           {error && (
             <p role="alert" className="error">
@@ -170,6 +174,6 @@ export default function InstagramConnect() {
           </div>
         </form>
       )}
-    </>
+    </div>
   );
 }

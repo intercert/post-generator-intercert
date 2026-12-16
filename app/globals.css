@@ -1656,6 +1656,72 @@ kbd {
   font-family: var(--ff-display);
 }
 
+/* Instagram: conta conectada e formulário em cartões */
+.ig-layout {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  max-width: 1000px;
+}
+
+.ig-layout > p {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1000px) {
+  .ig-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+.ig-account {
+  display: grid;
+  gap: 14px;
+}
+
+.ig-account-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.ig-account-head h2 {
+  font-family: var(--ff-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.ig-state {
+  padding: 3px 12px;
+  border-radius: 9999px;
+  background: var(--ok-wash);
+  color: var(--ok);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.ig-state[data-estado="perto_de_vencer"] {
+  background: var(--warn-wash);
+  color: var(--warn-text);
+}
+
+.ig-state[data-estado="vencida"],
+.ig-state[data-estado="revogada"] {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+
+.ig-form h2 {
+  font-family: var(--ff-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
 /* Sem animação para quem pede movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   *,
