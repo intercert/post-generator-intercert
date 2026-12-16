@@ -1,24 +1,18 @@
 'use client';
 
 import { Retention } from '@/components/painel/charts';
-import { Card, DemoNote, Eyebrow, Hot, NoDataState, Sentence, Underline } from '@/components/painel/ui';
+import { Card, DemoNote, Eyebrow, Hot, Sentence, Underline } from '@/components/painel/ui';
 import { formatInt } from '@/lib/format-number';
 import { MOCK_STORIES, storiesSummary } from '@/lib/mock/painel';
 import { useDemoMode } from '@/lib/use-demo';
+import RealStories from './RealStories';
 
-/** Stories dos últimos 30 dias: o resumo, e cada story com alcance, saídas, respostas e a retenção por quadro. */
+/** Stories dos últimos 30 dias. Ligado, o exemplo (resumo e retenção por quadro); desligado, os stories reais. */
 export default function StoriesView() {
   const { demo } = useDemoMode();
 
-  if (!demo) {
-    return (
-      <main className="pn-page">
-        <NoDataState title="Ainda não temos os números dos seus stories">
-          O Instagram só guarda os números de um story por 24 horas. A coleta do painel os grava para você acompanhar depois.
-        </NoDataState>
-      </main>
-    );
-  }
+  // Desligado: os stories reais da conta (coletados pelo job de 3 em 3 horas)
+  if (!demo) return <RealStories />;
 
   const s = storiesSummary();
 

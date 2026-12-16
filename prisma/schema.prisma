@@ -287,6 +287,8 @@ model MediaInsight {
   media InstagramMedia @relation(fields: [mediaRowId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId, mediaRowId, collectedAt])
+}
+
 /// Os números de UM dia da conta do Instagram (épico da visão geral). Cada coleta é uma linha nova e nunca é
 /// atualizada: o mesmo dia pode ter várias linhas (o dia provisório é coletado de novo), e vale a de `collectedAt`
 /// mais recente. Nulo é "a Meta não devolveu" (nunca zero no lugar de "sem dado"). Sem chave estrangeira para
@@ -341,4 +343,72 @@ model AudienceSnapshot {
   createdAt      DateTime @default(now())
 
   @@index([workspaceId, collectedAt])
+}
+
+/// Tipo de mídia de um story (a Meta entrega IMAGE ou VIDEO).
+enum StoryTipo {
+  imagem
+  video
+}
+
+/// Um story da conta do Instagram, listado pela Meta enquanto está ativo (24 h). Uma linha por story: as rodadas
+/// seguintes só atualizam `ultimaVezVistoEm`, a miniatura e o `expirado`. Os números ficam em StoryInsight.
+/// `workspaceId` é só uma coluna (sem chave estrangeira para Workspace) para não mexer no modelo Workspace, que
+/// outras entregas também alteram; os dados são sempre lidos e gravados por empresa (INV-3).
+model InstagramStory {
+  id                 String    @id @default(cuid())
+  workspaceId        String
+  /// ID da mídia na Meta; é o que a API de insights pede. Único por empresa.
+  mediaId            String    @db.VarChar(100)
+  igUserId           String    @db.VarChar(40)
+  tipo               StoryTipo
+  permalink          String?   @db.VarChar(500)
+  /// Endereço da miniatura (ou da mídia) na CDN da Meta; vence com o tempo. Nunca contém token do painel.
+  miniatura          String?   @db.Text
+  legenda            String?   @db.Text
+  publicadoEm        DateTime
+  /// publicadoEm + 24 h
+  expiraEm           DateTime
+  primeiraVezVistoEm DateTime
+  ultimaVezVistoEm   DateTime
+  /// true quando o story deixou de aparecer na lista da Meta (passou das 24 h ou foi apagado)
+  expirado           Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  insights StoryInsight[]
+
+  @@unique([workspaceId, mediaId])
+  @@index([workspaceId, publicadoEm])
+  @@index([workspaceId, expirado])
+}
+
+/// Uma coleta dos números de um story, com sucesso ou falha. Nunca é atualizada: cada coleta é uma linha nova.
+/// Todo número é nulo quando a Meta não o devolveu (nunca zero no lugar de "sem dado").
+model StoryInsight {
+  id                String   @id @default(cuid())
+  workspaceId       String
+  storyId           String
+  collectedAt       DateTime
+  /// false quando a coleta falhou ou a Meta recusou por poucos espectadores; o motivo fica em `motivo`
+  ok                Boolean
+  /// Motivo da falha, "poucos espectadores", ou aviso de métricas que faltaram (português, mostrado ao dono)
+  motivo            String?  @db.Text
+  reach             Int?
+  views             Int?
+  replies           Int?
+  shares            Int?
+  follows           Int?
+  profileVisits     Int?
+  totalInteractions Int?
+  /// Navegação: toques para avançar, toques para voltar, saídas e passadas para o próximo story
+  tapsForward       Int?
+  tapsBack          Int?
+  exits             Int?
+  nextStory         Int?
+  createdAt         DateTime @default(now())
+
+  story InstagramStory @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, storyId, collectedAt])
 }

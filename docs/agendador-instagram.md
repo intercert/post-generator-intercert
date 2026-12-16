@@ -107,3 +107,31 @@ coleta vira uma linha nova (`AccountInsightDaily` e `AudienceSnapshot`); nada é
   (`POST /api/conta/atualizar`) faz o mesmo só para a empresa de quem clicou.
 - **Antes de usar:** aplique a migração `20261216120000_conta_publico` (`npm run db:migrate`).
 
+## Coleta dos stories (a cada 3 horas)
+
+A Meta só entrega os números de um story **enquanto ele está ativo, por 24 horas**. Por isso o painel coleta os stories
+de 3 em 3 horas e guarda cada coleta, para os números continuarem na tela depois que o story expira. O job é a rota
+`POST /api/jobs/coletar-stories`, com o mesmo `JOBS_SECRET` dos outros. Peça ao agendador uma linha a mais:
+
+```cron
+0 */3 * * * . /etc/painel-jobs.env && curl -fsS --max-time 330 -X POST -H "Authorization: Bearer $JOBS_SECRET" https://SEU-ENDERECO/api/jobs/coletar-stories >/dev/null
+```
+
+- Cada rodada lista os stories ativos da conta (`/{conta}/stories`), grava ou atualiza cada um e acrescenta uma coleta nova
+  de cada (nunca altera uma coleta antiga). O story que deixou de aparecer na lista é marcado como `expirado` e não é mais
+  coletado; os números já guardados ficam.
+- A última coleta antes das 24 horas é a que mais importa: como o cron roda de 3 em 3 horas, ela cai entre 21 h e 24 h
+  depois da publicação. Se o agendador ficar parado por mais de 3 horas, os stories dessa janela perdem a coleta final e
+  ficam com os números da coleta anterior.
+- Story com menos de 5 espectadores: a Meta recusa os números (erro `(#10) Not enough viewers`). O painel grava a coleta
+  como "poucos espectadores", não como falha.
+- Se a Meta recusar o token (código 190), a conta é marcada como vencida ou revogada e a coleta daquela conta para até
+  ela ser reconectada.
+- Resposta do job: `{"ok":true,"listados":N,"coletadas":N,"falhas":N,"poucosEspectadores":N,"puladas":N,"adiadas":N,"expirados":N,"contasComProblema":N}`.
+  `puladas` são stories que ainda não estavam na hora de nova coleta; `adiadas`, stories na hora mas além do limite de 30
+  por empresa por rodada; `contasComProblema`, empresas sem conta conectada, com token recusado ou com a Meta fora do ar.
+- Antes de ligar o cron, o dono precisa aplicar a migração `20261216150000_stories_reais` (`npm run db:migrate`), que cria
+  as tabelas `InstagramStory` e `StoryInsight`.
+
+O botão "Atualizar agora" da tela Stories (`POST /api/stories/atualizar`) faz a mesma coleta só para a empresa de quem
+clicou, ignorando as 3 horas (mas pulando um story tentado há menos de 1 minuto).

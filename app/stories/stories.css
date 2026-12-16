@@ -1,0 +1,132 @@
+/* Stories com dados reais: só o que a tela nova precisa além do painel.css. */
+
+.st-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.st-head > .pn-sentence {
+  flex: 1;
+}
+
+.st-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.st-thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  aspect-ratio: 9 / 13;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--art-1);
+}
+
+.st-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.st-thumb > * {
+  position: relative;
+}
+
+.st-thumb-foot {
+  margin-top: auto;
+}
+
+.st-status {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--danger-wash, rgba(0, 0, 0, 0.04));
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.st-status[data-kind="espera"] {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--ink-soft);
+}
+
+.st-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.st-nav div {
+  display: grid;
+  gap: 2px;
+}
+
+.st-nav dt {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--ff-numeric);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.st-nav dd {
+  margin: 0;
+  font-family: var(--ff-numeric);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.st-series summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.st-series ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.st-series li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: var(--ink-soft);
+}
+
+.st-series li strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.st-warn {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 720px) {
+  .st-head {
+    flex-direction: column;
+  }
+}
