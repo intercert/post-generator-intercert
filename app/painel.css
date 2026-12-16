@@ -141,15 +141,15 @@
   color: var(--accent-text);
 }
 
-.dock-create {
-  width: 40px;
-  padding: 0;
-  justify-content: center;
+.dock-item {
+  flex: none;
+  white-space: nowrap;
 }
 
-.dock-create[aria-current="page"] {
-  width: auto;
-  padding: 0 14px;
+/* o botão azul cresce com o nome (ao passar o mouse ou quando é a tela ativa), sem cortar o texto */
+.dock-create {
+  justify-content: center;
+  min-width: 40px;
 }
 
 .dock-create svg,
@@ -1532,4 +1532,422 @@
 .pn-status[data-status="agendado"] {
   background: var(--sched-wash);
   color: var(--sched-text);
+}
+
+/* ---------- Calendário, no desenho ---------- */
+
+.cal-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 18px;
+  font-size: 0.875rem;
+}
+
+.cal-tool.btn-quiet {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.cal-card .cal-bar {
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.cal-card .cal-nav {
+  gap: 12px;
+}
+
+.cal-card .cal-title {
+  min-width: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.cal-card .cal-stepper {
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.cal-card .cal-stepper button,
+.cal-card .cal-stepper button + button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-high);
+  font-size: 1rem;
+}
+
+.cal-card .cal-legend {
+  margin: 0;
+  gap: 4px 16px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.cal-card .cal-legend i {
+  width: 8px;
+  height: 8px;
+}
+
+.cal-legend [data-status="pendente"] i,
+.cal-card .cal-legend [data-status="pendente"] i {
+  background: var(--brand);
+}
+
+.cal-card .cal-legend [data-status="gerado"] i {
+  background: var(--pop);
+}
+
+.cal-card .cal-legend [data-status="agendado"] i {
+  background: var(--sched);
+}
+
+.cal-card .cal-legend [data-status="postado"] i {
+  background: var(--ink-soft);
+}
+
+.cal-card .cal-weekday {
+  padding: 8px 4px 4px;
+  font-size: 0.6875rem;
+  text-align: left;
+}
+
+.cal-card .cal-grid {
+  gap: 8px;
+}
+
+.cal-card .cal-day {
+  min-height: 76px;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--surface-high);
+}
+
+.cal-card .cal-day[data-weekend="true"] {
+  background: var(--bg);
+}
+
+.cal-card .cal-blank {
+  border-color: transparent;
+  background: transparent;
+}
+
+.cal-card .cal-num {
+  width: auto;
+  height: auto;
+  place-items: start;
+  border-radius: 0;
+  color: var(--ink-soft);
+  font-family: var(--ff-numeric);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.cal-card .cal-day[data-past="true"] .cal-num {
+  font-weight: 400;
+}
+
+.cal-card .cal-day[data-today="true"] {
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+.cal-card .cal-day[data-today="true"] .cal-num {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 500;
+}
+
+.cal-today {
+  margin-top: auto;
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.cal-card .cal-day:has(.cal-chip) .cal-num {
+  color: var(--ink);
+}
+
+.cal-card .cal-chip {
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+}
+
+.cal-card .cal-chip[data-status="gerado"] {
+  background: var(--pop);
+  color: var(--on-pop);
+}
+
+.cal-card .cal-chip[data-status="gerado"] i {
+  background: var(--on-pop);
+}
+
+.cal-card .cal-chip[data-status="postado"] {
+  background: var(--surface-variant);
+  color: var(--ink);
+}
+
+.cal-card .cal-chip[data-status="postado"] i {
+  background: var(--ink-soft);
+}
+
+/* Próximo post: cartão azul, data em pílula preta e botão preto */
+.cal-aside .next-card {
+  gap: 20px;
+  padding: 20px;
+}
+
+.next-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cal-aside .next-date {
+  background: #0a0a0b;
+  color: #f4f4f6;
+  padding: 4px 12px;
+}
+
+.cal-aside .next-date strong {
+  font-size: 0.8125rem;
+}
+
+.cal-aside .next-date span {
+  color: #f4f4f6;
+  font-family: var(--ff-numeric);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.cal-aside .next-label {
+  font-size: 0.6875rem;
+  opacity: 0.9;
+}
+
+.cal-aside .next-title {
+  font-size: 1.75rem;
+}
+
+.cal-aside .next-card .btn {
+  min-height: 44px;
+  border: 0;
+  background: #0a0a0b;
+  color: #f4f4f6;
+}
+
+.cal-aside .month-summary {
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.cal-aside .month-summary strong {
+  font-family: var(--ff-body);
+  font-size: 0.9375rem;
+}
+
+.month-bar [data-kind="postado"] {
+  background: var(--pop);
+}
+
+.month-bar [data-kind="gerado"] {
+  background: var(--pop);
+  opacity: 0.55;
+}
+
+/* Ponto de pendência no ícone do Calendário, sem cobrir o nome */
+.dock-dot {
+  top: 7px;
+  right: auto;
+  left: 25px;
+}
+
+.cal-card .cal-chip > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-card .cal-thumb {
+  display: none;
+}
+
+/* ---------- Identidade, no desenho ---------- */
+
+.page-head.brand-head,
+.page-head.cal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.brand-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.board-hero {
+  padding: 24px 28px;
+  border: 1px solid color-mix(in srgb, var(--brand) 55%, transparent);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--brand) 42%, #0a0a0b) 0%, color-mix(in srgb, var(--brand) 30%, #0a0a0b) 100%);
+  color: #f4f4f6;
+}
+
+.board-hero .board-name h2 {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.board-hero .board-name p {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+}
+
+.board-logo {
+  min-width: 150px;
+  padding: 14px 20px;
+}
+
+@media (min-width: 1100px) {
+  .board-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .board-main {
+    display: contents;
+  }
+
+  .board-main > section:nth-of-type(1) {
+    grid-column: span 7;
+    order: 1;
+  }
+
+  .board-preview {
+    grid-column: span 5;
+    order: 2;
+    position: static;
+  }
+
+  .board-main > section:nth-of-type(2) {
+    grid-column: span 6;
+    order: 3;
+  }
+
+  .board-main > section:nth-of-type(3) {
+    grid-column: span 6;
+    order: 4;
+  }
+
+  .board-main > .hint {
+    grid-column: 1 / -1;
+    order: 5;
+  }
+}
+
+.palette {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.palette-chip {
+  height: 80px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+}
+
+.palette li > strong {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.board-preview .sample-pair {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.board-preview .sample-pair figure:first-child {
+  width: 128px;
+}
+
+.board-preview .sample-pair figure:last-child {
+  width: 92px;
+}
+
+.layout-summary {
+  gap: 16px;
+}
+
+.layout-summary li {
+  border-left: 2px solid var(--pop);
+}
+
+.layout-summary strong {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.layout-summary span {
+  font-size: 0.8125rem;
+}
+
+.board-sub-h {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+}
+
+.facts dt {
+  font-family: var(--ff-numeric);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  font-size: 0.9375rem;
+}
+
+.facts > div[data-wide="true"] {
+  grid-column: 1 / -1;
+}
+
+.facts > div[data-wide="true"]:first-of-type,
+.facts > div:not([data-wide]) + div[data-wide="true"] {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.facts > div[data-wide="true"] + div[data-wide="true"] {
+  padding-top: 0;
+  border-top: 0;
 }

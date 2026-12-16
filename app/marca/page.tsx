@@ -414,13 +414,32 @@ export default function BrandPage() {
 
   return (
     <main className="shell">
-      <header className="masthead">
-        <p className="eyebrow">Marca</p>
-        <h1>Identidade visual</h1>
-        <p className="lead">
-          Envie posts que a empresa já publicou. A IA analisa o padrão (logo, cores, layout, estilo das imagens e tom do
-          texto) e passa a criar novos posts iguais, a partir só do tema.
-        </p>
+      <header className="masthead page-head brand-head">
+        <div>
+          <p className="eyebrow">Marca</p>
+          <h1>Identidade visual</h1>
+          <p className="lead">
+            Envie posts que a empresa já publicou. A IA analisa o padrão (logo, cores, layout, estilo das imagens e tom do
+            texto) e passa a criar novos posts iguais, a partir só do tema.
+          </p>
+        </div>
+        {configured && !wantsUpload && (
+          <div className="brand-tools">
+            <button type="button" className="btn btn-quiet cal-tool" onClick={() => setWantsUpload(true)}>
+              Analisar novos posts
+            </button>
+            <button type="button" className="btn btn-quiet cal-tool" onClick={handleReset}>
+              Restaurar padrão
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary cal-tool"
+              onClick={() => setDraft({ brand: saved, notes: [], source: '', samples: [] })}
+            >
+              Editar identidade
+            </button>
+          </div>
+        )}
       </header>
 
       {loadingBrand && (
@@ -534,14 +553,6 @@ export default function BrandPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt>Tom de voz</dt>
-                    <dd>{saved.tomDeVoz}</dd>
-                  </div>
-                  <div>
-                    <dt>Estilo das imagens</dt>
-                    <dd>{saved.estiloImagem}</dd>
-                  </div>
-                  <div>
                     <dt>Referências da IA</dt>
                     <dd>
                       {SAMPLE_KINDS.some((k) => sampleCounts[k] > 0)
@@ -551,8 +562,16 @@ export default function BrandPage() {
                         : 'Nenhuma guardada ainda. Use “Analisar novos posts” para a IA aprender com a arte dos seus posts.'}
                     </dd>
                   </div>
+                  <div data-wide="true">
+                    <dt>Tom de voz</dt>
+                    <dd>{saved.tomDeVoz}</dd>
+                  </div>
+                  <div data-wide="true">
+                    <dt>Estilo das imagens</dt>
+                    <dd>{saved.estiloImagem}</dd>
+                  </div>
                   {saved.manual && (
-                    <div>
+                    <div data-wide="true">
                       <dt>Manual de identidade</dt>
                       <dd>Lido e salvo ({saved.manual.length} caracteres). Edite em “Editar identidade”.</dd>
                     </div>
@@ -560,23 +579,8 @@ export default function BrandPage() {
                 </dl>
               </section>
 
-              <div className="actions">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => setDraft({ brand: saved, notes: [], source: '', samples: [] })}
-                >
-                  Editar identidade
-                </button>
-                <button type="button" className="btn btn-quiet" onClick={() => setWantsUpload(true)}>
-                  Analisar novos posts
-                </button>
-                <button type="button" className="btn btn-quiet" onClick={handleReset}>
-                  Restaurar padrão
-                </button>
-              </div>
               <p className="hint">
-                Guardada no banco, na conta da empresa. Quem entra no painel em outro computador ou navegador vê a mesma identidade.
+                Guardada no banco, na conta da empresa. Quem entra no painel em outro computador ou navegador vê a mesma identidade. As prévias usam texto e foto de exemplo; no post de verdade a IA escreve o texto e gera a foto.
               </p>
             </div>
 
@@ -594,7 +598,6 @@ export default function BrandPage() {
                   <figcaption>Story{saved.layoutsStory.length === 0 ? ' (padrão do feed)' : ''}</figcaption>
                 </figure>
               </div>
-              <p className="hint">Texto e foto de exemplo; no post de verdade a IA escreve o texto e gera a foto.</p>
             </aside>
           </div>
         </section>

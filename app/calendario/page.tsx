@@ -711,14 +711,16 @@ export default function CalendarPage() {
         </p>
         </div>
         <div className="cal-tools">
-          <button type="button" className="btn btn-quiet btn-small" onClick={() => setImporting(true)}>
+          <button type="button" className="btn btn-quiet cal-tool" onClick={() => setImporting(true)}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 1.5h5l3 3V14a.5.5 0 0 1-.5.5h-7.5A.5.5 0 0 1 3.5 14V2a.5.5 0 0 1 .5-.5Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/><path d="M9 1.5V5h3.5M5.5 8h5M5.5 10.5h5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
             Importar de um texto
           </button>
           <button
             type="button"
-            className="btn btn-primary btn-small"
+            className="btn btn-primary cal-tool"
             onClick={() => setEditing({ entry: null, date: nextOpenDate(today) })}
           >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
             Adicionar post
           </button>
         </div>
@@ -756,9 +758,7 @@ export default function CalendarPage() {
             </button>
           )}
         </div>
-      </div>
-
-      <p className="cal-legend">
+        <p className="cal-legend">
         {ENTRY_STATUSES.map((st) => {
           const count = monthEntries.filter((e) => e.status === st).length;
           return (
@@ -768,7 +768,8 @@ export default function CalendarPage() {
             </span>
           );
         })}
-      </p>
+        </p>
+      </div>
 
       <div className="cal-grid" role="group" aria-label={`Calendário de ${MONTH_NAMES[month]} de ${year}`}>
         {WEEKDAY_SHORT.map((d) => (
@@ -790,6 +791,7 @@ export default function CalendarPage() {
               data-count={dayEntries.length}
             >
               <span className="cal-num">{day}</span>
+              {date === today && <span className="cal-today">Hoje</span>}
               {dayEntries.map((entry) => {
                 const post = posts[entryKey(entry.date, entry.slot)];
                 return (
@@ -840,15 +842,17 @@ export default function CalendarPage() {
       <aside className="cal-aside">
       {next && (
         <section className="next-card" aria-labelledby="next-title">
-          <div className="next-date" aria-hidden="true">
-            <strong>{Number(next.date.slice(8))}</strong>
-            <span>{MONTH_NAMES[Number(next.date.slice(5, 7)) - 1].slice(0, 3)}</span>
-          </div>
-          <div className="next-body">
+          <div className="next-top">
+            <div className="next-date" aria-hidden="true">
+              <strong>{Number(next.date.slice(8))}</strong>
+              <span>{MONTH_NAMES[Number(next.date.slice(5, 7)) - 1].slice(0, 3)}</span>
+            </div>
             <h2 id="next-title" className="next-label">
               {next.date === today ? 'Para postar hoje' : 'Próximo post'}
               <span className="sr-only">, {formatDay(next.date)}</span>
             </h2>
+          </div>
+          <div className="next-body">
             <p className="next-title">
               {entryLabel(next)}
               {next.ocasioes.length > 1 && ` +${next.ocasioes.length - 1}`}
@@ -873,6 +877,7 @@ export default function CalendarPage() {
             aria-label={`${summary.postados} postados e ${summary.agendados} agendados, de ${summary.total} posts em ${MONTH_NAMES[month]}`}
           >
             <i data-kind="postado" style={{ width: `${(summary.postados / summary.total) * 100}%` }} />
+            <i data-kind="gerado" style={{ width: `${(monthEntries.filter((e) => e.status === 'gerado').length / summary.total) * 100}%` }} />
             <i data-kind="agendado" style={{ width: `${(summary.agendados / summary.total) * 100}%` }} />
           </div>
         </section>
