@@ -186,6 +186,8 @@ export default function PostsGrid() {
                         <span className="post-thumb">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={imageOf(post)} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+                          <span className="chip-type">Feed</span>
+                          <span className="chip-origin">Pelo painel</span>
                         </span>
                         <span className="post-tile-body">
                           <span className="post-tile-top">

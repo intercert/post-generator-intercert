@@ -47,7 +47,10 @@ export default function TopBar({ onOpenPalette }: { onOpenPalette: () => void })
             <span className="topbar-mark" aria-hidden="true">
               {initial}
             </span>
-            <strong>{brand.nome}</strong>
+            <span>
+              <strong>{brand.nome}</strong>
+              <small>Painel de marketing</small>
+            </span>
           </>
         )}
       </Link>

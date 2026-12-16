@@ -236,11 +236,6 @@ export default function GeneratorPage() {
 
   return (
     <main className="shell">
-      <header className="masthead">
-        <h1>Criar post</h1>
-        <p className="lead">Escolha o tema e a rede. A arte sai no padrão da marca e já no tamanho certo.</p>
-      </header>
-
       {brandStatus === 'ready' && !brandConfigured && (
         <p className="callout">
           <strong>A IA ainda não conhece a sua marca.</strong> Envie alguns posts que a empresa já publicou para ela
@@ -251,7 +246,12 @@ export default function GeneratorPage() {
       {!dataParam && pending.length > 0 && <PendingStrip pending={pending} today={today} />}
 
       <div className="workbench">
-        <form className="controls" onSubmit={handleSubmit} noValidate>
+        <form className="controls card" onSubmit={handleSubmit} noValidate>
+          <header className="card-head">
+            <p className="eyebrow">Estúdio com IA</p>
+            <h1>Criar novo post</h1>
+            <p className="lead">Escolha o tema e a rede. A arte sai no padrão da marca e já no tamanho certo.</p>
+          </header>
           {entry && <DayCard entry={entry} otherEntry={otherEntry} topic={topic} onTopic={setTopic} />}
 
           <TopicBlock
@@ -300,6 +300,7 @@ export default function GeneratorPage() {
         </form>
 
         <div className="stage-col" ref={stageRef}>
+          <div className="card stage-card">
           <Stage
             shown={shown}
             selected={selected}
@@ -329,8 +330,12 @@ export default function GeneratorPage() {
             />
           )}
 
+          </div>
+
           {current && !loading && entry && savedForDay && (
-            <PublishBlock key={entryKey(entry.date, entry.slot)} date={entry.date} slot={entry.slot} formatId={savedForDay.formatId} caption={caption} />
+            <div className="card">
+              <PublishBlock key={entryKey(entry.date, entry.slot)} date={entry.date} slot={entry.slot} formatId={savedForDay.formatId} caption={caption} />
+            </div>
           )}
         </div>
       </div>
