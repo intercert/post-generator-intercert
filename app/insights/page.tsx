@@ -1,17 +1,6 @@
-import InsightsTable from './InsightsTable';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Insights' };
-
+// A tela de Insights virou a tela Posts; o endereço antigo continua levando até ela.
 export default function InsightsPage() {
-  return (
-    <main className="shell">
-      <header className="masthead">
-        <h1>Insights</h1>
-        <p className="lead">
-          Os números dos posts que o painel publicou no Instagram. O painel os coleta sozinho; use o botão para buscar agora.
-        </p>
-      </header>
-      <InsightsTable />
-    </main>
-  );
+  redirect('/posts');
 }

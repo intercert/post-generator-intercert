@@ -1,0 +1,61 @@
+# Histórias do épico "O dono usa um painel redesenhado, com o Instagram no centro" (primeira fatia). A ordem é a ordem de construção e formam uma fila única: todas mexem em app/globals.css e no layout.
+
+[[entry]]
+id = 1
+type = "story"
+title = "O dono entra num painel com visual e navegação novos"
+description = "O painel abre em tema escuro, com barra superior, dock flutuante e paleta ⌘K de navegação no lugar do menu lateral. As cores da identidade da empresa viram o destaque."
+verify = "Abrir o painel logado: aparecem barra, dock e paleta (⌘K leva a cada tela), o tema escolhido sobrevive a recarregar, e trocar a cor na Identidade muda o destaque."
+covers = ["E15-REQ-01", "E15-REQ-02", "E15-REQ-03", "E15-REQ-04", "E15-REQ-05", "E15-REQ-06", "E15-REQ-07", "E15-REQ-08", "E15-REQ-09", "E15-REQ-10", "E15-REQ-11", "E15-REQ-12", "E15-REQ-21", "E15-REQ-22"]
+invariants = ["INV-2", "INV-3", "INV-5"]
+context = ["_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md", "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md", "app/layout.tsx", "app/globals.css", "components/Dock.tsx", "components/AppShell.tsx", "components/BrandTheme.tsx", "components/theme-script.ts"]
+references = ["design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md", "design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md#information-architecture", "design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/imports/visao-geral-escuro.html", "design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/imports/paleta-de-comandos.html"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "O dono cria e publica posts no visual novo"
+description = "A tela Criar post e o Login usam o sistema novo e continuam gerando, aprovando, publicando e agendando como antes."
+verify = "No visual novo o dono gera um post, vê o erro da imagem sem foto padrão quando a IA falha, aprova e agenda; o login entra e sai."
+covers = ["E15-REQ-13"]
+invariants = ["INV-3", "INV-5"]
+context = ["_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md", "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md", "app/page.tsx", "app/_home/generate-request.ts", "app/login/page.tsx"]
+references = ["design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md", "design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/imports/criar-post.html"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "O dono usa Calendário, Identidade e conexão do Instagram no visual novo"
+description = "Calendário (agora com o resumo do mês e o próximo post), Identidade e a conexão do Instagram, aberta pela pílula, passam ao sistema novo sem perder função."
+verify = "O dono marca um dia no Calendário, vê o resumo do mês e o próximo post, aprende a marca na Identidade e confere a conta na tela de conexão, sem perder nada do que fazia."
+covers = ["E15-REQ-13", "E15-REQ-14"]
+invariants = ["INV-2", "INV-3", "INV-5"]
+context = ["_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md", "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md", "app/calendario/page.tsx", "app/marca/page.tsx", "app/instagram/page.tsx"]
+references = ["design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md", "design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md#information-architecture", "design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/imports/estados-do-sistema.html"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "O dono vê os posts em grade e abre o detalhe"
+description = "A tela Posts substitui Insights: grade com alcance e interações, filtros pela situação dos números, ordenação e gaveta de detalhe, só com os dados já coletados."
+verify = "Com posts já coletados, a grade filtra e ordena sem chamar a Meta, a gaveta mostra os números e a data da coleta, e um número vazio aparece como sem dado."
+covers = ["E15-REQ-15", "E15-REQ-16", "E15-REQ-17", "E15-REQ-18", "E15-REQ-19", "E15-REQ-20"]
+invariants = ["INV-3", "INV-5"]
+context = ["_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md", "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md", "app/posts/PostsGrid.tsx", "lib/publishing/insights-view.ts"]
+references = ["design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md", "design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md#component-patterns", "design — _bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/imports/posts.html"]
+after = [1]
+hitl = true
+risk = "low"
+refine = true

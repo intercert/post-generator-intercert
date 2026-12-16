@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   PROVISIONAL_MS,
+  countOrNoData,
   describeRefresh,
+  filterPosts,
+  openingSentence,
   formatCount,
   formatRate,
   interactionRate,
@@ -121,5 +124,54 @@ describe('resumo do botão (E03-REQ-11)', () => {
   it('singular e vazio', () => {
     expect(describeRefresh({ coletadas: 1, falhas: 0, puladas: 0, adiadas: 0 })).toBe('1 post atualizado.');
     expect(describeRefresh({ coletadas: 0, falhas: 0, puladas: 0, adiadas: 0 })).toContain('Nenhum post');
+  });
+});
+
+describe('tela Posts: filtros (E15-REQ-16)', () => {
+  const comNumeros = post(nums(), 100);
+  const semNumeros = post(null, 100);
+  const novo = post(nums(), 10);
+  const falhou = post(null, 100, { tentativa: { collectedAt: new Date(NOW).toISOString(), ok: false, motivo: 'Meta recusou' } });
+  const todos = [comNumeros, semNumeros, novo, falhou];
+
+  it('"todos" devolve tudo sem mexer na lista', () => {
+    const out = filterPosts(todos, 'todos', NOW);
+    expect(out).toEqual(todos);
+    expect(out).not.toBe(todos);
+  });
+
+  it('separa com números, sem números, provisórios e com falha', () => {
+    expect(filterPosts(todos, 'com-numeros', NOW)).toEqual([comNumeros, novo]);
+    expect(filterPosts(todos, 'sem-numeros', NOW)).toEqual([semNumeros, falhou]);
+    expect(filterPosts(todos, 'provisorios', NOW)).toEqual([novo]);
+    expect(filterPosts(todos, 'com-falha', NOW)).toEqual([falhou]);
+  });
+});
+
+describe('tela Posts: sem dado nunca vira zero (E15-REQ-18)', () => {
+  it('nulo é "sem dado" e zero verdadeiro é "0"', () => {
+    expect(countOrNoData(null)).toBe('sem dado');
+    expect(countOrNoData(undefined)).toBe('sem dado');
+    expect(countOrNoData(0)).toBe('0');
+    expect(countOrNoData(1234)).toBe((1234).toLocaleString('pt-BR'));
+  });
+});
+
+describe('tela Posts: frase de abertura', () => {
+  it('sem posts, convida a publicar', () => {
+    expect(openingSentence([]).highlight).toContain('Nenhum post publicado');
+  });
+
+  it('com posts sem números, diz que ainda não coletou', () => {
+    const o = openingSentence([post(null)]);
+    expect(o.highlight).toBe('1 post publicado.');
+    expect(o.rest).toContain('ainda não foram coletados');
+  });
+
+  it('cita o de maior alcance, e só ele', () => {
+    const o = openingSentence([post(nums({ reach: 50 })), post(nums({ reach: 900 }), 100, { date: '2026-12-05' })]);
+    expect(o.highlight).toBe('2 posts publicados.');
+    expect(o.rest).toContain('05/12/2026');
+    expect(o.rest).toContain((900).toLocaleString('pt-BR'));
   });
 });
