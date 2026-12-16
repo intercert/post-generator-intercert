@@ -227,6 +227,14 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Verificado:** `tickets.py status` sem problemas, `undeclared_after` e `order_conflict` vazios; `trace` sem lacunas; `spec_lint` com zero achados em todos os épicos e na iniciativa. Nenhum código do app foi tocado.
 - **Registro:** CAP-6 a CAP-8 na iniciativa; R-43 a R-52 em `funcionalidades.md`; R-14 a R-16 reapontados ao E13.
 
+### Sistema visual do painel em rascunho (2026-12-16, branch `docs/instagram-completo`)
+
+- **O que houve:** a Sally conduziu o `ux-system` do épico E15 (nova interface) nesta mesma conversa. O dono viu três direções para a visão geral da conta (centro de comando, relatório editorial, feed em primeiro lugar), perguntou qual era a mais indicada e escolheu a mistura recomendada: centro de comando como base, frase de relatório no topo de cada tela, grade de posts nas telas de conteúdo, fundo claro.
+- **Entregue (rascunho, status `draft`):** `ux-system-painel/` dentro do épico, com `DESIGN.md` (27 cores, 7 estilos de texto, componentes), `EXPERIENCE.md` (menu com três grupos, vozes, estados, três fluxos) e quatro mockups HTML (visão geral, posts, público, criar post). Nenhum código do app foi alterado.
+- **Verificado:** os 39 tokens referenciados no `DESIGN.md` resolvem; os pares de cor foram medidos (texto sobre fundo de 4,6 a 18,04; texto branco sobre o verde da marca dá 2,33, por isso o verde leva texto escuro); os mockups foram vistos renderizados no navegador interno, e a correção de empilhamento abaixo de 1180 px saiu de um defeito visto ali. `tickets.py status` sem problemas.
+- **Não verificado:** a aprovação do `DESIGN.md` pelo dono; os mockups de Stories, Relatórios, Calendário, Identidade e conexão do Instagram não existem; a fonte Schibsted vem da rede nos mockups.
+- **Próximo:** o dono aprova o `DESIGN.md`; a Sofia remove a pergunta pendente das entradas 9.3 e 10.3.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

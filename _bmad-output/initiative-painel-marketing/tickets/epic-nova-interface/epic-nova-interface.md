@@ -8,7 +8,10 @@ okrs: []
 invariants: ["INV-3", "INV-5"]
 sources:
   - "_bmad-output/initiative-painel-marketing/initiative-painel-marketing.md"
-companions: []
+companions:
+  - "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/ux-system-painel.md"
+  - "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/DESIGN.md"
+  - "_bmad-output/initiative-painel-marketing/tickets/epic-nova-interface/ux-system-painel/EXPERIENCE.md"
 after: []
 refined: false
 risk: medium
@@ -54,6 +57,7 @@ Nenhum OKR do PRD cobre este épico.
 ## Notes
 
 - Decision: 2026-12-16, o dono quer mudanças drásticas e gigantescas no front-end.
-- Open question: o que "drástico" quer dizer para o dono: nova identidade visual, nova organização do menu, novas telas, tudo isso? Dono, com a Sally. A Sofia não decide nada de UX.
-- Open question: o dono tem referências, cores ou um painel que admire? Dono, com a Sally.
-- Waits on a conversa com a Sally (`bmad-agent-ux-designer`, `ux-system`) em chat novo, passando esta pasta e a lista de telas: criar post, calendário, identidade, insights, Instagram, mais as telas novas de visão geral, público, posts, stories e relatórios.
+- Decision: 2026-12-16, o dono escolheu a mistura de três direções: centro de comando como base, frase de relatório no topo de cada tela e grade de posts nas telas de conteúdo, com fundo claro. A Sally escreveu o `DESIGN.md` e o `EXPERIENCE.md` em rascunho, em `ux-system-painel/`, com quatro mockups. Falta o dono aprovar o `DESIGN.md`.
+- Source conflict: o menu de hoje tem "Insights" e "Instagram" como itens; o novo desenho absorve "Insights" em "Posts" e move a conexão do Instagram para o rodapé do menu. O dono confirma.
+- Waits on a aprovação do `DESIGN.md` pelo dono. Depois dela, a Sofia remove a pergunta pendente (`unknown`) das entradas 9.3 e 10.3 e o épico pode ser refinado.
+- Open question: stories, relatórios, calendário, identidade e conexão do Instagram não têm mockup próprio. A Sally faz um `ux-epic` antes da história 10.3 e do refinamento do E14.

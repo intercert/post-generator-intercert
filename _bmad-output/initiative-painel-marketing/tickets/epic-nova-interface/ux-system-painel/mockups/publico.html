@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Público · mockup</title>
+<link rel="stylesheet" href="painel.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" aria-label="Principal">
+    <div class="nav-brand"><span class="nav-mark">I</span>Intercert</div>
+    <span class="nav-group">Instagram</span>
+    <a href="visao-geral.html"><i>▦</i>Visão geral</a>
+    <a href="posts.html"><i>▣</i>Posts</a>
+    <a href="#"><i>◔</i>Stories</a>
+    <a href="publico.html" aria-current="page"><i>◍</i>Público</a>
+    <a href="#"><i>≋</i>Relatórios</a>
+    <span class="nav-group">Criar</span>
+    <a href="criar-post.html"><i>✦</i>Criar post</a>
+    <a href="#"><i>▤</i>Calendário</a>
+    <span class="nav-group">Marca</span>
+    <a href="#"><i>⬡</i>Identidade</a>
+    <div class="nav-foot"><a href="#" class="nav-account"><span class="dot"></span>@intercertsolucoes</a></div>
+  </nav>
+
+  <main class="main">
+    <div class="page-head"><h1>Público</h1><span class="tag-demo">Dados de exemplo</span></div>
+    <p class="summary">Seu público tem <b>25 a 44 anos</b>, mora em <b>São Paulo</b> e fica online entre <b>19h e 21h</b>.</p>
+    <div class="toolbar"><span class="note">Atualizado toda semana. A Meta mostra só os 45 maiores grupos, então a soma pode ficar abaixo do total de seguidores.</span></div>
+
+    <div class="grid g2">
+      <section class="card" aria-label="Idade e gênero">
+        <h2>Idade e gênero</h2>
+        <div class="bars">
+          <div class="bar-row"><span>18 a 24</span><span class="bar-track"><i style="width:22%"></i></span><span>12%</span></div>
+          <div class="bar-row"><span>25 a 34</span><span class="bar-track"><i style="width:80%"></i></span><span>38%</span></div>
+          <div class="bar-row"><span>35 a 44</span><span class="bar-track"><i style="width:64%"></i></span><span>31%</span></div>
+          <div class="bar-row"><span>45 a 54</span><span class="bar-track"><i style="width:30%"></i></span><span>14%</span></div>
+          <div class="bar-row"><span>55 ou mais</span><span class="bar-track"><i style="width:10%"></i></span><span>5%</span></div>
+        </div>
+        <p class="note" style="margin-top:10px">Mulheres 54% · Homens 45% · Não informado 1%</p>
+      </section>
+      <section class="card" aria-label="Cidades e países">
+        <h2>Onde moram</h2>
+        <div class="bars">
+          <div class="bar-row"><span>São Paulo</span><span class="bar-track"><i style="width:70%"></i></span><span>34%</span></div>
+          <div class="bar-row"><span>Campinas</span><span class="bar-track"><i style="width:30%"></i></span><span>12%</span></div>
+          <div class="bar-row"><span>Rio de Janeiro</span><span class="bar-track"><i style="width:24%"></i></span><span>9%</span></div>
+          <div class="bar-row"><span>Curitiba</span><span class="bar-track"><i style="width:14%"></i></span><span>5%</span></div>
+          <div class="bar-row"><span>Brasil</span><span class="bar-track"><i style="width:96%"></i></span><span>96%</span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:14px" aria-label="Horários">
+      <h2>Quando seus seguidores estão online</h2>
+      <div style="display:grid;grid-template-columns:44px repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--ink-soft);align-items:center" role="img" aria-label="Maior presença de segunda a sexta entre 19h e 21h">
+        <span></span><span>6h</span><span></span><span>8h</span><span></span><span>10h</span><span></span><span>12h</span><span></span><span>14h</span><span></span><span>16h</span>
+        <span>Seg</span><i style="height:22px;background:#e6eeff"></i><i style="height:22px;background:#e6eeff"></i><i style="height:22px;background:#cfdcff"></i><i style="height:22px;background:#cfdcff"></i><i style="height:22px;background:#9fbcff"></i><i style="height:22px;background:#9fbcff"></i><i style="height:22px;background:#cfdcff"></i><i style="height:22px;background:#9fbcff"></i><i style="height:22px;background:#9fbcff"></i><i style="height:22px;background:#0052ff"></i><i style="height:22px;background:#0052ff"></i><i style="height:22px;background:#9fbcff"></i>
+        <span>Ter</span><i style="height:22px;background:#e6eeff"></i><i style="height:22px;background:#cfdcff"></i><i style="height:22px;background:#cfdcff"></i><i style="height:22px;background:#cfdcff"></i><i style="height:22px;background:#9fbcff"></i><i style="height:22px;background:#9fbcff"></i><i style="height:22px;background:#9fbcff"></i><i style="height:22px;background:#9fbcff"></i><i style="height:22px;background:#0052ff"></i><i style="height:22px;background:#0052ff"></i><i style="height:22px;background:#0052ff"></i><i style="height:22px;background:#9fbcff"></i>
+      </div>
+      <p class="note" style="margin-top:8px">Mais escuro, mais seguidores online. Mostra os últimos 30 dias.</p>
+    </section>
+
+    <section class="card" style="margin-top:14px" aria-label="Estado vazio">
+      <h2>Como esta tela aparece sem dados</h2>
+      <div class="empty"><strong>Ainda não temos o público desta conta</strong>A Meta atualiza esses números toda semana, e a primeira coleta ainda não rodou. Quando rodar, tudo aparece aqui.<br><br><button class="btn">Coletar agora</button></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
