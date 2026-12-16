@@ -21,6 +21,10 @@ describe('R-42 fluxo de CI', () => {
     for (const name of ['test', 'typecheck', 'lint']) expect(pkg.scripts[name]).toBeTruthy();
   });
 
+  it('o typecheck gera os tipos do Next antes do tsc (num clone limpo não existe .next/types e LayoutProps some)', () => {
+    expect(pkg.scripts.typecheck).toMatch(/^next typegen && tsc --noEmit$/);
+  });
+
   it('REQ-02: nenhum passo ignora falha', () => {
     expect(code).not.toMatch(/continue-on-error/);
     expect(code).not.toMatch(/\|\|\s*true/);

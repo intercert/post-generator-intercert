@@ -26,7 +26,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 
 ## Running and verifying
 
-- Verifique com `npm test`, `npm run typecheck` e `npm run lint`; os três terminam com código 0 hoje. O GitHub Actions roda os mesmos três a cada `push` (`.github/workflows/ci.yml`, sem segredos e só com leitura); o fluxo ainda não rodou no GitHub, então a primeira rodada confirma.
+- Verifique com `npm test`, `npm run typecheck` e `npm run lint`; os três terminam com código 0 hoje, inclusive num clone limpo (o `typecheck` roda `next typegen` antes do `tsc`, porque `LayoutProps` e outros tipos de rota vivem em `.next/types`, que não vai para o git). O GitHub Actions roda os mesmos três a cada `push` (`.github/workflows/ci.yml`, sem segredos e só com leitura); a primeira rodada (15/12) falhou no `typecheck` por falta desses tipos; corrigido, falta ver a rodada verde.
 - Os testes (Vitest) cobrem funções puras de `lib/`, o pedido da tela (`app/_home/generate-request.test.ts`), a rota `/api/generate` com as IAs simuladas (`app/api/generate/route.test.ts`, com snapshots dos prompts), a conta do Instagram (`lib/publishing/`, `app/api/instagram/`) e o login do `proxy.ts`; as demais rotas e as telas não têm teste. Teste novo não pode exigir banco, rede nem chave de API.
 - Mudou `prisma/schema.prisma`? Crie a migração com `npx prisma migrate dev --name <descricao>`; `npm run db:migrate` só aplica as existentes.
 - `generated/prisma` vem do `postinstall` e fica fora do git; se faltar, rode `npx prisma generate`.
