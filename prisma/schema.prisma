@@ -287,4 +287,58 @@ model MediaInsight {
   media InstagramMedia @relation(fields: [mediaRowId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId, mediaRowId, collectedAt])
+/// Os números de UM dia da conta do Instagram (épico da visão geral). Cada coleta é uma linha nova e nunca é
+/// atualizada: o mesmo dia pode ter várias linhas (o dia provisório é coletado de novo), e vale a de `collectedAt`
+/// mais recente. Nulo é "a Meta não devolveu" (nunca zero no lugar de "sem dado"). Sem chave estrangeira para
+/// Workspace, de propósito: a tabela é só de leitura e não mexe no modelo Workspace.
+model AccountInsightDaily {
+  id                String   @id @default(cuid())
+  workspaceId       String
+  igUserId          String   @db.VarChar(40)
+  /// YYYY-MM-DD, o dia a que os números se referem
+  day               String   @db.Char(10)
+  collectedAt       DateTime
+  /// true quando o dia tinha menos de 48 horas na coleta: a Meta ainda pode ajustar os números
+  provisional       Boolean
+  /// Total de seguidores no momento da coleta (só a linha do dia mais recente leva este número)
+  followersCount    Int?
+  /// Seguidores novos no dia
+  newFollowers      Int?
+  reach             Int?
+  views             Int?
+  profileViews      Int?
+  accountsEngaged   Int?
+  totalInteractions Int?
+  /// Toques nos botões do perfil (ligar, e-mail, endereço, texto, reserva), somados
+  profileLinksTaps  Int?
+  /// Motivo, em português, das métricas que a Meta recusou ou não devolveu
+  motivo            String?  @db.Text
+  createdAt         DateTime @default(now())
+
+  @@index([workspaceId, day, collectedAt])
+}
+
+/// A leitura semanal do público e dos horários. Uma linha nova por coleta, nunca atualizada. Cada coluna Text guarda
+/// o JSON já tratado pelo painel (veja `lib/publishing/account-insights-types.ts`); nulo é "sem dado".
+model AudienceSnapshot {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  igUserId       String   @db.VarChar(40)
+  collectedAt    DateTime
+  followersCount Int?
+  /// JSON: idade e gênero dos seguidores
+  ageGenderJson  String?  @db.Text
+  /// JSON: cidades dos seguidores
+  citiesJson     String?  @db.Text
+  /// JSON: países dos seguidores
+  countriesJson  String?  @db.Text
+  /// JSON: idade e gênero do público engajado no último mês
+  engagedJson    String?  @db.Text
+  /// JSON: seguidores online por hora, nos últimos 30 dias
+  onlineJson     String?  @db.MediumText
+  /// Motivo, em português, do que a Meta recusou ou não devolveu
+  motivo         String?  @db.Text
+  createdAt      DateTime @default(now())
+
+  @@index([workspaceId, collectedAt])
 }

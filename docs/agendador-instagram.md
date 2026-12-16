@@ -86,3 +86,24 @@ Peça ao agendador mais uma linha, de 6 em 6 horas:
 - Resposta do job: `{"ok":true,"contas":N,"contasRecusadas":N,"listadas":N,"listagemFalhou":N,"coletadas":N,"falhas":N,"puladas":N,"adiadas":N}`.
   `falhas` inclui as mídias que a Meta não devolveu números ("sem números"); a tela mostra "sem números", nunca zero.
 - O botão "Atualizar agora" da tela faz o mesmo para a empresa de quem clicou (`POST /api/midia/atualizar`).
+## Coleta dos números da conta (diário) e do público (semanal)
+
+Dois jobs novos leem na Meta os números da conta inteira, com o mesmo `JOBS_SECRET` e a mesma regra de segredo. Cada
+coleta vira uma linha nova (`AccountInsightDaily` e `AudienceSnapshot`); nada é atualizado. Peça ao agendador:
+
+```cron
+30 5 * * * . /etc/painel-jobs.env && curl -fsS --max-time 330 -X POST -H "Authorization: Bearer $JOBS_SECRET" https://SEU-ENDERECO/api/jobs/coletar-conta >/dev/null
+0 6 * * 1 . /etc/painel-jobs.env && curl -fsS --max-time 330 -X POST -H "Authorization: Bearer $JOBS_SECRET" https://SEU-ENDERECO/api/jobs/coletar-publico >/dev/null
+```
+
+- **Diário** (`coletar-conta`): alcance, visualizações, visitas e toques no perfil, contas engajadas, interações,
+  seguidores novos e o total de seguidores. Na primeira vez preenche os 30 dias anteriores; depois só coleta ontem e os dias
+  ainda provisórios (menos de 48 horas), que ganham uma linha nova a cada leitura.
+- **Semanal** (`coletar-publico`): idade e gênero, cidades, países, público engajado do mês e seguidores online por hora.
+  Conta com menos de 100 seguidores não tem demografia na Meta: a linha leva só o total e o motivo.
+- Número que a Meta não devolve fica **vazio** ("sem dado"), nunca zero. Métrica recusada vira aviso na linha e as demais
+  seguem. Token recusado (código 190) marca a conta como vencida ou revogada e para a coleta dela.
+- Resposta dos jobs: `{"ok":true,"contas":N,"puladas":N,"falhas":N,"gravadas":N}`. O botão "Atualizar agora" das telas
+  (`POST /api/conta/atualizar`) faz o mesmo só para a empresa de quem clicou.
+- **Antes de usar:** aplique a migração `20261216120000_conta_publico` (`npm run db:migrate`).
+
