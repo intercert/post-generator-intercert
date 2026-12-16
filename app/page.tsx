@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_FORMAT_ID, DEFAULT_NETWORK, NETWORK_LABELS, getFormat, getNetwork, type NetworkId, type PostFormat } from '@/lib/formats';
+import { ICON_SPARKLE } from '@/components/nav-icons';
 import { useBrand, useBrandConfigured, useBrandStatus } from '@/lib/use-brand';
 import { useProviders } from '@/lib/use-providers';
 import { useSampleCounts } from '@/lib/use-samples';
@@ -12,16 +13,18 @@ import { setEntryStatus, useCalendar } from '@/lib/use-calendar';
 import { savePost, updatePostCaption, usePostDetail, useSavedPosts } from '@/lib/post-store';
 import { useQueryParam } from '@/lib/use-query-param';
 import { useToday } from '@/lib/use-today';
-import ArtModePicker from './_home/ArtModePicker';
+import './criar-post.css';
 import { PROVIDERS, STEP_MESSAGES } from './_home/constants';
 import DayCard from './_home/DayCard';
 import { ImageFailedError, requestPost, toGeneratedPost, toSavePayload } from './_home/generate-request';
 import ImageFailureBlock from './_home/ImageFailureBlock';
+import CaptionPane from './_home/CaptionPane';
 import FormatPicker from './_home/FormatPicker';
+import MoreOptions from './_home/MoreOptions';
 import PendingStrip from './_home/PendingStrip';
 import ProviderPicker from './_home/ProviderPicker';
 import PublishBlock from './_home/PublishBlock';
-import ResultPanel from './_home/ResultPanel';
+import ReusePanel from './_home/ReusePanel';
 import Stage from './_home/Stage';
 import TopicBlock from './_home/TopicBlock';
 import type { CopyState, FailedPostText, GeneratedPost, Provider, Step } from './_home/types';
@@ -234,10 +237,13 @@ export default function GeneratorPage() {
   }
 
 
+  // Sem um dia do calendário o post não é salvo, então não há o que publicar daqui
+  const canPublish = Boolean(entry && savedForDay);
+
   return (
-    <main className="shell">
+    <main className="shell cp">
       {brandStatus === 'ready' && !brandConfigured && (
-        <p className="callout">
+        <p className="cp-note">
           <strong>A IA ainda não conhece a sua marca.</strong> Envie alguns posts que a empresa já publicou para ela
           aprender o padrão. <Link href="/marca">Configurar identidade visual</Link>
         </p>
@@ -245,81 +251,90 @@ export default function GeneratorPage() {
 
       {!dataParam && pending.length > 0 && <PendingStrip pending={pending} today={today} />}
 
-      <div className="workbench">
-        <form className="controls card" onSubmit={handleSubmit} noValidate>
-          <header className="card-head">
-            <p className="eyebrow">Estúdio com IA</p>
+      <div className="cp-grid">
+        <form className="cp-card cp-form" onSubmit={handleSubmit} noValidate>
+          <header className="cp-form-head">
+            <p className="cp-mono-label cp-eyebrow">Estúdio com IA</p>
             <h1>Criar novo post</h1>
-            <p className="lead">Escolha o tema e a rede. A arte sai no padrão da marca e já no tamanho certo.</p>
           </header>
+
           {entry && <DayCard entry={entry} otherEntry={otherEntry} topic={topic} onTopic={setTopic} />}
 
           <TopicBlock
             topic={topic}
-            objetivo={objetivo}
             fromCalendar={entry !== undefined}
             hasError={Boolean(error)}
             onTopic={setTopic}
-            onObjetivo={setObjetivo}
+            onSubmit={() => void generate()}
           />
 
           <FormatPicker
-            networkId={networkId}
             network={network}
             selected={selected}
             brand={brand}
             brandStatus={brandStatus}
             brandConfigured={brandConfigured}
-            onNetwork={chooseNetwork}
             onFormat={setFormatId}
           />
 
-          <ArtModePicker artMode={artMode} hasSamples={hasSamples} onArtMode={setArtModeChoice} />
-
           <ProviderPicker activeProvider={activeProvider} available={available} onProvider={setProvider} />
 
-          <div className="actionbar">
-            {error && (
-              <p id="form-error" role="alert" className="error">
-                {error}
-              </p>
-            )}
-            <div className="actionbar-row">
-              <p className="actionbar-note">
-                {NETWORK_LABELS[selected.network]} · {selected.label}
-                <small>
-                  {selected.width} × {selected.height}
-                </small>
-              </p>
-              <button type="submit" className="btn btn-primary" aria-disabled={loading}>
-                {loading && <span className="spinner" aria-hidden="true" />}
-                {loading ? 'Gerando…' : current ? 'Gerar de novo' : 'Gerar post'}
-              </button>
-            </div>
+          <MoreOptions
+            objetivo={objetivo}
+            networkId={networkId}
+            artMode={artMode}
+            hasSamples={hasSamples}
+            onObjetivo={setObjetivo}
+            onNetwork={chooseNetwork}
+            onArtMode={setArtModeChoice}
+          />
+
+          {error && (
+            <p id="form-error" role="alert" className="cp-error">
+              {error}
+            </p>
+          )}
+
+          <div className="cp-generate">
+            <button type="submit" className="cp-btn cp-btn-generate" aria-disabled={loading}>
+              {loading ? <span className="spinner" aria-hidden="true" /> : <span aria-hidden="true">{ICON_SPARKLE}</span>}
+              {loading ? 'Gerando…' : current ? 'Gerar de novo' : 'Gerar post'}
+            </button>
+            <p className="cp-generate-note">
+              {NETWORK_LABELS[selected.network]} · {selected.label} · {selected.width} × {selected.height}
+            </p>
           </div>
         </form>
 
-        <div className="stage-col" ref={stageRef}>
-          <div className="card stage-card">
-          <Stage
-            shown={shown}
-            selected={selected}
-            current={current}
-            loading={loading}
-            step={step}
-            stepMessage={stepMessage}
-            hasSafeArea={hasSafeArea}
-            showEmpty={showEmpty}
-            outdated={outdated}
-          />
-
-          {failedText && !loading && <ImageFailureBlock texto={failedText} onRetry={() => void generate()} />}
-
-          {current && !loading && (
-            <ResultPanel
+        <div className="cp-result" ref={stageRef}>
+          <section
+            className="cp-card cp-preview"
+            aria-label="Prévia do post"
+            style={
+              {
+                '--w': shown.width,
+                '--h': shown.height,
+                '--safe-top': shown.safeTop,
+                '--safe-bottom': shown.safeBottom
+              } as React.CSSProperties
+            }
+          >
+            <Stage
+              shown={shown}
+              selected={selected}
               current={current}
+              loading={loading}
+              step={step}
+              stepMessage={stepMessage}
+              hasSafeArea={hasSafeArea}
+              showEmpty={showEmpty}
+              outdated={outdated}
+            />
+            <CaptionPane
+              current={current}
+              loading={loading}
               generatedNow={result !== null}
-              brand={brand}
+              tone={brandConfigured ? brand.tomDeVoz : null}
               caption={caption}
               copyState={copyState}
               onCaptionChange={setCaption}
@@ -328,15 +343,38 @@ export default function GeneratorPage() {
               }}
               onCopy={copyCaption}
             />
-          )}
+            {current && !loading && current.modoAviso && (
+              <p role="alert" className="cp-note cp-preview-wide">
+                <strong>{current.modo === 'template' ? 'A arte saiu pelo template.' : 'Confira a arte.'}</strong> {current.modoAviso}
+              </p>
+            )}
+            {current && !loading && current.imageWarning && (
+              <p role="alert" className="cp-note cp-preview-wide">
+                <strong>A foto de fundo é um placeholder.</strong> {current.imageWarning} O prompt e o JSON abaixo continuam valendo
+                para gerar a foto em outra IA.
+              </p>
+            )}
+          </section>
 
-          </div>
+          {failedText && !loading && <ImageFailureBlock texto={failedText} onRetry={() => void generate()} />}
 
           {current && !loading && entry && savedForDay && (
-            <div className="card">
-              <PublishBlock key={entryKey(entry.date, entry.slot)} date={entry.date} slot={entry.slot} formatId={savedForDay.formatId} caption={caption} />
-            </div>
+            <PublishBlock key={entryKey(entry.date, entry.slot)} date={entry.date} slot={entry.slot} formatId={savedForDay.formatId} caption={caption} />
           )}
+
+          {current && !loading && !canPublish && (
+            <section className="cp-card cp-publish" aria-labelledby="publicar-titulo">
+              <h2 id="publicar-titulo" className="cp-title">
+                Publicar no Instagram
+              </h2>
+              <p className="cp-hint">
+                Este post não está ligado a um dia do calendário, por isso não fica salvo e não dá para publicar ou agendar daqui. Baixe a
+                arte e copie a legenda, ou comece por um dia do <Link href="/calendario">Calendário</Link>.
+              </p>
+            </section>
+          )}
+
+          {current && !loading && <ReusePanel current={current} brand={brand} />}
         </div>
       </div>
     </main>
