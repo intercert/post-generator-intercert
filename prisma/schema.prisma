@@ -222,3 +222,69 @@ model PostInsight {
 
   @@index([workspaceId, publicationId, collectedAt])
 }
+
+/// Uma mídia da conta do Instagram (post de feed, reel ou carrossel), inclusive as publicadas fora do painel. Uma linha
+/// por mídia: a lista da Meta atualiza a mesma linha a cada rodada. Sem chave estrangeira para a empresa nem para a
+/// publicação: o vínculo com `Publication` é só o `publicationId` (opcional) e a empresa vai sempre no `workspaceId`.
+model InstagramMedia {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  /// Conta que publicou (a mídia só pode ser lida com o token dela)
+  igUserId      String   @db.VarChar(40)
+  /// ID da mídia na Meta; único dentro da empresa
+  mediaId       String   @db.VarChar(100)
+  /// Tipo que a Meta informa: IMAGE, VIDEO ou CAROUSEL_ALBUM
+  mediaType     String   @db.VarChar(30)
+  /// Tipo para o painel: REELS, FEED ou CAROUSEL
+  tipo          String   @db.VarChar(20)
+  permalink     String?  @db.VarChar(500)
+  /// Miniatura (a Meta renova o endereço de tempos em tempos; cada rodada o atualiza)
+  thumbnailUrl  String?  @db.Text
+  legenda       String?  @db.Text
+  publishedAt   DateTime
+  /// Publicação do painel que gerou esta mídia, ligada pelo `mediaId`. Nulo para o que veio de fora
+  publicationId String?  @db.VarChar(191)
+  /// Última rodada em que a Meta ainda listou a mídia
+  lastSeenAt    DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  insights MediaInsight[]
+
+  @@unique([workspaceId, mediaId])
+  @@index([workspaceId, publishedAt])
+  @@index([workspaceId, publicationId])
+}
+
+/// Uma coleta de números de uma mídia, com sucesso ou falha. Nunca é atualizada: cada coleta é uma linha nova. Todo
+/// número é nulo quando a Meta não devolveu (nunca zero no lugar de "sem dado"). Tempos de reel em milissegundos.
+model MediaInsight {
+  id                String   @id @default(cuid())
+  workspaceId       String
+  mediaRowId        String
+  collectedAt       DateTime
+  /// false quando a coleta falhou ou a Meta não devolveu números; o motivo fica em `motivo`
+  ok                Boolean
+  /// Motivo da falha, ou aviso quando só parte das métricas veio (português, mostrado ao dono)
+  motivo            String?  @db.Text
+  reach             Int?
+  views             Int?
+  likes             Int?
+  comments          Int?
+  saved             Int?
+  shares            Int?
+  totalInteractions Int?
+  profileVisits     Int?
+  follows           Int?
+  /// Só de reel: tempo médio assistido (ms)
+  avgWatchTime      Float?
+  /// Só de reel: tempo total assistido (ms)
+  totalWatchTime    Float?
+  /// Só de reel: taxa de quem pula nos primeiros segundos, como a Meta devolve
+  skipRate          Float?
+  createdAt         DateTime @default(now())
+
+  media InstagramMedia @relation(fields: [mediaRowId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, mediaRowId, collectedAt])
+}

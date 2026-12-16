@@ -49,7 +49,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-43 | Números da conta por dia: alcance, visualizações, interações, curtidas, comentários, salvamentos, compartilhamentos, reposts, contas engajadas e toques no perfil | Vai ter (pedido do dono em 2026-12-16: todas as informações que a API der) | 2 | E09 | fatiado (histórias 9.1 e 9.3); não iniciado |
 | R-44 | Seguidores por dia e quem seguiu e deixou de seguir | Vai ter | 2 | E09 | fatiado (história 9.1); não iniciado |
 | R-45 | Público por idade, cidade, país e gênero, e melhores horários dos seguidores | Vai ter | 2 | E09 | fatiado (histórias 9.2 e 9.3); não iniciado |
-| R-46 | Todos os posts e reels da conta, inclusive os publicados fora do painel, com números | Vai ter | 2 | E10 | fatiado (histórias 10.1 e 10.3); não iniciado |
+| R-46 | Todos os posts e reels da conta, inclusive os publicados fora do painel, com números | Vai ter | 2 | E10 | fatiado (histórias 10.1 e 10.3); a coleta (lista da conta, números por tipo, job, botão) e a tela Posts com dados reais foram construídas em 2026-12-16 na branch `claude/posts-reais-8ef12b`; falta o dono aplicar a migração `20261216150000_posts_reais`, agendar `coletar-posts` e conferir os números com o app do Instagram |
 | R-47 | Números dos stories (só ficam 24 horas na Meta) | Vai ter | 2 | E10 | fatiado (histórias 10.2 e 10.3); não iniciado |
 | R-48 | Menções, marcações e comentários da conta | Vai ter | 3 | E11 | épico fino; falta ler a doc da Meta |
 | R-49 | Responder e esconder comentários pelo painel | Vai ter, se a Meta permitir | 3 | E11 | épico fino; não verificado se a API permite |
