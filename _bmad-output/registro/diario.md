@@ -208,6 +208,14 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - Arrumei o quadro do BMAD: o campo `ticket` dos planos das histórias construídas (2.1, 2.2, 3.1, 3.2, 1.2 e R-22) usava um formato que a ferramenta não reconhecia, então o `status` ignorava esses planos e listava problemas. Agora o `status` não tem problemas e mostra todas como `built`/em revisão, a 1.3 como `dropped` e o R-42 como construído.
 - Só documentação foi alterada.
 
+### CI corrigido: tipos do Next num clone limpo (2026-12-16, branch `fix/ci-typegen`)
+
+- **O que houve:** o dono enviou a `main` ao GitHub em 15/12 às 17:25 e o CI rodou e **falhou** no passo "Tipos": `Cannot find name 'LayoutProps'` em `app/layout.tsx`. Testes passaram; o lint nem rodou. `LayoutProps` é gerado pelo Next em `.next/types/` (fora do git), e na minha máquina a pasta já existia.
+- **Meu erro:** na história R-42 escrevi que os três comandos passavam "com o ambiente vazio", mas não apaguei o `.next`, então a verificação não simulava o GitHub. Corrigi o método: agora a prova é num diretório sem `.next` e sem `next-env.d.ts`.
+- **Correção:** `"typecheck": "next typegen && tsc --noEmit"` em `package.json`. O fluxo do CI não mudou (ainda roda `npm run typecheck`). Teste de regressão em `lib/ci-workflow.test.ts`.
+- **Verificado:** sem `.next`, o script antigo reproduz o erro exato do GitHub; o novo passa, e com ambiente vazio `npm test` (360), `typecheck` e `lint` terminam com código 0.
+- **Não verificado:** a rodada verde no GitHub. Só aparece quando o dono enviar esta correção.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.
