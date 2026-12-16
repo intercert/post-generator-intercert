@@ -6,7 +6,7 @@ version: 2.0.0
 category: ux-product
 description: "Initiative UX system: DESIGN.md visual tokens and EXPERIENCE.md shared IA, components, and accessibility."
 companions: [DESIGN.md, EXPERIENCE.md]
-status: draft
+status: final
 created: "2026-12-16"
 updated: "2026-12-16"
 sources:
@@ -64,6 +64,6 @@ Exportações do Stitch em [imports/](imports/): [visão geral escuro](imports/v
 ## Open questions
 
 - Funções que o Stitch pôs na tela e que não existem nos requisitos (paleta que executa pedidos em linguagem livre, "Criar variação deste reel", dica de IA nos cartões, mapa de calor por dia e hora, seletor de espaço de trabalho): decisão antes de entrarem em história. Detalhe em [EXPERIENCE.md](EXPERIENCE.md#open-questions).
-- Nomes no dock: só o ativo ou todos? A Sally recomenda mostrar todos. O dono escolhe.
+- Nomes no dock: decidido em 2026-12-16, todos os nomes aparecem quando o mouse passa sobre o dock.
 - Falta desenhar o celular (o Stitch não entregou), Stories, Relatórios, Calendário, Identidade e a conexão.
-- Aprovação: o `DESIGN.md` só vira final quando o dono aprovar. Depois, a Sofia remove a pergunta pendente das entradas 9.3 e 10.3.
+- Aprovação: o dono aprovou o `DESIGN.md` em 2026-12-16. A Sofia remove a pergunta pendente das entradas 9.3 e 10.3.

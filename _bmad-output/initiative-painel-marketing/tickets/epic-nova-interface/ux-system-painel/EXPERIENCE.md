@@ -103,7 +103,7 @@ Português do Brasil, com acentos, direto e caloroso. Fala com a pessoa por "voc
 
 - **⌘K** (ou Ctrl K) abre a paleta de qualquer tela; **Esc** fecha a paleta, a gaveta e o seletor de datas, uma camada por vez; **↑↓** e **↵** escolhem na paleta.
 - **Atalhos de ida**: G e depois uma letra vai para a tela (P Posts, C Calendário, V Visão geral). A dica aparece na tela, como no botão "G depois P" da Visão geral.
-- **Dock:** cada item tem dica de texto ao passar o mouse e ao receber foco. O item ativo mostra o nome. Tab percorre os itens na ordem visual.
+- **Dock:** o item ativo mostra o nome. Quando o mouse passa sobre o dock, ou o foco entra nele, todos os itens mostram o nome. Tab percorre os itens na ordem visual.
 - **Foco visível:** anel de 3 px na cor `dark-accent` em tudo que se alcança.
 - **Atualizar:** "Coletar agora" troca para "Coletando…" e volta ao fim, sem bloquear a tela.
 - **Aprovar:** publicar e agendar nunca acontecem sem clique do dono no botão (INV-1). Depois de agendar existe "Cancelar agendamento" até a hora marcada.
@@ -173,9 +173,9 @@ Protagonista: **Marina**, dona do marketing de uma empresa pequena, que cuida do
 - **"Escrita com Claude · Tom direto para donos de negócio"** na tela de criar: o tom não é uma opção hoje. Mostrar só qual IA escreveu. Dono: John.
 - **Seletor de espaço de trabalho** na barra superior: multi-tenant é o E06 (futuro). Até lá, só o nome da empresa, sem seletor.
 
-**Decisões de desenho para o dono confirmar:**
+**Decisões de desenho (aprovadas junto com o `DESIGN.md` em 2026-12-16, salvo as marcadas como abertas):**
 
-- **Nomes no dock.** Só o item ativo mostra o nome; os outros têm dica ao passar o mouse. Para quem não é técnico, nove ícones sem nome podem atrapalhar. A Sally recomenda mostrar todos os nomes quando o dock está com o mouse sobre ele, ou sempre em telas largas. O dono escolhe.
+- **Nomes no dock: decidido em 2026-12-16.** O dono aprovou o `DESIGN.md` com todos os nomes aparecendo quando o mouse passa sobre o dock ou o foco entra nele.
 - "Insights" absorvido por "Posts" e conexão do Instagram na pílula de conexão (veja Information Architecture).
 - Resumo do mês e "próximo post" movidos para o Calendário.
 

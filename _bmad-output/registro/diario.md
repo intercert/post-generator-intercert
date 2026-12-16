@@ -243,7 +243,8 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Defeitos do desenho achados nas capturas:** o dock cobre o título da faixa de posts (faltam 112 px de folga); a gaveta de detalhe cobre a pílula de conexão e o avatar; a tela de Posts tem dois botões fortes; o menu de hoje tinha resumo do mês e "próximo post", que o desenho tirou (voltam ao Calendário).
 - **Funções que o Stitch inventou e não existem em requisito:** paleta que executa pedidos em linguagem livre, "Criar variação deste reel", dica de IA nos cartões, mapa de calor por dia e hora, seletor de espaço de trabalho, tom do texto. Ficaram marcadas como perguntas abertas no `EXPERIENCE.md`; nenhuma entra na primeira construção sem decisão do John e do Winston. O mapa de calor por dia e hora **não foi verificado** na documentação da Meta.
 - **Não verificado / falta:** aprovação do `DESIGN.md` pelo dono; o Stitch não entregou o celular; Stories, Relatórios, Calendário, Identidade e conexão sem tela nova; fonte de ícones (Material Symbols por CDN) e porte para Tailwind 4 ficam para a história de construção.
-- **Próximo:** o dono decide os nomes no dock e aprova o `DESIGN.md`; depois a Sofia remove a pergunta pendente das entradas 9.3 e 10.3.
+- **Aprovado em 2026-12-16:** o dono aprovou o `DESIGN.md` versão 2, com todos os nomes do dock aparecendo quando o mouse passa sobre ele. O `EXPERIENCE.md` continua em rascunho por causa das perguntas abertas (funções fora dos requisitos, celular, telas que faltam).
+- **Quadro:** a Sofia tirou a pergunta "o visual já está aprovado?" das entradas 9.3 e 10.3 e citou o `DESIGN.md` na descrição. A 10.3 ganhou uma pergunta menor: a tela de Stories ainda não tem desenho. O quadro ficou sem problemas e nada está pronto para começar, porque as histórias dos épicos 1 a 3 ainda esperam o teste real do dono (a 9.1 é a primeira a liberar).
 
 ### Pendente com o dono
 

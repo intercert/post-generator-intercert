@@ -1,6 +1,8 @@
 ---
 name: Painel de marketing Intercert
 version: 2
+status: approved
+approved: 2026-12-16
 description: Painel de gestão de redes sociais com o Instagram no centro. Escuro como tema principal, sem menu lateral, com barra superior fina, campo de comando e um dock flutuante de vidro. Uma frase grande abre cada tela. Blocos de tamanhos diferentes, números em fonte monoespaçada e uma única cor de sinal.
 colors:
   # Escuro (tema principal). Nomes iguais aos da exportação do Stitch, para o desenvolvimento mapear sem tradução.
@@ -321,7 +323,7 @@ Tudo que se toca é redondo. Botões, abas, chips, campo de comando e dock usam 
 
 - **Barra superior:** à esquerda o logotipo e o nome da empresa com seletor de espaço de trabalho; no centro o `command-field`; à direita a `connection-pill` (conta, estado e ponto pulsante) e o avatar.
 - **Campo de comando (⌘K):** abre a **paleta de comandos** com sugestões, ações e telas. Dica de atalho visível (`⌘K`, `↑↓`, `↵`, `ESC`).
-- **Dock:** pílula flutuante centrada a 24 px do fim da tela. Itens: Visão geral, Posts, Stories, Público, Relatórios, divisor, **Criar post** (azul cheio), Calendário, Identidade. O item ativo mostra ícone e nome em `dock-item-active` e os demais mostram só o ícone, com dica de texto ao passar o mouse ou focar. A mudança do item ativo leva 220 ms (`pill-morph`). No celular vira a barra de abas.
+- **Dock:** pílula flutuante centrada a 24 px do fim da tela. Itens: Visão geral, Posts, Stories, Público, Relatórios, divisor, **Criar post** (azul cheio), Calendário, Identidade. O item ativo mostra ícone e nome em `dock-item-active`. Quando o mouse passa sobre o dock, ou o foco entra nele, **todos os itens mostram o nome** (o dock se abre em 220 ms e fecha ao sair). Fora disso, só o ativo mostra o nome. A mudança do item ativo leva 220 ms (`pill-morph`). No celular vira a barra de abas.
 - **Frase de abertura (`page-sentence`):** uma frase por tela, com a ideia principal em `page-sentence-highlight` e um sublinhado de 2 px na segunda ideia.
 - **Cartão bento e KPI:** rótulo em `mono-sm` caixa alta, número em `mono-lg` ou `mono-xl`, variação com seta (`↗`, `↘`) e uma linha de tendência de 1,5 px. O cartão principal de uma tela leva o gráfico grande.
 - **Gráfico de linha:** 1,5 px, sem grade, degradê sob a linha, ponto brilhante no último valor, período anterior tracejado em `{colors.dark-outline}`, datas esparsas.
