@@ -2,15 +2,10 @@
 
 import { useDemoMode } from '@/lib/use-demo';
 import DemoPosts from './DemoPosts';
-import PostsGrid from './PostsGrid';
+import RealPosts from './RealPosts';
 
-/** Com os dados de exemplo ligados mostra o desenho completo; desligado, a lista real dos posts publicados. */
+/** Com os dados de exemplo ligados mostra o desenho completo com números de exemplo; desligado, os posts reais da conta. */
 export default function PostsScreen() {
   const { demo } = useDemoMode();
-  if (demo) return <DemoPosts />;
-  return (
-    <main className="shell">
-      <PostsGrid />
-    </main>
-  );
+  return demo ? <DemoPosts /> : <RealPosts />;
 }

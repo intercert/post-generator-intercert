@@ -67,3 +67,22 @@ publicar. Peça ao agendador uma segunda linha, de 6 em 6 horas:
 Conferir: chame a rota uma vez com o segredo e olhe a tabela `PostInsight`; compare os números de uma linha com o
 aplicativo do Instagram. (A tela com os números é a história 3.2.)
 
+
+## Todos os posts da conta (tela Posts)
+
+A tela Posts mostra os posts, reels e carrosséis da conta, inclusive os publicados pelo celular. O job
+`POST /api/jobs/coletar-posts` lista as 200 mídias mais recentes da conta, grava a lista (`InstagramMedia`), liga as que
+vieram do painel pelo ID da Meta e coleta os números (`MediaInsight`, uma linha nova por coleta). Mesmo `JOBS_SECRET`, mesma
+cadência (6 em 6 horas na primeira semana, depois uma vez por dia até o 30º dia) e o mesmo limite de 40 mídias por rodada.
+Peça ao agendador mais uma linha, de 6 em 6 horas:
+
+```cron
+0 */6 * * * . /etc/painel-jobs.env && curl -fsS --max-time 330 -X POST -H "Authorization: Bearer $JOBS_SECRET" https://SEU-ENDERECO/api/jobs/coletar-posts >/dev/null
+```
+
+- Antes da primeira rodada, aplique a migração `20261216150000_posts_reais` (`npm run db:migrate`).
+- O token precisa das permissões `instagram_basic` e `instagram_manage_insights`. Token recusado (código 190) marca a conta e
+  para a coleta dela.
+- Resposta do job: `{"ok":true,"contas":N,"contasRecusadas":N,"listadas":N,"listagemFalhou":N,"coletadas":N,"falhas":N,"puladas":N,"adiadas":N}`.
+  `falhas` inclui as mídias que a Meta não devolveu números ("sem números"); a tela mostra "sem números", nunca zero.
+- O botão "Atualizar agora" da tela faz o mesmo para a empresa de quem clicou (`POST /api/midia/atualizar`).
