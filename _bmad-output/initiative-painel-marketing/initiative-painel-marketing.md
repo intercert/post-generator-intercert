@@ -43,6 +43,9 @@ O dono aprova um post gerado, publica ou agenda no Instagram pelo painel e vê o
 | CAP-3 **Medir resultados** | Coletar e mostrar insights | E03 | OKR-2 |
 | CAP-4 **Equipe de agentes** | Papéis de IA por etapa, com aprovação | E05 | OKR-3 |
 | CAP-5 **Vender como serviço** | Várias empresas, marca própria, planos | E06, E07, E08 | a definir |
+| CAP-6 **Acompanhar a conta e os posts** | Números da conta, público, todos os posts, reels e stories, relatórios | E09, E10, E14 | a definir |
+| CAP-7 **Interagir e descobrir** | Menções, marcações, comentários, hashtags e outras contas | E11, E12 | a definir |
+| CAP-8 **Nova interface** | Sistema visual e telas redesenhadas do painel | E15 | a definir |
 
 ## Invariants
 
@@ -63,7 +66,7 @@ O dono aprova um post gerado, publica ou agenda no Instagram pelo painel e vê o
 
 ## Boundaries
 
-- Non-goal: stories, carrossel e reels (R-14, R-15, R-16). O dono quer, mas só depois da publicação de imagem única estável.
+- Non-goal: stories, carrossel e reels (R-14, R-15, R-16) na primeira entrega (E01 a E03). Entram em `epic-publicar-mais-formatos` (E13) depois da publicação de imagem única provada.
 - Non-goal: outras redes (R-18), white label (R-32), planos e cobrança (R-33).
 - Non-goal: botão "Conectar com a Meta" por OAuth (R-31). Vem depois do token, em fatia própria.
 - Touch point: gerador de posts e calendário (`app/page.tsx`, `lib/calendar.ts`) — a tela de resultado ganha "Aprovar e publicar"; owner: E02.
@@ -79,6 +82,11 @@ O dono aprova um post gerado, publica ou agenda no Instagram pelo painel e vê o
 
 ## Notes
 
+- Decision: 2026-12-16, o dono quer todas as informações e funcionalidades do Instagram que a API permitir, com mudanças drásticas no front-end. A conta tem mais de 4.500 seguidores, então os mínimos de 100 seguidores da Meta não limitam. Entram sete épicos: E09 visão geral da conta, E10 todos os posts, reels e stories, E15 nova interface, E14 relatórios, E11 interações, E12 descoberta e E13 publicar mais formatos (carrossel, reels e stories).
+- Decision: 2026-12-16, os ids do plano de épicos 9 a 15 pulam E04 a E08 do PRD (IA por tarefa, agentes, empresas, white label, cobrança), que seguem guardados. O E15 vem antes na ordem da tabela porque o sistema visual libera as histórias de tela dos outros épicos; as histórias de coleta de dados não esperam por ele.
+- Decision: 2026-12-16, a ordem proposta é: provar a publicação real (passo do dono), depois E09 e E10 (coleta), em paralelo E15 (Sally), depois as telas, E14, E11, E12 e E13. O PRD precisa de revisão do John para incluir CAP-6 a CAP-8.
+- Open question: o dono quer metas (OKR) para CAP-6 a CAP-8? Hoje nenhuma. Dono.
+- Open question: Winston (`arch-epic`) deve desenhar as tabelas novas de E09 e E10 antes de construir? Recomendado, em chat novo. Dono.
 - Decision: 2026-12-14, o dono pediu que agendar um post no Instagram pelo painel seja a prioridade. A ordem é conectar, publicar agora, agendar, insights.
 - Decision: 2026-12-14, o dono escolheu começar guardando o token numa tela protegida do painel, nunca pelo chat. O login (OAuth) vem depois.
 - Decision: 2026-12-14, o teste real com a Meta recusou o agendamento por API (erro 3). O painel guarda data e hora e um job publica na hora marcada.

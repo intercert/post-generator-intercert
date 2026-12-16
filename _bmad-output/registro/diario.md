@@ -216,6 +216,17 @@ Avulsas, independentes da entrega (`backlog/`): mostrar o erro em vez da foto do
 - **Verificado:** sem `.next`, o script antigo reproduz o erro exato do GitHub; o novo passa, e com ambiente vazio `npm test` (360), `typecheck` e `lint` terminam com código 0.
 - **Não verificado:** a rodada verde no GitHub. Só aparece quando o dono enviar esta correção.
 
+### Instagram completo: nove épicos e histórias, sem código (2026-12-16, branch `docs/instagram-completo`)
+
+- **Pedido do dono:** ver "todas as informações e funcionalidades" que a API do Instagram der, com "mudanças drásticas e gigantescas no front-end". A conta `@intercertsolucoes` tem mais de 4.500 seguidores (dono, 2026-12-16), então os mínimos de 100 seguidores da Meta não limitam.
+- **Levantamento na doc oficial da Meta (lida em 2026-12-16):** métricas de conta por dia, público (idade, cidade, país, gênero; os 45 maiores), melhores horários (30 dias), números por post e por reel, stories (24 horas de vida), menções e marcações, busca por hashtag e business discovery. Fontes: páginas de insights de conta e de mídia (lidas inteiras) e resultados de busca sobre publicação, `IG User` e `IG User Media`.
+- **Contradições da doc, registradas e não resolvidas:** `follower_count` ("novos" numa página, "total" noutra); `reach` contra `viewers`; período de insights de mídia (`lifetime` fixo ou vários); carrossel de 10 ou 20 itens; limite de 50 ou 100 publicações por 24 horas.
+- **Não verificado:** permissão `pages_read_engagement` no token do dono; responder e moderar comentários; limites e dados de hashtag e business discovery; webhook `story_insights`; reels e stories (URL e formato do vídeo).
+- **Plano:** sete épicos novos na iniciativa, ids 9 a 15 (pulam E04 a E08 do PRD): E09 visão geral da conta, E10 todos os posts, reels e stories, E15 nova interface, E14 relatórios, E11 interações, E12 descoberta, E13 publicar mais formatos. E09 e E10 estão refinados e fatiados em seis histórias (9.1 a 9.3 e 10.1 a 10.3); os outros cinco ficam finos, porque dependem de doc ainda não lida ou de decisão do dono.
+- **Regra de ordem:** as histórias de coleta (9.1, 9.2, 10.1, 10.2) não esperam o novo visual; as de tela (9.3, 10.3) esperam uma pergunta pendente: o sistema visual da Sally aprovado.
+- **Verificado:** `tickets.py status` sem problemas, `undeclared_after` e `order_conflict` vazios; `trace` sem lacunas; `spec_lint` com zero achados em todos os épicos e na iniciativa. Nenhum código do app foi tocado.
+- **Registro:** CAP-6 a CAP-8 na iniciativa; R-43 a R-52 em `funcionalidades.md`; R-14 a R-16 reapontados ao E13.
+
 ### Pendente com o dono
 
 1. ~~Onde o app roda em produção?~~ Respondido: VPS com HTTPS público. Falta o dono dizer como o VPS faz o deploy (de qual branch) e se há `cron` disponível para o agendador.

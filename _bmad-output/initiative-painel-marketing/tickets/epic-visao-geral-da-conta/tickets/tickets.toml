@@ -1,0 +1,41 @@
+# Histórias do épico "O dono vê como está a conta do Instagram". A ordem é a ordem de construção.
+
+[[entry]]
+id = 1
+type = "story"
+title = "O painel coleta e guarda os números da conta todo dia"
+description = "Um job diário coleta alcance, visualizações, interações, toques no perfil e seguidores da conta, e guarda cada coleta como linha nova. O dono liga o job no cron e confere o primeiro dia com o app do Instagram."
+verify = "Depois de uma coleta real, o banco tem as métricas do dia da conta, um dia sem dado fica como sem dado e nenhuma resposta traz o token."
+covers = ["E09-REQ-01", "E09-REQ-02", "E09-REQ-03", "E09-REQ-04", "E09-REQ-05", "E09-REQ-06", "E09-REQ-07", "E09-REQ-08", "E09-REQ-09", "E09-REQ-10"]
+invariants = ["INV-2", "INV-3", "INV-6"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "O painel guarda o público e os melhores horários toda semana"
+description = "Um job semanal coleta idade, cidade, país e gênero dos seguidores e do público engajado, e os horários em que os seguidores estão online."
+verify = "Depois de uma coleta real, o banco tem a demografia e os horários, limitados ao que a Meta devolve (os 45 maiores resultados)."
+covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-13"]
+invariants = ["INV-2", "INV-3", "INV-6"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "O dono vê a visão geral e o público na tela nova"
+description = "Uma tela mostra os números da conta no período escolhido contra o anterior, outra mostra o público e os melhores horários, e um botão atualiza na hora. As duas usam o sistema visual novo."
+verify = "O dono escolhe um período, vê a diferença para o anterior, abre o público, clica em atualizar e vê a data da última coleta."
+covers = ["E09-REQ-14", "E09-REQ-15", "E09-REQ-16"]
+invariants = ["INV-3", "INV-5"]
+after = [1, 2]
+unknown = "O sistema visual novo já está aprovado pelo dono? Esta tela só se constrói depois que a Sally entregar o DESIGN.md e o dono aprová-lo; ao responder, cite o caminho do DESIGN.md."
+hitl = true
+risk = "low"
+refine = true
