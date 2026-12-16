@@ -5,9 +5,13 @@ import { currentWorkspaceId, handle } from '@/lib/db';
 import { prismaAccountRepo } from '@/lib/publishing/account-repo';
 import { prismaAccountInsightRepo } from '@/lib/publishing/account-insight-repo';
 import { readOverview } from '@/lib/publishing/account-read';
+import { listMedia } from '@/lib/publishing/media-insights';
+import { prismaMediaRepo } from '@/lib/publishing/media-repo';
+import { saoPauloDay } from '@/lib/publishing/account-insights';
+import { topPostsFromMedia } from '@/lib/top-posts';
 
 // Visão geral da conta da empresa do pedido: o período escolhido contra o anterior. Nenhuma resposta traz o token.
-// `topPosts` fica nulo até a lista de posts publicados existir; a tela esconde o bloco.
+// `topPosts` vem das mídias coletadas (tabela de posts); sem elas, fica vazio e a tela esconde o bloco.
 
 export async function GET(req: Request) {
   await connection();
@@ -15,6 +19,8 @@ export async function GET(req: Request) {
     const raw = new URL(req.url).searchParams.get('periodo') ?? '30d';
     if (!isPeriodId(raw)) throw new ApiError('Período inválido. Use 7d, 30d ou 90d.', 400);
     const workspaceId = await currentWorkspaceId();
-    return NextResponse.json(await readOverview({ repo: prismaAccountInsightRepo(), accounts: prismaAccountRepo(), workspaceId, period: raw }));
+    const media = await listMedia(prismaMediaRepo(), workspaceId);
+    const topPosts = topPostsFromMedia(media, raw, saoPauloDay(new Date()));
+    return NextResponse.json(await readOverview({ repo: prismaAccountInsightRepo(), accounts: prismaAccountRepo(), workspaceId, period: raw, topPosts }));
   });
 }

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cópias de trabalho do Claude Code (worktrees) têm o próprio .next e o próprio código.
+    ".claude/**",
     // Worker do pdf.js copiado no postinstall (scripts/copy-pdf-worker.mjs); não é código do projeto.
     "public/pdf.worker.min.mjs",
   ]),
