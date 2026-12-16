@@ -1598,6 +1598,64 @@ kbd {
   font-family: var(--ff-numeric);
 }
 
+/* Identidade: faixa da marca e seções em cartões */
+.board {
+  gap: 16px;
+}
+
+.board-hero {
+  border-radius: var(--radius-card);
+}
+
+.board-grid {
+  gap: 16px;
+}
+
+@media (min-width: 1100px) {
+  .board-grid {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 24px;
+  }
+}
+
+.board-main {
+  gap: 16px;
+}
+
+.card .board-h {
+  margin-bottom: 14px;
+  font-family: var(--ff-numeric);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.card .palette-chip {
+  border-radius: 12px;
+}
+
+.card .facts div {
+  padding: 10px 0;
+}
+
+.card .facts dt {
+  font-family: var(--ff-numeric);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.upload.card {
+  max-width: 760px;
+  padding: 28px;
+}
+
+.board-name h2 {
+  font-family: var(--ff-display);
+}
+
 /* Sem animação para quem pede movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -415,6 +415,7 @@ export default function BrandPage() {
   return (
     <main className="shell">
       <header className="masthead">
+        <p className="eyebrow">Marca</p>
         <h1>Identidade visual</h1>
         <p className="lead">
           Envie posts que a empresa já publicou. A IA analisa o padrão (logo, cores, layout, estilo das imagens e tom do
@@ -459,7 +460,7 @@ export default function BrandPage() {
 
           <div className="board-grid">
             <div className="board-main">
-              <section aria-labelledby="palette-title">
+              <section className="card" aria-labelledby="palette-title">
                 <h3 id="palette-title" className="board-h">
                   Cores
                 </h3>
@@ -475,7 +476,7 @@ export default function BrandPage() {
                 </ul>
               </section>
 
-              <section aria-labelledby="layouts-title">
+              <section className="card" aria-labelledby="layouts-title">
                 <h3 id="layouts-title" className="board-h">
                   Layouts
                 </h3>
@@ -512,7 +513,7 @@ export default function BrandPage() {
                 </div>
               </section>
 
-              <section aria-labelledby="style-title">
+              <section className="card" aria-labelledby="style-title">
                 <h3 id="style-title" className="board-h">
                   Estilo
                 </h3>
@@ -579,7 +580,7 @@ export default function BrandPage() {
               </p>
             </div>
 
-            <aside className="board-preview" aria-labelledby="sample-title">
+            <aside className="card board-preview" aria-labelledby="sample-title">
               <h3 id="sample-title" className="board-h">
                 Como um post fica
               </h3>
@@ -600,7 +601,7 @@ export default function BrandPage() {
       )}
 
       {showUpload && (
-        <section className="upload" aria-labelledby="upload-title">
+        <section className="upload card" aria-labelledby="upload-title">
           <h2 id="upload-title" className="q">
             {configured ? 'Analisar novos posts' : 'Comece enviando alguns posts da empresa'}
           </h2>
