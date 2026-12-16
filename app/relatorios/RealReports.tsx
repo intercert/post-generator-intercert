@@ -1,0 +1,161 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, useSyncExternalStore, type FormEvent } from 'react';
+import { Card, Eyebrow, Hot, NoDataState, Sentence, SkeletonCard, Underline } from '@/components/painel/ui';
+import { addDays, longLabel } from '@/lib/account-view';
+import { useAccountView } from '@/lib/use-account-view';
+import { closedMonths, closedWeeks, REPORT_TYPE_LABELS, reportPagePath, resolvePeriod, saoPauloDayOf, type ReportOption } from '@/lib/reports';
+import { downloadReportCsv } from './download-csv';
+import './relatorios.css';
+
+const MONTHS = 3;
+const WEEKS = 4;
+
+const noopSubscribe = () => () => {};
+
+/** Hoje em São Paulo, o mesmo dia que a rota usa; vazio no servidor para não divergir na hidratação. */
+function useSaoPauloToday(): string {
+  return useSyncExternalStore(noopSubscribe, () => saoPauloDayOf(new Date()), () => '');
+}
+
+/** Os relatórios que o painel calcula na hora: os últimos meses e semanas fechados e o de campanha. */
+export default function RealReports() {
+  const today = useSaoPauloToday();
+  const account = useAccountView();
+  const router = useRouter();
+  const [busyKey, setBusyKey] = useState('');
+  const [error, setError] = useState('');
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+
+  if (!today) {
+    return (
+      <main className="pn-page">
+        <section className="pn-report-grid" aria-busy="true" aria-label="Carregando os relatórios">
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
+        </section>
+      </main>
+    );
+  }
+
+  if (account && !account.conectada) {
+    return (
+      <main className="pn-page">
+        <NoDataState title="Conecte o Instagram para ver relatórios">Os relatórios saem dos números coletados da conta. Eles aparecem aqui quando a conta estiver conectada e a coleta rodar.</NoDataState>
+      </main>
+    );
+  }
+
+  const yesterday = addDays(today, -1);
+
+  async function csv(key: string, option: Pick<ReportOption, 'tipo' | 'inicio' | 'fim'>) {
+    setBusyKey(key);
+    setError('');
+    try {
+      await downloadReportCsv(option.tipo, option.inicio, option.fim);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível gerar o CSV.');
+    } finally {
+      setBusyKey('');
+    }
+  }
+
+  /** Confere as datas da campanha com a mesma regra da rota, antes de gastar uma chamada. */
+  function checkCampaign(): string | null {
+    const result = resolvePeriod({ tipo: 'campanha', inicio: start, fim: end, today });
+    return result.ok ? null : result.error;
+  }
+
+  function openCampaign(e: FormEvent) {
+    e.preventDefault();
+    const problem = checkCampaign();
+    setError(problem ?? '');
+    if (!problem) router.push(reportPagePath('campanha', start, end));
+  }
+
+  function campaignCsv() {
+    const problem = checkCampaign();
+    setError(problem ?? '');
+    if (!problem) void csv('campanha', { tipo: 'campanha', inicio: start, fim: end });
+  }
+
+  const group = (title: string, options: ReportOption[]) => (
+    <section className="rp-section" aria-label={title}>
+      <div className="pn-section-head">
+        <h2>{title}</h2>
+      </div>
+      <div className="pn-report-grid">
+        {options.map((o) => {
+          const key = `${o.tipo}-${o.inicio}`;
+          return (
+            <Card key={key}>
+              <div className="pn-report-head">
+                <div>
+                  <h3>{o.titulo}</h3>
+                  <Eyebrow>
+                    {REPORT_TYPE_LABELS[o.tipo]} · {longLabel(o.inicio)} a {longLabel(o.fim)}
+                  </Eyebrow>
+                </div>
+              </div>
+              <div className="pn-report-actions">
+                <Link href={reportPagePath(o.tipo, o.inicio, o.fim)} className="btn btn-primary btn-small">
+                  Abrir relatório
+                </Link>
+                <button type="button" className="btn btn-quiet btn-small" onClick={() => void csv(key, o)} disabled={busyKey === key}>
+                  {busyKey === key ? 'Gerando…' : 'Baixar CSV'}
+                </button>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+    </section>
+  );
+
+  return (
+    <main className="pn-page">
+      <Sentence>
+        Abra o <Hot>relatório do mês</Hot> ou da <Underline>semana</Underline>, ou monte o de uma campanha.
+      </Sentence>
+      <p className="pn-note">Os relatórios são calculados agora, com os números que o painel já coletou. Dia sem dado da Meta aparece como “sem dado”, nunca como zero.</p>
+
+      {error && (
+        <p className="rp-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      {group('Meses fechados', closedMonths(today, MONTHS))}
+      {group('Últimas semanas', closedWeeks(today, WEEKS))}
+
+      <section className="rp-section" aria-label="Relatório de campanha">
+        <div className="pn-section-head">
+          <h2>Relatório de campanha</h2>
+        </div>
+        <Card>
+          <form className="rp-campaign" onSubmit={openCampaign}>
+            <label className="rp-field">
+              Data inicial
+              <input type="date" value={start} max={yesterday} onChange={(e) => setStart(e.target.value)} required />
+            </label>
+            <label className="rp-field">
+              Data final
+              <input type="date" value={end} max={yesterday} onChange={(e) => setEnd(e.target.value)} required />
+            </label>
+            <button type="submit" className="btn btn-primary btn-small">
+              Abrir relatório
+            </button>
+            <button type="button" className="btn btn-quiet btn-small" onClick={campaignCsv} disabled={busyKey === 'campanha'}>
+              {busyKey === 'campanha' ? 'Gerando…' : 'Baixar CSV'}
+            </button>
+          </form>
+          <p className="pn-note">Vai até ontem, no máximo 366 dias, e compara com os dias imediatamente antes.</p>
+        </Card>
+      </section>
+    </main>
+  );
+}

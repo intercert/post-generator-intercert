@@ -1,8 +1,9 @@
 'use client';
 
-import { Card, DemoNote, Eyebrow, Hot, NoDataState, Sentence, Underline } from '@/components/painel/ui';
+import { Card, DemoNote, Eyebrow, Hot, Sentence, Underline } from '@/components/painel/ui';
 import { MOCK_REPORTS, reportToCsv, type MockReport } from '@/lib/mock/painel';
 import { useDemoMode } from '@/lib/use-demo';
+import RealReports from './RealReports';
 
 const STATUS_LABELS: Record<MockReport['status'], string> = { pronto: 'Pronto', gerando: 'Gerando', agendado: 'Agendado' };
 
@@ -19,20 +20,14 @@ function downloadCsv(report: MockReport) {
   URL.revokeObjectURL(url);
 }
 
-/** Relatórios da conta: os prontos, o que está sendo gerado e o que sai sozinho em dia marcado. */
+/** Relatórios da conta. Com o exemplo ligado, os relatórios de mentira; desligado, os calculados na hora dos números coletados. */
 export default function ReportsView() {
   const { demo } = useDemoMode();
+  return demo ? <DemoReports /> : <RealReports />;
+}
 
-  if (!demo) {
-    return (
-      <main className="pn-page">
-        <NoDataState title="Ainda não há relatórios">
-          Os relatórios mensais, semanais e de campanha saem dos números coletados da conta. Eles aparecem aqui quando a coleta estiver ligada.
-        </NoDataState>
-      </main>
-    );
-  }
-
+/** Os relatórios de exemplo: os prontos, o que está sendo gerado e o que sai sozinho em dia marcado. */
+function DemoReports() {
   const ready = MOCK_REPORTS.filter((r) => r.status === 'pronto').length;
   const scheduled = MOCK_REPORTS.find((r) => r.status === 'agendado');
 

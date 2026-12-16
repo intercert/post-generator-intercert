@@ -1,0 +1,241 @@
+/* Relatórios com dados reais: só o que a lista, o formulário e a página de impressão precisam além do painel.css. */
+
+.rp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rp-campaign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.rp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.rp-field input {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  color-scheme: light dark;
+}
+
+.rp-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+
+/* ---------- Página do relatório ---------- */
+
+.rp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rp-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rp-head h1 {
+  margin: 0 0 6px;
+  font-family: var(--ff-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.rp-head p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.rp-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rp-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rp-kpi small {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.rp-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rp-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rp-card-body h2 {
+  margin: 0;
+  font-family: var(--ff-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.rp-card-body p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.rp-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.rp-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rp-list b {
+  font-family: var(--ff-numeric);
+  font-weight: 500;
+}
+
+.rp-notices {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.rp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ff-numeric);
+  font-size: 0.8125rem;
+}
+
+.rp-table th,
+.rp-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.rp-table th:first-child,
+.rp-table td:first-child {
+  text-align: left;
+}
+
+.rp-table th {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.rp-none {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 760px) {
+  .rp-kpis,
+  .rp-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Imprimir / salvar em PDF ---------- */
+
+@media print {
+  /* Só a página do relatório sai: a barra, o dock, os avisos e os botões ficam de fora */
+  body:has(.rp-doc) .topbar,
+  body:has(.rp-doc) .dock,
+  body:has(.rp-doc) .app::before,
+  body:has(.rp-doc) .app-main > :not(.rp-doc),
+  .rp-doc .rp-toolbar,
+  .rp-doc .pn-empty-actions {
+    display: none !important;
+  }
+
+  body:has(.rp-doc),
+  .rp-doc {
+    /* Papel é claro: o tema escuro do painel não vale na impressão */
+    --bg: #fff;
+    --ink: #111;
+    --ink-soft: #444;
+    --surface: #fff;
+    --surface-high: #fff;
+    --surface-variant: #f2f2f2;
+    --line: #cfcfcf;
+    --line-strong: #888;
+    --brand: #1d4ed8;
+    --ok: #166534;
+    --danger: #b91c1c;
+    background: #fff !important;
+    color: #111;
+  }
+
+  .rp-doc {
+    max-width: none;
+    padding: 0;
+    gap: 14px;
+  }
+
+  .rp-doc .pn-card {
+    border: 1px solid #cfcfcf;
+    background: #fff;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .rp-doc .rp-kpis,
+  .rp-doc .rp-split {
+    gap: 10px;
+  }
+
+  .rp-doc .rp-table tr {
+    break-inside: avoid;
+  }
+
+  .rp-doc a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@page {
+  margin: 14mm;
+}

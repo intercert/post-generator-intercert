@@ -1,0 +1,15 @@
+# Histórias do épico "O dono compara posts e períodos e descobre o que funciona". A ordem é a ordem de construção.
+
+[[entry]]
+id = 1
+type = "story"
+title = "O dono abre, imprime e baixa em CSV os relatórios do mês, da semana e da campanha"
+description = "A tela Relatórios lista os últimos três meses fechados e as últimas quatro semanas e tem um formulário de campanha (data inicial e final). Cada relatório é calculado na hora dos números já coletados e abre numa página para imprimir ou salvar em PDF, com botão de CSV."
+verify = "O dono abre o relatório de um mês com dados e confere alcance, interações, seguidores e melhor post com a Visão geral e o app do Instagram, imprime em PDF, baixa o CSV no Excel e vê um dia sem dado como sem dado."
+covers = ["E14-REQ-01", "E14-REQ-02", "E14-REQ-03", "E14-REQ-04", "E14-REQ-05", "E14-REQ-06", "E14-REQ-07", "E14-REQ-08", "E14-REQ-09", "E14-REQ-10", "E14-REQ-11", "E14-REQ-12", "E14-REQ-13", "E14-REQ-14", "E14-REQ-15", "E14-REQ-16", "E14-REQ-17", "E14-REQ-18", "E14-REQ-19"]
+invariants = ["INV-2", "INV-3", "INV-5"]
+context = ["lib/reports.ts", "lib/publishing/report-read.ts", "app/api/relatorios/route.ts", "app/relatorios/ReportsView.tsx"]
+after = []
+hitl = true
+risk = "low"
+refine = true
