@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { apiJson } from '@/lib/api-client';
+import { useEffect } from 'react';
+import { refreshAccountView, useAccountView } from '@/lib/use-account-view';
 import type { AccountView } from '@/lib/publishing/types';
 
 type Tone = 'ok' | 'warn' | 'bad' | 'idle';
@@ -24,18 +24,9 @@ function describe(account: AccountView | null | undefined): { text: string; tone
  */
 export default function ConnectionPill() {
   const pathname = usePathname();
-  // undefined: carregando; null: falhou; AccountView: resposta
-  const [account, setAccount] = useState<AccountView | null | undefined>(undefined);
+  const account = useAccountView();
 
-  useEffect(() => {
-    let alive = true;
-    apiJson<AccountView>('/api/instagram/account', { cache: 'no-store' })
-      .then((view) => alive && setAccount(view))
-      .catch(() => alive && setAccount(null));
-    return () => {
-      alive = false;
-    };
-  }, [pathname]);
+  useEffect(() => refreshAccountView(), [pathname]);
 
   const { text, tone, hint, state } = describe(account);
   return (

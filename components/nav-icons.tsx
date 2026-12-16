@@ -11,15 +11,51 @@ function icon(children: ReactNode, size = 20) {
 }
 
 export const NAV_ICONS: Record<string, ReactNode> = {
-  posts: icon(<path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />),
-  criar: icon(<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z" />),
+  'visao-geral': icon(
+    <>
+      <rect x="3" y="3" width="8" height="10" rx="2" />
+      <rect x="13" y="3" width="8" height="6" rx="2" />
+      <rect x="3" y="15" width="8" height="6" rx="2" />
+      <rect x="13" y="11" width="8" height="10" rx="2" />
+    </>
+  ),
+  posts: icon(
+    <>
+      <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
+      <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" />
+      <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" />
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" />
+    </>
+  ),
+  stories: icon(
+    <>
+      <rect x="7" y="3" width="10" height="18" rx="2.5" />
+      <path d="M3.5 7v10M20.5 7v10" />
+    </>
+  ),
+  publico: icon(
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" />
+      <path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c1.8.7 3 2.4 3 5.2" />
+    </>
+  ),
+  relatorios: icon(<path d="M5 20v-7M12 20V5M19 20v-10M3 20h18" />),
+  criar: icon(<path d="M12 5v14M5 12h14" />),
   calendario: icon(
     <>
       <rect x="3" y="5" width="18" height="16" rx="3" />
       <path d="M3 10h18M8 3v4M16 3v4" />
     </>
   ),
-  marca: icon(<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3z" />),
+  marca: icon(
+    <>
+      <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.4-1-1.6-1-2.7 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z" />
+      <circle cx="7.5" cy="11" r=".9" />
+      <circle cx="10.5" cy="7.2" r=".9" />
+      <circle cx="15" cy="7.8" r=".9" />
+    </>
+  ),
   instagram: icon(
     <>
       <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
@@ -28,6 +64,28 @@ export const NAV_ICONS: Record<string, ReactNode> = {
     </>
   )
 };
+
+export const ICON_SPARKLE = icon(<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z" />, 16);
+
+export const ICON_UNFOLD = icon(<path d="M8 9l4-4 4 4M8 15l4 4 4-4" />, 16);
+
+export const ICON_ARROW = icon(<path d="M5 12h14M13 6l6 6-6 6" />, 16);
+
+export const ICON_CALENDAR_SMALL = icon(
+  <>
+    <rect x="3" y="5" width="18" height="16" rx="3" />
+    <path d="M3 10h18M8 3v4M16 3v4" />
+  </>,
+  14
+);
+
+export const ICON_GLOBE = icon(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+  </>,
+  14
+);
 
 export const ICON_SEARCH = icon(
   <>

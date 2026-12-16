@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
+import "./painel.css";
 import AppShell from "@/components/AppShell";
 import BrandTheme from "@/components/BrandTheme";
 import { THEME_SCRIPT } from "@/components/theme-script";

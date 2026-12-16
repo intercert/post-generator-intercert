@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { buildCommands, filterCommands, moveIndex, type Command } from '@/lib/nav';
 import { logout } from '@/lib/session';
+import { useDemoMode } from '@/lib/use-demo';
 import { useTheme } from '@/lib/use-theme';
-import { NAV_ICONS } from '@/components/nav-icons';
+import { ICON_SPARKLE, NAV_ICONS } from '@/components/nav-icons';
 
 /**
  * Paleta ⌘K: vai a uma tela ou aciona um atalho (trocar tema, sair), filtrando pelo que a pessoa digita.
@@ -14,6 +15,7 @@ import { NAV_ICONS } from '@/components/nav-icons';
 export default function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const { toggle } = useTheme();
+  const { demo, setDemo } = useDemoMode();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -44,6 +46,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
     close();
     if (command.href) router.push(command.href);
     else if (command.action === 'tema') toggle();
+    else if (command.action === 'exemplo') setDemo(!demo);
     else if (command.action === 'sair') void logout();
   }
 
@@ -60,6 +63,10 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   return (
     <dialog ref={dialogRef} className="cmdk" aria-label="Paleta de comandos" onClose={close} onClick={(e) => e.target === dialogRef.current && close()}>
       <div className="cmdk-box" onKeyDown={onKeyDown}>
+        <div className="cmdk-head">
+          <span className="cmdk-spark" aria-hidden="true">
+            {ICON_SPARKLE}
+          </span>
         <input
           ref={inputRef}
           className="cmdk-input"
@@ -77,6 +84,8 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             setActive(0);
           }}
         />
+          <kbd>Esc</kbd>
+        </div>
         <ul id={listId} className="cmdk-list" role="listbox">
           {results.map((command, index) => (
             <li
@@ -88,9 +97,9 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
               onMouseEnter={() => setActive(index)}
               onClick={() => run(command)}
             >
-              <span className="cmdk-icon">{NAV_ICONS[command.id]}</span>
+              <span className="cmdk-icon">{NAV_ICONS[command.id] ?? ICON_SPARKLE}</span>
               <span className="cmdk-label">{command.label}</span>
-              <small>{command.group}</small>
+              <small>{command.hint ?? command.group}</small>
             </li>
           ))}
           {results.length === 0 && <li className="cmdk-empty">Nada encontrado para “{query}”.</li>}

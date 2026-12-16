@@ -55,7 +55,7 @@ Fonte da verdade do que será feito. Decisões do dono em 2026-12-14 ([decisoes]
 | R-49 | Responder e esconder comentários pelo painel | Vai ter, se a Meta permitir | 3 | E11 | épico fino; não verificado se a API permite |
 | R-50 | Pesquisar hashtags e acompanhar contas de concorrentes | Vai ter | 3 | E12 | épico fino; limites e permissões não verificados |
 | R-51 | Relatórios: comparar posts, formatos e períodos, melhores horários para publicar | Vai ter | 3 | E14 | épico fino; depende de E09 e E10 |
-| R-52 | Nova interface do painel (sistema visual e telas redesenhadas) | Vai ter (o dono pediu mudanças "drásticas e gigantescas") | 2 | E15 | primeira fatia construída em 2026-12-16 na branch `feat/nova-interface` (histórias 15.1 a 15.4: tema escuro e claro, barra superior, dock, paleta ⌘K, resumo do mês no Calendário, tela Posts no lugar de Insights); falta conferir no navegador. Visão geral, Público, Stories, Relatórios e celular ficam para os épicos 9, 10 e 14 |
+| R-52 | Nova interface do painel (sistema visual e telas redesenhadas) | Vai ter (o dono pediu mudanças "drásticas e gigantescas") | 2 | E15 | primeira fatia construída em 2026-12-16 na branch `feat/nova-interface` (histórias 15.1 a 15.4: tema escuro e claro, barra superior, dock, paleta ⌘K, resumo do mês no Calendário, tela Posts no lugar de Insights); falta conferir no navegador. Visão geral, Público, Stories e Relatórios já existem como telas **com dados de exemplo** (modo ligado por padrão, `lib/mock/painel.ts`); ligá-las à coleta real fica para os épicos 9, 10 e 14, e o celular também |
 
 Já existem e funcionam (R-00a a R-00d): gerar post com texto e arte e a marca; calendário de datas; marca aprendida de posts de exemplo; texto com Claude, OpenAI ou Gemini, com troca automática.
 

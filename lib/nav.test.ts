@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCommands, filterCommands, isActivePath, moveIndex, NAV_ITEMS, normalizeText } from './nav';
+import { buildCommands, filterCommands, isActivePath, moveIndex, NAV_ITEMS, normalizeText, screenForShortcut } from './nav';
 import { parseThemeMode, toggledTheme } from './theme';
 
 describe('normalizeText', () => {
@@ -41,6 +41,24 @@ describe('filterCommands', () => {
 describe('NAV_ITEMS', () => {
   it('a tela Posts é achada também por "insights"', () => {
     expect(filterCommands(buildCommands(), 'insights').map((c) => c.id)).toContain('posts');
+  });
+
+  it('segue a ordem do dock do desenho', () => {
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'criar', 'calendario', 'marca']);
+  });
+
+  it('cada atalho "G depois letra" é único e leva a uma tela', () => {
+    const letters = NAV_ITEMS.map((i) => i.shortcut);
+    expect(new Set(letters).size).toBe(letters.length);
+    expect(screenForShortcut('P')?.href).toBe('/posts');
+    expect(screenForShortcut('v')?.href).toBe('/visao-geral');
+    expect(screenForShortcut('z')).toBeUndefined();
+  });
+
+  it('a paleta mostra a dica do atalho e tem o comando dos dados de exemplo', () => {
+    const commands = buildCommands();
+    expect(commands.find((c) => c.id === 'posts')?.hint).toBe('G depois P');
+    expect(filterCommands(commands, 'demo').map((c) => c.id)).toContain('exemplo');
   });
 
   it('tem uma única ação principal, o Criar post', () => {

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ConnectionPill from '@/components/ConnectionPill';
 import ThemeToggle from '@/components/ThemeToggle';
-import { ICON_LOGOUT, ICON_SEARCH } from '@/components/nav-icons';
+import { ICON_LOGOUT, ICON_SPARKLE, ICON_UNFOLD } from '@/components/nav-icons';
 import { logout } from '@/lib/session';
 import { useBrand } from '@/lib/use-brand';
 
@@ -45,19 +45,29 @@ export default function TopBar({ onOpenPalette }: { onOpenPalette: () => void })
         ) : (
           <>
             <span className="topbar-mark" aria-hidden="true">
-              {initial}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="2" y="2" width="5" height="5" rx="1.2" fill="currentColor" />
+                <rect x="9" y="2" width="5" height="5" rx="1.2" fill="currentColor" fillOpacity="0.5" />
+                <rect x="2" y="9" width="5" height="5" rx="1.2" fill="currentColor" fillOpacity="0.5" />
+                <rect x="9" y="9" width="5" height="5" rx="1.2" fill="var(--pop)" />
+              </svg>
             </span>
-            <span>
+            <span className="topbar-names">
               <strong>{brand.nome}</strong>
               <small>Painel de marketing</small>
+            </span>
+            <span className="topbar-unfold" aria-hidden="true" title="A troca de empresa chega com o multiempresa">
+              {ICON_UNFOLD}
             </span>
           </>
         )}
       </Link>
 
       <button type="button" className="command-field" onClick={onOpenPalette} aria-label="Abrir a paleta de comandos" aria-keyshortcuts="Meta+K Control+K">
-        {ICON_SEARCH}
-        <span>Buscar ou ir para…</span>
+        <span className="command-spark" aria-hidden="true">
+          {ICON_SPARKLE}
+        </span>
+        <span>Pedir ou buscar…</span>
         <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
 

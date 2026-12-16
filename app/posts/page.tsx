@@ -1,11 +1,7 @@
-import PostsGrid from './PostsGrid';
+import PostsScreen from './PostsScreen';
 
 export const metadata = { title: 'Posts' };
 
 export default function PostsPage() {
-  return (
-    <main className="shell">
-      <PostsGrid />
-    </main>
-  );
+  return <PostsScreen />;
 }
