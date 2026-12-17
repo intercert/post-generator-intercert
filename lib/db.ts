@@ -4,27 +4,52 @@ import { ApiError, errorResponse } from '@/lib/api-error';
 import { MAX_POSTS_PER_DAY, parseSlot, type Slot } from '@/lib/calendar';
 import { readDbEnv } from '@/lib/db-env';
 import { getPrisma } from '@/lib/prisma';
+import { ACTIVE_CLIENT_COOKIE, chooseWorkspaceId } from '@/lib/workspace-select';
 
 const DEFAULT_SLUG = 'default';
 const DEFAULT_NAME = 'Minha empresa';
 
-let cachedWorkspaceId: string | null = null;
+// Só o id da empresa padrão fica em memória (ele não muda). A empresa escolhida pelo cookie NUNCA entra aqui: vale por pedido.
+let cachedDefaultId: string | null = null;
 
-/**
- * Empresa atual. Hoje há uma só ("default"), criada na primeira chamada; o login não separa empresas.
- * Quando houver várias, é aqui que o workspace passa a vir da sessão da pessoa.
- */
-export async function currentWorkspaceId(): Promise<string> {
-  if (cachedWorkspaceId) return cachedWorkspaceId;
-  const prisma = getPrisma();
-  const workspace = await prisma.workspace.upsert({
+async function defaultWorkspaceId(): Promise<string> {
+  if (cachedDefaultId) return cachedDefaultId;
+  const workspace = await getPrisma().workspace.upsert({
     where: { slug: DEFAULT_SLUG },
     update: {},
     create: { slug: DEFAULT_SLUG, name: DEFAULT_NAME },
     select: { id: true }
   });
-  cachedWorkspaceId = workspace.id;
+  cachedDefaultId = workspace.id;
   return workspace.id;
+}
+
+/** O cliente ativo gravado no cookie deste pedido, ou null fora de pedido da web (jobs, testes, scripts) e sem cookie. */
+async function activeClientCookie(): Promise<string | null> {
+  try {
+    const { cookies } = await import('next/headers');
+    return (await cookies()).get(ACTIVE_CLIENT_COOKIE)?.value ?? null;
+  } catch {
+    // cookies() só existe dentro de um pedido do Next; fora dele vale a empresa padrão
+    return null;
+  }
+}
+
+/**
+ * Empresa atual: o cliente ativo do cookie `cliente_ativo` quando o pedido vem da web e a empresa existe e está ativa;
+ * em qualquer outro caso (sem cookie, empresa apagada ou inativa, jobs, testes, scripts) a empresa padrão ("default",
+ * criada na primeira chamada). O id do cookie nunca é confiado: é conferido no banco a cada pedido.
+ */
+export async function currentWorkspaceId(): Promise<string> {
+  const cookie = await activeClientCookie();
+  if (!cookie) return defaultWorkspaceId();
+  const row = await getPrisma().workspace.findUnique({
+    where: { id: cookie },
+    select: { id: true, clientProfile: { select: { ativo: true } } }
+  });
+  // Empresa sem ficha (a padrão, criada antes dos clientes) conta como ativa
+  const workspaces = row ? [{ id: row.id, ativo: row.clientProfile?.ativo ?? true }] : [];
+  return chooseWorkspaceId({ cookie, workspaces, defaultId: await defaultWorkspaceId() });
 }
 
 /** Executa a rota e converte erros em respostas JSON claras (banco fora do ar, dado inválido...). */

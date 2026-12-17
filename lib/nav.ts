@@ -25,6 +25,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
   { id: 'equipe', href: '/equipe', label: 'Equipe', shortcut: 'q', keywords: ['agentes', 'estrategista', 'redator', 'revisor', 'analista', 'custo por agente'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', keywords: ['marca', 'cores', 'logo', 'visual'] },
+  { id: 'clientes', href: '/clientes', label: 'Clientes', shortcut: 'l', keywords: ['cliente', 'empresa', 'empresas', 'trocar', 'ficha', 'novo cliente', 'agencia', 'contas'] },
   // "G depois U" já é do Público; Custos usa a letra "o" de "custos"
   { id: 'custos', href: '/custos', label: 'Custos', shortcut: 'o', keywords: ['ia', 'gasto', 'preco', 'tokens', 'teto', 'orcamento', 'provedor', 'dolar'] }
 ];

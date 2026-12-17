@@ -92,3 +92,18 @@ describe('proxy: Instagram só com login', () => {
     }
   });
 });
+
+describe('proxy: clientes só com login', () => {
+  it('a lista, a ficha, a troca do cliente ativo e a tela exigem login', async () => {
+    for (const path of ['/api/clientes', '/api/clientes/abc', '/api/clientes/ativo']) {
+      expect((await proxy(request(path, false))).status, path).toBe(401);
+    }
+    expect((await proxy(request('/clientes', false))).status).toBe(307);
+  });
+
+  it('com login passam', async () => {
+    for (const path of ['/api/clientes', '/api/clientes/ativo', '/clientes']) {
+      expect((await proxy(request(path, true))).status, path).toBe(200);
+    }
+  });
+});
