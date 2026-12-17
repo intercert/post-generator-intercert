@@ -14,7 +14,11 @@ type Open = null | 'novo' | string;
 /** Os clientes da agência: um cartão por empresa, a ficha numa gaveta e o botão de cliente novo. */
 export default function ClientsView() {
   const { state, reload } = useAccountData<ClientsData>('/api/clientes');
+  // Quantas sugestões de memória esperam o dono em cada cliente; se a leitura falhar, o cartão só não mostra o número
+  const { state: pendingState, reload: reloadPending } = useAccountData<{ pendentes: Record<string, number> }>('/api/agentes/memoria/pendentes');
+  const pending = pendingState.status === 'ok' ? pendingState.data.pendentes : {};
   const [open, setOpen] = useState<Open>(null);
+  const [memoryFirst, setMemoryFirst] = useState(false);
   const [switching, setSwitching] = useState<string | null>(null);
   const [switchError, setSwitchError] = useState<string | null>(null);
 
@@ -101,18 +105,56 @@ export default function ClientsView() {
               inUse={client.id === activeId}
               selected={client.id === open}
               busy={switching === client.id}
-              onOpen={() => setOpen(client.id)}
+              pendingMemory={pending[client.id] ?? 0}
+              onOpen={() => {
+                setMemoryFirst(false);
+                setOpen(client.id);
+              }}
+              onOpenMemory={() => {
+                setMemoryFirst(true);
+                setOpen(client.id);
+              }}
               onWork={() => void work(client.id)}
             />
           ))}
         </section>
       )}
-      {open ? <ClientDrawer key={open} mode={open === 'novo' ? 'novo' : 'ficha'} id={open === 'novo' ? undefined : open} inUse={open === activeId} onClose={() => setOpen(null)} onChanged={onChanged} onWork={(id) => void work(id)} /> : null}
+      {open ? (
+        <ClientDrawer
+          key={`${open}:${memoryFirst}`}
+          mode={open === 'novo' ? 'novo' : 'ficha'}
+          id={open === 'novo' ? undefined : open}
+          inUse={open === activeId}
+          onClose={() => setOpen(null)}
+          onChanged={onChanged}
+          onWork={(id) => void work(id)}
+          onMemoryChanged={reloadPending}
+          startOnMemory={memoryFirst}
+        />
+      ) : null}
     </main>
   );
 }
 
-function ClientCardView({ client, inUse, selected, busy, onOpen, onWork }: { client: ClientCard; inUse: boolean; selected: boolean; busy: boolean; onOpen: () => void; onWork: () => void }) {
+function ClientCardView({
+  client,
+  inUse,
+  selected,
+  busy,
+  pendingMemory,
+  onOpen,
+  onOpenMemory,
+  onWork
+}: {
+  client: ClientCard;
+  inUse: boolean;
+  selected: boolean;
+  busy: boolean;
+  pendingMemory: number;
+  onOpen: () => void;
+  onOpenMemory: () => void;
+  onWork: () => void;
+}) {
   return (
     <Card className={`cl-card${selected ? ' cl-selected' : ''}${client.ativo ? '' : ' cl-inactive'}`} label={`Cliente ${client.nome}`}>
       <div className="cl-head">
@@ -141,6 +183,11 @@ function ClientCardView({ client, inUse, selected, busy, onOpen, onWork }: { cli
           <dd>{client.postsDoMes}</dd>
         </div>
       </dl>
+      {pendingMemory > 0 ? (
+        <button type="button" className="cl-badge cl-memory-badge" data-tone="use" onClick={onOpenMemory}>
+          {pendingMemory} {pendingMemory === 1 ? 'sugestão de memória espera você' : 'sugestões de memória esperam você'}
+        </button>
+      ) : null}
       <div className="cl-actions">
         <button type="button" className="btn btn-quiet" onClick={onOpen}>
           Abrir ficha

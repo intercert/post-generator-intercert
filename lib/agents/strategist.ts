@@ -109,6 +109,8 @@ export interface StrategistInput {
   topPosts: readonly TopPost[];
   /** Hoje, YYYY-MM-DD (dias passados não entram). */
   today: string;
+  /** O bloco da memória do cliente (`memoryBlock`), só com o que o dono deixou ligado. Vazio ou ausente: o prompt não muda. */
+  memoria?: string;
 }
 
 const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max).trimEnd()}…` : s);
@@ -157,7 +159,7 @@ export function buildStrategistUser(input: StrategistInput): string {
   const top = input.topPosts.slice(0, TOP_POSTS_IN_PROMPT);
   const count = Math.min(input.count, free.length);
 
-  return `MÊS: ${monthName}
+  const prompt = `MÊS: ${monthName}
 QUANTIDADE: proponha ${count} posts.
 
 EMPRESA: ${brand.nome}${line('Sub-marcas', brand.subMarcas)}${line('O que a empresa faz', brand.segmento)}${line('Produtos e campanhas (fatos oficiais)', clip(brand.conhecimento, 1200))}${line('Tom de voz', brand.tomDeVoz)}${line('Evitar', brand.evitar)}
@@ -180,6 +182,8 @@ ${
     ? top.map((t) => `  - ${t.formato}: "${oneLine(t.titulo)}" (${t.curtidas ?? '?'} curtidas, ${t.comentarios ?? '?'} comentários)`).join('\n')
     : '  (sem dados de desempenho ainda)'
 }`;
+  // A memória do cliente vai ao fim, como dado; sem ela a mensagem fica como era
+  return input.memoria?.trim() ? `${prompt}\n\n${input.memoria}` : prompt;
 }
 
 // ---------------------------------------------------------------- validação

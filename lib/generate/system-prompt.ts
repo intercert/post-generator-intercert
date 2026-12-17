@@ -1,10 +1,15 @@
 // Instruções e mensagem enviadas às IAs de texto.
 import { type Brand, formatKindOfSize, LAYOUT_HELP, LAYOUT_KINDS, layoutsFor } from '@/lib/brand';
 import { NETWORK_LABELS, ORIENTATION_LABELS, type PostFormat } from '@/lib/formats';
+import { withMemory } from '@/lib/agents/memory';
 import { type PostRequest, type Variety } from '@/lib/generate/types';
 
-// System prompt com o perfil de estilo aprendido da marca + contexto da rede e do formato
-export function buildSystemPrompt(format: PostFormat, brand: Brand, variety: Variety): string {
+/** `Variety` com a memória do cliente a bordo: é por onde ela chega aos provedores sem mudar a assinatura deles. */
+export type VarietyWithMemory = Variety & { memoria?: string };
+
+// System prompt com o perfil de estilo aprendido da marca + contexto da rede e do formato. `memoria` (opcional) é o bloco da
+// memória do cliente (`memoryBlock`): quando vem não vazio vai ao FIM do prompt; sem ele o texto não muda um byte.
+export function buildSystemPrompt(format: PostFormat, brand: Brand, variety: VarietyWithMemory, memoria?: string): string {
   const safeNote =
     format.safeTop || format.safeBottom
       ? `\n- Área segura: a interface do app cobre os ${format.safeTop}px de cima e os ${format.safeBottom}px de baixo (de ${format.height}px). Mantenha título e subtítulo curtos.`
@@ -28,7 +33,7 @@ export function buildSystemPrompt(format: PostFormat, brand: Brand, variety: Var
   const hashtagNote =
     format.hasCaption && brand.hashtags ? `\n- Hashtags fixas da marca (inclua no fim da legenda): ${brand.hashtags}` : '';
 
-  return `
+  const prompt = `
 Você é o Diretor de Criação e Redator Oficial da marca ${brand.nome}.
 Sua missão é criar o conteúdo de um post para redes sociais seguindo EXATAMENTE o padrão que a marca já usa nos posts anteriores.
 Data de hoje: ${new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}. Ao citar um ano, use o ano atual ou o próximo, nunca um ano passado.
@@ -83,6 +88,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido no seguinte formato:
   }
 }
 `;
+  return withMemory(prompt, memoria ?? variety.memoria);
 }
 
 export function userMessage(req: PostRequest): string {
