@@ -1,0 +1,28 @@
+/* "Pedir plano de publicação" na janela do post do Calendário. */
+
+.pubreq {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.pubreq-title {
+  font-family: var(--ff-display);
+  font-size: 0.9375rem;
+}
+
+.pubreq p {
+  margin: 0;
+}
+
+.pubreq-blocked,
+.pubreq-waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}

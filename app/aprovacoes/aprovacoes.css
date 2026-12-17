@@ -443,3 +443,12 @@
     justify-self: start;
   }
 }
+
+/* Plano do Gerente de publicação: campo de data e hora e a nota de que só aprovar agenda. */
+.ap-plan .ap-plan-reset {
+  align-self: flex-start;
+}
+
+.ap-plan input[type="datetime-local"] {
+  max-width: 280px;
+}
