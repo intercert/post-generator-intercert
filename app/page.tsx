@@ -49,6 +49,9 @@ export default function GeneratorPage() {
   // e a posição dele no dia (?pos=1 ou 2): cada data aceita até 2 posts
   const dataParam = useQueryParam('data');
   const slot = parseSlot(useQueryParam('pos')) ?? 1;
+  // Vindo de um pedido à agência (/pedidos), o texto que o Redator escreveu preenche o tema e o direcionamento
+  const temaParam = useQueryParam('tema');
+  const objetivoParam = useQueryParam('objetivo');
   const calendar = useCalendar();
   const entry = dataParam ? calendar.find((e) => e.date === dataParam && e.slot === slot) : undefined;
   const today = useToday();
@@ -63,8 +66,8 @@ export default function GeneratorPage() {
   const otherEntry = entry ? calendar.find((e) => e.date === entry.date && e.slot !== entry.slot) : undefined;
   const [topicDraft, setTopic] = useState<string | null>(null);
   const [objetivoDraft, setObjetivo] = useState<string | null>(null);
-  const topic = topicDraft ?? (entry ? entryTopic(entry) || entry.objetivo : '');
-  const objetivo = objetivoDraft ?? entry?.objetivo ?? '';
+  const topic = topicDraft ?? (entry ? entryTopic(entry) || entry.objetivo : temaParam.slice(0, 300));
+  const objetivo = objetivoDraft ?? entry?.objetivo ?? objetivoParam.slice(0, 300);
 
   // Post já gerado para este dia: reaparece ao voltar à tela
   const savedPosts = useSavedPosts();
