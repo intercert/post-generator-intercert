@@ -32,6 +32,8 @@ export interface MediaPostView {
   legenda: string;
   permalink: string | null;
   thumbnail: string | null;
+  /** Curtidas e comentários da última listagem (valem mesmo sem permissão de insights). */
+  contagens?: { likes: number | null; comments: number | null } | null;
   /** Última coleta com números. */
   ultima: MediaCollectView | null;
   /** Última tentativa, com sucesso ou não. */
@@ -136,6 +138,10 @@ export function cardOfMedia(post: MediaPostView, index = 0): PostCard {
   const { date, hour } = brDateParts(post.publishedAt);
   const failed = post.tentativa && !post.tentativa.ok ? post.tentativa : null;
   const reach = post.serie.map((p) => p.reach).filter((n): n is number => n !== null);
+  // Sem a coleta de números, valem as curtidas e comentários da listagem (nunca zero no lugar do que não veio)
+  const likes = v?.likes ?? post.contagens?.likes ?? null;
+  const comments = v?.comments ?? post.contagens?.comments ?? null;
+  const basicInteractions = likes === null && comments === null ? null : (likes ?? 0) + (comments ?? 0);
   return {
     id: post.id,
     kind: POST_KIND_OF_TIPO[post.tipo],
@@ -150,10 +156,10 @@ export function cardOfMedia(post: MediaPostView, index = 0): PostCard {
     permalink: httpsOrNull(post.permalink),
     reach: v?.reach ?? null,
     views: v?.views ?? null,
-    interactions: v?.totalInteractions ?? null,
-    likes: v?.likes ?? null,
+    interactions: v?.totalInteractions ?? basicInteractions,
+    likes,
     saves: v?.saved ?? null,
-    comments: v?.comments ?? null,
+    comments,
     shares: v?.shares ?? null,
     profileVisits: post.tipo === 'REELS' ? undefined : (v?.profileVisits ?? null),
     follows: post.tipo === 'REELS' ? undefined : (v?.follows ?? null),

@@ -22,6 +22,11 @@ const post = (id: string, publishedAt: string, reach: number | null, tipo: Media
   serie: []
 });
 
+const withCounts = (id: string, publishedAt: string, likes: number, comments: number): MediaPostView => ({
+  ...post(id, publishedAt, null),
+  contagens: { likes, comments }
+});
+
 describe('topPostsFromMedia', () => {
   const today = '2026-12-16';
 
@@ -29,7 +34,7 @@ describe('topPostsFromMedia', () => {
     const posts = [1, 2, 3, 4, 5].map((n) => post(`p${n}`, `2026-12-1${n}T15:00:00.000Z`, n * 100));
     const top = topPostsFromMedia(posts, '30d', today);
     expect(top.map((p) => p.id)).toEqual(['p5', 'p4', 'p3', 'p2']);
-    expect(top[0]).toMatchObject({ kind: 'Feed', reach: 500 });
+    expect(top[0]).toMatchObject({ kind: 'Feed', value: 500, metric: 'alcance' });
   });
 
   it('só conta posts do período e ignora os sem números', () => {
@@ -42,5 +47,12 @@ describe('topPostsFromMedia', () => {
     const top = topPostsFromMedia(posts, '7d', today);
     expect(top.map((p) => p.id)).toEqual(['ok']);
     expect(top[0].kind).toBe('Reel');
+  });
+
+  it('sem alcance coletado, ordena por curtidas mais comentários', () => {
+    const posts = [withCounts('a', '2026-12-10T15:00:00.000Z', 10, 2), withCounts('b', '2026-12-11T15:00:00.000Z', 40, 5), withCounts('c', '2026-12-12T15:00:00.000Z', 0, 0)];
+    const top = topPostsFromMedia(posts, '30d', today);
+    expect(top.map((p) => p.id)).toEqual(['b', 'a']);
+    expect(top[0]).toMatchObject({ value: 45, metric: 'interações' });
   });
 });

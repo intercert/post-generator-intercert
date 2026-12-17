@@ -34,6 +34,12 @@ describe('tipo e normalização', () => {
     expect(tipoOf('IMAGE', 'STORY')).toBeNull();
   });
 
+  it('lê curtidas e comentários da listagem; ausente ou inválido vira nulo, nunca zero', () => {
+    expect(normalizeMedia(raw({ like_count: 12, comments_count: 3 }))).toMatchObject({ likeCount: 12, commentCount: 3 });
+    expect(normalizeMedia(raw({ like_count: 0 }))).toMatchObject({ likeCount: 0, commentCount: null });
+    expect(normalizeMedia(raw({ like_count: 'muitas', comments_count: -1 }))).toMatchObject({ likeCount: null, commentCount: null });
+  });
+
   it('miniatura: thumbnail_url do vídeo; a imagem usa media_url; o arquivo do vídeo nunca vira miniatura', () => {
     expect(normalizeMedia(raw())?.thumbnailUrl).toBe('https://cdn.example/foto.jpg');
     const video = normalizeMedia(raw({ media_type: 'VIDEO', media_product_type: 'REELS', media_url: 'https://cdn.example/video.mp4', thumbnail_url: 'https://cdn.example/capa.jpg' }));
@@ -60,7 +66,7 @@ describe('listar mídias (E10-REQ-01)', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const first = urlOf(fetchMock.mock.calls[0]);
     expect(first.pathname).toBe('/17841400000000001/media');
-    expect(first.searchParams.get('fields')).toBe('id,media_type,media_product_type,permalink,thumbnail_url,media_url,caption,timestamp');
+    expect(first.searchParams.get('fields')).toBe('id,media_type,media_product_type,permalink,thumbnail_url,media_url,caption,timestamp,like_count,comments_count');
     expect(first.searchParams.get('limit')).toBe(String(LIST_PAGE_SIZE));
     expect(first.searchParams.get('after')).toBeNull();
     const second = urlOf(fetchMock.mock.calls[1]);

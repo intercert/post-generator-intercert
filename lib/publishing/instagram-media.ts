@@ -17,7 +17,7 @@ import {
   type MediaValues
 } from '@/lib/publishing/media-types';
 
-const FIELDS = 'id,media_type,media_product_type,permalink,thumbnail_url,media_url,caption,timestamp';
+const FIELDS = 'id,media_type,media_product_type,permalink,thumbnail_url,media_url,caption,timestamp,like_count,comments_count';
 /** Mídias por página e páginas por rodada: no máximo 200 mídias, as mais recentes (a Meta lista da mais nova à mais antiga). */
 export const LIST_PAGE_SIZE = 50;
 export const LIST_MAX_PAGES = 4;
@@ -31,8 +31,11 @@ interface RawMedia {
   media_url?: unknown;
   caption?: unknown;
   timestamp?: unknown;
+  like_count?: unknown;
+  comments_count?: unknown;
 }
 
+const count = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.round(value) : null);
 const text = (value: unknown): string | null => (typeof value === 'string' && value ? value : null);
 
 /** Tipo para o painel: reel pelo produto, carrossel pelo tipo, o resto é feed. Story não entra (tem coleta própria). */
@@ -53,7 +56,7 @@ export function normalizeMedia(raw: RawMedia): ListedMedia | null {
   if (!tipo) return null;
   // Vídeo só tem miniatura em thumbnail_url; o media_url dele é o arquivo do vídeo e não serve de imagem
   const thumbnailUrl = text(raw.thumbnail_url) ?? (mediaType === 'VIDEO' ? null : text(raw.media_url));
-  return { mediaId, mediaType, tipo, permalink: text(raw.permalink), thumbnailUrl, legenda: text(raw.caption), publishedAt };
+  return { mediaId, mediaType, tipo, permalink: text(raw.permalink), thumbnailUrl, legenda: text(raw.caption), publishedAt, likeCount: count(raw.like_count), commentCount: count(raw.comments_count) };
 }
 
 export function mediaProvider(fetchImpl: typeof fetch = fetch): MediaProvider {

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import CollectBar from '@/app/_conta/CollectBar';
 import { ErrorState, LoadingGrid, RefusedNote } from '@/app/_conta/AccountStates';
 import { useAccountData } from '@/app/_conta/use-account-data';
-import { HourBars, LineChart, Sparkline } from '@/components/painel/charts';
+import { Heatmap, HourBars, LineChart, Sparkline, StackBar } from '@/components/painel/charts';
 import { Card, DemoNote, Eyebrow, Hot, InsightChip, NoDataState, Sentence, Underline } from '@/components/painel/ui';
 import { ICON_ARROW, ICON_CALENDAR_SMALL } from '@/components/nav-icons';
 import { longLabel, type MetricBlock, type OverviewResponse } from '@/lib/account-view';
@@ -245,6 +245,7 @@ function RealOverview() {
   }
 
   const o = state.data;
+  const a = o.atividade;
   if (!o.conta.conectada) {
     return (
       <main className="pn-page">
@@ -252,19 +253,21 @@ function RealOverview() {
       </main>
     );
   }
-  if (o.coletadoEm === null) {
+  if (o.coletadoEm === null && !a?.hasPosts) {
     return (
       <main className="pn-page">
         <RefusedNote estado={o.conta.estado} />
-        <NoDataState>A primeira coleta traz os últimos 30 dias da conta. Ela roda todo dia sozinha, ou agora, pelo botão abaixo.</NoDataState>
+        <NoDataState>A primeira coleta traz a lista de posts e os números da conta. Ela roda todo dia sozinha, ou agora, pelo botão abaixo.</NoDataState>
         <CollectBar coletadoEm={null} onDone={reload} />
       </main>
     );
   }
 
+  const hasReach = o.reach.total !== null;
   const peakNote = o.online ? `Mais seguidores online às ${o.online.best}` : null;
   const reach = deltaOf(o.reach);
   const reachCoverage = coverage(o.reach, o.dias);
+  const engagement = a ? deltaOf({ deltaPercent: a.interacoes.deltaPercent }) : null;
 
   return (
     <main className="pn-page">
@@ -276,16 +279,33 @@ function RealOverview() {
       </span>
       <CollectBar coletadoEm={o.coletadoEm} onDone={reload} />
 
+      {o.faltaPermissao && (
+        <NoDataState title="Falta uma permissão para mostrar o alcance e o público">
+          O token do Instagram não tem a permissão de insights da Meta. Enquanto isso, o painel mostra o que já dá para ler: seguidores, publicações, curtidas e comentários. Gere um token com{' '}
+          <code>instagram_manage_insights</code> e <code>pages_read_engagement</code> e cole na tela <Link href="/instagram">Instagram</Link>; o alcance, as visualizações e o público aparecem na coleta seguinte.
+        </NoDataState>
+      )}
+
       <Sentence>
-        {o.followers.gained !== null ? (
+        {a && a.publicados.total > 0 ? (
           <>
-            A conta ganhou <Hot>{formatInt(o.followers.gained)} seguidores</Hot> nos últimos {o.dias} dias
-            {o.reach.deltaPercent !== null && (
+            {o.followers.total !== null && (
               <>
-                , e o alcance <Underline>{o.reach.deltaPercent >= 0 ? 'subiu' : 'caiu'} {formatDelta(Math.abs(o.reach.deltaPercent)).replace('+', '')}</Underline>
+                A conta tem <Hot>{formatInt(o.followers.total)} seguidores</Hot> e{' '}
+              </>
+            )}
+            {o.followers.total !== null ? 'publicou' : 'A conta publicou'} <Underline>{formatInt(a.publicados.total)} {a.publicados.total === 1 ? 'post' : 'posts'}</Underline> nos últimos {o.dias} dias
+            {a.interacoes.total !== null && <>, que juntaram {formatInt(a.interacoes.total)} curtidas e comentários</>}
+            {hasReach && o.reach.deltaPercent !== null && (
+              <>
+                ; o alcance <Underline>{o.reach.deltaPercent >= 0 ? 'subiu' : 'caiu'} {formatDelta(Math.abs(o.reach.deltaPercent)).replace('+', '')}</Underline>
               </>
             )}
             .
+          </>
+        ) : o.followers.gained !== null ? (
+          <>
+            A conta ganhou <Hot>{formatInt(o.followers.gained)} seguidores</Hot> nos últimos {o.dias} dias.
           </>
         ) : (
           <>Veja como a conta andou nos últimos {o.dias} dias.</>
@@ -293,31 +313,33 @@ function RealOverview() {
       </Sentence>
 
       <section className="pn-grid" aria-label="Indicadores principais">
-        <Card className="pn-span-8 pn-row-2" label="Alcance por dia">
+        <Card className="pn-span-8 pn-row-2" label={hasReach ? 'Alcance por dia' : 'Interações dos posts por dia'}>
           <div className="pn-card-head">
             <div>
               <div className="pn-card-title">
-                <Eyebrow>Alcance por dia</Eyebrow>
-                {peakNote && <InsightChip>{peakNote}</InsightChip>}
+                <Eyebrow>{hasReach ? 'Alcance por dia' : 'Curtidas e comentários dos posts, por dia de publicação'}</Eyebrow>
+                {peakNote && hasReach && <InsightChip>{peakNote}</InsightChip>}
               </div>
               <div className="pn-big" style={{ marginTop: 8 }}>
-                <p className="pn-num">{valueOf(o.reach.total, true)}</p>
-                <span className="pn-delta" data-tone={reach.tone}>
-                  {reach.text}
+                <p className="pn-num">{hasReach ? valueOf(o.reach.total, true) : valueOf(a?.interacoes.total ?? null, true)}</p>
+                <span className="pn-delta" data-tone={hasReach ? reach.tone : engagement?.tone}>
+                  {hasReach ? reach.text : (engagement?.text ?? 'sem comparação')}
                 </span>
               </div>
-              {reachCoverage && <span className="pn-note">{reachCoverage}</span>}
+              {hasReach && reachCoverage && <span className="pn-note">{reachCoverage}</span>}
             </div>
-            <div className="pn-legend">
-              <span>
-                <i /> Atual
-              </span>
-              <span>
-                <i data-kind="previous" /> {o.dias} dias antes
-              </span>
-            </div>
+            {hasReach && (
+              <div className="pn-legend">
+                <span>
+                  <i /> Atual
+                </span>
+                <span>
+                  <i data-kind="previous" /> {o.dias} dias antes
+                </span>
+              </div>
+            )}
           </div>
-          {o.reach.series.length >= 2 ? (
+          {hasReach && o.reach.series.length >= 2 ? (
             <LineChart
               id="ov-reach"
               series={o.reach.series}
@@ -325,18 +347,18 @@ function RealOverview() {
               labels={o.labels}
               ariaLabel={`Gráfico de alcance diário nos últimos ${o.dias} dias`}
             />
+          ) : !hasReach && a && a.interacoes.total !== null ? (
+            <LineChart id="ov-engagement" series={a.interacoes.porDia} labels={o.labels} ariaLabel={`Curtidas e comentários dos posts por dia de publicação nos últimos ${o.dias} dias`} />
           ) : (
-            <p className="pn-note">Sem dado de alcance suficiente neste período para desenhar o gráfico.</p>
+            <p className="pn-note">Sem dado suficiente neste período para desenhar o gráfico.</p>
           )}
         </Card>
-
-        <KpiCard label="Interações" block={o.interactions} days={o.dias} />
 
         <Card className="pn-span-4 pn-kpi">
           <div className="pn-card-head">
             <Eyebrow>Seguidores</Eyebrow>
             <span className="pn-delta" data-tone={o.followers.gained === null ? undefined : 'up'}>
-              {o.followers.gained === null ? 'sem dado de novos' : `+${formatInt(o.followers.gained)} no período`}
+              {o.followers.gained === null ? 'novos: sem dado' : `+${formatInt(o.followers.gained)} no período`}
             </span>
           </div>
           <div className="pn-kpi-foot">
@@ -345,7 +367,40 @@ function RealOverview() {
           </div>
         </Card>
 
-        <KpiCard label="Toques no perfil" block={o.profileTaps} days={o.dias} />
+        {a && (
+          <Card className="pn-span-4 pn-kpi">
+            <div className="pn-card-head">
+              <Eyebrow>Publicações</Eyebrow>
+              <span className="pn-delta" data-tone={deltaOf(a.publicados).tone}>
+                {deltaOf(a.publicados).text}
+              </span>
+            </div>
+            <div className="pn-kpi-foot">
+              <p className="pn-num pn-num-md">{formatInt(a.publicados.total)}</p>
+              {a.publicados.porDia.length >= 2 && <Sparkline series={a.publicados.porDia} tone="neutral" />}
+            </div>
+            <span className="pn-note">
+              {a.publicados.reels} {a.publicados.reels === 1 ? 'reel' : 'reels'} · {a.publicados.feed} no feed · {a.publicados.carrosseis} {a.publicados.carrosseis === 1 ? 'carrossel' : 'carrosséis'}
+            </span>
+          </Card>
+        )}
+
+        {a && <ActivityKpi label="Curtidas" total={a.curtidas.total} deltaPercent={a.curtidas.deltaPercent} note="nos posts do período" />}
+        {a && <ActivityKpi label="Comentários" total={a.comentarios.total} deltaPercent={a.comentarios.deltaPercent} note="nos posts do período" />}
+        {hasReach ? (
+          <KpiCard label="Interações da conta" block={o.interactions} days={o.dias} />
+        ) : (
+          <Card className="pn-span-4 pn-kpi">
+            <div className="pn-card-head">
+              <Eyebrow>Alcance</Eyebrow>
+              <span className="pn-delta">sem dado</span>
+            </div>
+            <div className="pn-kpi-foot">
+              <p className="pn-num pn-num-md">Sem dado</p>
+            </div>
+            <span className="pn-note">{o.faltaPermissao ? 'Precisa da permissão de insights.' : 'A Meta não devolveu o alcance neste período.'}</span>
+          </Card>
+        )}
 
         <Card className="pn-span-8 pn-online" label="Quando seus seguidores estão online">
           {o.online ? (
@@ -363,22 +418,70 @@ function RealOverview() {
             <div className="pn-online-text">
               <Eyebrow>Quando seus seguidores estão online</Eyebrow>
               <h3>Sem dado ainda</h3>
-              <p>Os horários chegam com a leitura semanal do público.</p>
+              <p>{o.faltaPermissao ? 'Os horários dos seguidores precisam da permissão de insights.' : 'Os horários chegam com a leitura semanal do público.'}</p>
             </div>
           )}
         </Card>
+
+        {a && (
+          <Card className="pn-span-4" label="Formatos publicados no período">
+            <Eyebrow>Formatos no período</Eyebrow>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 14 }}>
+              {([
+                ['Reels', a.publicados.reels, 'pop'],
+                ['Feed', a.publicados.feed, 'brand'],
+                ['Carrosséis', a.publicados.carrosseis, 'muted']
+              ] as const).map(([name, n, color]) => (
+                <div key={name}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>{name}</span>
+                    <strong>{formatInt(n)}</strong>
+                  </div>
+                  <StackBar parts={[{ value: n, color }]} max={Math.max(a.publicados.total, 1)} />
+                </div>
+              ))}
+            </div>
+            {a.interacoes.mediaPorPost !== null && <p className="pn-note">Cada post rendeu em média {formatInt(a.interacoes.mediaPorPost)} curtidas e comentários.</p>}
+          </Card>
+        )}
       </section>
 
-      {o.avisos.length > 0 && (
+      {a?.horarios && (
+        <Card className="pn-span-12" label="Melhor momento para postar">
+          <div className="pn-online-text">
+            <Eyebrow>Melhor momento para postar</Eyebrow>
+            {a.horarios.peak && (
+              <h3>
+                <span className="pn-pop">
+                  {a.horarios.peak.dayName[0].toUpperCase()}
+                  {a.horarios.peak.dayName.slice(1)}, a partir das {a.horarios.peak.band}
+                </span>{' '}
+                rende mais
+              </h3>
+            )}
+            <p>Média de curtidas e comentários por post, pelo dia e hora em que ele foi publicado, nos últimos 90 dias.</p>
+          </div>
+          <Heatmap
+            rows={a.horarios.rows}
+            columns={a.horarios.columns}
+            values={a.horarios.values}
+            highlightRow={a.horarios.peak?.day}
+            highlightColumns={a.horarios.peak ? [a.horarios.peak.band] : undefined}
+            ariaLabel="Curtidas e comentários por dia da semana e horário de publicação"
+          />
+        </Card>
+      )}
+
+      {o.avisos.length > 0 && !o.faltaPermissao && (
         <p className="pn-note" role="note">
           {o.avisos[0]}
         </p>
       )}
 
       {o.topPosts && o.topPosts.length > 0 && (
-        <section aria-label="O que mais alcançou neste período" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <section aria-label="Posts em destaque neste período" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="pn-section-head">
-            <h2>O que mais alcançou neste período</h2>
+            <h2>{o.topPosts[0].metric === 'alcance' ? 'O que mais alcançou neste período' : 'O que mais engajou neste período'}</h2>
             <Link href="/posts" className="pn-link">
               Ver todos os posts
               {ICON_ARROW}
@@ -402,7 +505,9 @@ function RealOverview() {
                 </div>
                 <div className="pn-tile-foot">
                   <span>{post.date}</span>
-                  <strong>{formatCompact(post.reach)}</strong>
+                  <strong>
+                    {formatCompact(post.value)} <small>{post.metric}</small>
+                  </strong>
                 </div>
               </Card>
             ))}
@@ -410,5 +515,24 @@ function RealOverview() {
         </section>
       )}
     </main>
+  );
+}
+
+/** Um indicador calculado dos posts (curtidas, comentários): "Sem dado" quando a Meta não mandou nenhum. */
+function ActivityKpi({ label, total, deltaPercent, note }: { label: string; total: number | null; deltaPercent: number | null; note: string }) {
+  const d = deltaOf({ deltaPercent });
+  return (
+    <Card className="pn-span-4 pn-kpi">
+      <div className="pn-card-head">
+        <Eyebrow>{label}</Eyebrow>
+        <span className="pn-delta" data-tone={d.tone}>
+          {d.text}
+        </span>
+      </div>
+      <div className="pn-kpi-foot">
+        <p className="pn-num pn-num-md">{valueOf(total)}</p>
+      </div>
+      <span className="pn-note">{note}</span>
+    </Card>
   );
 }

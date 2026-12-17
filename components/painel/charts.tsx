@@ -129,17 +129,19 @@ export function Heatmap({
   columns,
   values,
   highlightRow,
-  highlightColumns
+  highlightColumns,
+  ariaLabel = 'Seguidores online por dia e horário'
 }: {
   rows: readonly string[];
   columns: readonly string[];
   values: readonly (readonly number[])[];
   highlightRow?: string;
   highlightColumns?: readonly string[];
+  ariaLabel?: string;
 }) {
   const style = { '--cols': columns.length + 1 } as CSSProperties;
   return (
-    <div className="pn-heat" style={style} role="table" aria-label="Seguidores online por dia e horário">
+    <div className="pn-heat" style={style} role="table" aria-label={ariaLabel}>
       <div className="pn-heat-row" role="row">
         <span className="sr-only">Dia</span>
         {columns.map((c, i) => (

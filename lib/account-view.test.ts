@@ -130,7 +130,7 @@ describe('visão geral', () => {
   });
 
   it('deixa o bloco de posts pronto para receber a lista', () => {
-    const top = [{ id: 'p1', title: 'Post', date: '12/12/2026', kind: 'Feed', reach: 900 }];
+    const top = [{ id: 'p1', title: 'Post', date: '12/12/2026', kind: 'Feed', value: 900, metric: 'alcance' as const }];
     expect(buildOverview({ conta: CONTA, rows: [], audience: null, period: '7d', today: TODAY, topPosts: top }).topPosts).toEqual(top);
   });
 

@@ -5,6 +5,10 @@ import { prismaAccountRepo } from '@/lib/publishing/account-repo';
 import { prismaAccountInsightRepo } from '@/lib/publishing/account-insight-repo';
 import { runAccountDailyJob, runAudienceJob } from '@/lib/publishing/account-insights';
 import { accountInsightsProvider } from '@/lib/publishing/instagram-account-insights';
+import { mediaProvider } from '@/lib/publishing/instagram-media';
+import { runMediaJob } from '@/lib/publishing/media-insights';
+import { prismaMediaRepo } from '@/lib/publishing/media-repo';
+import { MANUAL_MAX } from '@/lib/publishing/insights';
 
 // A primeira coleta pode levar 30 dias de chamadas à Meta
 export const maxDuration = 300;
@@ -21,7 +25,9 @@ export async function POST() {
       const conta = await runAccountDailyJob(base);
       // O público só é lido de novo se a última leitura tem mais de 24 horas
       const publico = await runAudienceJob(base);
-      return NextResponse.json({ ok: true, conta, publico });
+      // A lista de posts alimenta publicações, curtidas e comentários da Visão geral: falha dela não derruba o resto
+      const posts = await runMediaJob({ repo: prismaMediaRepo(), accounts: prismaAccountRepo(), provider: mediaProvider(), env: process.env, workspaceId, force: true, max: MANUAL_MAX }).catch(() => null);
+      return NextResponse.json({ ok: true, conta, publico, posts });
     })
   );
 }

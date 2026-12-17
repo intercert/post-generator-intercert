@@ -13,6 +13,12 @@ const REJECT_MESSAGE: Record<number, string> = {
 };
 /** Recusas que não passam por tentar métrica por métrica: token inválido ou sem permissão (190, 10, 200, 102). */
 export const ACCESS_CODES: readonly number[] = [190, 10, 200, 102];
+/** Falta de permissão no token (10 e 200): o token vale, mas não tem o escopo do pedido. Não marca a conta como recusada. */
+export const PERMISSION_CODES: readonly number[] = [10, 200];
+export function isPermissionGap(error: unknown): boolean {
+  return error instanceof MetaRefusal && error.code !== undefined && PERMISSION_CODES.includes(error.code);
+}
+
 interface MetaErrorBody {
   error?: { message?: unknown; code?: unknown; error_subcode?: unknown };
 }

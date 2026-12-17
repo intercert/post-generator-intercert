@@ -259,6 +259,8 @@ export interface ListedMediaRow {
   permalink: string | null;
   thumbnailUrl: string | null;
   publicationId: string | null;
+  likeCount?: number | null;
+  commentCount?: number | null;
   lastOk: ListedMediaInsight | null;
   lastAttempt: ListedMediaInsight | null;
   /** Coletas com números, da mais antiga à mais nova. */
@@ -283,6 +285,7 @@ export async function listMedia(repo: MediaListRepo, workspaceId: string): Promi
       legenda: legenda.length > EXCERPT ? `${legenda.slice(0, EXCERPT).trimEnd()}…` : legenda,
       permalink: r.permalink,
       thumbnail: r.thumbnailUrl,
+      contagens: { likes: r.likeCount ?? null, comments: r.commentCount ?? null },
       ultima: r.lastOk?.valores ? { collectedAt: r.lastOk.collectedAt.toISOString(), valores: r.lastOk.valores, aviso: r.lastOk.motivo } : null,
       tentativa: r.lastAttempt ? { collectedAt: r.lastAttempt.collectedAt.toISOString(), ok: r.lastAttempt.ok, motivo: r.lastAttempt.motivo } : null,
       serie: r.serie.map((p) => ({ collectedAt: p.collectedAt.toISOString(), reach: p.reach, interactions: p.totalInteractions }))

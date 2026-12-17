@@ -108,6 +108,9 @@ export interface ListedMedia {
   thumbnailUrl: string | null;
   legenda: string | null;
   publishedAt: Date;
+  /** Curtidas e comentários da listagem (só `instagram_basic`); nulo se a Meta não mandou (curtidas ocultas, por exemplo). */
+  likeCount?: number | null;
+  commentCount?: number | null;
 }
 
 export interface MediaListing {

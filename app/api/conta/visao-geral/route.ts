@@ -8,6 +8,7 @@ import { readOverview } from '@/lib/publishing/account-read';
 import { listMedia } from '@/lib/publishing/media-insights';
 import { prismaMediaRepo } from '@/lib/publishing/media-repo';
 import { saoPauloDay } from '@/lib/publishing/account-insights';
+import { buildActivity } from '@/lib/activity-view';
 import { topPostsFromMedia } from '@/lib/top-posts';
 
 // Visão geral da conta da empresa do pedido: o período escolhido contra o anterior. Nenhuma resposta traz o token.
@@ -20,7 +21,9 @@ export async function GET(req: Request) {
     if (!isPeriodId(raw)) throw new ApiError('Período inválido. Use 7d, 30d ou 90d.', 400);
     const workspaceId = await currentWorkspaceId();
     const media = await listMedia(prismaMediaRepo(), workspaceId);
-    const topPosts = topPostsFromMedia(media, raw, saoPauloDay(new Date()));
-    return NextResponse.json(await readOverview({ repo: prismaAccountInsightRepo(), accounts: prismaAccountRepo(), workspaceId, period: raw, topPosts }));
+    const today = saoPauloDay(new Date());
+    const topPosts = topPostsFromMedia(media, raw, today);
+    const atividade = buildActivity(media, raw, today);
+    return NextResponse.json(await readOverview({ repo: prismaAccountInsightRepo(), accounts: prismaAccountRepo(), workspaceId, period: raw, topPosts, atividade }));
   });
 }

@@ -101,6 +101,8 @@ export function prismaMediaRepo(): MediaRepo & MediaListRepo {
               thumbnailUrl: m.thumbnailUrl,
               legenda: m.legenda,
               publishedAt: m.publishedAt,
+              likeCount: m.likeCount ?? null,
+              commentCount: m.commentCount ?? null,
               lastSeenAt: seenAt
             };
             return prisma.instagramMedia.upsert({
@@ -171,7 +173,7 @@ export function prismaMediaRepo(): MediaRepo & MediaListRepo {
         where: { workspaceId },
         orderBy: { publishedAt: 'desc' },
         take: limit,
-        select: { id: true, tipo: true, publishedAt: true, legenda: true, permalink: true, thumbnailUrl: true, publicationId: true }
+        select: { id: true, tipo: true, publishedAt: true, legenda: true, permalink: true, thumbnailUrl: true, publicationId: true, likeCount: true, commentCount: true }
       });
       if (media.length === 0) return [];
       const insights = await prisma.mediaInsight.findMany({

@@ -1,6 +1,7 @@
 // Cálculos das telas Visão geral e Público a partir dos números reais da conta: período contra período anterior,
 // séries para os gráficos, horário de pico e mapa de calor. Funções puras, sem imports de servidor: servem ao
 // servidor (que monta a resposta) e aos testes. Nulo é "sem dado" e nunca vira zero.
+import type { ActivityView } from './activity-view';
 import type { AgeGenderCount, AudienceRow, DailyKey, DailyRow, NamedCount, OnlineDay } from './publishing/account-insights-types';
 
 export type PeriodId = '7d' | '30d' | '90d';
@@ -114,7 +115,7 @@ export function metricBlock(rows: ReadonlyMap<string, DailyRow>, days: readonly 
 /** Faixas de 3 horas do mapa de calor: 0h, 3h, ... 21h. */
 export const BAND_LABELS = ['0h', '3h', '6h', '9h', '12h', '15h', '18h', '21h'] as const;
 export const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] as const;
-const WEEKDAY_NAMES = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'] as const;
+export const WEEKDAY_NAMES = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'] as const;
 
 /** 0 = segunda ... 6 = domingo, para um dia YYYY-MM-DD. */
 export function weekdayIndex(day: string): number {
@@ -214,6 +215,10 @@ export function heatmapFrom(online: readonly OnlineDay[] | null): HeatmapData | 
 
 // ---------------------------------------------------------------- visão geral
 
+/** Aviso gravado na coleta quando o token não tem a permissão de insights; a tela o reconhece por este trecho. */
+export const INSIGHTS_PERMISSION_MARK = 'instagram_manage_insights';
+export const INSIGHTS_PERMISSION_WARNING = `Falta a permissão ${INSIGHTS_PERMISSION_MARK} no token: alcance, visualizações, seguidores novos e público ficam sem dado até um token com ela ser colado em Instagram.`;
+
 export interface OverviewResponse {
   /** A conta está conectada e utilizável? Quando não, a tela mostra o aviso e não os números. */
   conta: { conectada: boolean; username: string | null; estado: string | null; motivo: string | null };
@@ -248,8 +253,12 @@ export interface OverviewResponse {
   /** Rótulos do eixo do gráfico (5 datas do período). */
   labels: string[];
   online: OnlineSummary | null;
-  /** Os posts de maior alcance. Nulo enquanto a lista de posts não está ligada; a tela esconde o bloco. */
+  /** Os posts de maior destaque (por alcance; sem alcance, por curtidas e comentários). Nulo: a tela esconde o bloco. */
   topPosts: TopPostView[] | null;
+  /** Publicações, curtidas, comentários e melhores horários, calculados dos posts listados; nulo sem a lista de posts. */
+  atividade: ActivityView | null;
+  /** O token não tem a permissão de insights: alcance, visualizações e público ficam sem dado. */
+  faltaPermissao: boolean;
 }
 
 export interface TopPostView {
@@ -258,7 +267,9 @@ export interface TopPostView {
   /** "12/12/2026" */
   date: string;
   kind: string;
-  reach: number;
+  /** O número do destaque: o alcance, ou as curtidas mais comentários quando não há alcance coletado. */
+  value: number;
+  metric: 'alcance' | 'interações';
 }
 
 export interface OverviewInput {
@@ -269,9 +280,10 @@ export interface OverviewInput {
   /** Hoje (YYYY-MM-DD, fuso de São Paulo). O período termina ontem. */
   today: string;
   topPosts?: TopPostView[] | null;
+  atividade?: ActivityView | null;
 }
 
-export function buildOverview({ conta, rows, audience, period, today, topPosts = null }: OverviewInput): OverviewResponse {
+export function buildOverview({ conta, rows, audience, period, today, topPosts = null, atividade = null }: OverviewInput): OverviewResponse {
   const count = PERIOD_DAYS[period];
   const last = addDays(today, -1);
   const days = dayRange(last, count);
@@ -314,7 +326,9 @@ export function buildOverview({ conta, rows, audience, period, today, topPosts =
     },
     labels: [0, 1, 2, 3, 4].map((i) => shortLabel(days[Math.round((i * (count - 1)) / 4)])),
     online: onlineSummary(audience?.online ?? null),
-    topPosts
+    topPosts,
+    atividade,
+    faltaPermissao: rows.some((r) => r.motivo?.includes(INSIGHTS_PERMISSION_MARK) ?? false)
   };
 }
 

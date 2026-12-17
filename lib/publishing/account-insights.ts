@@ -2,7 +2,8 @@
 // Cada coleta é uma linha nova; nada é atualizado (E09-REQ-06). Sem Next e sem Prisma: repositório, contas e provedor
 // entram por parâmetro, então os testes não usam banco, rede nem chave de API. Copia o padrão de insights.ts.
 import { guardProvider, isTokenRefusal } from '@/lib/publishing/account-health';
-import { ACCESS_CODES, MetaRefusal } from '@/lib/publishing/meta-call';
+import { INSIGHTS_PERMISSION_WARNING } from '@/lib/account-view';
+import { ACCESS_CODES, isPermissionGap, MetaRefusal } from '@/lib/publishing/meta-call';
 import { refusedDailyWarning, type AccountInsightsProvider } from '@/lib/publishing/instagram-account-insights';
 import type { AudienceData, DailyKey, DailyValues } from '@/lib/publishing/account-insights-types';
 import { EMPTY_DAILY } from '@/lib/publishing/account-insights-types';
@@ -190,6 +191,23 @@ export async function runAccountDailyJob(args: AccountJobArgs): Promise<AccountJ
     try {
       newFollowers = await provider.lerNovosSeguidores(token, account.igUserId, due[0], due[due.length - 1]);
     } catch (error) {
+      if (isPermissionGap(error)) {
+        // O token vale, mas não tem a permissão de insights: não adianta pedir cada métrica. Grava só o total de
+        // seguidores no dia mais recente (os outros dias ficam sem linha e são coletados quando a permissão chegar).
+        const lastDay = days[days.length - 1];
+        if (!due.includes(lastDay)) return 0;
+        await repo.recordDay({
+          ...EMPTY_DAILY,
+          workspaceId,
+          igUserId: account.igUserId,
+          day: lastDay,
+          collectedAt: now,
+          provisional: now.getTime() - dayEnd(lastDay).getTime() < PROVISIONAL_MS,
+          followersCount,
+          motivo: [...avisos, INSIGHTS_PERMISSION_WARNING].join(' ')
+        });
+        return 1;
+      }
       if (!softRefusal(error)) throw error;
       newFollowersRefused = true;
     }
@@ -255,7 +273,14 @@ export async function runAudienceJob(args: AccountJobArgs): Promise<AccountJobSu
       return 1;
     }
 
-    const reading = await provider.lerPublico(token, account.igUserId);
+    let reading: Awaited<ReturnType<typeof provider.lerPublico>>;
+    try {
+      reading = await provider.lerPublico(token, account.igUserId);
+    } catch (error) {
+      if (!isPermissionGap(error)) throw error;
+      await repo.recordAudience({ ...empty, workspaceId, igUserId: account.igUserId, collectedAt: now, followersCount, motivo: [...avisos, INSIGHTS_PERMISSION_WARNING].join(' ') });
+      return 1;
+    }
     const { avisos: audienceWarnings, ...data } = reading;
     const all = [...avisos, ...audienceWarnings];
     await repo.recordAudience({

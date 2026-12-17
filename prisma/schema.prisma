@@ -244,6 +244,9 @@ model InstagramMedia {
   publishedAt   DateTime
   /// Publicação do painel que gerou esta mídia, ligada pelo `mediaId`. Nulo para o que veio de fora
   publicationId String?  @db.VarChar(191)
+  /// Curtidas e comentários da última listagem (a Meta os entrega só com `instagram_basic`); nulo se ela não mandou
+  likeCount     Int?
+  commentCount  Int?
   /// Última rodada em que a Meta ainda listou a mídia
   lastSeenAt    DateTime
   createdAt     DateTime @default(now())

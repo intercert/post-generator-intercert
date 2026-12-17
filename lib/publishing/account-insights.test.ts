@@ -221,6 +221,42 @@ describe('coleta diária', () => {
   });
 });
 
+describe('token sem a permissão de insights (código 10)', () => {
+  const gap = () => new MetaRefusal('A Meta recusou o acesso: falta permissão para esta conta.', 10);
+
+  it('grava só o total de seguidores no dia mais recente e não pede cada métrica', async () => {
+    const m = memory();
+    const provider = fakeProvider({ lerNovosSeguidores: vi.fn(async () => Promise.reject(gap())) });
+    const summary = await run(m, provider);
+    expect(summary).toEqual({ contas: 1, puladas: 0, falhas: 0, gravadas: 1 });
+    expect(provider.lerDia).not.toHaveBeenCalled();
+    expect(m.daily).toHaveLength(1);
+    expect(m.daily[0]).toMatchObject({ day: '2026-12-15', followersCount: 4612, reach: null, newFollowers: null });
+    expect(m.daily[0].motivo).toContain('instagram_manage_insights');
+  });
+
+  it('não marca a conta como recusada (a permissão falta, o token vale)', async () => {
+    const accounts = accountsFor({ w1: account() });
+    await run(memory(), fakeProvider({ lerNovosSeguidores: vi.fn(async () => Promise.reject(gap())) }), accounts);
+    expect(accounts.markState).not.toHaveBeenCalled();
+  });
+
+  it('o dia que ficou sem linha é coletado inteiro quando a permissão chegar', async () => {
+    const m = memory();
+    await run(m, fakeProvider());
+    expect(m.daily).toHaveLength(30);
+  });
+
+  it('o público grava só o total de seguidores e o aviso', async () => {
+    const m = memory();
+    const provider = fakeProvider({ lerPublico: vi.fn(async () => Promise.reject(gap())) });
+    const summary = await runAudienceJob({ repo: m.repo, accounts: accountsFor({ w1: account() }), provider, env: ENV, now: () => NOW });
+    expect(summary).toMatchObject({ gravadas: 1, falhas: 0 });
+    expect(m.audience[0]).toMatchObject({ followersCount: 4612, ageGender: null, online: null });
+    expect(m.audience[0].motivo).toContain('instagram_manage_insights');
+  });
+});
+
 describe('coleta semanal do público', () => {
   const runAudience = (m: ReturnType<typeof memory>, provider: AccountInsightsProvider, extra = {}) =>
     runAudienceJob({ repo: m.repo, accounts: accountsFor({ w1: account() }), provider, env: ENV, now: () => NOW, ...extra });
