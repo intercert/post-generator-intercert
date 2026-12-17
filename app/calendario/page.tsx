@@ -39,6 +39,7 @@ import {
 } from '@/lib/use-calendar';
 import { describeMonthSummary, summarizeMonth } from '@/lib/month-summary';
 import { useToday } from '@/lib/use-today';
+import StrategistPanel from './StrategistPanel';
 
 /** "quinta-feira, 22 de outubro de 2026", ou um aviso se a data não for válida. */
 function dateHint(date: string): string {
@@ -736,6 +737,8 @@ export default function CalendarPage() {
           {failure}
         </p>
       )}
+
+      <StrategistPanel year={year} month={month} entries={entries} />
 
       <div className="cal-layout">
       <section className="card cal-card" aria-label="Calendário do mês">
