@@ -39,6 +39,7 @@ model Workspace {
   agentRequests     AgentRequest[]
   agentTasks        AgentTask[]
   agentSettings     AgentSetting[]
+  clientProfile     ClientProfile?
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -570,4 +571,21 @@ model AgentSetting {
   updatedAt   DateTime       @updatedAt
 
   @@unique([workspaceId, agent])
+}
+
+/// A ficha leve do cliente (a empresa atendida pela agência): quem fala por ela e onde ela está. Uma por empresa.
+model ClientProfile {
+  id          String    @id @default(cuid())
+  workspaceId String    @unique
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  responsavel String?   @db.VarChar(120)
+  email       String?   @db.VarChar(160)
+  telefone    String?   @db.VarChar(40)
+  site        String?   @db.VarChar(200)
+  instagram   String?   @db.VarChar(80)
+  /// Anotações livres do dono sobre o cliente (a memória do cliente).
+  notas       String?   @db.Text
+  ativo       Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }

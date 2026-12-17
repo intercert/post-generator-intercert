@@ -37,7 +37,8 @@ export interface AgentAutonomy {
 /** Os tipos que esperam o dono em qualquer nível, tirados de `needsApproval` (a regra mora lá, não aqui). */
 export const ALWAYS_ASK_KINDS: readonly TaskKind[] = TASK_KINDS.filter((k) => needsApproval('pedir_so_o_importante', k));
 
-export const FIXED_RULE_TEXT = `${ALWAYS_ASK_KINDS.map((k, i) => (i === 0 ? TASK_KIND_LABEL[k] : TASK_KIND_LABEL[k].toLowerCase())).join(' e ')} sempre esperam a sua decisão, em qualquer nível. Nenhum agente aprova nem publica por conta própria.`;
+const FIXED_NAMES = ALWAYS_ASK_KINDS.map((k, i) => (i === 0 ? TASK_KIND_LABEL[k] : TASK_KIND_LABEL[k].toLowerCase()));
+export const FIXED_RULE_TEXT = `${FIXED_NAMES.length > 1 ? `${FIXED_NAMES.slice(0, -1).join(', ')} e ${FIXED_NAMES[FIXED_NAMES.length - 1]}` : FIXED_NAMES[0]} sempre esperam a sua decisão, em qualquer nível. Nenhum agente aprova nem publica por conta própria.`;
 
 export interface AutonomyResponse {
   agentes: AgentAutonomy[];

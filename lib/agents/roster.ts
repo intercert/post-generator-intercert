@@ -22,7 +22,7 @@ export const ROSTER: readonly AgentInfo[] = [
   { id: 'redator', nome: 'Redator', papel: 'Texto', descricao: 'Escreve título, legenda e hashtags no tom da empresa.', tarefasIa: ['texto-post'], situacao: 'ativo' },
   { id: 'diretor-de-arte', nome: 'Diretor de arte', papel: 'Imagem', descricao: 'Cria a arte pela identidade visual da empresa.', tarefasIa: ['imagem-post', 'analise-marca'], situacao: 'ativo' },
   { id: 'revisor-de-marca', nome: 'Revisor de marca', papel: 'Revisão', descricao: 'Confere o texto do post contra a identidade e aponta o que ajustar.', tarefasIa: ['revisao-marca'], situacao: 'ativo' },
-  { id: 'gerente-de-publicacao', nome: 'Gerente de publicação', papel: 'Publicação', descricao: 'Prepara a publicação e o agendamento; só o dono aprova.', tarefasIa: [], situacao: 'em-breve' },
+  { id: 'gerente-de-publicacao', nome: 'Gerente de publicação', papel: 'Publicação', descricao: 'Prepara a publicação e o agendamento; só o dono aprova.', tarefasIa: [], situacao: 'ativo' },
   { id: 'analista', nome: 'Analista', papel: 'Resultados', descricao: 'Explica o que os números significam e o que fazer em seguida.', tarefasIa: [], situacao: 'em-breve' }
 ];
 

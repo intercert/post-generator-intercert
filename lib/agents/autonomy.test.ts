@@ -7,6 +7,8 @@ describe('needsApproval', () => {
     for (const level of ['sempre_pedir', 'pedir_so_o_importante', null, undefined] as const) {
       expect(needsApproval(level, 'post')).toBe(true);
       expect(needsApproval(level, 'pauta')).toBe(true);
+      expect(needsApproval(level, 'arte')).toBe(true);
+      expect(needsApproval(level, 'publicacao')).toBe(true);
     }
   });
 

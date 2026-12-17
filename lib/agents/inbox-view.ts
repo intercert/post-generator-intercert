@@ -3,6 +3,8 @@
 //
 // O `output` de uma tarefa é JSON livre guardado pelo agente que a fez. Aqui ele é lido com tolerância: campo ausente ou
 // fora do formato vira vazio, nunca erro, porque o que está no banco pode ter vindo de uma versão mais antiga do agente.
+import { presentArt } from '@/lib/agents/art-view';
+import { presentPublication } from '@/lib/agents/publication-view';
 import { KIND_LABELS, SEVERITY_LABELS, VERDICT_HEADLINES, VERDICT_LABELS, countsLine, orderPoints } from '@/app/_home/review-view';
 import { POINT_KINDS, REVIEW_VERDICTS, SEVERITIES, type BrandReview, type ReviewPoint, type ReviewVerdict, type Severity } from '@/lib/agents/brand-review-types';
 import { SUGGESTION_FORMAT_LABELS, normalizeFormat } from '@/lib/agents/suggestion-format';
@@ -10,7 +12,7 @@ import type { SuggestionView } from '@/lib/agents/suggestions';
 import type { TaskKind } from '@/lib/agents/task-types';
 import { formatDay, isValidDate, parseSlot, type Slot } from '@/lib/calendar';
 
-export const TASK_KIND_LABEL: Record<TaskKind, string> = { pauta: 'Pauta', post: 'Post', revisao: 'Revisão', plano: 'Plano' };
+export const TASK_KIND_LABEL: Record<TaskKind, string> = { pauta: 'Pauta', post: 'Post', revisao: 'Revisão', plano: 'Plano', arte: 'Arte', publicacao: 'Publicação' };
 
 /** Tamanho máximo do resumo que aparece no cartão. */
 export const SUMMARY_MAX = 140;
@@ -247,6 +249,8 @@ export function presentTask(kind: TaskKind, titulo: string, output: unknown): Ta
       href: draft.data ? `/?data=${draft.data}&pos=${draft.slot}` : draft.tema ? `/?tema=${encodeURIComponent(draft.tema)}` : '/'
     };
   }
+  if (kind === 'arte') return presentArt(titulo, output);
+  if (kind === 'publicacao') return presentPublication(titulo, output);
   if (kind === 'revisao') {
     const review = readReview(output) ?? readDraftReview(output);
     return {
