@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useQueryParam } from '@/lib/use-query-param';
 import { BRIEFING_FORMATS, BRIEFING_FORMAT_LABEL, type BriefingFormat } from '@/lib/agents/order-types';
 import { BRIEFING_LIMITS } from '@/lib/agents/coordinator';
 import { BRIEFING_TEMPLATES, type BriefingTemplate } from '@/lib/agents/order-templates';
@@ -39,15 +40,30 @@ export function toBriefing(v: Values): Briefing {
 /** O briefing guiado: quatro passos curtos e um botão. Os modelos prontos já preenchem o objetivo. */
 export default function BriefingForm({ busy, onSubmit }: { busy: boolean; onSubmit: (briefing: Briefing) => Promise<boolean> }) {
   const [step, setStep] = useState(0);
-  const [values, setValues] = useState<Values>(EMPTY);
+  const [typed, setValues] = useState<Values>(EMPTY);
+  // O link "Pedir à agência" (ex.: do Analista) abre este formulário com ?objetivo= e ?formato=: só preenche, o dono confere e envia
+  const [touched, setTouched] = useState(false);
+  const linkedObjective = useQueryParam('objetivo');
+  const linkedFormat = useQueryParam('formato');
+  const values: Values = touched
+    ? typed
+    : {
+        ...typed,
+        objetivo: linkedObjective.slice(0, BRIEFING_LIMITS.objetivo),
+        formato: (BRIEFING_FORMATS as readonly string[]).includes(linkedFormat) ? (linkedFormat as BriefingFormat) : ''
+      };
   const [templateId, setTemplateId] = useState<string | null>(null);
   const template = BRIEFING_TEMPLATES.find((t) => t.id === templateId);
 
-  const set = <K extends keyof Values>(key: K, value: Values[K]) => setValues((v) => ({ ...v, [key]: value }));
+  const set = <K extends keyof Values>(key: K, value: Values[K]) => {
+    setTouched(true);
+    setValues({ ...values, [key]: value });
+  };
   const hasObjective = values.objetivo.trim().length > 0;
 
   function applyTemplate(t: BriefingTemplate) {
     setTemplateId(t.id);
+    setTouched(true);
     setValues({ ...EMPTY, objetivo: t.briefing.objetivo, formato: t.briefing.formato ?? '', publico: t.briefing.publico ?? '' });
     // O modelo já deu o objetivo: falta o tema
     setStep(1);
@@ -57,6 +73,7 @@ export default function BriefingForm({ busy, onSubmit }: { busy: boolean; onSubm
     if (!hasObjective || busy) return;
     const ok = await onSubmit(toBriefing(values));
     if (ok) {
+      setTouched(true);
       setValues(EMPTY);
       setTemplateId(null);
       setStep(0);

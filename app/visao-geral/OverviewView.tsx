@@ -12,6 +12,7 @@ import { longLabel, type MetricBlock, type OverviewResponse } from '@/lib/accoun
 import { formatCompact, formatDelta, formatInt } from '@/lib/format-number';
 import { MOCK_POSTS, overviewFor, PERIODS, POST_KIND_LABELS, topPostsByReach, type PeriodId } from '@/lib/mock/painel';
 import { useDemoMode } from '@/lib/use-demo';
+import AnalystCard from './AnalystCard';
 
 /** Visão geral da conta: dados de exemplo quando o modo está ligado; senão, os números reais da Meta. */
 export default function OverviewView() {
@@ -445,6 +446,8 @@ function RealOverview() {
           </Card>
         )}
       </section>
+
+      <AnalystCard period={period} />
 
       {a?.horarios && (
         <Card className="pn-span-12" label="Melhor momento para postar">
