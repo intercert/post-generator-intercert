@@ -2,6 +2,7 @@
 // configurado), trata erros temporários e registra o uso pela tarefa nomeada. Os agentes (estrategista, revisor de marca
 // etc.) usam isto. Sem Next e sem banco: os provedores e o registro entram por parâmetro, então os testes não usam rede.
 import { anthropic, gemini, IS_CONFIGURED, openai, PROVIDER_IDS, tryModels, withRetry, type ProviderId } from '@/lib/ai-clients';
+import { assertWithinDailyBudget } from '@/lib/ai/budget-guard';
 import { recordAiUsage, type AiTask, type AiUsageEvent } from '@/lib/ai/usage';
 
 export interface CompleteArgs {
@@ -76,6 +77,8 @@ export interface CompleteDeps {
   configured?: Record<ProviderId, boolean>;
   record?: (event: AiUsageEvent) => Promise<void>;
   now?: () => number;
+  /** Roda antes de qualquer chamada e pode recusar (lança). Padrão: o teto diário de gasto (AI_DAILY_LIMIT_USD, erro 429). */
+  beforeCall?: (args: CompleteArgs) => Promise<void>;
 }
 
 /** Pede texto à IA da tarefa. Tenta o provedor pedido e, se ele faltar ou falhar, os outros configurados, nesta ordem. */
@@ -87,6 +90,7 @@ export async function completeText(args: CompleteArgs, deps: CompleteDeps = {}):
 
   const order = [args.provider, ...PROVIDER_IDS.filter((p) => p !== args.provider)].filter((p) => configured[p]);
   if (order.length === 0) throw new Error('Nenhuma IA de texto está configurada.');
+  await (deps.beforeCall ?? ((a: CompleteArgs) => assertWithinDailyBudget(a.workspaceId)))(args);
 
   let lastError: unknown;
   for (const provider of order) {

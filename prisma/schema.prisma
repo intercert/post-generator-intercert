@@ -34,6 +34,7 @@ model Workspace {
   instagramAccounts InstagramAccount[]
   publications      Publication[]
   postInsights      PostInsight[]
+  aiUsages          AiUsage[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -417,6 +418,31 @@ model StoryInsight {
 }
 
 // ==== modelos novos: custo de IA (sessão custo-ia) — acrescente só abaixo desta linha ====
+
+/// Uma chamada de IA: quem pediu (tarefa), qual provedor e modelo respondeu, quanto custou (estimado) e se deu certo.
+/// Nunca guarda prompt, resposta nem chave. O custo é uma estimativa em micro-dólares (1 US$ = 1.000.000), calculada
+/// por `lib/ai/pricing.ts` na hora do registro; nulo quando o modelo ou os tokens são desconhecidos (nunca zero inventado).
+model AiUsage {
+  id           String   @id @default(cuid())
+  workspaceId  String
+  /// Uma das tarefas de `AI_TASKS` em `lib/ai/usage.ts`
+  task         String   @db.VarChar(40)
+  provider     String   @db.VarChar(20)
+  model        String   @db.VarChar(80)
+  inputTokens  Int?
+  outputTokens Int?
+  /// Custo estimado em micro-dólares; nulo quando não deu para estimar
+  costMicroUsd Int?
+  /// Duração da chamada em milissegundos
+  ms           Int
+  ok           Boolean
+  createdAt    DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, task])
+}
 
 // ==== modelos novos: pauta do mês (sessão pauta-mensal) — acrescente só abaixo desta linha ====
 
