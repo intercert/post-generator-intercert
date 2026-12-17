@@ -3,10 +3,13 @@
 import { IS_CONFIGURED, type ProviderId } from '@/lib/ai-clients';
 import { completeText } from '@/lib/ai/complete';
 import type { ExecutorDeps } from '@/lib/agents/executor';
+import { loadMemoryBlock } from '@/lib/agents/memory-repo';
 import { prismaOrderRepo, type OrderRepo } from '@/lib/agents/order-repo';
 import { FRAMINGS, loadRecentPosts } from '@/lib/generate/variety';
 
 export async function executorDeps(repo: OrderRepo, workspaceId: string, provider: ProviderId): Promise<ExecutorDeps> {
+  // A memória do cliente do pedido (só o que o dono deixou ligado); vazia, os prompts ficam como antes
+  const memoria = await loadMemoryBlock(workspaceId);
   return {
     repo,
     workspaceId,
@@ -14,7 +17,8 @@ export async function executorDeps(repo: OrderRepo, workspaceId: string, provide
     provider,
     configured: IS_CONFIGURED,
     framings: FRAMINGS,
-    recentPosts: await loadRecentPosts()
+    recentPosts: await loadRecentPosts(),
+    ...(memoria ? { memoria } : {})
   };
 }
 

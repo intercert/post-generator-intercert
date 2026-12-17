@@ -7,6 +7,8 @@
 import { ApiError } from '@/lib/api-error';
 import { isTaskKind, parseItemId, type InboxOrigin, type InboxRef, type TaskRow } from '@/lib/agents/inbox';
 import { presentTask } from '@/lib/agents/inbox-view';
+import { proposeLesson } from '@/lib/agents/lessons';
+import type { MemoryRepo } from '@/lib/agents/memory';
 import { decideSuggestion, parseEdit, type SuggestionRepo, type SuggestionView } from '@/lib/agents/suggestions';
 import type { TaskKind } from '@/lib/agents/task-types';
 import { quandoFromLocalInput, readPlan } from '@/lib/agents/publication-plan';
@@ -48,6 +50,8 @@ export interface DecideDeps {
   suggestions: SuggestionRepo;
   /** Só a decisão de uma tarefa `publicacao` usa. */
   publicacao?: PublicationScheduler;
+  /** A memória do cliente: uma recusa com motivo propõe uma lição (nunca ativa; o dono decide). Sem ela, nada é proposto. */
+  memory?: MemoryRepo;
   now?: () => Date;
 }
 
@@ -145,6 +149,19 @@ function refOf(id: unknown): InboxRef {
   return ref;
 }
 
+/**
+ * Depois de a recusa já estar gravada, propõe guardar o motivo como lição (`ativo: false`: só vale quando o dono aceita).
+ * A memória NUNCA derruba a recusa: qualquer erro daqui é engolido.
+ */
+async function learnFromRefusal(deps: DecideDeps, workspaceId: string, motivo: string | null): Promise<void> {
+  if (!deps.memory || !motivo) return;
+  try {
+    await proposeLesson(deps.memory, workspaceId, motivo);
+  } catch {
+    // a recusa já foi gravada; sem a lição o dono só perde a sugestão
+  }
+}
+
 const NOT_FOUND = 'Item não encontrado. Ele pode já ter sido decidido ou removido.';
 
 function alreadyDecided(row: Pick<TaskRow, 'estado'>): ApiError {
@@ -174,6 +191,8 @@ async function decideTask(deps: DecideDeps, workspaceId: string, id: string, act
   });
   // Outra decisão chegou entre a leitura e a gravação
   if (!saved) throw new ApiError('Esta tarefa acabou de ser decidida por outra pessoa.', 409);
+  // Só o texto e a arte ensinam algo sobre o gosto do cliente; pauta, revisão e plano não
+  if (action === 'recusar' && (row.kind === 'post' || row.kind === 'arte')) await learnFromRefusal(deps, workspaceId, saved.nota ?? parseMotivo(arg.motivo));
 
   const href = action === 'aprovar' && isTaskKind(saved.kind) && saved.kind === 'post' ? presentTask('post', saved.titulo, saved.output).href : null;
   return { id: `tarefa:${id}`, origem: 'tarefa', estado: saved.estado === 'aprovada' ? 'aprovada' : 'recusada', href };
@@ -182,9 +201,10 @@ async function decideTask(deps: DecideDeps, workspaceId: string, id: string, act
 /** Aprovar uma sugestão cria só o rascunho no calendário; o endereço leva ao dia, onde o dono gera o post. */
 const suggestionHref = (s: SuggestionView): string | null => (s.status === 'aprovada' ? `/?data=${s.date}&pos=${s.slot}` : null);
 
-async function decideOneSuggestion(deps: DecideDeps, workspaceId: string, id: string, action: Action, arg: { edicao?: unknown }): Promise<DecisionResult> {
+async function decideOneSuggestion(deps: DecideDeps, workspaceId: string, id: string, action: Action, arg: { edicao?: unknown; motivo?: unknown }): Promise<DecisionResult> {
   const decision = action === 'recusar' ? ({ acao: 'recusar' } as const) : arg.edicao === undefined ? ({ acao: 'aprovar' } as const) : ({ acao: 'aprovar', edicao: parseEdit(arg.edicao) } as const);
   const view = await decideSuggestion(deps.suggestions, workspaceId, id, decision);
+  if (action === 'recusar') await learnFromRefusal(deps, workspaceId, parseMotivo(arg.motivo));
   return { id: `sugestao:${id}`, origem: 'sugestao', estado: view.status === 'aprovada' ? 'aprovada' : 'recusada', href: suggestionHref(view) };
 }
 
@@ -194,10 +214,10 @@ export async function aprovar(deps: DecideDeps, workspaceId: string, itemId: unk
   return ref.origem === 'tarefa' ? decideTask(deps, workspaceId, ref.id, 'aprovar', { edicao }) : decideOneSuggestion(deps, workspaceId, ref.id, 'aprovar', { edicao });
 }
 
-/** `recusar(item, motivo?)`. O motivo fica na nota da tarefa; a sugestão do Estrategista não guarda motivo. */
+/** `recusar(item, motivo?)`. O motivo fica na nota da tarefa; a sugestão do Estrategista não guarda motivo (ele só alimenta a lição da memória). */
 export async function recusar(deps: DecideDeps, workspaceId: string, itemId: unknown, motivo?: unknown): Promise<DecisionResult> {
   const ref = refOf(itemId);
-  return ref.origem === 'tarefa' ? decideTask(deps, workspaceId, ref.id, 'recusar', { motivo }) : decideOneSuggestion(deps, workspaceId, ref.id, 'recusar', {});
+  return ref.origem === 'tarefa' ? decideTask(deps, workspaceId, ref.id, 'recusar', { motivo }) : decideOneSuggestion(deps, workspaceId, ref.id, 'recusar', { motivo });
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

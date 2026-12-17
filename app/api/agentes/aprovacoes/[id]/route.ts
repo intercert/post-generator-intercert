@@ -3,6 +3,7 @@ import { ApiError, jsonBody } from '@/lib/api-error';
 import { currentWorkspaceId, handle } from '@/lib/db';
 import { aprovar, recusar } from '@/lib/agents/decide';
 import { decideDeps } from '@/lib/agents/inbox-repo';
+import { prismaMemoryRepo } from '@/lib/agents/memory-repo';
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -16,7 +17,8 @@ export async function POST(req: Request, context: Context) {
     const { id } = await context.params;
     const body = await jsonBody(req);
     const workspaceId = await currentWorkspaceId();
-    const deps = decideDeps();
+    // A memória do cliente: recusar com motivo propõe uma lição (nunca ativa; o dono decide na ficha do cliente)
+    const deps = { ...decideDeps(), memory: prismaMemoryRepo() };
     if (body.acao === 'aprovar') return NextResponse.json({ resultado: await aprovar(deps, workspaceId, decodeURIComponent(id), body.edicao) });
     if (body.acao === 'recusar') return NextResponse.json({ resultado: await recusar(deps, workspaceId, decodeURIComponent(id), body.motivo) });
     throw new ApiError('Ação inválida. Use "aprovar" ou "recusar".', 400);

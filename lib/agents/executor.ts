@@ -86,6 +86,8 @@ export interface ExecutorDeps {
   framings?: readonly string[];
   /** Posts recentes da empresa, para o texto não repetir layout e título. */
   recentPosts?: readonly RecentPost[];
+  /** O bloco da memória do cliente (`memoryBlock`), só com o que o dono deixou ligado. Vazio ou ausente: nada muda no prompt. */
+  memoria?: string;
   now?: () => Date;
 }
 
@@ -209,7 +211,7 @@ async function runPost(ctx: Context, task: TaskRow): Promise<{ output: PostDraft
       answer = await ctx.deps.complete({
         task: 'texto-post',
         provider: ctx.deps.provider,
-        system: buildSystemPrompt(format, brand, variety),
+        system: buildSystemPrompt(format, brand, variety, ctx.deps.memoria),
         user: userMessage(buildPostRequest(input)),
         json: true,
         maxTokens: 1500,
@@ -256,7 +258,7 @@ async function runReview(ctx: Context, task: TaskRow): Promise<{ output: ReviewO
   const post = parseReviewPost({ titulo: draft.titulo, legenda: draft.legenda, subtitulo: draft.subtitulo, eyebrow: draft.eyebrow, itens: draft.itens, cta: draft.cta, formato: draft.formatoId });
   // O Revisor nunca lança por causa da IA: sem ela, só as regras automáticas rodam e o parecer diz isso
   const review = await reviewBrand(
-    { brand: ctx.brand ?? DEFAULT_BRAND, post, provider: null, workspaceId: ctx.deps.workspaceId, brandConfigured: ctx.brand !== null },
+    { brand: ctx.brand ?? DEFAULT_BRAND, post, provider: null, workspaceId: ctx.deps.workspaceId, brandConfigured: ctx.brand !== null, ...(ctx.deps.memoria ? { memoria: ctx.deps.memoria } : {}) },
     { complete: ctx.deps.complete, ...(ctx.deps.configured ? { configured: ctx.deps.configured } : {}) }
   );
   return { output: { postTaskId: postTask.id, review } };

@@ -6,6 +6,7 @@ import { normalizeBrand } from '@/lib/brand';
 import { currentWorkspaceId, handle } from '@/lib/db';
 import { brandFromRow } from '@/lib/db-mappers';
 import { withKeepAlive } from '@/lib/keepalive';
+import { loadMemoryBlock } from '@/lib/agents/memory-repo';
 import { getPrisma } from '@/lib/prisma';
 
 // A IA leva alguns segundos; o resto da rota é rápido
@@ -35,7 +36,9 @@ export async function POST(req: Request) {
       const row = await getPrisma().brand.findUnique({ where: { workspaceId } });
       const brand = row ? brandFromRow(row) : normalizeBrand(body.brand);
 
-      const review = await reviewBrand({ brand, post, provider, workspaceId, brandConfigured: row !== null });
+      // A memória do cliente (só o que o dono deixou ligado): o Revisor avisa se o texto contraria algo a evitar
+      const memoria = await loadMemoryBlock(workspaceId);
+      const review = await reviewBrand({ brand, post, provider, workspaceId, brandConfigured: row !== null, ...(memoria ? { memoria } : {}) });
       return NextResponse.json({ review });
     })
   );

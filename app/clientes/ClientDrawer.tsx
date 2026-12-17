@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import { MAX_CLIENT_NAME, PROFILE_TEXT_LIMITS, type ClientDetail, type ClientFicha } from '@/lib/clients';
+import MemoryPanel from './MemoryPanel';
 
 type Form = { nome: string; responsavel: string; email: string; telefone: string; site: string; instagram: string; notas: string; ativo: boolean };
 
@@ -31,10 +32,15 @@ interface Props {
   /** Avisa que algo mudou no servidor (a lista e o seletor se atualizam). */
   onChanged: () => void;
   onWork?: (id: string) => void;
+  /** As propostas de memória que esperam o dono mudaram (o cartão do cliente se atualiza). */
+  onMemoryChanged?: () => void;
+  /** Abre já na aba Memória. */
+  startOnMemory?: boolean;
 }
 
 /** Gaveta com a ficha leve do cliente: ler, editar e salvar; ou criar um cliente novo. Nunca apaga nada. */
-export default function ClientDrawer({ mode, id, inUse = false, onClose, onChanged, onWork }: Props) {
+export default function ClientDrawer({ mode, id, inUse = false, onClose, onChanged, onWork, onMemoryChanged, startOnMemory = false }: Props) {
+  const [tab, setTab] = useState<'ficha' | 'memoria'>(startOnMemory ? 'memoria' : 'ficha');
   const [load, setLoad] = useState<Load>(mode === 'novo' ? { status: 'ok', client: emptyClient() } : { status: 'loading' });
   const [form, setForm] = useState<Form>(BLANK);
   const [version, setVersion] = useState(0);
@@ -148,7 +154,23 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
         </p>
       ) : null}
 
-      <form className="cl-form" onSubmit={submit} noValidate>
+      {!isNew ? (
+        <div className="pn-tabs cl-tabs" role="tablist" aria-label="Seções da ficha">
+          <button type="button" role="tab" id="cl-tab-ficha" aria-selected={tab === 'ficha'} aria-controls="cl-panel" onClick={() => setTab('ficha')}>
+            Ficha
+          </button>
+          <button type="button" role="tab" id="cl-tab-memoria" aria-selected={tab === 'memoria'} aria-controls="cl-panel" onClick={() => setTab('memoria')}>
+            Memória
+          </button>
+        </div>
+      ) : null}
+
+      {!isNew && tab === 'memoria' ? (
+        <div id="cl-panel" role="tabpanel" aria-labelledby="cl-tab-memoria">
+          <MemoryPanel inUse={currentInUse} clientName={client.nome} onWork={client.ficha.ativo && onWork ? () => onWork(client.id) : undefined} onChanged={onMemoryChanged ?? (() => undefined)} />
+        </div>
+      ) : (
+      <form className="cl-form" id="cl-panel" onSubmit={submit} noValidate>
         <Field label="Nome do cliente" htmlFor="cl-nome">
           <input id="cl-nome" className="input" value={form.nome} maxLength={MAX_CLIENT_NAME} required onChange={(e) => set('nome', e.target.value)} />
         </Field>
@@ -202,6 +224,7 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
           ) : null}
         </div>
       </form>
+      )}
     </aside>
   );
 }

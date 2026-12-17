@@ -10,8 +10,10 @@ import { buildImagePrompt, describeImageFailure, generateImage, ImageFailure } f
 import { parsePost } from '@/lib/generate/parse-post';
 import { buildPostPrompt } from '@/lib/generate/post-prompt';
 import { RUNNERS } from '@/lib/generate/providers';
-import { type FullArt, type PostContent, type PostRequest, type Variety } from '@/lib/generate/types';
+import { type VarietyWithMemory } from '@/lib/generate/system-prompt';
+import { type FullArt, type PostContent, type PostRequest } from '@/lib/generate/types';
 import { FRAMINGS, loadRecentPosts } from '@/lib/generate/variety';
+import { loadActiveClientMemory } from '@/lib/agents/memory-repo';
 import { withKeepAlive } from '@/lib/keepalive';
 import { RefArtError } from '@/lib/ref-art';
 import { type ArtMode, parseArtMode } from '@/lib/samples';
@@ -51,9 +53,12 @@ async function generatePost(req: Request): Promise<Response> {
     const brand = normalizeBrand(body.brand);
     const order = providerOrder(provider);
     await assertWithinDailyBudget();
-    const variety: Variety = {
+    const memoria = await loadActiveClientMemory();
+    const variety: VarietyWithMemory = {
       framing: FRAMINGS[Math.floor(Math.random() * FRAMINGS.length)],
-      recent: await loadRecentPosts()
+      recent: await loadRecentPosts(),
+      // A memória do cliente ativo (só o que o dono deixou ligado); sem ela o prompt fica igual ao de antes
+      ...(memoria ? { memoria } : {})
     };
 
     let content: PostContent | null = null;
