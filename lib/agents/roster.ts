@@ -2,7 +2,7 @@
 // Equipe, a caixa de Aprovações e o coordenador de Pedidos. Os nomes são provisórios (o dono decide depois).
 import type { AiTask } from '@/lib/ai/usage';
 
-export const AGENT_IDS = ['estrategista', 'redator', 'diretor-de-arte', 'revisor-de-marca', 'gerente-de-publicacao', 'analista'] as const;
+export const AGENT_IDS = ['estrategista', 'redator', 'diretor-de-arte', 'revisor-de-marca', 'gerente-de-publicacao', 'analista', 'arquiteto-de-funil'] as const;
 export type AgentId = (typeof AGENT_IDS)[number];
 
 export interface AgentInfo {
@@ -23,7 +23,8 @@ export const ROSTER: readonly AgentInfo[] = [
   { id: 'diretor-de-arte', nome: 'Diretor de arte', papel: 'Imagem', descricao: 'Cria a arte pela identidade visual da empresa.', tarefasIa: ['imagem-post', 'analise-marca'], situacao: 'ativo' },
   { id: 'revisor-de-marca', nome: 'Revisor de marca', papel: 'Revisão', descricao: 'Confere o texto do post contra a identidade e aponta o que ajustar.', tarefasIa: ['revisao-marca'], situacao: 'ativo' },
   { id: 'gerente-de-publicacao', nome: 'Gerente de publicação', papel: 'Publicação', descricao: 'Prepara a publicação e o agendamento; só o dono aprova.', tarefasIa: [], situacao: 'ativo' },
-  { id: 'analista', nome: 'Analista', papel: 'Resultados', descricao: 'Explica o que os números significam e o que fazer em seguida.', tarefasIa: ['analise-resultados'], situacao: 'ativo' }
+  { id: 'analista', nome: 'Analista', papel: 'Resultados', descricao: 'Explica o que os números significam e o que fazer em seguida.', tarefasIa: ['analise-resultados'], situacao: 'ativo' },
+  { id: 'arquiteto-de-funil', nome: 'Arquiteto de funil', papel: 'Funil', descricao: 'Monta o funil de marketing: etapas, peças e o que medir em cada uma.', tarefasIa: ['funil-marketing'], situacao: 'em-breve' }
 ];
 
 export function isAgentId(value: unknown): value is AgentId {

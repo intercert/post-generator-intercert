@@ -13,7 +13,7 @@ export const AUTONOMY_LEVELS = ['sempre_pedir', 'pedir_so_o_importante'] as cons
 export type AutonomyLevel = (typeof AUTONOMY_LEVELS)[number];
 
 /** O que a tarefa produz. Tipo novo entra aqui. */
-export const TASK_KINDS = ['pauta', 'post', 'revisao', 'plano', 'arte', 'publicacao', 'analise'] as const;
+export const TASK_KINDS = ['pauta', 'post', 'revisao', 'plano', 'arte', 'publicacao', 'analise', 'funil'] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
 
 export const TASK_STATE_LABEL: Record<TaskState, string> = {

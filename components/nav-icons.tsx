@@ -74,6 +74,11 @@ export const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M8.5 12.2l2.5 2.5 4.5-5" />
     </>
   ),
+  funil: icon(
+    <>
+      <path d="M4 4.5h16l-6 7.2V19l-4 1.5v-8.8L4 4.5z" />
+    </>
+  ),
   equipe: icon(
     <>
       <circle cx="12" cy="8" r="3.2" />

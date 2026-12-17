@@ -5,7 +5,7 @@ import type { ProviderId } from '@/lib/ai-clients';
 import { estimateCostUsd, estimateImageCostUsd, toMicroUsd } from '@/lib/ai/pricing';
 
 /** A tarefa que pediu a IA. Tarefa nova entra aqui, nunca como texto solto. */
-export const AI_TASKS = ['texto-post', 'imagem-post', 'analise-marca', 'pauta-mensal', 'revisao-marca', 'plano-pedido', 'analise-resultados'] as const;
+export const AI_TASKS = ['texto-post', 'imagem-post', 'analise-marca', 'pauta-mensal', 'revisao-marca', 'plano-pedido', 'analise-resultados', 'funil-marketing'] as const;
 export type AiTask = (typeof AI_TASKS)[number];
 
 export interface AiUsageEvent {

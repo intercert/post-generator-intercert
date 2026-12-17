@@ -23,6 +23,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
   { id: 'pedidos', href: '/pedidos', label: 'Pedidos', shortcut: 'e', keywords: ['briefing', 'pedir', 'agencia', 'agentes', 'tarefa', 'conversa'] },
   { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
+  { id: 'funil', href: '/funil', label: 'Funil', shortcut: 'f', keywords: ['funil', 'jornada', 'vendas', 'leads', 'captar', 'etapas', 'atracao', 'conversao', 'estrategia'] },
   { id: 'equipe', href: '/equipe', label: 'Equipe', shortcut: 'q', keywords: ['agentes', 'estrategista', 'redator', 'revisor', 'analista', 'custo por agente'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', keywords: ['marca', 'cores', 'logo', 'visual'] },
   { id: 'clientes', href: '/clientes', label: 'Clientes', shortcut: 'l', keywords: ['cliente', 'empresa', 'empresas', 'trocar', 'ficha', 'novo cliente', 'agencia', 'contas'] },

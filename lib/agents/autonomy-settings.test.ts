@@ -35,15 +35,15 @@ describe('buildAutonomy', () => {
 });
 
 describe('regra fixa', () => {
-  it('post, pauta, arte e publicação esperam o dono em qualquer nível, e vem de needsApproval', () => {
-    expect([...ALWAYS_ASK_KINDS].sort()).toEqual(['arte', 'pauta', 'post', 'publicacao']);
+  it('post, pauta, arte, publicação e funil esperam o dono em qualquer nível, e vem de needsApproval', () => {
+    expect([...ALWAYS_ASK_KINDS].sort()).toEqual(['arte', 'funil', 'pauta', 'post', 'publicacao']);
     for (const k of ALWAYS_ASK_KINDS) expect(needsApproval('pedir_so_o_importante', k)).toBe(true);
-    expect(FIXED_RULE_TEXT).toMatch(/^Pauta, post, arte e publicação sempre esperam a sua decisão/);
+    expect(FIXED_RULE_TEXT).toMatch(/^Pauta, post, arte, publicação e funil sempre esperam a sua decisão/);
   });
 
   it('a resposta traz a regra como informação e só dois níveis de escolha', () => {
     const r = autonomyResponse([]);
-    expect(r.regraFixa.tipos.sort()).toEqual(['arte', 'pauta', 'post', 'publicacao']);
+    expect(r.regraFixa.tipos.sort()).toEqual(['arte', 'funil', 'pauta', 'post', 'publicacao']);
     expect(r.niveis.map((n) => n.id)).toEqual(['sempre_pedir', 'pedir_so_o_importante']);
   });
 });

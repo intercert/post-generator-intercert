@@ -291,7 +291,7 @@ describe('/api/agentes/autonomia', () => {
     const { status, body } = await json(await GET_AUTONOMIA());
     expect(status).toBe(200);
     const agentes = body.agentes as Array<{ agente: string; autonomia: string; configuravel: boolean; padrao: boolean }>;
-    expect(agentes).toHaveLength(6);
+    expect(agentes).toHaveLength(7);
     expect(agentes.every((a) => a.autonomia === 'sempre_pedir' && a.padrao)).toBe(true);
     expect(agentes.find((a) => a.agente === 'analista')?.configuravel).toBe(false);
     expect((body.regraFixa as { texto: string }).texto).toContain('sempre esperam a sua decisão');

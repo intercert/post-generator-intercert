@@ -37,7 +37,8 @@ export const TASK_LABELS: Record<string, string> = {
   'pauta-mensal': 'Pauta do mês',
   'revisao-marca': 'Revisão de marca',
   'plano-pedido': 'Plano do pedido',
-  'analise-resultados': 'Análise dos resultados'
+  'analise-resultados': 'Análise dos resultados',
+  'funil-marketing': 'Funil de marketing'
 };
 
 export const PROVIDER_NAMES: Record<string, string> = {

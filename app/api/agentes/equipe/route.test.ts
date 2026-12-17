@@ -57,7 +57,7 @@ describe('GET /api/agentes/equipe', () => {
   it('devolve um cartão por agente com custo, tarefas e autonomia', async () => {
     const body = await (await GET(new Request('http://x/api/agentes/equipe?periodo=30d'))).json();
     expect(body.period).toBe('30d');
-    expect(body.agents).toHaveLength(6);
+    expect(body.agents).toHaveLength(7);
     const by = (id: string) => body.agents.find((a: { id: string }) => a.id === id);
     expect(by('redator')).toMatchObject({ calls: 1, costMicroUsd: 450, approved: 1, refused: 1, refusalRate: null });
     expect(by('diretor-de-arte').costMicroUsd).toBe(39000);

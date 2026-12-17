@@ -42,6 +42,8 @@ model Workspace {
   clientProfile     ClientProfile?
   clientApprovals   ClientApproval[]
   clientMemories    ClientMemory[]
+  funnels           Funnel[]
+  funnelPieces      FunnelPiece[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -639,4 +641,62 @@ model ClientMemory {
   updatedAt   DateTime  @updatedAt
 
   @@index([workspaceId, ativo])
+}
+
+enum FunilEstado {
+  rascunho
+  aprovado
+  arquivado
+}
+
+/// Um funil de marketing montado pelo Arquiteto de funil. Nasce `rascunho` junto com uma tarefa `funil` na caixa de
+/// Aprovações; o dono o aprova ou o arquiva. Nunca publica nada (AD-8): as peças só viram Pedidos quando o dono manda.
+model Funnel {
+  id          String        @id @default(cuid())
+  workspaceId String
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  titulo      String        @db.VarChar(200)
+  /// O briefing do funil (objetivo, oferta, público, duração, ritmo); o formato é de `lib/agents/funnel-types.ts`.
+  briefing    Json
+  /// A jornada em poucas frases.
+  resumo      String        @db.Text
+  /// As quatro etapas (objetivo, mensagem, métrica, dias), em JSON.
+  etapas      Json
+  estado      FunilEstado   @default(rascunho)
+  /// A tarefa `funil` da caixa de Aprovações que pede a decisão do dono.
+  taskId      String?       @db.VarChar(40)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  pieces      FunnelPiece[]
+
+  @@index([workspaceId, estado])
+  @@index([workspaceId, createdAt])
+}
+
+/// Uma peça do funil: um post, reel ou story do Instagram, ou uma peça de apoio (isca, mensagem, página).
+model FunnelPiece {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  funnelId    String
+  funnel      Funnel    @relation(fields: [funnelId], references: [id], onDelete: Cascade)
+  /// Um valor de `FUNNEL_STAGES` (lib/agents/funnel-types.ts).
+  etapa       String    @db.VarChar(20)
+  /// Um valor de `PIECE_KINDS` (lib/agents/funnel-types.ts).
+  tipo        String    @db.VarChar(20)
+  ordem       Int
+  titulo      String    @db.VarChar(200)
+  tema        String    @db.VarChar(500)
+  cta         String    @db.VarChar(200)
+  /// Dia do funil em que a peça entra (1 = primeiro dia).
+  dia         Int
+  /// O texto escrito para uma peça de apoio (isca, mensagem, página); vazio até alguém pedir.
+  texto       String?   @db.Text
+  /// O pedido (`AgentRequest`) criado a partir desta peça; vazio enquanto não foi enviada à agência.
+  requestId   String?   @db.VarChar(40)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([funnelId, ordem])
+  @@index([workspaceId, requestId])
 }
