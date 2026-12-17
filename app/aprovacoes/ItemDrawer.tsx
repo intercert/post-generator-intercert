@@ -6,6 +6,7 @@ import { SUGGESTION_FORMATS, SUGGESTION_FORMAT_LABELS } from '@/lib/agents/sugge
 import type { DecisionResult } from '@/lib/agents/decide';
 import type { InboxItem } from '@/lib/agents/inbox';
 import { whenLabel } from '@/lib/agents/inbox-view';
+import ArtThumb from './ArtThumb';
 import { decideItem, type DecisionBody } from './inbox-client';
 import { quandoFromLocalInput } from '@/lib/agents/publication-plan';
 import PublicationPlan, { editedQuando } from './PublicationPlan';
@@ -91,6 +92,7 @@ export default function ItemDrawer({ item, onDecided, onClose }: Props) {
           </div>
         ) : (
           <>
+            {conteudo.imagem && <ArtThumb imagem={conteudo.imagem} large />}
             {conteudo.campos.length > 0 && (
               <dl className="ap-fields">
                 {conteudo.campos.map((f) => (

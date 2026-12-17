@@ -4,6 +4,7 @@ import { agentInfo, isAgentId } from '@/lib/agents/roster';
 import { BRIEFING_FORMAT_LABEL } from '@/lib/agents/order-types';
 import { createPostHref, plainTitle, readPostDraft, readReviewOutput } from '@/lib/agents/order-output';
 import { TASK_STATE_LABEL, type TaskView } from '@/lib/agents/task-types';
+import ArtAction from './ArtAction';
 
 const MAX_POINTS = 5;
 
@@ -28,7 +29,7 @@ function PostDraftBlock({ task, objetivo }: { task: TaskView; objetivo: string }
       )}
       <p className="pd-draft-caption">{draft.legenda}</p>
       {draft.hashtags.length > 0 && <p className="pd-draft-tags">{draft.hashtags.join(' ')}</p>}
-      <p className="pd-hint">A arte ainda não foi criada: ela sai no Criar post, pela identidade visual da empresa.</p>
+      <p className="pd-hint">A arte é feita pelo Diretor de arte, pela identidade visual da empresa, depois que você aprova o texto. Se preferir, crie-a você mesmo no Criar post.</p>
       <div className="pd-actions">
         <Link className="btn btn-primary btn-small" href={createPostHref(draft, objetivo)}>
           Abrir no Criar post
@@ -90,6 +91,7 @@ export default function TaskCard({ task, objetivo }: { task: TaskView; objetivo:
 
       {task.kind === 'post' && <PostDraftBlock task={task} objetivo={objetivo} />}
       {task.kind === 'revisao' && <ReviewBlock task={task} />}
+      <ArtAction task={task} />
 
       {task.nota && (
         <p className="pd-note" data-estado={task.estado} role={task.estado === 'falhou' ? 'alert' : undefined}>
