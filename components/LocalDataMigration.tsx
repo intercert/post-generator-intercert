@@ -11,7 +11,9 @@ import {
 } from '@/lib/migrate-local';
 import { postsStore } from '@/lib/post-store';
 import { useRemote } from '@/lib/remote-store';
+import { DEFAULT_WORKSPACE_SLUG } from '@/lib/clients';
 import { brandStore } from '@/lib/use-brand';
+import { useClients } from '@/lib/use-clients';
 import { calendarStore } from '@/lib/use-calendar';
 
 /**
@@ -27,7 +29,11 @@ export default function LocalDataMigration() {
   const [phase, setPhase] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
   const [message, setMessage] = useState('');
 
-  const ready = [brand, calendar, posts].every((s) => s.status === 'ready');
+  const clients = useClients();
+
+  // Os dados do navegador são da época de uma empresa só: só se oferecem para a empresa padrão, nunca para um cliente novo e vazio
+  const onDefaultClient = clients.status === 'ready' && clients.data.clients.find((c) => c.id === clients.data.activeId)?.slug === DEFAULT_WORKSPACE_SLUG;
+  const ready = onDefaultClient && [brand, calendar, posts].every((s) => s.status === 'ready');
   const databaseEmpty = brand.data === null && calendar.data.length === 0 && Object.keys(posts.data).length === 0;
 
   useEffect(() => {

@@ -1,0 +1,167 @@
+/* Seletor de cliente da barra superior. */
+
+.cs-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.cs-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 260px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+.cs-trigger:hover,
+.cs-trigger[aria-expanded="true"] {
+  background: var(--surface-high);
+}
+
+.cs-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.cs-text strong {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-text small {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.cs-unfold {
+  display: inline-flex;
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.cs-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 240px;
+  max-width: min(340px, 90vw);
+  max-height: min(70vh, 420px);
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.cs-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cs-item:hover:not(:disabled):not(.cs-current) {
+  background: var(--surface-high);
+}
+
+.cs-item:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.cs-item small {
+  flex: none;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.cs-current {
+  background: var(--surface-high);
+  cursor: default;
+}
+
+.cs-current small {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.cs-manage {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 10px 10px;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.cs-note {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.cs-error {
+  color: var(--danger);
+}
+
+.cs-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .cs-trigger {
+    max-width: 150px;
+  }
+
+  .cs-text small,
+  .cs-unfold {
+    display: none;
+  }
+}
+
+/* O logo (ou a marca) e o seletor lado a lado, no lugar do nome fixo da empresa */
+.cs-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}

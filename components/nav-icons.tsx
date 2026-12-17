@@ -82,6 +82,13 @@ export const NAV_ICONS: Record<string, ReactNode> = {
       <circle cx="19.5" cy="10" r="1.8" />
     </>
   ),
+  clientes: icon(
+    <>
+      <rect x="3.5" y="4" width="17" height="16" rx="3" />
+      <circle cx="9.5" cy="10.5" r="2.2" />
+      <path d="M5.8 17c.4-1.8 1.8-2.8 3.7-2.8s3.3 1 3.7 2.8M15 9.5h3M15 13h3" />
+    </>
+  ),
   instagram: icon(
     <>
       <rect x="3.5" y="3.5" width="17" height="17" rx="5" />

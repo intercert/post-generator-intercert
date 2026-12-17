@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import ClientSwitcher from '@/components/ClientSwitcher';
 import ConnectionPill from '@/components/ConnectionPill';
 import ThemeToggle from '@/components/ThemeToggle';
-import { ICON_LOGOUT, ICON_SPARKLE, ICON_UNFOLD } from '@/components/nav-icons';
+import { ICON_LOGOUT, ICON_SPARKLE } from '@/components/nav-icons';
 import { logout } from '@/lib/session';
 import { useBrand } from '@/lib/use-brand';
 
@@ -38,12 +39,12 @@ export default function TopBar({ onOpenPalette }: { onOpenPalette: () => void })
 
   return (
     <header className="topbar">
-      <Link href="/" className="topbar-brand" aria-label={`${brand.nome}: criar post`}>
-        {brand.logo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="topbar-logo" src={brand.logo} alt={brand.nome} />
-        ) : (
-          <>
+      <div className="cs-bar">
+        <Link href="/" className="topbar-brand" aria-label={`${brand.nome}: criar post`}>
+          {brand.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="topbar-logo" src={brand.logo} alt={brand.nome} />
+          ) : (
             <span className="topbar-mark" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <rect x="2" y="2" width="5" height="5" rx="1.2" fill="currentColor" />
@@ -52,16 +53,10 @@ export default function TopBar({ onOpenPalette }: { onOpenPalette: () => void })
                 <rect x="9" y="9" width="5" height="5" rx="1.2" fill="var(--pop)" />
               </svg>
             </span>
-            <span className="topbar-names">
-              <strong>{brand.nome}</strong>
-              <small>Painel de marketing</small>
-            </span>
-            <span className="topbar-unfold" aria-hidden="true" title="A troca de empresa chega com o multiempresa">
-              {ICON_UNFOLD}
-            </span>
-          </>
-        )}
-      </Link>
+          )}
+        </Link>
+        <ClientSwitcher fallbackName={brand.nome} />
+      </div>
 
       <button type="button" className="command-field" onClick={onOpenPalette} aria-label="Abrir a paleta de comandos" aria-keyshortcuts="Meta+K Control+K">
         <span className="command-spark" aria-hidden="true">
