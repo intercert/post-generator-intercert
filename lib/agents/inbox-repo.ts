@@ -5,6 +5,7 @@ import { getPrisma } from '@/lib/prisma';
 import type { SettingRepo, SettingRow } from '@/lib/agents/autonomy-settings';
 import type { TaskRepo } from '@/lib/agents/decide';
 import { buildInbox, type InboxItem, type TaskRow } from '@/lib/agents/inbox';
+import { lazyFunnelRepo } from '@/lib/agents/funnel-server';
 import { prismaPublicationScheduler } from '@/lib/agents/publication-plan-repo';
 import { prismaSuggestionRepo } from '@/lib/agents/suggestion-repo';
 import type { SuggestionRow } from '@/lib/agents/suggestions';
@@ -65,5 +66,5 @@ export function prismaSettingRepo(): SettingRepo {
 }
 
 export function decideDeps() {
-  return { tasks: prismaTaskRepo(), suggestions: prismaSuggestionRepo(), publicacao: prismaPublicationScheduler() };
+  return { tasks: prismaTaskRepo(), suggestions: prismaSuggestionRepo(), publicacao: prismaPublicationScheduler(), funnels: lazyFunnelRepo() };
 }

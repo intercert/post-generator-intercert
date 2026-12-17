@@ -15,6 +15,12 @@ describe('equipe de agentes', () => {
     for (const task of AI_TASKS) expect(agentOfAiTask(task)).not.toBeNull();
   });
 
+  it('o Arquiteto de funil já trabalha: são 7 agentes ativos e ele é o dono da tarefa funil-marketing', () => {
+    expect(ROSTER).toHaveLength(7);
+    expect(ROSTER.every((a) => a.situacao === 'ativo')).toBe(true);
+    expect(agentOfAiTask('funil-marketing')).toBe('arquiteto-de-funil');
+  });
+
   it('reconhece só ids válidos', () => {
     expect(isAgentId('estrategista')).toBe(true);
     expect(isAgentId('hacker')).toBe(false);

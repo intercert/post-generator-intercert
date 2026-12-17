@@ -4,6 +4,8 @@
 // O `output` de uma tarefa é JSON livre guardado pelo agente que a fez. Aqui ele é lido com tolerância: campo ausente ou
 // fora do formato vira vazio, nunca erro, porque o que está no banco pode ter vindo de uma versão mais antiga do agente.
 import { presentArt } from '@/lib/agents/art-view';
+import { readFunnelTask } from '@/lib/agents/funnel-task';
+import { FUNNEL_STAGE_LABEL } from '@/lib/agents/funnel-types';
 import { presentPublication } from '@/lib/agents/publication-view';
 import { KIND_LABELS, SEVERITY_LABELS, VERDICT_HEADLINES, VERDICT_LABELS, countsLine, orderPoints } from '@/app/_home/review-view';
 import { POINT_KINDS, REVIEW_VERDICTS, SEVERITIES, type BrandReview, type ReviewPoint, type ReviewVerdict, type Severity } from '@/lib/agents/brand-review-types';
@@ -240,6 +242,25 @@ export interface TaskPresentation {
   href: string | null;
 }
 
+/**
+ * Um funil na caixa: o resumo da jornada e um campo por etapa (objetivo, mensagem, métrica e dias), lidos do retrato que a
+ * tarefa guarda (sem confiar nele: o que faltar some). O endereço abre o funil, onde o dono vê as peças e ajusta antes de aprovar.
+ */
+export function presentFunnel(titulo: string, output: unknown): TaskPresentation {
+  const task = readFunnelTask(output);
+  const total = task.totalPecas !== null ? `${task.totalPecas} ${task.totalPecas === 1 ? 'peça' : 'peças'} em ${task.etapas.length || 4} etapas` : '';
+  const stages: InboxField[] = task.etapas.map((e) => ({
+    rotulo: `${FUNNEL_STAGE_LABEL[e.etapa]} (dias ${e.diaInicio} a ${e.diaFim})`,
+    valor: [e.objetivo && `Objetivo: ${e.objetivo}`, e.mensagem && `Mensagem: ${e.mensagem}`, e.metrica && `O que medir: ${e.metrica}`].filter(Boolean).join('\n')
+  }));
+  return {
+    resumo: clip([total, task.resumo || titulo].filter(Boolean).join(' · ')),
+    conteudo: { campos: [...field('Resumo', task.resumo), ...field('Peças', total), ...stages.filter((f) => f.valor)], revisao: null, justificativa: null },
+    editavel: null,
+    href: task.funnelId ? `/funil?id=${encodeURIComponent(task.funnelId)}` : '/funil'
+  };
+}
+
 /** Apresenta o `output` de uma tarefa conforme o tipo. */
 export function presentTask(kind: TaskKind, titulo: string, output: unknown): TaskPresentation {
   if (kind === 'post') {
@@ -254,6 +275,7 @@ export function presentTask(kind: TaskKind, titulo: string, output: unknown): Ta
   }
   if (kind === 'arte') return presentArt(titulo, output);
   if (kind === 'publicacao') return presentPublication(titulo, output);
+  if (kind === 'funil') return presentFunnel(titulo, output);
   if (kind === 'revisao') {
     const review = readReview(output) ?? readDraftReview(output);
     return {

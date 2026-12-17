@@ -4,10 +4,14 @@
 // exceção é o plano do Gerente de publicação (`publicacao`), cuja aprovação, que é o clique do dono, chama o fluxo
 // existente de agendar de `lib/publishing/` (o job publica na hora marcada). Uma sugestão do
 // Estrategista vira o rascunho no calendário pela regra que já existe em `suggestions.ts` (que também decide o dia cheio).
+// O funil (`funil`) só muda de estado junto com a tarefa: aprovar o deixa `aprovado`, recusar o `arquivado`; enviar as
+// peças à agência é outro clique do dono (`/api/agentes/funil/[id]/enviar`).
 import { ApiError } from '@/lib/api-error';
 import { isTaskKind, parseItemId, type InboxOrigin, type InboxRef, type TaskRow } from '@/lib/agents/inbox';
 import { presentTask } from '@/lib/agents/inbox-view';
 import { proposeLesson } from '@/lib/agents/lessons';
+import type { FunnelRepo } from '@/lib/agents/funnel-repo';
+import { readFunnelId } from '@/lib/agents/funnel-task';
 import type { MemoryRepo } from '@/lib/agents/memory';
 import { decideSuggestion, parseEdit, type SuggestionRepo, type SuggestionView } from '@/lib/agents/suggestions';
 import type { TaskKind } from '@/lib/agents/task-types';
@@ -50,6 +54,8 @@ export interface DecideDeps {
   suggestions: SuggestionRepo;
   /** Só a decisão de uma tarefa `publicacao` usa. */
   publicacao?: PublicationScheduler;
+  /** Só a decisão de uma tarefa `funil` usa: aprovar deixa o funil `aprovado`, recusar o `arquiva`. */
+  funnels?: FunnelRepo;
   /** A memória do cliente: uma recusa com motivo propõe uma lição (nunca ativa; o dono decide). Sem ela, nada é proposto. */
   memory?: MemoryRepo;
   now?: () => Date;
@@ -162,6 +168,37 @@ async function learnFromRefusal(deps: DecideDeps, workspaceId: string, motivo: s
   }
 }
 
+/**
+ * Decide uma tarefa `funil`: o funil e a tarefa mudam juntos. O funil muda primeiro e, se a gravação da tarefa perder a
+ * corrida (outra decisão chegou antes), volta ao estado em que estava. Aprovar nunca envia nada à agência (AD-8).
+ */
+async function decideFunnel(deps: DecideDeps, workspaceId: string, row: TaskRow, id: string, action: Action, arg: { motivo?: unknown }): Promise<DecisionResult> {
+  if (!deps.funnels) throw new ApiError('O funil não está disponível agora. Tente de novo em instantes.', 503);
+  const funnelId = readFunnelId(row.output);
+  const funnel = funnelId ? await deps.funnels.find(workspaceId, funnelId) : null;
+  // Recusar sempre vale (é como se tira da caixa uma tarefa cujo funil sumiu); aprovar precisa de um funil vivo
+  if (action === 'aprovar') {
+    if (!funnel) throw new ApiError('O funil desta tarefa não foi encontrado. Recuse a tarefa para tirá-la da caixa.', 404);
+    if (funnel.estado === 'arquivado') throw new ApiError('Este funil está arquivado. Recuse a tarefa para tirá-la da caixa.', 409);
+  }
+  const target = action === 'aprovar' ? 'aprovado' : 'arquivado';
+  const changed = funnel && funnelId && funnel.estado !== target ? await deps.funnels.updateMeta(workspaceId, funnelId, { estado: target }) : null;
+
+  const saved = await deps.tasks.decide(workspaceId, id, {
+    estado: action === 'aprovar' ? 'aprovada' : 'recusada',
+    nota: action === 'recusar' ? parseMotivo(arg.motivo) : null,
+    decididaEm: (deps.now ?? (() => new Date()))()
+  });
+  if (!saved) {
+    if (changed && funnel && funnelId) await deps.funnels.updateMeta(workspaceId, funnelId, { estado: funnel.estado }).catch(() => undefined);
+    throw new ApiError('Esta tarefa acabou de ser decidida por outra pessoa.', 409);
+  }
+  // O motivo de uma recusa ensina o gosto do cliente (a lição só vale se o dono a guardar)
+  if (action === 'recusar') await learnFromRefusal(deps, workspaceId, saved.nota ?? parseMotivo(arg.motivo));
+  const href = action === 'aprovar' ? presentTask('funil', saved.titulo, saved.output).href : null;
+  return { id: `tarefa:${id}`, origem: 'tarefa', estado: saved.estado === 'aprovada' ? 'aprovada' : 'recusada', href };
+}
+
 const NOT_FOUND = 'Item não encontrado. Ele pode já ter sido decidido ou removido.';
 
 function alreadyDecided(row: Pick<TaskRow, 'estado'>): ApiError {
@@ -176,6 +213,10 @@ async function decideTask(deps: DecideDeps, workspaceId: string, id: string, act
   if (row.estado !== 'aguardando_aprovacao') throw alreadyDecided(row);
 
   if (action === 'aprovar' && row.kind === 'publicacao') return approvePublication(deps, workspaceId, row, id, arg);
+  if (row.kind === 'funil') {
+    if (action === 'aprovar' && arg.edicao !== undefined) throw new ApiError('O funil se ajusta na tela do funil, antes de aprovar.', 400);
+    return decideFunnel(deps, workspaceId, row, id, action, arg);
+  }
 
   let output: unknown;
   if (action === 'aprovar' && arg.edicao !== undefined) {
