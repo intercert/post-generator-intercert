@@ -20,6 +20,12 @@ const h = vi.hoisted(() => {
 });
 
 vi.mock('next/server', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/server')>()), connection: async () => {} }));
+// Elenco de teste: o Analista é só um "agente que ainda não trabalha" aqui. Os agentes reais já trabalham, e os testes não
+// podem depender de um deles estar "em breve".
+vi.mock('@/lib/agents/roster', async (importOriginal) => {
+  const { rosterWithComingSoon } = await import('@/lib/agents/roster-test-helpers');
+  return rosterWithComingSoon(await importOriginal<typeof import('@/lib/agents/roster')>(), 'analista');
+});
 vi.mock('@/lib/prisma', () => {
   const s = h.state;
   let n = 0;

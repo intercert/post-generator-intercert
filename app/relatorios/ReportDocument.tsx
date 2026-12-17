@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useAccountData } from '@/app/_conta/use-account-data';
+import AnalystSummary from '@/app/visao-geral/AnalystSummary';
 import { LineChart } from '@/components/painel/charts';
 import { Card, Eyebrow, NoDataState, SkeletonCard } from '@/components/painel/ui';
 import { bucketSeries, longLabel, shortLabel } from '@/lib/account-view';
@@ -89,6 +90,8 @@ function ReportBody({ report }: { report: Report }) {
           {collectedLabel(report.geradoEm)}
         </p>
       </header>
+
+      <AnalystSummary inicio={periodo.inicio} fim={periodo.fim} />
 
       {report.semDados ? (
         <NoDataState title={NO_DATA_TEXT}>

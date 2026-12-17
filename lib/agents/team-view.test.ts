@@ -1,7 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ROSTER } from '@/lib/agents/roster';
 import { buildAgentDetail, buildTeamView, MAX_RECENT_ERRORS, MAX_RECENT_TASKS, refusalRate, shortMessage, type TeamTaskDetailRow, type TeamTaskRow } from '@/lib/agents/team-view';
 import type { UsageRow } from '@/lib/ai/usage-view';
+
+// Elenco de teste: o Analista é só um "agente que ainda não trabalha" aqui. Os agentes reais já trabalham, e os testes não
+// podem depender de um deles estar "em breve".
+vi.mock('@/lib/agents/roster', async (importOriginal) => {
+  const { rosterWithComingSoon } = await import('@/lib/agents/roster-test-helpers');
+  return rosterWithComingSoon(await importOriginal<typeof import('@/lib/agents/roster')>(), 'analista');
+});
 
 const NOW = new Date('2026-12-17T15:00:00Z');
 

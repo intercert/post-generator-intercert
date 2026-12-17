@@ -1,8 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api-error';
 import { ALWAYS_ASK_KINDS, FIXED_RULE_TEXT, autonomyResponse, buildAutonomy, loadAutonomy, parseAutonomyUpdate, saveAutonomy, type SettingRepo, type SettingRow } from './autonomy-settings';
 import { needsApproval } from './autonomy';
 import { AGENT_IDS, ROSTER } from './roster';
+
+// Elenco de teste: o Analista é só um "agente que ainda não trabalha" aqui. Os agentes reais já trabalham, e os testes não
+// podem depender de um deles estar "em breve".
+vi.mock('@/lib/agents/roster', async (importOriginal) => {
+  const { rosterWithComingSoon } = await import('@/lib/agents/roster-test-helpers');
+  return rosterWithComingSoon(await importOriginal<typeof import('@/lib/agents/roster')>(), 'analista');
+});
 
 describe('buildAutonomy', () => {
   it('sem linha: "sempre me pergunte", ativo e marcado como padrão, para o elenco todo', () => {
