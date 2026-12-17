@@ -1,12 +1,16 @@
 // O dono decide o que está na caixa de Aprovações. Puro: os repositórios entram por parâmetro (testes usam os de memória).
 //
-// Regra fixa (AD-8): aprovar NUNCA publica nem agenda. Uma tarefa só muda de estado e ganha `decididaEm`; uma sugestão do
+// Regra fixa (AD-8): aprovar NUNCA publica por conta própria. Uma tarefa só muda de estado e ganha `decididaEm`; a ÚNICA
+// exceção é o plano do Gerente de publicação (`publicacao`), cuja aprovação, que é o clique do dono, chama o fluxo
+// existente de agendar de `lib/publishing/` (o job publica na hora marcada). Uma sugestão do
 // Estrategista vira o rascunho no calendário pela regra que já existe em `suggestions.ts` (que também decide o dia cheio).
 import { ApiError } from '@/lib/api-error';
 import { isTaskKind, parseItemId, type InboxOrigin, type InboxRef, type TaskRow } from '@/lib/agents/inbox';
 import { presentTask } from '@/lib/agents/inbox-view';
 import { decideSuggestion, parseEdit, type SuggestionRepo, type SuggestionView } from '@/lib/agents/suggestions';
 import type { TaskKind } from '@/lib/agents/task-types';
+import { quandoFromLocalInput, readPlan } from '@/lib/agents/publication-plan';
+import type { Slot } from '@/lib/calendar';
 
 export type Action = 'aprovar' | 'recusar';
 
@@ -28,9 +32,22 @@ export interface TaskRepo {
   decide(workspaceId: string, id: string, data: TaskDecisionData): Promise<TaskRow | null>;
 }
 
+/**
+ * O fluxo EXISTENTE de aprovar e agendar de `lib/publishing/schedule.ts`, como a decisão o enxerga. Só `aprovar` de uma
+ * tarefa `publicacao` o chama (AD-8: o clique do dono). Quem o monta é `publication-plan-repo.ts`; os testes põem um falso.
+ */
+export interface PublicationScheduler {
+  /** Aprova o post e o deixa agendado para `quando` (ISO 8601). Lança ApiError com o motivo quando o fluxo recusa. */
+  agendar(workspaceId: string, args: { date: string; slot: Slot; quando: string }): Promise<{ id: string; agendadaPara: string | null }>;
+  /** Devolve o agendamento a `aprovada` (só quando a decisão da tarefa não pôde ser gravada depois de agendar). */
+  desfazer(workspaceId: string, publicationId: string): Promise<void>;
+}
+
 export interface DecideDeps {
   tasks: TaskRepo;
   suggestions: SuggestionRepo;
+  /** Só a decisão de uma tarefa `publicacao` usa. */
+  publicacao?: PublicationScheduler;
   now?: () => Date;
 }
 
@@ -75,6 +92,53 @@ export function applyPostEdit(output: unknown, edit: PostEdit): Record<string, u
   return { ...root, [key]: { ...(isObj(root[key]) ? (root[key] as Record<string, unknown>) : {}), ...edit } };
 }
 
+/** O horário que o dono escolheu para o plano: `{ quando }` em ISO 8601 com fuso, ou o valor de um campo de data e hora. */
+export function parsePublicationEdit(raw: unknown): string {
+  const r = typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
+  const value = typeof r?.quando === 'string' ? r.quando.trim() : '';
+  const local = quandoFromLocalInput(value);
+  if (local) return local;
+  // Sem fuso o instante dependeria do servidor: só vale com Z ou desvio
+  if (value && /(Z|[+-]\d{2}:?\d{2})$/.test(value) && Number.isFinite(Date.parse(value))) return value;
+  throw new ApiError('Escolha a data e a hora de publicação.', 400);
+}
+
+const INCOMPLETE_PLAN_NOTE = 'O plano de publicação está incompleto. Recuse-o e peça um novo no Calendário.';
+
+/**
+ * Aprovar um plano de publicação (único lugar onde a caixa chama o agendador). A ordem importa: primeiro o fluxo existente
+ * de agendar, com as mesmas travas de hoje; se ele recusar, a tarefa continua `aguardando_aprovacao` e nada é gravado. Só
+ * depois a tarefa vira `aprovada`.
+ */
+async function approvePublication(deps: DecideDeps, workspaceId: string, row: TaskRow, id: string, arg: { edicao?: unknown }): Promise<DecisionResult> {
+  const plan = readPlan(row.output);
+  if (!plan) throw new ApiError(INCOMPLETE_PLAN_NOTE, 422);
+  const quando = arg.edicao === undefined ? plan.quando : parsePublicationEdit(arg.edicao);
+  if (!deps.publicacao) throw new ApiError('O agendamento não está disponível agora. Tente de novo em instantes.', 503);
+
+  let scheduled: { id: string; agendadaPara: string | null };
+  try {
+    scheduled = await deps.publicacao.agendar(workspaceId, { date: plan.date, slot: plan.slot, quando });
+  } catch (error) {
+    // O fluxo recusou (conta vencida, horário passado, já publicado...): o motivo vai ao dono, a tarefa não muda
+    if (error instanceof ApiError) throw new ApiError(error.message, error.status === 400 ? 422 : error.status);
+    throw error;
+  }
+
+  const saved = await deps.tasks.decide(workspaceId, id, {
+    estado: 'aprovada',
+    nota: null,
+    decididaEm: (deps.now ?? (() => new Date()))(),
+    ...(quando !== plan.quando ? { output: { ...(row.output as Record<string, unknown>), quando } } : {})
+  });
+  if (!saved) {
+    // Outra decisão chegou entre agendar e gravar: não deixa o agendamento órfão
+    await deps.publicacao.desfazer(workspaceId, scheduled.id).catch(() => undefined);
+    throw new ApiError('Esta tarefa acabou de ser decidida por outra pessoa. O agendamento foi desfeito.', 409);
+  }
+  return { id: `tarefa:${id}`, origem: 'tarefa', estado: 'aprovada', href: null };
+}
+
 function refOf(id: unknown): InboxRef {
   const ref = parseItemId(id);
   if (!ref) throw new ApiError('Item inválido.', 400);
@@ -93,6 +157,8 @@ async function decideTask(deps: DecideDeps, workspaceId: string, id: string, act
   const row = await deps.tasks.find(workspaceId, id);
   if (!row) throw new ApiError(NOT_FOUND, 404);
   if (row.estado !== 'aguardando_aprovacao') throw alreadyDecided(row);
+
+  if (action === 'aprovar' && row.kind === 'publicacao') return approvePublication(deps, workspaceId, row, id, arg);
 
   let output: unknown;
   if (action === 'aprovar' && arg.edicao !== undefined) {

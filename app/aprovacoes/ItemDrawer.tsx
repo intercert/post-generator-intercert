@@ -7,6 +7,8 @@ import type { DecisionResult } from '@/lib/agents/decide';
 import type { InboxItem } from '@/lib/agents/inbox';
 import { whenLabel } from '@/lib/agents/inbox-view';
 import { decideItem, type DecisionBody } from './inbox-client';
+import { quandoFromLocalInput } from '@/lib/agents/publication-plan';
+import PublicationPlan, { editedQuando } from './PublicationPlan';
 
 type Mode = 'ver' | 'editar' | 'recusar';
 
@@ -17,7 +19,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Gaveta com o conteúdo completo de um item e os botões de decisão. Aprovar nunca publica nem agenda (AD-8). */
+/** Gaveta com o conteúdo completo de um item e os botões de decisão. Aprovar nunca publica por conta própria (AD-8); só o plano de publicação, aprovado por você, agenda. */
 export default function ItemDrawer({ item, onDecided, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<Mode>('ver');
@@ -50,6 +52,10 @@ export default function ItemDrawer({ item, onDecided, onClose }: Props) {
 
   const set = (key: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setValues((v) => ({ ...v, [key]: e.target.value }));
   const { conteudo } = item;
+  // Plano de publicação: o horário do campo, quando o dono o mudou (e é válido)
+  const planOriginal = item.editavel?.tipo === 'publicacao' ? item.editavel.valores.quando : '';
+  const planEdit = item.editavel?.tipo === 'publicacao' ? editedQuando(planOriginal, values.quando ?? '') : null;
+  const quandoInvalid = item.editavel?.tipo === 'publicacao' && quandoFromLocalInput(values.quando ?? '') === null;
 
   return (
     <dialog ref={ref} className="ap-drawer" aria-labelledby="ap-drawer-title" onClose={onClose} onMouseDown={(e) => e.target === ref.current && ref.current?.close()}>
@@ -70,7 +76,11 @@ export default function ItemDrawer({ item, onDecided, onClose }: Props) {
           <div className="ap-outcome" role="status" data-estado={outcome.estado}>
             <p>
               <strong>{outcome.estado === 'aprovada' ? 'Aprovado.' : 'Recusado.'}</strong>{' '}
-              {outcome.estado === 'aprovada' ? 'Nada foi publicado nem agendado: isso continua com você.' : 'O agente não vai usar este item.'}
+              {outcome.estado === 'aprovada'
+                ? item.tipo === 'publicacao'
+                  ? 'A publicação ficou agendada. O painel publica na hora marcada, e você acompanha no Calendário.'
+                  : 'Nada foi publicado nem agendado: isso continua com você.'
+                : 'O agente não vai usar este item.'}
             </p>
             {outcome.estado === 'aprovada' && item.origem === 'sugestao' && <p>O rascunho entrou no calendário.</p>}
             {outcome.estado === 'aprovada' && outcome.href && (
@@ -127,7 +137,9 @@ export default function ItemDrawer({ item, onDecided, onClose }: Props) {
             )}
             {conteudo.campos.length === 0 && !conteudo.justificativa && !conteudo.revisao && <p className="ap-soft">O agente não deixou o conteúdo em um formato que a tela saiba mostrar.</p>}
 
-            {mode === 'editar' && item.editavel && (
+            {item.editavel?.tipo === 'publicacao' && !outcome && <PublicationPlan original={item.editavel.valores.quando} value={values.quando ?? ''} onChange={(v) => setValues((cur) => ({ ...cur, quando: v }))} disabled={busy} />}
+
+            {mode === 'editar' && item.editavel && item.editavel.tipo !== 'publicacao' && (
               <form
                 className="ap-form"
                 onSubmit={(e) => {
@@ -225,10 +237,15 @@ export default function ItemDrawer({ item, onDecided, onClose }: Props) {
           </button>
         ) : mode === 'ver' ? (
           <>
-            <button type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => void decide({ acao: 'aprovar' })}>
-              {busy ? 'Salvando…' : 'Aprovar'}
+            <button
+              type="button"
+              className="btn btn-primary btn-small"
+              disabled={busy || (item.editavel?.tipo === 'publicacao' && quandoInvalid)}
+              onClick={() => void decide({ acao: 'aprovar', ...(planEdit ? { edicao: { quando: planEdit } } : {}) })}
+            >
+              {busy ? 'Salvando…' : item.tipo === 'publicacao' ? 'Aprovar e agendar' : 'Aprovar'}
             </button>
-            {item.editavel && (
+            {item.editavel && item.editavel.tipo !== 'publicacao' && (
               <button type="button" className="btn btn-quiet btn-small" disabled={busy} onClick={() => setMode('editar')}>
                 Editar e aprovar
               </button>
@@ -236,7 +253,7 @@ export default function ItemDrawer({ item, onDecided, onClose }: Props) {
             <button type="button" className="btn btn-quiet btn-small" disabled={busy} onClick={() => setMode('recusar')}>
               Recusar
             </button>
-            <p className="ap-soft ap-foot-note">Aprovar não publica nem agenda nada.</p>
+            <p className="ap-soft ap-foot-note">{item.tipo === 'publicacao' ? 'Aprovar agenda a publicação no horário acima; o painel publica na hora marcada.' : 'Aprovar não publica nem agenda nada.'}</p>
           </>
         ) : null}
       </footer>

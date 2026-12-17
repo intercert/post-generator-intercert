@@ -39,6 +39,7 @@ import {
 } from '@/lib/use-calendar';
 import { describeMonthSummary, summarizeMonth } from '@/lib/month-summary';
 import { useToday } from '@/lib/use-today';
+import PublicationRequest from './PublicationRequest';
 import StrategistPanel from './StrategistPanel';
 
 /** "quinta-feira, 22 de outubro de 2026", ou um aviso se a data não for válida. */
@@ -258,6 +259,8 @@ function EntryDialog({
             onChange={(e) => setDetalhes(e.target.value)}
           />
         </div>
+
+        {entry && hasPost && entry.status !== 'postado' && <PublicationRequest date={entry.date} slot={entry.slot} />}
       </div>
     </Modal>
   );

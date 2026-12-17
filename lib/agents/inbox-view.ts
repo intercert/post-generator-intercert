@@ -227,7 +227,8 @@ export interface InboxContent {
 /** O que o dono pode ajustar antes de aprovar; os valores são os de partida do formulário. */
 export type InboxEditable =
   | { tipo: 'sugestao'; valores: { tema: string; formato: string; objetivo: string; date: string } }
-  | { tipo: 'post'; valores: { titulo: string; legenda: string } };
+  | { tipo: 'post'; valores: { titulo: string; legenda: string } }
+  | { tipo: 'publicacao'; valores: { quando: string } };
 
 export interface TaskPresentation {
   resumo: string;

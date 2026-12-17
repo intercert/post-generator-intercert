@@ -8,7 +8,7 @@ type Context = { params: Promise<{ id: string }> };
 
 /**
  * O dono decide um item da caixa: `{ acao: 'aprovar' | 'recusar', motivo?, edicao? }`. O id leva a origem (`tarefa:…` ou
- * `sugestao:…`). Aprovar nunca publica nem agenda (AD-8): uma tarefa só muda de estado; uma sugestão do Estrategista vira
+ * `sugestao:…`). Aprovar nunca publica por conta própria (AD-8): uma tarefa só muda de estado (o plano do Gerente de publicação, ao ser aprovado, usa o fluxo de agendar existente); uma sugestão do Estrategista vira
  * o rascunho no calendário, pela mesma regra de `PATCH /api/agentes/estrategista/[id]`. Já decidido ou dia cheio: 409.
  */
 export async function POST(req: Request, context: Context) {
