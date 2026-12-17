@@ -5,6 +5,7 @@ import type { SampleKind } from '@/lib/samples';
 import { REFS_PER_ART } from '@/lib/samples';
 import { currentWorkspaceId } from '@/lib/db';
 import { extractJsonObject, gemini, tryModels } from '@/lib/ai-clients';
+import { geminiTokens, tracked } from '@/lib/ai/track';
 import { getPrisma } from '@/lib/prisma';
 
 /** Erro com mensagem pronta para a pessoa (em português), usado para cair para o modo por template. */
@@ -110,11 +111,16 @@ export async function generateArtWithReferences(opts: {
   let usedModel = '';
   const res = await tryModels(GEMINI_IMAGE_MODELS, async (model) => {
     usedModel = model;
-    return client.models.generateContent({
-      model,
-      contents: [{ role: 'user', parts }],
-      config: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: opts.aspectRatio } }
-    });
+    return tracked(
+      { task: 'imagem-post', provider: 'gemini', model, images: 1 },
+      () =>
+        client.models.generateContent({
+          model,
+          contents: [{ role: 'user', parts }],
+          config: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: opts.aspectRatio } }
+        }),
+      geminiTokens
+    );
   });
 
   const part = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
@@ -175,11 +181,16 @@ export async function readArtText(dataUrl: string): Promise<string[]> {
   if (!image) throw new Error('Imagem inválida.');
 
   const res = await tryModels(['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'], (model) =>
-    client.models.generateContent({
-      model,
-      contents: [{ role: 'user', parts: [{ inlineData: image }, { text: 'Transcreva os textos desta imagem.' }] }],
-      config: { systemInstruction: READ_PROMPT, responseMimeType: 'application/json' }
-    })
+    tracked(
+      { task: 'imagem-post', provider: 'gemini', model },
+      () =>
+        client.models.generateContent({
+          model,
+          contents: [{ role: 'user', parts: [{ inlineData: image }, { text: 'Transcreva os textos desta imagem.' }] }],
+          config: { systemInstruction: READ_PROMPT, responseMimeType: 'application/json' }
+        }),
+      geminiTokens
+    )
   );
   const record = extractJsonObject(res.text ?? '');
   if (!Array.isArray(record.textos)) throw new Error('Leitura sem lista de textos.');

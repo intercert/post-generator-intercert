@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { parseProvider, PROVIDER_LABELS, providerOrder, withRetry } from '@/lib/ai-clients';
 import { ApiError, errorResponse, jsonBody } from '@/lib/api-error';
+import { assertWithinDailyBudget } from '@/lib/ai/budget-guard';
 import { normalizeBrand, withoutLogos } from '@/lib/brand';
 import { formatDay, parseISO } from '@/lib/calendar';
 import { getFormat } from '@/lib/formats';
@@ -49,6 +50,7 @@ async function generatePost(req: Request): Promise<Response> {
 
     const brand = normalizeBrand(body.brand);
     const order = providerOrder(provider);
+    await assertWithinDailyBudget();
     const variety: Variety = {
       framing: FRAMINGS[Math.floor(Math.random() * FRAMINGS.length)],
       recent: await loadRecentPosts()

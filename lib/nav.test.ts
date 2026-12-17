@@ -44,7 +44,7 @@ describe('NAV_ITEMS', () => {
   });
 
   it('segue a ordem do dock do desenho', () => {
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'criar', 'calendario', 'marca']);
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'criar', 'calendario', 'marca', 'custos']);
   });
 
   it('cada atalho "G depois letra" é único e leva a uma tela', () => {
@@ -52,6 +52,7 @@ describe('NAV_ITEMS', () => {
     expect(new Set(letters).size).toBe(letters.length);
     expect(screenForShortcut('P')?.href).toBe('/posts');
     expect(screenForShortcut('v')?.href).toBe('/visao-geral');
+    expect(screenForShortcut('o')?.href).toBe('/custos');
     expect(screenForShortcut('z')).toBeUndefined();
   });
 

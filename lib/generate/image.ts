@@ -2,6 +2,7 @@
 // o painel nunca troca a foto por uma imagem padrão.
 import { gemini, openai, tryModels } from '@/lib/ai-clients';
 import { ApiError } from '@/lib/api-error';
+import { geminiTokens, tracked } from '@/lib/ai/track';
 import { type Brand, type LayoutKind } from '@/lib/brand';
 import { NETWORK_LABELS, type PostFormat } from '@/lib/formats';
 import { ORIENTATION_EN } from '@/lib/generate/post-prompt';
@@ -72,13 +73,16 @@ export async function generateImage(content: PostContent, format: PostFormat, br
 
   // 1. Tentar DALL-E 3
   if (openai) {
+    const client = openai;
     try {
-      const imgRes = await openai.images.generate({
-        model: 'dall-e-3',
-        prompt,
-        size: format.dalleSize,
-        quality: 'standard'
-      });
+      const imgRes = await tracked({ task: 'imagem-post', provider: 'openai', model: 'dall-e-3', images: 1 }, () =>
+        client.images.generate({
+          model: 'dall-e-3',
+          prompt,
+          size: format.dalleSize,
+          quality: 'standard'
+        })
+      );
       if (imgRes.data?.[0]?.url) return done(imgRes.data[0].url, 'DALL-E 3');
     } catch (e) {
       console.warn('Falha no DALL-E 3, tentando provedor alternativo...', e);
@@ -91,11 +95,16 @@ export async function generateImage(content: PostContent, format: PostFormat, br
     const client = gemini;
     try {
       const res = await tryModels(GEMINI_IMAGE_MODELS, (model) =>
-        client.models.generateContent({
-          model,
-          contents: prompt,
-          config: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: format.imagenRatio } }
-        })
+        tracked(
+          { task: 'imagem-post', provider: 'gemini', model, images: 1 },
+          () =>
+            client.models.generateContent({
+              model,
+              contents: prompt,
+              config: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: format.imagenRatio } }
+            }),
+          geminiTokens
+        )
       );
       const part = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
       if (part?.inlineData?.data) {

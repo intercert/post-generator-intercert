@@ -44,4 +44,21 @@ describe('completeText', () => {
     );
     expect(out.text).toBe('certo');
   });
+
+  it('o verificador antes da chamada pode recusar, e então nenhuma IA é chamada nem registrada', async () => {
+    const runClaude = vi.fn(ok('x'));
+    const record = vi.fn(async () => undefined);
+    const refusal = Object.assign(new Error('teto do dia'), { status: 429 });
+    await expect(
+      completeText({ ...base, provider: 'claude' }, { runners: { claude: runClaude, openai: ok('x'), gemini: ok('x') }, configured: { claude: true, openai: true, gemini: true }, record, beforeCall: async () => Promise.reject(refusal) })
+    ).rejects.toBe(refusal);
+    expect(runClaude).not.toHaveBeenCalled();
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it('o verificador recebe os argumentos do pedido', async () => {
+    const beforeCall = vi.fn(async () => undefined);
+    await completeText({ ...base, provider: 'openai', workspaceId: 'w9' }, { runners: { claude: ok('x'), openai: ok('x'), gemini: ok('x') }, configured: { claude: true, openai: true, gemini: true }, record: async () => undefined, beforeCall });
+    expect(beforeCall).toHaveBeenCalledWith(expect.objectContaining({ task: 'pauta-mensal', workspaceId: 'w9' }));
+  });
 });

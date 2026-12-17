@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ApiError, errorResponse, jsonBody } from '@/lib/api-error';
+import { assertWithinDailyBudget } from '@/lib/ai/budget-guard';
+import { claudeTokens, geminiTokens, openaiTokens, tracked } from '@/lib/ai/track';
 import { withKeepAlive } from '@/lib/keepalive';
 import {
   LAYOUT_HELP,
@@ -112,23 +114,30 @@ type Images = { dataUrl: string; base64: string; label: string }[];
 
 async function runOpenAI(images: Images, colors: string[]): Promise<string> {
   if (!openai) throw new Error('Chave da OpenAI não configurada.');
-  const res = await openai.chat.completions.create({
-    model: 'gpt-4o',
-    response_format: { type: 'json_object' },
-    messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
-      {
-        role: 'user',
-        content: [
-          { type: 'text', text: userText(images.length, colors) },
-          ...images.flatMap((img) => [
-            { type: 'text' as const, text: `${img.label}:` },
-            { type: 'image_url' as const, image_url: { url: img.dataUrl, detail: 'high' as const } }
-          ])
+  const client = openai;
+  const model = 'gpt-4o';
+  const res = await tracked(
+    { task: 'analise-marca', provider: 'openai', model },
+    () =>
+      client.chat.completions.create({
+        model,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: userText(images.length, colors) },
+              ...images.flatMap((img) => [
+                { type: 'text' as const, text: `${img.label}:` },
+                { type: 'image_url' as const, image_url: { url: img.dataUrl, detail: 'high' as const } }
+              ])
+            ]
+          }
         ]
-      }
-    ]
-  });
+      }),
+    openaiTokens
+  );
   return res.choices[0]?.message?.content ?? '';
 }
 
@@ -136,48 +145,60 @@ async function runGemini(images: Images, colors: string[]): Promise<string> {
   if (!gemini) throw new Error('Chave do Gemini não configurada.');
   const client = gemini;
   const response = await tryModels(['gemini-3.7-flash', 'gemini-flash-latest', 'gemini-3-flash-preview', 'gemini-3.1-flash-lite'], (model) =>
-    client.models.generateContent({
-      model,
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            { text: userText(images.length, colors) },
-            ...images.flatMap((img) => [
-              { text: `${img.label}:` },
-              { inlineData: { mimeType: 'image/jpeg', data: img.base64 } }
-            ])
-          ]
-        }
-      ],
-      config: { systemInstruction: SYSTEM_PROMPT, responseMimeType: 'application/json' }
-    })
+    tracked(
+      { task: 'analise-marca', provider: 'gemini', model },
+      () =>
+        client.models.generateContent({
+          model,
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { text: userText(images.length, colors) },
+                ...images.flatMap((img) => [
+                  { text: `${img.label}:` },
+                  { inlineData: { mimeType: 'image/jpeg', data: img.base64 } }
+                ])
+              ]
+            }
+          ],
+          config: { systemInstruction: SYSTEM_PROMPT, responseMimeType: 'application/json' }
+        }),
+      geminiTokens
+    )
   );
   return response.text ?? '';
 }
 
 async function runClaude(images: Images, colors: string[]): Promise<string> {
   if (!anthropic) throw new Error('Chave do Claude não configurada.');
-  const res = await anthropic.messages.create({
-    model: 'claude-sonnet-5-5',
-    max_tokens: 5000,
-    system: SYSTEM_PROMPT,
-    messages: [
-      {
-        role: 'user',
-        content: [
-          { type: 'text', text: userText(images.length, colors) },
-          ...images.flatMap((img) => [
-            { type: 'text' as const, text: `${img.label}:` },
-            {
-              type: 'image' as const,
-              source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data: img.base64 }
-            }
-          ])
+  const client = anthropic;
+  const model = 'claude-sonnet-5-5';
+  const res = await tracked(
+    { task: 'analise-marca', provider: 'claude', model },
+    () =>
+      client.messages.create({
+        model,
+        max_tokens: 5000,
+        system: SYSTEM_PROMPT,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: userText(images.length, colors) },
+              ...images.flatMap((img) => [
+                { type: 'text' as const, text: `${img.label}:` },
+                {
+                  type: 'image' as const,
+                  source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data: img.base64 }
+                }
+              ])
+            ]
+          }
         ]
-      }
-    ]
-  });
+      }),
+    claudeTokens
+  );
   const block = res.content.find((b) => b.type === 'text');
   if (!block || block.type !== 'text') throw new Error('Resposta do Claude sem texto.');
   return block.text;
@@ -255,6 +276,7 @@ async function analyzePosts(req: Request): Promise<Response> {
   try {
     const body = await jsonBody(req);
     const provider = parseProvider(body.provider, 'claude');
+    await assertWithinDailyBudget();
 
     const rawImages = Array.isArray(body.imagens) ? body.imagens : [];
     if (rawImages.length === 0) throw new ApiError('Envie ao menos um post para analisar.', 400);
