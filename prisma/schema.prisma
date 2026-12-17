@@ -34,6 +34,7 @@ model Workspace {
   instagramAccounts InstagramAccount[]
   publications      Publication[]
   postInsights      PostInsight[]
+  agentSuggestions  AgentSuggestion[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -419,5 +420,43 @@ model StoryInsight {
 // ==== modelos novos: custo de IA (sessão custo-ia) — acrescente só abaixo desta linha ====
 
 // ==== modelos novos: pauta do mês (sessão pauta-mensal) — acrescente só abaixo desta linha ====
+
+/// Situação de uma sugestão de agente. O agente só cria "sugerida"; quem aprova ou recusa é o dono (AD-8).
+enum SugestaoEstado {
+  sugerida
+  aprovada
+  recusada
+}
+
+/// Uma sugestão de um agente de IA (hoje só o Estrategista, com a pauta do mês). Nunca vira post sozinha: ao aprovar, o
+/// dono cria uma entrada de rascunho no calendário e `calendarEntryId` guarda qual.
+model AgentSuggestion {
+  id              String          @id @default(cuid())
+  workspaceId     String
+  /// Qual agente sugeriu: "estrategista"
+  agent           String          @db.VarChar(30)
+  /// YYYY-MM-DD
+  date            String          @db.Char(10)
+  /// Posição no dia (1 ou 2) que a sugestão ocupará se for aprovada
+  slot            Int             @default(1)
+  tema            String          @db.VarChar(255)
+  /// feed, carrossel, reel ou story
+  formato         String          @db.VarChar(20)
+  objetivo        String          @db.VarChar(255)
+  ocasiao         String?         @db.VarChar(255)
+  justificativa   String          @db.Text
+  status          SugestaoEstado  @default(sugerida)
+  /// A rodada (um pedido de pauta) a que a sugestão pertence
+  batchId         String          @db.VarChar(40)
+  /// Preenchido ao aprovar: a entrada do calendário criada
+  calendarEntryId String?         @db.VarChar(40)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+  @@index([workspaceId, batchId])
+}
 
 // ==== modelos novos: revisor de marca (sessão revisor-marca) — acrescente só abaixo desta linha ====
