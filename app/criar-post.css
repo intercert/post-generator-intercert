@@ -1063,3 +1063,160 @@
 .cp-reuse .copyblock .hint {
   margin-top: 0;
 }
+
+/* ---------- Revisão da marca (agente Revisor de marca) ---------- */
+
+.cp-review {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cp-review-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cp-review-verdict {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--surface-variant);
+  color: var(--ink);
+  font-family: var(--ff-numeric);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cp-review-verdict[data-verdict="ok"] {
+  background: var(--ok-wash);
+  color: var(--ok);
+}
+
+.cp-review-verdict[data-verdict="ajustar"] {
+  background: var(--warn-wash);
+  color: var(--warn-text);
+}
+
+.cp-review-verdict[data-verdict="revisar"] {
+  background: var(--danger-wash);
+  color: var(--danger);
+}
+
+.cp-review-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cp-review-headline {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.cp-review-counts {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--ff-numeric);
+  font-size: 0.75rem;
+}
+
+.cp-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cp-review-point {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.cp-review-point[data-severity="grave"] {
+  border-left-color: var(--danger);
+}
+
+.cp-review-point[data-severity="atencao"] {
+  border-left-color: var(--warn);
+}
+
+.cp-review-point[data-severity="info"] {
+  border-left-color: var(--accent);
+}
+
+.cp-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.cp-review-sev {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.cp-review-point[data-severity="grave"] .cp-review-sev {
+  color: var(--danger);
+}
+
+.cp-review-point[data-severity="atencao"] .cp-review-sev {
+  color: var(--warn-text);
+}
+
+.cp-review-quote {
+  color: var(--ink);
+  font-style: italic;
+}
+
+.cp-review-reason,
+.cp-review-suggestion,
+.cp-review-applied {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.cp-review-reason {
+  color: var(--ink);
+}
+
+.cp-review-suggestion {
+  color: var(--ink);
+}
+
+.cp-review-applied {
+  color: var(--ok);
+  font-weight: 500;
+}
+
+.cp-review-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.cp-review-foot .cp-hint {
+  flex: 1 1 220px;
+}

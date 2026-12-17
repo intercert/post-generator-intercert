@@ -18,6 +18,7 @@ import { PROVIDERS, STEP_MESSAGES } from './_home/constants';
 import DayCard from './_home/DayCard';
 import { ImageFailedError, requestPost, toGeneratedPost, toSavePayload } from './_home/generate-request';
 import ImageFailureBlock from './_home/ImageFailureBlock';
+import BrandReview from './_home/BrandReview';
 import CaptionPane from './_home/CaptionPane';
 import FormatPicker from './_home/FormatPicker';
 import MoreOptions from './_home/MoreOptions';
@@ -25,8 +26,11 @@ import PendingStrip from './_home/PendingStrip';
 import ProviderPicker from './_home/ProviderPicker';
 import PublishBlock from './_home/PublishBlock';
 import ReusePanel from './_home/ReusePanel';
+import { applySuggestion, buildReviewPost, reviewExtraOf, type ReviewExtra } from './_home/review-view';
 import Stage from './_home/Stage';
 import TopicBlock from './_home/TopicBlock';
+import { useBrandReview } from './_home/use-brand-review';
+import type { ReviewPoint } from '@/lib/agents/brand-review-types';
 import type { CopyState, FailedPostText, GeneratedPost, Provider, Step } from './_home/types';
 
 
@@ -103,6 +107,9 @@ export default function GeneratorPage() {
   const [captionEdit, setCaption] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<CopyState>('idle');
 
+  // Revisão de marca do post mostrado: o parecer é de um dia só; ao trocar de dia ele volta ao começo
+  const review = useBrandReview(`${entry?.date ?? ''}|${entry?.slot ?? ''}`);
+  const reviewExtra = useRef<ReviewExtra | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const urlRef = useRef<string | null>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -164,6 +171,7 @@ export default function GeneratorPage() {
     const { signal } = controller;
 
     setError(null);
+    review.reset();
     setGenerating(format);
     setStep('texto');
 
@@ -176,7 +184,11 @@ export default function GeneratorPage() {
       const { data, blob } = await requestPost(
         { topic, objetivo, entry, provider: activeProvider, format, artMode, brand },
         signal,
-        () => setStep('arte')
+        (text) => {
+          setStep('arte');
+          // O texto chegou: o Revisor confere já, uma vez por post, enquanto a arte termina (não trava nada)
+          review.run(buildReviewPost({ titulo: String(text.titulo ?? ''), legenda: String(text.legenda ?? ''), formatId: format.id, extra: reviewExtraOf(text) }));
+        }
       );
       const imageUrl = URL.createObjectURL(blob);
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
@@ -184,6 +196,7 @@ export default function GeneratorPage() {
 
       setResult(toGeneratedPost(data, format, imageUrl, timestamp()));
       setFailedText(null);
+      reviewExtra.current = reviewExtraOf(data);
       setCaption(data.legenda);
       setCopyState('idle');
       if (entry) {
@@ -194,6 +207,7 @@ export default function GeneratorPage() {
       if (entry?.status === 'pendente') setEntryStatus(entry, 'gerado');
     } catch (err) {
       if (signal.aborted) return;
+      review.reset();
       // Sem imagem não há arte: o texto fica na tela e nada é salvo
       setFailedText(err instanceof ImageFailedError ? err.texto : null);
       setError(
@@ -236,6 +250,20 @@ export default function GeneratorPage() {
     copyTimer.current = setTimeout(() => setCopyState('idle'), 2500);
   }
 
+
+  function runReview() {
+    if (!current) return;
+    review.run(buildReviewPost({ titulo: current.titulo, legenda: caption, formatId: current.format.id, extra: result ? reviewExtra.current : null }));
+  }
+
+  /** Troca o trecho na legenda da tela. Não salva: a legenda é salva quando o dono a edita ou publica. */
+  function applyReviewSuggestion(point: ReviewPoint) {
+    const { text, applied } = applySuggestion(caption, point);
+    if (applied) {
+      setCaption(text);
+      setCopyState('idle');
+    }
+  }
 
   // Sem um dia do calendário o post não é salvo, então não há o que publicar daqui
   const canPublish = Boolean(entry && savedForDay);
@@ -355,6 +383,10 @@ export default function GeneratorPage() {
               </p>
             )}
           </section>
+
+          {current && !loading && (
+            <BrandReview state={review.state} caption={caption} onRun={runReview} onApply={applyReviewSuggestion} />
+          )}
 
           {failedText && !loading && <ImageFailureBlock texto={failedText} onRetry={() => void generate()} />}
 
