@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { AI_TASKS } from '@/lib/ai/usage';
+import { agentOfAiTask, AGENT_IDS, isAgentId, ROSTER } from './roster';
+import { AUTONOMY_LEVELS, REQUEST_STATES, TASK_STATES } from './task-types';
+
+describe('equipe de agentes', () => {
+  it('tem um agente por id, sem repetir', () => {
+    expect(ROSTER.map((a) => a.id)).toEqual([...AGENT_IDS]);
+  });
+
+  it('cada tarefa de IA pertence a no máximo um agente, e as usadas têm dono', () => {
+    const owners = ROSTER.flatMap((a) => a.tarefasIa);
+    expect(new Set(owners).size).toBe(owners.length);
+    for (const task of AI_TASKS) expect(agentOfAiTask(task)).not.toBeNull();
+  });
+
+  it('reconhece só ids válidos', () => {
+    expect(isAgentId('estrategista')).toBe(true);
+    expect(isAgentId('hacker')).toBe(false);
+  });
+
+  it('os estados combinam com o esquema do banco', async () => {
+    const { readFileSync } = await import('node:fs');
+    const schema = readFileSync('prisma/schema.prisma', 'utf8');
+    const values = (name: string) => (schema.match(new RegExp(`enum ${name} \\{([^}]*)\\}`))?.[1] ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+    expect(values('TarefaEstado')).toEqual([...TASK_STATES]);
+    expect(values('PedidoEstado')).toEqual([...REQUEST_STATES]);
+    expect(values('AutonomiaNivel')).toEqual([...AUTONOMY_LEVELS]);
+  });
+});

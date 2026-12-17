@@ -62,6 +62,26 @@ export const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.4 0-2.4.7-2.4 1.8 0 2.5 5 1.2 5 3.8 0 1.1-1.1 1.9-2.6 1.9-1.2 0-2.1-.5-2.7-1.4M12 6.5V8M12 16v1.5" />
     </>
   ),
+  pedidos: icon(
+    <>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5v-8z" />
+      <path d="M8 8h8M8 11.5h5" />
+    </>
+  ),
+  aprovacoes: icon(
+    <>
+      <rect x="4" y="3.5" width="16" height="17" rx="3" />
+      <path d="M8.5 12.2l2.5 2.5 4.5-5" />
+    </>
+  ),
+  equipe: icon(
+    <>
+      <circle cx="12" cy="8" r="3.2" />
+      <path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+      <circle cx="4.5" cy="10" r="1.8" />
+      <circle cx="19.5" cy="10" r="1.8" />
+    </>
+  ),
   instagram: icon(
     <>
       <rect x="3.5" y="3.5" width="17" height="17" rx="5" />

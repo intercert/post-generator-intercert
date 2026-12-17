@@ -44,7 +44,7 @@ describe('NAV_ITEMS', () => {
   });
 
   it('segue a ordem do dock do desenho', () => {
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'criar', 'calendario', 'marca', 'custos']);
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'criar', 'calendario', 'pedidos', 'aprovacoes', 'equipe', 'marca', 'custos']);
   });
 
   it('cada atalho "G depois letra" é único e leva a uma tela', () => {

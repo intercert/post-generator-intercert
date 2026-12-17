@@ -36,6 +36,9 @@ model Workspace {
   postInsights      PostInsight[]
   aiUsages          AiUsage[]
   agentSuggestions  AgentSuggestion[]
+  agentRequests     AgentRequest[]
+  agentTasks        AgentTask[]
+  agentSettings     AgentSetting[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -457,27 +460,27 @@ enum SugestaoEstado {
 /// Uma sugestão de um agente de IA (hoje só o Estrategista, com a pauta do mês). Nunca vira post sozinha: ao aprovar, o
 /// dono cria uma entrada de rascunho no calendário e `calendarEntryId` guarda qual.
 model AgentSuggestion {
-  id              String          @id @default(cuid())
+  id              String         @id @default(cuid())
   workspaceId     String
   /// Qual agente sugeriu: "estrategista"
-  agent           String          @db.VarChar(30)
+  agent           String         @db.VarChar(30)
   /// YYYY-MM-DD
-  date            String          @db.Char(10)
+  date            String         @db.Char(10)
   /// Posição no dia (1 ou 2) que a sugestão ocupará se for aprovada
-  slot            Int             @default(1)
-  tema            String          @db.VarChar(255)
+  slot            Int            @default(1)
+  tema            String         @db.VarChar(255)
   /// feed, carrossel, reel ou story
-  formato         String          @db.VarChar(20)
-  objetivo        String          @db.VarChar(255)
-  ocasiao         String?         @db.VarChar(255)
-  justificativa   String          @db.Text
-  status          SugestaoEstado  @default(sugerida)
+  formato         String         @db.VarChar(20)
+  objetivo        String         @db.VarChar(255)
+  ocasiao         String?        @db.VarChar(255)
+  justificativa   String         @db.Text
+  status          SugestaoEstado @default(sugerida)
   /// A rodada (um pedido de pauta) a que a sugestão pertence
-  batchId         String          @db.VarChar(40)
+  batchId         String         @db.VarChar(40)
   /// Preenchido ao aprovar: a entrada do calendário criada
-  calendarEntryId String?         @db.VarChar(40)
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  calendarEntryId String?        @db.VarChar(40)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
@@ -486,3 +489,85 @@ model AgentSuggestion {
 }
 
 // ==== modelos novos: revisor de marca (sessão revisor-marca) — acrescente só abaixo desta linha ====
+
+// ==== núcleo dos agentes (pedidos, tarefas, autonomia): o contrato é `lib/agents/roster.ts` e `lib/agents/task-types.ts` ====
+
+enum PedidoEstado {
+  rascunho
+  planejado
+  em_andamento
+  concluido
+  cancelado
+}
+
+enum TarefaEstado {
+  pendente
+  em_andamento
+  aguardando_aprovacao
+  aprovada
+  recusada
+  falhou
+}
+
+enum AutonomiaNivel {
+  sempre_pedir
+  pedir_so_o_importante
+}
+
+/// Um pedido do dono à agência (o briefing). O coordenador o divide em tarefas.
+model AgentRequest {
+  id          String       @id @default(cuid())
+  workspaceId String
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  titulo      String       @db.VarChar(200)
+  /// O briefing completo (objetivo, tema, formato, público, prazo...) em JSON; o formato é de `lib/agents/task-types.ts`.
+  briefing    Json
+  estado      PedidoEstado @default(rascunho)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  tasks       AgentTask[]
+
+  @@index([workspaceId, estado])
+  @@index([workspaceId, createdAt])
+}
+
+/// Uma tarefa de um agente. Nunca publica (AD-8): o que sai dela espera a decisão do dono.
+model AgentTask {
+  id          String        @id @default(cuid())
+  workspaceId String
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  requestId   String?
+  request     AgentRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  /// Um id de `AGENT_IDS` (lib/agents/roster.ts).
+  agent       String        @db.VarChar(40)
+  /// Um valor de `TASK_KINDS` (lib/agents/task-types.ts).
+  kind        String        @db.VarChar(40)
+  titulo      String        @db.VarChar(200)
+  input       Json?
+  /// O que o agente produziu (rascunho de texto, plano etc.), em JSON.
+  output      Json?
+  estado      TarefaEstado  @default(pendente)
+  /// Por que o dono recusou (ou o erro, quando falhou). Nunca guarda segredos.
+  nota        String?       @db.Text
+  decididaEm  DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([workspaceId, estado])
+  @@index([workspaceId, agent])
+  @@index([requestId])
+}
+
+/// Quanto o dono quer ser consultado, por agente. Sem linha = `sempre_pedir`.
+model AgentSetting {
+  id          String         @id @default(cuid())
+  workspaceId String
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  agent       String         @db.VarChar(40)
+  autonomia   AutonomiaNivel @default(sempre_pedir)
+  /// O agente roda sozinho (ex.: o Revisor ao terminar um post). Desligado, só roda quando o dono pede.
+  ativo       Boolean        @default(true)
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([workspaceId, agent])
+}

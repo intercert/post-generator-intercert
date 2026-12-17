@@ -21,6 +21,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'relatorios', href: '/relatorios', label: 'Relatórios', shortcut: 'r', keywords: ['relatorio', 'exportar', 'csv', 'pdf', 'mensal'] },
   { id: 'criar', href: '/', label: 'Criar post', shortcut: 'n', keywords: ['novo', 'gerar', 'publicar', 'inicio'], create: true },
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
+  { id: 'pedidos', href: '/pedidos', label: 'Pedidos', shortcut: 'e', keywords: ['briefing', 'pedir', 'agencia', 'agentes', 'tarefa', 'conversa'] },
+  { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
+  { id: 'equipe', href: '/equipe', label: 'Equipe', shortcut: 'q', keywords: ['agentes', 'estrategista', 'redator', 'revisor', 'analista', 'custo por agente'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', keywords: ['marca', 'cores', 'logo', 'visual'] },
   // "G depois U" já é do Público; Custos usa a letra "o" de "custos"
   { id: 'custos', href: '/custos', label: 'Custos', shortcut: 'o', keywords: ['ia', 'gasto', 'preco', 'tokens', 'teto', 'orcamento', 'provedor', 'dolar'] }
