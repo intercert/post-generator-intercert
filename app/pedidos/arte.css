@@ -1,0 +1,131 @@
+/* O Diretor de arte na tela Pedidos: botão com aviso de custo, andamento e a arte pronta. Só variáveis do tema. */
+
+.pa-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.pa-box > p {
+  margin: 0;
+}
+
+.pa-title {
+  color: var(--ink-soft);
+  font-family: var(--ff-numeric);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pa-cost {
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.pa-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.pa-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+}
+
+.pa-steps li[data-state="atual"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pa-steps li[data-state="feita"]::before {
+  content: "✓";
+  color: var(--ok);
+}
+
+.pa-steps li[data-state="atual"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pa-pulse 1.1s ease-in-out infinite;
+}
+
+.pa-steps li[data-state="falta"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+}
+
+@keyframes pa-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pa-steps li[data-state="atual"]::before {
+    animation: none;
+  }
+}
+
+.pa-ready {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.pa-thumb {
+  display: block;
+  width: 96px;
+  height: auto;
+  max-height: 170px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-variant);
+}
+
+.pa-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pa-meta h4 {
+  margin: 0;
+  font-family: var(--ff-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.pa-meta p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.pa-thumb-lg {
+  width: min(100%, 320px);
+  max-height: 420px;
+}

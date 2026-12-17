@@ -222,6 +222,8 @@ export interface InboxContent {
   revisao: InboxReview | null;
   /** Por que o agente propôs isto (a justificativa do Estrategista). */
   justificativa: string | null;
+  /** A miniatura de uma arte (endereço da rota de imagem do post); só a tarefa `arte` preenche. */
+  imagem?: { src: string; alt: string };
 }
 
 /** O que o dono pode ajustar antes de aprovar; os valores são os de partida do formulário. */
