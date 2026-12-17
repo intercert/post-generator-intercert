@@ -117,3 +117,14 @@ describe('whenLabel', () => {
     expect(whenLabel('nada', now)).toBe('');
   });
 });
+
+describe('formato gravado pelo coordenador de Pedidos', () => {
+  it('lê o parecer em { postTaskId, review } e leva o tema ao Criar post', async () => {
+    const { presentTask } = await import('./inbox-view');
+    const review = { veredito: 'ajustar', pontos: [], parecer: 'Ajuste o tom.', ia: { usada: false, provider: null, model: null, aviso: null } };
+    const out = presentTask('revisao', 'Revisar', { postTaskId: 't1', review });
+    expect(out.conteudo.revisao).not.toBeNull();
+    const post = presentTask('post', 'Post', { titulo: 'Dia do cliente', legenda: 'Oi', tema: 'Dia do cliente & marca' });
+    expect(post.href).toBe('/?tema=Dia%20do%20cliente%20%26%20marca');
+  });
+});

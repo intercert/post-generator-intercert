@@ -141,7 +141,7 @@ export function readPostDraft(output: unknown): PostDraft {
 /** O parecer do Revisor que acompanha o rascunho (`output.parecer` ou `output.revisao`). */
 export function readDraftReview(output: unknown): BrandReview | null {
   const root = asObject(output);
-  return root ? (readReview(root.parecer) ?? readReview(root.revisao)) : null;
+  return root ? (readReview(root.parecer) ?? readReview(root.revisao) ?? readReview(root.review)) : null;
 }
 
 /** Resumo do cartão de um post: o começo da legenda (ou do título) e o veredito do Revisor. */
@@ -244,7 +244,7 @@ export function presentTask(kind: TaskKind, titulo: string, output: unknown): Ta
       resumo: summarizePost(draft, review),
       conteudo: { campos: postFields(draft), revisao: review ? reviewView(review) : null, justificativa: null },
       editavel: { tipo: 'post', valores: { titulo: draft.titulo, legenda: draft.legenda } },
-      href: draft.data ? `/?data=${draft.data}&pos=${draft.slot}` : '/'
+      href: draft.data ? `/?data=${draft.data}&pos=${draft.slot}` : draft.tema ? `/?tema=${encodeURIComponent(draft.tema)}` : '/'
     };
   }
   if (kind === 'revisao') {
