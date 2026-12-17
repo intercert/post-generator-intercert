@@ -35,7 +35,9 @@ export const TASK_LABELS: Record<string, string> = {
   'imagem-post': 'Imagem do post',
   'analise-marca': 'Análise da marca',
   'pauta-mensal': 'Pauta do mês',
-  'revisao-marca': 'Revisão de marca'
+  'revisao-marca': 'Revisão de marca',
+  'plano-pedido': 'Plano do pedido',
+  'analise-resultados': 'Análise dos resultados'
 };
 
 export const PROVIDER_NAMES: Record<string, string> = {

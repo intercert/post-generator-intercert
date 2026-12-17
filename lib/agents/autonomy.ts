@@ -5,7 +5,11 @@ import type { AutonomyLevel, TaskKind } from '@/lib/agents/task-types';
 
 const ALWAYS_ASK: readonly TaskKind[] = ['post', 'pauta', 'arte', 'publicacao'];
 
+/** Só informa (não muda nada no calendário nem na conta): nasce já `aprovada`, sem esperar o dono. */
+const INFORMATIVE: readonly TaskKind[] = ['analise'];
+
 export function needsApproval(level: AutonomyLevel | null | undefined, kind: TaskKind): boolean {
+  if (INFORMATIVE.includes(kind)) return false;
   if (ALWAYS_ASK.includes(kind)) return true;
   return (level ?? 'sempre_pedir') === 'sempre_pedir';
 }

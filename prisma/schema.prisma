@@ -40,6 +40,8 @@ model Workspace {
   agentTasks        AgentTask[]
   agentSettings     AgentSetting[]
   clientProfile     ClientProfile?
+  clientApprovals   ClientApproval[]
+  clientMemories    ClientMemory[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -588,4 +590,53 @@ model ClientProfile {
   ativo       Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+}
+
+enum RespostaClienteEstado {
+  aguardando
+  aprovado
+  ajustes
+  expirado
+  cancelado
+}
+
+/// Um link para o CLIENTE ver um post e responder sem login. Só o hash do código fica no banco (o código vai no link e
+/// nunca é guardado). A resposta do cliente é informação: quem aprova e publica continua sendo o dono (AD-8).
+model ClientApproval {
+  id           String                @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  /// A tarefa `arte` ou `post` que o cliente está vendo (opcional se o link for de um post do calendário).
+  taskId       String?               @db.VarChar(40)
+  date         String?               @db.Char(10)
+  slot         Int?
+  /// SHA-256 do código do link, em hexadecimal.
+  tokenHash    String                @unique @db.Char(64)
+  estado       RespostaClienteEstado @default(aguardando)
+  nomeCliente  String?               @db.VarChar(120)
+  comentario   String?               @db.Text
+  expiraEm     DateTime
+  respondidoEm DateTime?
+  createdAt    DateTime              @default(now())
+
+  @@index([workspaceId, estado])
+  @@index([workspaceId, taskId])
+}
+
+/// O que a agência aprendeu sobre o cliente: o que ele gosta, o que evita, fatos da empresa. Os agentes leem as linhas
+/// `ativo` ao escrever; o dono edita e desliga qualquer uma. Nada daqui vira regra sem o dono ver.
+model ClientMemory {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  /// preferencia | evitar | fato | tom
+  tipo        String    @db.VarChar(20)
+  texto       String    @db.Text
+  /// dono | recusa | cliente | revisao: de onde veio
+  origem      String    @db.VarChar(20)
+  ativo       Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, ativo])
 }

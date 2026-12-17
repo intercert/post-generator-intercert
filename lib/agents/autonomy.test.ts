@@ -19,6 +19,11 @@ describe('needsApproval', () => {
     expect(needsApproval('pedir_so_o_importante', 'plano')).toBe(false);
   });
 
+  it('análise só informa e nunca espera o dono', () => {
+    expect(needsApproval('sempre_pedir', 'analise')).toBe(false);
+    expect(needsApproval(undefined, 'analise')).toBe(false);
+  });
+
   it('todo tipo de tarefa tem resposta', () => {
     for (const kind of TASK_KINDS) expect(typeof needsApproval('pedir_so_o_importante', kind)).toBe('boolean');
   });

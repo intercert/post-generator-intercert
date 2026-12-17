@@ -12,7 +12,7 @@ import type { SuggestionView } from '@/lib/agents/suggestions';
 import type { TaskKind } from '@/lib/agents/task-types';
 import { formatDay, isValidDate, parseSlot, type Slot } from '@/lib/calendar';
 
-export const TASK_KIND_LABEL: Record<TaskKind, string> = { pauta: 'Pauta', post: 'Post', revisao: 'Revisão', plano: 'Plano', arte: 'Arte', publicacao: 'Publicação' };
+export const TASK_KIND_LABEL: Record<TaskKind, string> = { pauta: 'Pauta', post: 'Post', revisao: 'Revisão', plano: 'Plano', arte: 'Arte', publicacao: 'Publicação', analise: 'Análise' };
 
 /** Tamanho máximo do resumo que aparece no cartão. */
 export const SUMMARY_MAX = 140;
