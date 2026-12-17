@@ -415,3 +415,9 @@ model StoryInsight {
 
   @@index([workspaceId, storyId, collectedAt])
 }
+
+// ==== modelos novos: custo de IA (sessão custo-ia) — acrescente só abaixo desta linha ====
+
+// ==== modelos novos: pauta do mês (sessão pauta-mensal) — acrescente só abaixo desta linha ====
+
+// ==== modelos novos: revisor de marca (sessão revisor-marca) — acrescente só abaixo desta linha ====
