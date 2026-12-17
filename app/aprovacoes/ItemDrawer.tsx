@@ -7,6 +7,7 @@ import type { DecisionResult } from '@/lib/agents/decide';
 import type { InboxItem } from '@/lib/agents/inbox';
 import { whenLabel } from '@/lib/agents/inbox-view';
 import ArtThumb from './ArtThumb';
+import ClientLink from './ClientLink';
 import { decideItem, type DecisionBody } from './inbox-client';
 import { quandoFromLocalInput } from '@/lib/agents/publication-plan';
 import PublicationPlan, { editedQuando } from './PublicationPlan';
@@ -17,11 +18,13 @@ interface Props {
   item: InboxItem;
   /** Chamado depois de uma decisão gravada, para a caixa recarregar. */
   onDecided: () => void;
+  /** Chamado depois de criar ou cancelar o link do cliente (não decide nada), para o selo do cartão atualizar. */
+  onClientLinkChanged?: () => void;
   onClose: () => void;
 }
 
 /** Gaveta com o conteúdo completo de um item e os botões de decisão. Aprovar nunca publica por conta própria (AD-8); só o plano de publicação, aprovado por você, agenda. */
-export default function ItemDrawer({ item, onDecided, onClose }: Props) {
+export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<Mode>('ver');
   const [busy, setBusy] = useState(false);
@@ -138,6 +141,8 @@ export default function ItemDrawer({ item, onDecided, onClose }: Props) {
               </section>
             )}
             {conteudo.campos.length === 0 && !conteudo.justificativa && !conteudo.revisao && <p className="ap-soft">O agente não deixou o conteúdo em um formato que a tela saiba mostrar.</p>}
+
+            {(item.tipo === 'arte' || item.tipo === 'post') && item.origem === 'tarefa' && <ClientLink item={item} onChanged={onClientLinkChanged ?? (() => {})} />}
 
             {item.editavel?.tipo === 'publicacao' && !outcome && <PublicationPlan original={item.editavel.valores.quando} value={values.quando ?? ''} onChange={(v) => setValues((cur) => ({ ...cur, quando: v }))} disabled={busy} />}
 

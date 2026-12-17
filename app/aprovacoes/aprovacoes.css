@@ -452,3 +452,70 @@
 .ap-plan input[type="datetime-local"] {
   max-width: 280px;
 }
+
+/* Aprovação do cliente por link: o selo do cartão e o bloco da gaveta. Só informa o dono; não decide a tarefa. */
+.ap-client-badge {
+  display: inline-block;
+  margin: 6px 0 0;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-high);
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ap-client-badge[data-tom="ok"],
+.ap-client-answer[data-tom="ok"] {
+  border-color: var(--ok);
+  background: var(--ok-wash);
+  color: var(--ok);
+}
+
+.ap-client-badge[data-tom="ajustes"],
+.ap-client-answer[data-tom="ajustes"] {
+  border-color: var(--warn);
+  background: var(--warn-wash);
+  color: var(--warn-text, var(--ink));
+}
+
+.ap-client-badge[data-tom="espera"] {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.ap-client-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.ap-client-answer p {
+  margin: 0;
+}
+
+.ap-client-answer .ap-soft {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.ap-client-comment {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ap-client-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ap-client-link .input {
+  font-family: var(--ff-numeric);
+  font-size: 0.8125rem;
+}

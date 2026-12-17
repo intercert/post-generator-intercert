@@ -2,6 +2,7 @@
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import type { AutonomyResponse } from '@/lib/agents/autonomy-settings';
 import type { BatchResult, DecisionResult } from '@/lib/agents/decide';
+import type { ClientLinkStatus } from '@/lib/agents/client-approval';
 import type { InboxResponse } from '@/lib/agents/inbox';
 
 export interface InboxFilterState {
@@ -40,3 +41,12 @@ export const saveAutonomy = (body: { agente: string; autonomia?: string; ativo?:
   apiJson<AutonomyResponse>('/api/agentes/autonomia', jsonRequest('PUT', body));
 
 export type { InboxResponse };
+
+/** Gera o link do cliente para a tarefa. O endereço (com o código) só vem aqui, uma vez; o servidor não o guarda. */
+export const createClientLink = (taskId: string): Promise<{ url: string; expiraEm: string }> =>
+  apiJson<{ url: string; expiraEm: string }>('/api/agentes/cliente-link', jsonRequest('POST', { taskId }));
+
+export const cancelClientLink = (taskId: string): Promise<{ cancelados: number }> => apiJson<{ cancelados: number }>('/api/agentes/cliente-link/cancelar', jsonRequest('POST', { taskId }));
+
+export const fetchClientLink = async (taskId: string): Promise<ClientLinkStatus | null> =>
+  (await apiJson<{ link: ClientLinkStatus | null }>(`/api/agentes/cliente-link?taskId=${encodeURIComponent(taskId)}`, { cache: 'no-store' })).link;

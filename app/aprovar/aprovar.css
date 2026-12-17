@@ -1,0 +1,186 @@
+/* Página pública de aprovação do cliente (/aprovar/<código>). Sem o painel em volta: uma coluna, mobile primeiro.
+   Usa os tokens do globals.css; o cliente sempre vê o tema claro, qualquer que seja o do navegador do dono. */
+
+.ac-page {
+  --bg: #f7f7f8;
+  --ink: #0a0a0b;
+  --ink-soft: #52525b;
+  --surface: #ffffff;
+  --surface-high: #efeff2;
+  --surface-variant: #e4e4e9;
+  --line: #e4e4e7;
+  --line-strong: #71717a;
+  --accent-text: var(--brand-ink, #0043cc);
+  --accent-hover: var(--brand-hover, #1a63ff);
+  --accent-wash: color-mix(in srgb, var(--brand, #0052ff) 9%, #ffffff);
+  --danger: #ba1a1a;
+  color-scheme: light;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100dvh;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--ff-body);
+}
+
+/* O fundo cobre a janela inteira, mesmo com a coluna estreita */
+body:has(.ac-page) {
+  background: #f7f7f8;
+}
+
+.ac-head h1 {
+  margin: 4px 0 8px;
+  font-family: var(--ff-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.ac-kicker {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.ac-lead {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.ac-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.ac-card h2 {
+  margin: 0 0 6px;
+  font-family: var(--ff-display);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ac-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-variant);
+}
+
+.ac-caption {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ac-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.ac-tags span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-wash, var(--surface-high));
+  color: var(--accent-text);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.ac-answer form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ac-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ac-comment {
+  min-height: 7rem;
+}
+
+.ac-count {
+  align-self: flex-end;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.ac-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ac-actions .btn {
+  min-height: 48px;
+}
+
+.ac-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.9375rem;
+}
+
+.ac-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.ac-notice,
+.ac-done {
+  align-items: flex-start;
+}
+
+.ac-notice h1,
+.ac-done h2 {
+  margin: 0;
+  font-family: var(--ff-display);
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.ac-notice p,
+.ac-done p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+@media (min-width: 640px) {
+  .ac-page {
+    padding-top: 40px;
+  }
+
+  .ac-actions {
+    flex-direction: row;
+  }
+
+  .ac-actions .btn {
+    flex: 1;
+  }
+}

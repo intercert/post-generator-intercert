@@ -6,6 +6,7 @@ import { Hot, Sentence } from '@/components/painel/ui';
 import type { InboxItem } from '@/lib/agents/inbox';
 import { whenLabel } from '@/lib/agents/inbox-view';
 import ArtThumb from './ArtThumb';
+import { ClientBadge } from './ClientLink';
 import AutonomyPanel from './AutonomyPanel';
 import { decideMany, type BatchResponse, type InboxFilterState } from './inbox-client';
 import ItemDrawer from './ItemDrawer';
@@ -202,6 +203,7 @@ export default function ApprovalsView() {
                   </p>
                   <h2 className="ap-card-title">{item.titulo}</h2>
                   <p className="ap-summary">{item.resumo}</p>
+                  <ClientBadge status={item.cliente} />
                   {item.conteudo.imagem && <ArtThumb imagem={item.conteudo.imagem} />}
                 </div>
                 <button type="button" className="btn btn-quiet btn-small" onClick={() => setOpen(item)} aria-label={`Abrir “${item.titulo}”`}>
@@ -215,7 +217,7 @@ export default function ApprovalsView() {
 
       <AutonomyPanel />
 
-      {open && <ItemDrawer key={open.id} item={open} onDecided={reload} onClose={() => setOpen(null)} />}
+      {open && <ItemDrawer key={open.id} item={open} onDecided={reload} onClientLinkChanged={reload} onClose={() => setOpen(null)} />}
     </main>
   );
 }

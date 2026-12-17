@@ -16,6 +16,16 @@ export async function proxy(request: NextRequest) {
   // recusa sem ele.
   if (pathname.startsWith('/api/jobs/')) return NextResponse.next();
 
+  // Aprovação do CLIENTE por link, sem login: a página /aprovar/<código> e as rotas /api/public/aprovacao/<código>. O que
+  // protege é o código do link (256 bits, só o hash fica no banco); as rotas respondem 404 igual para código errado, cancelado
+  // ou vencido. Os cabeçalhos mantêm o endereço fora de buscadores e do cabeçalho Referer.
+  if (pathname.startsWith('/aprovar/') || pathname.startsWith('/api/public/aprovacao/')) {
+    const res = NextResponse.next();
+    res.headers.set('Referrer-Policy', 'no-referrer');
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return res;
+  }
+
   if (pathname === '/login') {
     return logged ? NextResponse.redirect(new URL('/', request.url)) : NextResponse.next();
   }
