@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { useBrand, useBrandConfigured, useBrandStatus } from '@/lib/use-brand';
 
@@ -16,6 +17,11 @@ const THEME_CACHE_KEY = 'post-generator:theme:v1';
  * script do <head> pintar a próxima visita com as cores certas sem esperar a rede.
  */
 export default function BrandTheme() {
+  // A página pública do cliente (/aprovar/<código>) não tem login: não busca a identidade do painel
+  return usePathname().startsWith('/aprovar/') ? null : <BrandThemeLoader />;
+}
+
+function BrandThemeLoader() {
   const brand = useBrand();
   const configured = useBrandConfigured();
   const { status } = useBrandStatus();

@@ -93,6 +93,53 @@ describe('proxy: Instagram só com login', () => {
   });
 });
 
+describe('proxy: aprovação do cliente por link', () => {
+  it('a página e as rotas públicas do link passam sem login, com os cabeçalhos de privacidade', async () => {
+    const code = 'A'.repeat(43);
+    for (const path of [`/aprovar/${code}`, `/api/public/aprovacao/${code}`, `/api/public/aprovacao/${code}/imagem`]) {
+      const res = await proxy(request(path, false));
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get('location'), path).toBeNull();
+      expect(res.headers.get('referrer-policy'), path).toBe('no-referrer');
+      expect(res.headers.get('x-robots-tag'), path).toBe('noindex, nofollow');
+    }
+  });
+
+  it('as rotas do DONO para criar, ver e cancelar o link seguem atrás do login', async () => {
+    for (const path of ['/api/agentes/cliente-link', '/api/agentes/cliente-link/cancelar', '/api/agentes/cliente-link?taskId=abc']) {
+      const res = await proxy(request(path, false));
+      expect(res.status, path).toBe(401);
+    }
+  });
+
+  it('nada além das duas exceções: o prefixo precisa ser exato', async () => {
+    for (const path of [
+      '/aprovar',
+      '/aprovacoes',
+      '/aprovacoes/x',
+      '/aprovarx/abc',
+      '/api/public/aprovacao',
+      '/api/public/aprovacaox/abc',
+      '/api/public/aprova/abc',
+      '/api/aprovar/abc',
+      '/api/agentes/aprovacoes'
+    ]) {
+      const res = await proxy(request(path, false));
+      expect(res.status, path).not.toBe(200);
+      expect(res.headers.get('x-robots-tag'), path).toBeNull();
+    }
+  });
+
+  it('tentar escapar da exceção com ../ cai na rota de verdade e pede login', async () => {
+    for (const path of ['/aprovar/../clientes', '/aprovar/%2e%2e/aprovacoes', '/api/public/aprovacao/../../agentes/aprovacoes']) {
+      const res = await proxy(request(path, false));
+      // A URL é normalizada antes do proxy: o que sobra é a rota protegida
+      expect(res.headers.get('x-robots-tag'), path).toBeNull();
+      expect([307, 401], path).toContain(res.status);
+    }
+  });
+});
+
 describe('proxy: clientes só com login', () => {
   it('a lista, a ficha, a troca do cliente ativo e a tela exigem login', async () => {
     for (const path of ['/api/clientes', '/api/clientes/abc', '/api/clientes/ativo']) {

@@ -11,9 +11,11 @@ import LocalDataMigration from '@/components/LocalDataMigration';
 import TopBar from '@/components/TopBar';
 import { screenForShortcut } from '@/lib/nav';
 
-// A tela de login ocupa a página inteira, sem barra, dock nem chamadas à API.
+// A tela de login e a página pública de aprovação do cliente (/aprovar/<código>) ocupam a página inteira, sem barra, dock
+// nem chamadas à API: quem as abre não tem login e não vê nada do painel.
 export default function AppShell({ children }: { children: ReactNode }) {
-  const isLogin = usePathname() === '/login';
+  const pathname = usePathname();
+  const isLogin = pathname === '/login' || pathname.startsWith('/aprovar/');
   const router = useRouter();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const goPending = useRef(0);

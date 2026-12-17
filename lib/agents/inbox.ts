@@ -1,6 +1,7 @@
 // A caixa de Aprovações: junta numa lista só tudo o que os agentes produziram e espera o dono (AD-8). Duas origens: as
 // tarefas em `aguardando_aprovacao` (`AgentTask`) e as sugestões `sugerida` do Estrategista (`AgentSuggestion`). Puro:
 // as linhas entram por parâmetro e saem itens prontos para a tela, mais novos primeiro.
+import type { ClientLinkStatus } from '@/lib/agents/client-approval';
 import { agentInfo, isAgentId, ROSTER, type AgentId } from '@/lib/agents/roster';
 import { presentSuggestion, presentTask, TASK_KIND_LABEL, type InboxContent, type InboxEditable } from '@/lib/agents/inbox-view';
 import { toView, type SuggestionRow } from '@/lib/agents/suggestions';
@@ -43,6 +44,8 @@ export interface InboxItem {
   criadoEm: string;
   /** 'Abrir no Criar post', quando já há para onde ir (as sugestões só ganham o endereço depois de aprovadas). */
   href: string | null;
+  /** O link enviado ao cliente (arte e post): estado e resposta. Só informa o dono; não aprova nada (AD-8). */
+  cliente?: ClientLinkStatus | null;
 }
 
 export interface InboxRef {
@@ -99,6 +102,14 @@ export function suggestionToItem(row: SuggestionRow): InboxItem {
     criadoEm: view.createdAt,
     href: null
   };
+}
+
+/** Põe em cada item o estado do link do cliente (pelo id da tarefa). Itens sem link ficam como estão. */
+export function withClientStatus(items: readonly InboxItem[], byTask: Readonly<Record<string, ClientLinkStatus>>): InboxItem[] {
+  return items.map((item) => {
+    const status = item.origem === 'tarefa' ? byTask[item.id.slice('tarefa:'.length)] : undefined;
+    return status ? { ...item, cliente: status } : item;
+  });
 }
 
 /** Mais novos primeiro; empate pelo id, para a ordem não mudar entre uma leitura e a outra. */
