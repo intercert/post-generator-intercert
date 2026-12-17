@@ -134,7 +134,7 @@ async function eachAccount(
       summary.falhas++;
       // Token recusado: a conta já foi marcada pelo guardProvider; só não repete o erro no log
       if (isTokenRefusal(error)) continue;
-      console.error('Falha ao coletar a conta do Instagram:', error instanceof Error ? error.name : 'erro desconhecido');
+      console.error('Falha ao coletar a conta do Instagram:', error instanceof Error ? error.name : 'erro desconhecido', (error as { code?: unknown })?.code ?? '');
     }
   }
   return summary;

@@ -205,7 +205,7 @@ async function runWorkspace(
     }
     // Sem a lista nova, ainda dá para coletar as mídias já guardadas
     summary.listagemFalhou++;
-    if (!(error instanceof ApiError)) console.error('Falha ao listar as mídias da conta:', error instanceof Error ? error.name : 'erro desconhecido');
+    if (!(error instanceof ApiError)) console.error('Falha ao listar as mídias da conta:', error instanceof Error ? error.name : 'erro desconhecido', (error as { code?: unknown })?.code ?? '');
   }
 
   // 2. Coleta as mídias que estão na hora, só as da conta conectada agora (o token só lê as mídias dela)

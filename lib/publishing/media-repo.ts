@@ -3,6 +3,10 @@ import { getPrisma } from '@/lib/prisma';
 import type { ListedMediaInsight, ListedMediaRow, MediaListRepo, MediaRepo } from '@/lib/publishing/media-insights';
 import type { MediaTipo, MediaValues } from '@/lib/publishing/media-types';
 
+/** Mídias por transação e prazo dela: a rede até o banco é lenta para dezenas de gravações seguidas. */
+const UPSERT_CHUNK = 25;
+const UPSERT_TIMEOUT_MS = 30_000;
+
 const insightSelect = {
   collectedAt: true,
   ok: true,
@@ -85,26 +89,30 @@ export function prismaMediaRepo(): MediaRepo & MediaListRepo {
 
     async upsertMany(workspaceId, igUserId, items, seenAt) {
       if (items.length === 0) return;
-      await prisma.$transaction(
-        items.map((m) => {
-          const fields = {
-            igUserId,
-            mediaType: m.mediaType,
-            tipo: m.tipo,
-            permalink: m.permalink,
-            thumbnailUrl: m.thumbnailUrl,
-            legenda: m.legenda,
-            publishedAt: m.publishedAt,
-            lastSeenAt: seenAt
-          };
-          return prisma.instagramMedia.upsert({
-            where: { workspaceId_mediaId: { workspaceId, mediaId: m.mediaId } },
-            create: { workspaceId, mediaId: m.mediaId, publicationId: m.publicationId, ...fields },
-            // O vínculo só entra quando achamos a publicação; nunca é apagado
-            update: { ...fields, ...(m.publicationId ? { publicationId: m.publicationId } : {}) }
-          });
-        })
-      );
+      // Em blocos e com prazo maior: 200 gravações pela rede estouram os 5 s da transação padrão (P2028)
+      for (let i = 0; i < items.length; i += UPSERT_CHUNK) {
+        await prisma.$transaction(
+          items.slice(i, i + UPSERT_CHUNK).map((m) => {
+            const fields = {
+              igUserId,
+              mediaType: m.mediaType,
+              tipo: m.tipo,
+              permalink: m.permalink,
+              thumbnailUrl: m.thumbnailUrl,
+              legenda: m.legenda,
+              publishedAt: m.publishedAt,
+              lastSeenAt: seenAt
+            };
+            return prisma.instagramMedia.upsert({
+              where: { workspaceId_mediaId: { workspaceId, mediaId: m.mediaId } },
+              create: { workspaceId, mediaId: m.mediaId, publicationId: m.publicationId, ...fields },
+              // O vínculo só entra quando achamos a publicação; nunca é apagado
+              update: { ...fields, ...(m.publicationId ? { publicationId: m.publicationId } : {}) }
+            });
+          }),
+          { timeout: UPSERT_TIMEOUT_MS, maxWait: UPSERT_TIMEOUT_MS }
+        );
+      }
     },
 
     async candidates(workspaceId, since, limit) {
