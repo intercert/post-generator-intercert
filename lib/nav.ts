@@ -26,6 +26,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Aprovações', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Calendário', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
   { id: 'visao-geral', href: '/visao-geral', label: 'Resultados', shortcut: 'v', group: 'Resultados', keywords: ['visao geral', 'inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
+  { id: 'leads', href: '/leads', label: 'Leads', shortcut: 'w', group: 'Resultados', keywords: ['contatos', 'clientes em potencial', 'crm', 'vendas', 'negocios', 'kanban', 'prospects'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Ajustes', keywords: ['marca', 'cores', 'logo', 'visual'] },
   { id: 'negocio', href: '/negocio', label: 'Ficha do negócio', shortcut: 'h', group: 'Ajustes', keywords: ['negocio', 'produtos', 'precos', 'descontos', 'duvidas', 'objecoes', 'atendimento'] },
   { id: 'instagram', href: '/instagram', label: 'Instagram', group: 'Ajustes', keywords: ['conexao', 'conta', 'token', 'conectar', 'reconectar'] },

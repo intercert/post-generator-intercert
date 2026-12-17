@@ -155,6 +155,9 @@ export interface FunnelPieceView extends FunnelPieceInput {
   texto: string | null;
   /** O pedido criado a partir da peça; nulo enquanto não foi enviada à agência. */
   requestId: string | null;
+  /** O post do calendário que nasceu da peça (dia YYYY-MM-DD e posição); nulos até o dono ligar. Serve para medir o funil. */
+  postDate: string | null;
+  postSlot: number | null;
 }
 
 export interface FunnelView {
@@ -167,6 +170,8 @@ export interface FunnelView {
   pecas: FunnelPieceView[];
   /** A tarefa `funil` da caixa de Aprovações; nulo se já foi decidida e limpa. */
   taskId: string | null;
+  /** Dia (YYYY-MM-DD) em que o funil começa; nulo até o dono escolher. O "dia N" de cada peça conta a partir dele. */
+  inicio: string | null;
   createdAt: string;
 }
 

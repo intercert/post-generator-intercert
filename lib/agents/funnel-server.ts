@@ -24,6 +24,8 @@ export function lazyFunnelRepo(): FunnelRepo {
     create: async (ws, data) => (await get()).create(ws, data),
     updateMeta: async (ws, id, patch) => (await get()).updateMeta(ws, id, patch),
     editPieces: async (ws, id, edits) => (await get()).editPieces(ws, id, edits),
+    setStart: async (ws, id, inicio) => (await get()).setStart(ws, id, inicio),
+    linkPost: async (ws, funnelId, pieceId, post) => (await get()).linkPost(ws, funnelId, pieceId, post),
     markSent: async (ws, funnelId, pieceIds, requestId) => (await get()).markSent(ws, funnelId, pieceIds, requestId),
     setPieceTexto: async (ws, funnelId, pieceId, texto) => (await get()).setPieceTexto(ws, funnelId, pieceId, texto)
   };

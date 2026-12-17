@@ -55,6 +55,7 @@ model Workspace {
   campaigns         SavedCampaign[]
   strategyArts      StrategyArt[]
   adsConfig         AdsConfig?
+  leads             Lead[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -690,6 +691,8 @@ model Funnel {
   estado      FunilEstado   @default(rascunho)
   /// A tarefa `funil` da caixa de Aprovações que pede a decisão do dono.
   taskId      String?       @db.VarChar(40)
+  /// Dia (YYYY-MM-DD) em que o funil começa; o dia N de cada peça conta a partir daqui. Vazio até o dono escolher.
+  inicio      String?       @db.Char(10)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   pieces      FunnelPiece[]
@@ -719,6 +722,9 @@ model FunnelPiece {
   texto       String?   @db.Text
   /// O pedido (`AgentRequest`) criado a partir desta peça; vazio enquanto não foi enviada à agência.
   requestId   String?   @db.VarChar(40)
+  /// O post do calendário (dia e posição) que nasceu desta peça; vazio até o dono ligar. Serve para medir o funil.
+  postDate    String?   @db.Char(10)
+  postSlot    Int?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -889,4 +895,39 @@ model AdsConfig {
   updatedAt   DateTime @updatedAt
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+enum LeadEstagio {
+  novo
+  conversando
+  proposta
+  ganho
+  perdido
+}
+
+/// Um contato que pode virar cliente (CRM leve). O dono cadastra e move de estágio; nenhum agente fala com o lead.
+model Lead {
+  id            String      @id @default(cuid())
+  workspaceId   String
+  workspace     Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  nome          String      @db.VarChar(120)
+  /// @ do Instagram, telefone ou e-mail, como o dono anotou.
+  contato       String?     @db.VarChar(160)
+  /// Um valor de `LEAD_ORIGINS` (lib/leads/lead-types.ts).
+  origem        String      @db.VarChar(20)
+  /// Funil e peça de onde o contato veio (sem chave estrangeira: o funil pode ser apagado e o lead fica).
+  funnelId      String?     @db.VarChar(40)
+  pieceId       String?     @db.VarChar(40)
+  estagio       LeadEstagio @default(novo)
+  /// Valor estimado do negócio, em centavos de real.
+  valorCentavos Int?
+  notas         String?     @db.Text
+  proximaAcao   String?     @db.VarChar(200)
+  /// YYYY-MM-DD
+  proximaData   String?     @db.Char(10)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([workspaceId, estagio])
+  @@index([workspaceId, funnelId])
 }

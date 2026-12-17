@@ -33,6 +33,8 @@ const piece = (over: Partial<FunnelPieceView> & Pick<FunnelPieceView, 'id'>): Fu
   cta: 'Chamada',
   dia: 1,
   texto: null,
+  postDate: null,
+  postSlot: null,
   requestId: null,
   ...over
 });
