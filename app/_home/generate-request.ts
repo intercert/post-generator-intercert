@@ -56,12 +56,12 @@ export interface PostRequest {
 
 /**
  * Gera o texto (/api/generate) e a arte: pronta pela IA (modo com referências) ou montada por /api/og.
- * `onArt` avisa a tela que o texto chegou e a arte começou.
+ * `onArt` avisa a tela que o texto chegou (e o entrega) e a arte começou.
  */
 export async function requestPost(
   { topic, objetivo, entry, provider, format, artMode, brand }: PostRequest,
   signal: AbortSignal,
-  onArt: () => void
+  onArt: (data: PostResponse) => void
 ): Promise<{ data: PostResponse; blob: Blob }> {
   const res = await fetch('/api/generate', {
     method: 'POST',
@@ -89,7 +89,7 @@ export async function requestPost(
     throw err;
   }
 
-  onArt();
+  onArt(data);
   let blob: Blob;
   if (data.modo === 'referencias' && data.artImageUrl) {
     // A IA já entregou a arte pronta; só ajustamos ao tamanho exato do formato
