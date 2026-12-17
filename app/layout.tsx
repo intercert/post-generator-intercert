@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Bricolage_Grotesque, Geist_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import "./painel.css";
@@ -37,8 +38,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-full">
-        <BrandTheme />
-        <AppShell>{children}</AppShell>
+        {/* usePathname() em rota com parâmetro dinâmico (/aprovar/[codigo]) exige Suspense com cacheComponents. */}
+        <Suspense fallback={null}>
+          <BrandTheme />
+          <AppShell>{children}</AppShell>
+        </Suspense>
       </body>
     </html>
   );
