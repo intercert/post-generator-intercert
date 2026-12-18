@@ -8,6 +8,8 @@ import { EYEBROW, btn } from '@/styles/agencia';
 import FunnelGraphic from '@/screens/Funil/_components/FunnelGraphic';
 import StageBand from '@/screens/Funil/_components/StageBand';
 import StageDetail from '@/screens/Funil/_components/StageDetail';
+import { FunnelMeasureProvider } from '@/screens/Funil/_components/FunnelMeasure';
+import ResultsPanel from '@/screens/Funil/_components/ResultsPanel';
 import { BANNER_TEXT, BANNER_TONE, CARD, CHIP, CHIP_TONE, DD, DT, HINT } from '@/screens/Funil/ui';
 import type { FunnelBoardProps } from './types';
 
@@ -22,6 +24,7 @@ export default function FunnelBoard({
   onSend,
   onWrite,
   onSave,
+  onPieceChange,
   onArchive
 }: FunnelBoardProps) {
   const [confirming, setConfirming] = useState(false);
@@ -155,24 +158,27 @@ export default function FunnelBoard({
       <FunnelGraphic funil={funil} selected={etapaAberta} onSelect={(etapa) => setDetail({ funnelId: funil.id, etapa })} />
       {etapaAberta && <StageDetail funil={funil} etapa={etapaAberta} onClose={() => setDetail(null)} />}
 
-      <div className="flex flex-col gap-1.5 [--fn-d:28px] max-[901px]:[--fn-d:10px] max-[561px]:[--fn-d:4px]">
-        {groups.map((group, i) => (
-          <StageBand
-            key={group.etapa}
-            group={group}
-            index={i}
-            estado={funil.estado}
-            duracaoDias={duracao}
-            pecasPorEnviar={sendBatch(funil, group.etapa)}
-            sending={sending === group.etapa}
-            busy={busy}
-            writing={writing}
-            onSend={() => onSend(group.etapa)}
-            onWrite={onWrite}
-            onSave={onSave}
-          />
-        ))}
-      </div>
+      <FunnelMeasureProvider funil={funil} onPieceChange={onPieceChange}>
+        <ResultsPanel />
+        <div className="flex flex-col gap-1.5 [--fn-d:28px] max-[901px]:[--fn-d:10px] max-[561px]:[--fn-d:4px]">
+          {groups.map((group, i) => (
+            <StageBand
+              key={group.etapa}
+              group={group}
+              index={i}
+              estado={funil.estado}
+              duracaoDias={duracao}
+              pecasPorEnviar={sendBatch(funil, group.etapa)}
+              sending={sending === group.etapa}
+              busy={busy}
+              writing={writing}
+              onSend={() => onSend(group.etapa)}
+              onWrite={onWrite}
+              onSave={onSave}
+            />
+          ))}
+        </div>
+      </FunnelMeasureProvider>
     </article>
   );
 }

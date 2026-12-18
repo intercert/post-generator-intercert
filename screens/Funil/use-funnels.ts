@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { FunnelBrief, FunnelListItem, FunnelPieceEdit, FunnelStage, FunnelView } from '@/lib/agents/funnel-types';
+import type { FunnelBrief, FunnelListItem, FunnelPieceEdit, FunnelPieceView, FunnelStage, FunnelView } from '@/lib/agents/funnel-types';
 import { plural, sendBatch } from '@/lib/agents/funnel-view';
 import { useSearchParams } from 'next/navigation';
 import { openItemHref } from '@/lib/campaign/steps';
@@ -224,6 +224,11 @@ export function useFunnels() {
     [funil, adopt]
   );
 
+  /** Troca no funil aberto uma peça que o servidor devolveu (por exemplo, depois de ligá-la a um post). */
+  const replacePiece = useCallback((peca: FunnelPieceView) => {
+    setLoaded((prev) => (prev ? { id: prev.id, funil: { ...prev.funil, pecas: prev.funil.pecas.map((p) => (p.id === peca.id ? peca : p)) } } : prev));
+  }, []);
+
   const archive = useCallback(async () => {
     if (!funil) return;
     setNotice(null);
@@ -255,6 +260,7 @@ export function useFunnels() {
     writing,
     writeText,
     savePiece,
+    replacePiece,
     archiving,
     archive,
     notice,

@@ -1,0 +1,173 @@
+/* Medição do funil: o painel de Resultados e o bloco "Ligar ao post" de cada peça. As cores vêm do tema. */
+
+.fm-panel {
+  gap: 16px;
+}
+
+.fm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.fm-head h3 {
+  margin: 2px 0 4px;
+  font-family: var(--ff-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.fm-head p {
+  max-width: 44rem;
+}
+
+/* As quatro etapas afunilam: cada uma um pouco mais estreita, como as faixas do funil */
+.fm-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fm-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--accent) calc(4% + var(--fm-step, 0) * 4%), var(--surface));
+}
+
+.fm-stages .fm-block {
+  width: calc(100% - var(--fm-step) * 4%);
+  margin-inline: auto;
+}
+
+.fm-block[data-total="true"] {
+  background: var(--surface-variant);
+}
+
+.fm-block header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.fm-block h4 {
+  margin: 0;
+  font-family: var(--ff-display);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.fm-flow {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--ff-numeric);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.fm-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.fm-metrics dt {
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fm-metrics dd {
+  margin: 2px 0 0;
+  font-family: var(--ff-numeric);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.fm-metrics dd[data-empty="true"] {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.fm-cover {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+.fm-read {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ---------- ligar a peça ao post ---------- */
+
+.fm-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.fm-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.fm-link-label {
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fm-link-post {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.fm-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fm-picker label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.fm-picker select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.fm-picker select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
