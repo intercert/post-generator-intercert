@@ -18,7 +18,7 @@ export interface AgentInfo {
 }
 
 export const ROSTER: readonly AgentInfo[] = [
-  { id: 'estrategista', nome: 'Estrategista', papel: 'Pauta', descricao: 'Propõe os posts do mês a partir da marca, das datas e do que funcionou.', tarefasIa: ['pauta-mensal', 'plano-pedido'], situacao: 'ativo' },
+  { id: 'estrategista', nome: 'Estrategista', papel: 'Pauta', descricao: 'Propõe os posts do mês a partir da marca, das datas e do que funcionou.', tarefasIa: ['pauta-mensal', 'plano-pedido', 'pesquisa-mercado'], situacao: 'ativo' },
   { id: 'redator', nome: 'Redator', papel: 'Texto', descricao: 'Escreve título, legenda e hashtags no tom da empresa.', tarefasIa: ['texto-post'], situacao: 'ativo' },
   { id: 'diretor-de-arte', nome: 'Diretor de arte', papel: 'Imagem', descricao: 'Cria a arte pela identidade visual da empresa.', tarefasIa: ['imagem-post', 'analise-marca'], situacao: 'ativo' },
   { id: 'revisor-de-marca', nome: 'Revisor de marca', papel: 'Revisão', descricao: 'Confere o texto do post contra a identidade e aponta o que ajustar.', tarefasIa: ['revisao-marca'], situacao: 'ativo' },
