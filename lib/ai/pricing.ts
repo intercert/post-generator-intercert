@@ -42,6 +42,18 @@ export const IMAGE_PRICE_BY_PROVIDER_USD: Readonly<Partial<Record<ProviderId, nu
   gemini: 0.04
 };
 
+/** ESTIMATIVA: custo de UMA busca na web por provedor (US$), cobrada além dos tokens. Edite aqui. */
+export const SEARCH_PRICE_USD: Readonly<Record<ProviderId, number>> = {
+  openai: 0.01,
+  claude: 0.01,
+  gemini: 0.014
+};
+
+/** Custo estimado de `count` buscas, em US$. */
+export function estimateSearchCostUsd(provider: ProviderId, count: number): number {
+  return SEARCH_PRICE_USD[provider] * Math.max(0, count);
+}
+
 const MICRO = 1_000_000;
 
 const isCount = (n: number | null | undefined): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;

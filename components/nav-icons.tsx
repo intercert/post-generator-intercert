@@ -92,6 +92,12 @@ export const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M10 9l5 3-5 3V9z" />
     </>
   ),
+  pesquisa: icon(
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-4.2-4.2M8.5 13v-2M11 13V8.5M13.5 13v-3" />
+    </>
+  ),
   equipe: icon(
     <>
       <circle cx="12" cy="8" r="3.2" />

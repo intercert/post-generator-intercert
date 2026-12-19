@@ -40,7 +40,8 @@ export const TASK_LABELS: Record<string, string> = {
   'analise-resultados': 'Análise dos resultados',
   'funil-marketing': 'Funil de marketing',
   'estrategia-comercial': 'Estratégia comercial',
-  'roteiro-video': 'Roteiro de vídeo'
+  'roteiro-video': 'Roteiro de vídeo',
+  'pesquisa-mercado': 'Pesquisa de mercado'
 };
 
 export const PROVIDER_NAMES: Record<string, string> = {

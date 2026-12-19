@@ -48,6 +48,7 @@ model Workspace {
   carouselSlides    CarouselSlide[]
   salesStrategies   SalesStrategy[]
   videoScripts      VideoScript[]
+  marketResearches  MarketResearch[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -138,30 +139,30 @@ model CalendarEntry {
 
 /// O post gerado de um item do calendário (data + posição): arte final (PNG) e tudo o que serve para reaproveitar em outra IA.
 model Post {
-  id            String   @id @default(cuid())
-  workspaceId   String
+  id             String   @id @default(cuid())
+  workspaceId    String
   /// YYYY-MM-DD, o mesmo dia do calendário
-  date          String   @db.Char(10)
+  date           String   @db.Char(10)
   /// Posição do post no dia: 1 ou 2
-  slot          Int      @default(1)
-  titulo        String   @db.VarChar(255)
-  layout        String   @db.VarChar(20)
-  formatId      String   @db.VarChar(80)
-  legenda       String   @db.Text
-  usedProvider  String   @db.VarChar(120)
-  imageProvider String   @db.VarChar(160)
-  imageWarning  String   @db.Text
-  imagePrompt   String   @db.Text
-  imageJson     String   @db.LongText
-  postPrompt    String   @db.LongText
-  postJson      String   @db.LongText
-  brandJson     String   @db.LongText
-  imageType     String   @db.VarChar(40)
-  image         Bytes    @db.LongBlob
+  slot           Int      @default(1)
+  titulo         String   @db.VarChar(255)
+  layout         String   @db.VarChar(20)
+  formatId       String   @db.VarChar(80)
+  legenda        String   @db.Text
+  usedProvider   String   @db.VarChar(120)
+  imageProvider  String   @db.VarChar(160)
+  imageWarning   String   @db.Text
+  imagePrompt    String   @db.Text
+  imageJson      String   @db.LongText
+  postPrompt     String   @db.LongText
+  postJson       String   @db.LongText
+  brandJson      String   @db.LongText
+  imageType      String   @db.VarChar(40)
+  image          Bytes    @db.LongBlob
   /// Só no carrossel: a tarefa `arte` dona dos slides (`CarouselSlide`); `image` é a capa. Vazio num post comum.
-  carouselTaskId String? @db.VarChar(40)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  carouselTaskId String?  @db.VarChar(40)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
@@ -765,6 +766,20 @@ model VideoScript {
   roteiro     Json
   /// ia ou modelo
   origem      String    @db.VarChar(10)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, createdAt])
+}
+
+/// Pesquisa de mercado: o pedido do dono e o relatório com as fontes da busca
+model MarketResearch {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  titulo      String    @db.VarChar(200)
+  pedido      Json
+  relatorio   Json
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 

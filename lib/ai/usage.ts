@@ -2,10 +2,10 @@
 // com o custo estimado por `lib/ai/pricing.ts`. O formato do evento é o contrato: quem chama IA nunca grava direto,
 // passa por `completeText` (lib/ai/complete.ts) ou por `tracked` (lib/ai/track.ts). Nunca guarda prompt, resposta nem chave.
 import type { ProviderId } from '@/lib/ai-clients';
-import { estimateCostUsd, estimateImageCostUsd, toMicroUsd } from '@/lib/ai/pricing';
+import { estimateCostUsd, estimateImageCostUsd, estimateSearchCostUsd, toMicroUsd } from '@/lib/ai/pricing';
 
 /** A tarefa que pediu a IA. Tarefa nova entra aqui, nunca como texto solto. */
-export const AI_TASKS = ['texto-post', 'imagem-post', 'analise-marca', 'pauta-mensal', 'revisao-marca', 'plano-pedido', 'analise-resultados', 'funil-marketing', 'estrategia-comercial', 'roteiro-video'] as const;
+export const AI_TASKS = ['texto-post', 'imagem-post', 'analise-marca', 'pauta-mensal', 'revisao-marca', 'plano-pedido', 'analise-resultados', 'funil-marketing', 'estrategia-comercial', 'roteiro-video', 'pesquisa-mercado'] as const;
 export type AiTask = (typeof AI_TASKS)[number];
 
 export interface AiUsageEvent {
@@ -22,6 +22,8 @@ export interface AiUsageEvent {
   workspaceId?: string;
   /** Quantas imagens a chamada gerou; o custo vem da tabela de preço por imagem, não dos tokens. */
   images?: number;
+  /** Quantas buscas na web a chamada fez; cada uma tem preço próprio, além dos tokens. */
+  searches?: number;
 }
 
 const whole = (n: number | null): number | null => (n === null || !Number.isFinite(n) ? null : Math.max(0, Math.round(n)));
@@ -30,7 +32,8 @@ const whole = (n: number | null): number | null => (n === null || !Number.isFini
 export function eventCostMicroUsd(event: AiUsageEvent): number | null {
   if (!event.ok) return null;
   const usd = event.images ? estimateImageCostUsd(event.provider, event.model, event.images) : estimateCostUsd(event.model, event.inputTokens, event.outputTokens);
-  return toMicroUsd(usd);
+  const search = event.searches ? estimateSearchCostUsd(event.provider, event.searches) : 0;
+  return toMicroUsd(usd === null && !search ? null : (usd ?? 0) + search);
 }
 
 /** Grava o uso de uma chamada. Nunca lança: registrar custo não pode derrubar o trabalho. */
