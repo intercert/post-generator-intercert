@@ -17,7 +17,19 @@ export interface FunnelGraphicColors {
   etapas: Record<FunnelStage, string>;
 }
 
+/** Tema escuro do painel (o padrão). */
 export const FUNNEL_GRAPHIC_COLORS: FunnelGraphicColors = {
+  fundo: '#111113',
+  texto: '#f4f4f6',
+  textoSuave: '#a1a1aa',
+  cartao: '#17171a',
+  linha: '#27272a',
+  sobreEtapa: '#ffffff',
+  etapas: { atracao: '#2f63ff', interesse: '#6d4ee6', decisao: '#a83aad', relacionamento: '#12806f' }
+};
+
+/** Tema claro do painel. */
+export const FUNNEL_GRAPHIC_COLORS_LIGHT: FunnelGraphicColors = {
   fundo: '#ffffff',
   texto: '#15161c',
   textoSuave: '#565a6b',

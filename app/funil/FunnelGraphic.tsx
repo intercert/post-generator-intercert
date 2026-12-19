@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { FUNNEL_GRAPHIC_COLORS, funnelFileName, funnelGraphicGeometry, funnelSvg, type FunnelGraphicLayout } from '@/lib/agents/funnel-graphic';
+import { FUNNEL_GRAPHIC_COLORS, FUNNEL_GRAPHIC_COLORS_LIGHT, funnelFileName, funnelGraphicGeometry, funnelSvg, type FunnelGraphicLayout } from '@/lib/agents/funnel-graphic';
 import type { FunnelStage, FunnelView } from '@/lib/agents/funnel-types';
 import { groupByStage } from '@/lib/agents/funnel-view';
+import { useTheme } from '@/lib/use-theme';
 import { btn, FOCUS_RING, HINT } from '@/app/_agencia/ui';
 
 /** Abaixo desta largura o desenho largo encolhe demais; usa o desenho de celular. */
@@ -43,7 +44,10 @@ export default function FunnelGraphic({ funil, selected, onSelect }: { funil: Fu
     return () => observer.disconnect();
   }, []);
 
-  const svg = funnelSvg(funil, FUNNEL_GRAPHIC_COLORS, layout);
+  // A imagem acompanha o tema da tela, e o PNG sai igual ao que se vê
+  const { mode } = useTheme();
+  const cores = mode === 'light' ? FUNNEL_GRAPHIC_COLORS_LIGHT : FUNNEL_GRAPHIC_COLORS;
+  const svg = funnelSvg(funil, cores, layout);
   const geometry = funnelGraphicGeometry(layout);
   const groups = groupByStage(funil);
   const percent = (value: number, total: number) => `${(value / total) * 100}%`;
@@ -54,7 +58,7 @@ export default function FunnelGraphic({ funil, selected, onSelect }: { funil: Fu
     setFailed(false);
     try {
       const { width, height } = funnelGraphicGeometry('largo');
-      const png = await svgToPng(funnelSvg(funil, FUNNEL_GRAPHIC_COLORS, 'largo'), width, height);
+      const png = await svgToPng(funnelSvg(funil, cores, 'largo'), width, height);
       const url = URL.createObjectURL(png);
       const link = document.createElement('a');
       link.href = url;
@@ -79,7 +83,7 @@ export default function FunnelGraphic({ funil, selected, onSelect }: { funil: Fu
             <button
               key={stage.etapa}
               type="button"
-              className={`absolute p-0 border-[3px] rounded-[14px] bg-transparent cursor-pointer ${selected === stage.etapa ? 'border-[#15161c]' : 'border-transparent hover:border-[#8b90a3]'} ${FOCUS_RING}`}
+              className={`absolute p-0 border-[3px] rounded-[14px] bg-transparent cursor-pointer ${selected === stage.etapa ? 'border-ink' : 'border-transparent hover:border-line-strong'} ${FOCUS_RING}`}
               style={{
                 left: percent(stage.x, geometry.width),
                 top: percent(stage.y, geometry.height),
