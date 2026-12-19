@@ -7,6 +7,7 @@ import { useAccountData } from '@/app/_conta/use-account-data';
 import { LineChart } from '@/components/painel/charts';
 import { Card, Eyebrow, Hot, Sentence, Underline } from '@/components/painel/ui';
 import { formatInt, formatPercent } from '@/lib/format-number';
+import MonthlyLimitCard from './MonthlyLimitCard';
 import { formatUsd, USAGE_PERIODS, type UsageDay, type UsageGroup, type UsagePeriod, type UsageSummary } from '@/lib/ai/usage-view';
 
 const PERIOD_LABELS: Record<UsagePeriod, string> = { '7d': '7 dias', '30d': '30 dias', '90d': '90 dias' };
@@ -41,6 +42,7 @@ export default function CostsView() {
     return (
       <main className={PN_PAGE}>
         {bar}
+        <MonthlyLimitCard />
         <LoadingGrid />
       </main>
     );
@@ -48,6 +50,7 @@ export default function CostsView() {
   if (state.status === 'error') {
     return (
       <main className={PN_PAGE}>
+        <MonthlyLimitCard />
         <ErrorState message={state.message} onRetry={reload} />
       </main>
     );
@@ -58,6 +61,7 @@ export default function CostsView() {
     return (
       <main className={PN_PAGE}>
         {bar}
+        <MonthlyLimitCard />
         <div className={PN_EMPTY}>
           <h2 className={PN_EMPTY_H2}>Nenhuma chamada de IA neste período</h2>
           <p className={PN_EMPTY_P}>Cada texto, imagem e análise de marca gerados pelo painel passam a aparecer aqui, com o provedor, o modelo e o custo estimado.</p>
@@ -70,6 +74,7 @@ export default function CostsView() {
   return (
     <main className={PN_PAGE}>
       {bar}
+      <MonthlyLimitCard />
       <Summary u={u} />
       <section className={PN_GRID} aria-label="Indicadores de custo">
         <Card className={`${SPAN_3} ${PN_KPI}`} label="Custo estimado no período">
