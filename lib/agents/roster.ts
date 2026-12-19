@@ -24,7 +24,7 @@ export const ROSTER: readonly AgentInfo[] = [
   { id: 'revisor-de-marca', nome: 'Revisor de marca', papel: 'Revisão', descricao: 'Confere o texto do post contra a identidade e aponta o que ajustar.', tarefasIa: ['revisao-marca'], situacao: 'ativo' },
   { id: 'gerente-de-publicacao', nome: 'Gerente de publicação', papel: 'Publicação', descricao: 'Prepara a publicação e o agendamento; só o dono aprova.', tarefasIa: [], situacao: 'ativo' },
   { id: 'analista', nome: 'Analista', papel: 'Resultados', descricao: 'Explica o que os números significam e o que fazer em seguida.', tarefasIa: ['analise-resultados'], situacao: 'ativo' },
-  { id: 'arquiteto-de-funil', nome: 'Arquiteto de funil', papel: 'Funil', descricao: 'Monta o funil de marketing: etapas, peças e o que medir em cada uma.', tarefasIa: ['funil-marketing'], situacao: 'ativo' }
+  { id: 'arquiteto-de-funil', nome: 'Arquiteto de funil', papel: 'Funil', descricao: 'Monta o funil de marketing: etapas, peças e o que medir em cada uma.', tarefasIa: ['funil-marketing', 'estrategia-comercial'], situacao: 'ativo' }
 ];
 
 export function isAgentId(value: unknown): value is AgentId {
