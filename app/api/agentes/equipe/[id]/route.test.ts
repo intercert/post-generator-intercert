@@ -43,7 +43,7 @@ describe('GET /api/agentes/equipe/[id]', () => {
   it('filtra pela empresa, pelo agente e pelo período', async () => {
     const res = await GET(new Request('http://x/api/agentes/equipe/redator?periodo=7d'), ctx('redator'));
     expect(res.status).toBe(200);
-    expect(h.usage.mock.calls[0][0].where).toMatchObject({ workspaceId: 'workspace-teste', task: { in: ['texto-post'] } });
+    expect(h.usage.mock.calls[0][0].where).toMatchObject({ workspaceId: 'workspace-teste', task: { in: ['texto-post', 'roteiro-video'] } });
     expect(h.tasks.mock.calls[0][0].where).toMatchObject({ workspaceId: 'workspace-teste', agent: 'redator' });
     expect(h.tasks.mock.calls[0][0].where.createdAt.gte.toISOString()).toBe('2026-12-11T03:00:00.000Z');
     expect(h.suggestions.mock.calls[0][0].where).toMatchObject({ workspaceId: 'workspace-teste', agent: 'redator' });

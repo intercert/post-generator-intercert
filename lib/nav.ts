@@ -24,6 +24,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'criar', href: '/', label: 'Criar post', shortcut: 'n', group: 'Criar', keywords: ['novo', 'gerar', 'publicar', 'inicio'], create: true },
   { id: 'pedidos', href: '/pedidos', label: 'Pedidos', shortcut: 'e', group: 'Criar', keywords: ['briefing', 'pedir', 'agencia', 'agentes', 'tarefa', 'conversa'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Criar', keywords: ['marca', 'cores', 'logo', 'visual'] },
+  { id: 'roteiros', href: '/roteiros', label: 'Roteiros', shortcut: 'd', group: 'Criar', keywords: ['roteiro', 'video', 'motion', 'reels', 'animacao', 'cenas'] },
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Planejar', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
   { id: 'funil', href: '/funil', label: 'Funil', shortcut: 'f', group: 'Planejar', keywords: ['funil', 'jornada', 'vendas', 'leads', 'captar', 'etapas', 'atracao', 'conversao', 'estrategia'] },
   { id: 'estrategia', href: '/estrategia', label: 'Estratégia', shortcut: 't', group: 'Planejar', keywords: ['comercial', 'vender', 'divulgar', 'oferta', 'vendas', 'anuncio', 'renovacao'] },
