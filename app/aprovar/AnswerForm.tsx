@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { FORM_INPUT, FORM_LABEL, btn } from '@/app/_agencia/ui';
+import { CARD, CARD_H2, NOTICE_TEXT, NOTICE_TITLE } from './ui';
 
 type Mode = 'escolher' | 'aprovar' | 'ajustes' | 'enviada';
 
@@ -51,23 +53,23 @@ export default function AnswerForm({ codigo }: { codigo: string }) {
 
   if (mode === 'enviada') {
     return (
-      <section className="ac-card ac-done" role="status" aria-live="polite">
-        <h2>{sent === 'aprovado' ? 'Obrigado! Post aprovado.' : 'Obrigado! Recebemos o seu pedido de ajustes.'}</h2>
-        <p>{sent === 'aprovado' ? 'Quem cuida do post foi avisado. Você não precisa fazer mais nada.' : 'Quem cuida do post vai ler o seu recado e ajustar. Você não precisa fazer mais nada.'}</p>
+      <section className={`${CARD} items-start`} role="status" aria-live="polite">
+        <h2 className={NOTICE_TITLE}>{sent === 'aprovado' ? 'Obrigado! Post aprovado.' : 'Obrigado! Recebemos o seu pedido de ajustes.'}</h2>
+        <p className={NOTICE_TEXT}>{sent === 'aprovado' ? 'Quem cuida do post foi avisado. Você não precisa fazer mais nada.' : 'Quem cuida do post vai ler o seu recado e ajustar. Você não precisa fazer mais nada.'}</p>
       </section>
     );
   }
 
   const fields = (required: boolean) => (
     <>
-      <label className="ac-field">
-        <span className="label">Seu nome (opcional)</span>
-        <input className="input" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={NAME_MAX} autoComplete="name" />
+      <label className="relative flex flex-col gap-1.5">
+        <span className={FORM_LABEL}>Seu nome (opcional)</span>
+        <input className={FORM_INPUT} value={nome} onChange={(e) => setNome(e.target.value)} maxLength={NAME_MAX} autoComplete="name" />
       </label>
-      <label className="ac-field">
-        <span className="label">{required ? 'O que precisa mudar?' : 'Quer deixar um recado? (opcional)'}</span>
+      <label className="relative flex flex-col gap-1.5">
+        <span className={FORM_LABEL}>{required ? 'O que precisa mudar?' : 'Quer deixar um recado? (opcional)'}</span>
         <textarea
-          className="textarea ac-comment"
+          className={`${FORM_INPUT} min-h-28 resize-y leading-[1.5]`}
           value={comentario}
           onChange={(e) => setComentario(e.target.value)}
           maxLength={COMMENT_MAX}
@@ -75,7 +77,7 @@ export default function AnswerForm({ codigo }: { codigo: string }) {
           required={required}
           placeholder={required ? 'Conte com suas palavras o que quer mudar no texto ou na arte.' : ''}
         />
-        <span className="ac-count" aria-hidden="true">
+        <span className="self-end text-muted text-[0.75rem]" aria-hidden="true">
           {comentario.length}/{COMMENT_MAX}
         </span>
       </label>
@@ -83,15 +85,15 @@ export default function AnswerForm({ codigo }: { codigo: string }) {
   );
 
   return (
-    <section className="ac-card ac-answer" aria-label="Sua resposta">
+    <section className={`${CARD}`} aria-label="Sua resposta">
       {mode === 'escolher' && (
         <>
-          <h2>O que você achou?</h2>
-          <div className="ac-actions">
-            <button type="button" className="btn btn-primary btn-wide" onClick={() => setMode('aprovar')}>
+          <h2 className={CARD_H2}>O que você achou?</h2>
+          <div className="flex flex-col gap-2.5 min-[640px]:flex-row">
+            <button type="button" className={`${btn('primary', 'wide')} min-h-12 min-[640px]:flex-1`} onClick={() => setMode('aprovar')}>
               Aprovar
             </button>
-            <button type="button" className="btn btn-quiet btn-wide" onClick={() => setMode('ajustes')}>
+            <button type="button" className={`${btn('quiet', 'wide')} min-h-12 min-[640px]:flex-1`} onClick={() => setMode('ajustes')}>
               Pedir ajustes
             </button>
           </div>
@@ -100,23 +102,24 @@ export default function AnswerForm({ codigo }: { codigo: string }) {
 
       {mode === 'aprovar' && (
         <form
+          className="flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
             void send('aprovado');
           }}
         >
-          <h2>Confirmar aprovação</h2>
+          <h2 className={CARD_H2}>Confirmar aprovação</h2>
           {fields(false)}
           {error && (
-            <p role="alert" className="ac-error">
+            <p role="alert" className="text-danger text-[0.9375rem]">
               {error}
             </p>
           )}
-          <div className="ac-actions">
-            <button type="submit" className="btn btn-primary btn-wide" disabled={busy}>
+          <div className="flex flex-col gap-2.5 min-[640px]:flex-row">
+            <button type="submit" className={`${btn('primary', 'wide')} min-h-12 min-[640px]:flex-1`} disabled={busy}>
               {busy ? 'Enviando…' : 'Confirmar: está aprovado'}
             </button>
-            <button type="button" className="btn btn-quiet btn-wide" disabled={busy} onClick={() => setMode('escolher')}>
+            <button type="button" className={`${btn('quiet', 'wide')} min-h-12 min-[640px]:flex-1`} disabled={busy} onClick={() => setMode('escolher')}>
               Voltar
             </button>
           </div>
@@ -125,29 +128,30 @@ export default function AnswerForm({ codigo }: { codigo: string }) {
 
       {mode === 'ajustes' && (
         <form
+          className="flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
             void send('ajustes');
           }}
         >
-          <h2>Pedir ajustes</h2>
+          <h2 className={CARD_H2}>Pedir ajustes</h2>
           {fields(true)}
           {error && (
-            <p role="alert" className="ac-error">
+            <p role="alert" className="text-danger text-[0.9375rem]">
               {error}
             </p>
           )}
-          <div className="ac-actions">
-            <button type="submit" className="btn btn-primary btn-wide" disabled={busy || comentario.trim().length < 3}>
+          <div className="flex flex-col gap-2.5 min-[640px]:flex-row">
+            <button type="submit" className={`${btn('primary', 'wide')} min-h-12 min-[640px]:flex-1`} disabled={busy || comentario.trim().length < 3}>
               {busy ? 'Enviando…' : 'Enviar pedido de ajustes'}
             </button>
-            <button type="button" className="btn btn-quiet btn-wide" disabled={busy} onClick={() => setMode('escolher')}>
+            <button type="button" className={`${btn('quiet', 'wide')} min-h-12 min-[640px]:flex-1`} disabled={busy} onClick={() => setMode('escolher')}>
               Voltar
             </button>
           </div>
         </form>
       )}
-      <p className="ac-note">A sua resposta só avisa quem cuida do post. Nada é publicado por ela.</p>
+      <p className="text-muted text-[0.8125rem] text-center">A sua resposta só avisa quem cuida do post. Nada é publicado por ela.</p>
     </section>
   );
 }

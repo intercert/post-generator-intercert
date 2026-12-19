@@ -14,6 +14,7 @@ import { savePost, updatePostCaption, usePostDetail, useSavedPosts } from '@/lib
 import { useQueryParam } from '@/lib/use-query-param';
 import { useToday } from '@/lib/use-today';
 import './criar-post.css';
+import { cn } from '@/lib/utils';
 import { PROVIDERS, STEP_MESSAGES } from './_home/constants';
 import DayCard from './_home/DayCard';
 import { ImageFailedError, requestPost, toGeneratedPost, toSavePayload } from './_home/generate-request';
@@ -32,6 +33,22 @@ import TopicBlock from './_home/TopicBlock';
 import { useBrandReview } from './_home/use-brand-review';
 import type { ReviewPoint } from '@/lib/agents/brand-review-types';
 import type { CopyState, FailedPostText, GeneratedPost, Provider, Step } from './_home/types';
+import {
+  CP_BTN_GENERATE,
+  CP_CARD,
+  CP_ERROR,
+  CP_GENERATE_NOTE,
+  CP_HINT,
+  CP_MONO_LABEL,
+  CP_NOTE,
+  CP_PREVIEW,
+  CP_PUBLISH,
+  CP_TITLE
+} from './_home/styles';
+
+/** Indicador de espera do botão de gerar (gira só para quem não pediu menos movimento). */
+const SPINNER =
+  'size-[1em] border-2 border-current border-r-transparent rounded-full text-accent-text motion-safe:animate-[spin_0.8s_linear_infinite]';
 
 
 /** Marca de tempo para nomear o arquivo baixado. */
@@ -272,9 +289,9 @@ export default function GeneratorPage() {
   const canPublish = Boolean(entry && savedForDay);
 
   return (
-    <main className="shell cp">
+    <main className="flex flex-col gap-5 w-full max-w-[1360px] mx-auto pt-3 pb-6 px-[clamp(16px,3vw,32px)]">
       {brandStatus === 'ready' && !brandConfigured && (
-        <p className="cp-note">
+        <p className={CP_NOTE}>
           <strong>A IA ainda não conhece a sua marca.</strong> Envie alguns posts que a empresa já publicou para ela
           aprender o padrão. <Link href="/marca">Configurar identidade visual</Link>
         </p>
@@ -282,11 +299,11 @@ export default function GeneratorPage() {
 
       {!dataParam && pending.length > 0 && <PendingStrip pending={pending} today={today} />}
 
-      <div className="cp-grid">
-        <form className="cp-card cp-form" onSubmit={handleSubmit} noValidate>
-          <header className="cp-form-head">
-            <p className="cp-mono-label cp-eyebrow">Estúdio com IA</p>
-            <h1>Criar novo post</h1>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 items-start min-[1180px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[1180px]:gap-6">
+        <form className={cn(CP_CARD, 'flex flex-col gap-6')} onSubmit={handleSubmit} noValidate>
+          <header>
+            <p className={cn(CP_MONO_LABEL, 'text-accent-text')}>Estúdio com IA</p>
+            <h1 className="mt-1 text-[1.75rem] font-semibold tracking-[-0.02em] leading-[1.2]">Criar novo post</h1>
           </header>
 
           {entry && <DayCard entry={entry} otherEntry={otherEntry} topic={topic} onTopic={setTopic} />}
@@ -321,25 +338,25 @@ export default function GeneratorPage() {
           />
 
           {error && (
-            <p id="form-error" role="alert" className="cp-error">
+            <p id="form-error" role="alert" className={CP_ERROR}>
               {error}
             </p>
           )}
 
-          <div className="cp-generate">
-            <button type="submit" className="cp-btn cp-btn-generate" aria-disabled={loading}>
-              {loading ? <span className="spinner" aria-hidden="true" /> : <span aria-hidden="true">{ICON_SPARKLE}</span>}
+          <div className="flex flex-col gap-2">
+            <button type="submit" className={CP_BTN_GENERATE} aria-disabled={loading}>
+              {loading ? <span className={SPINNER} aria-hidden="true" /> : <span aria-hidden="true">{ICON_SPARKLE}</span>}
               {loading ? 'Gerando…' : current ? 'Gerar de novo' : 'Gerar post'}
             </button>
-            <p className="cp-generate-note">
+            <p className={CP_GENERATE_NOTE}>
               {NETWORK_LABELS[selected.network]} · {selected.label} · {selected.width} × {selected.height}
             </p>
           </div>
         </form>
 
-        <div className="cp-result" ref={stageRef}>
+        <div className="flex flex-col gap-5 min-w-0" ref={stageRef}>
           <section
-            className="cp-card cp-preview"
+            className={cn(CP_CARD, CP_PREVIEW)}
             aria-label="Prévia do post"
             style={
               {
@@ -375,12 +392,12 @@ export default function GeneratorPage() {
               onCopy={copyCaption}
             />
             {current && !loading && current.modoAviso && (
-              <p role="alert" className="cp-note cp-preview-wide">
+              <p role="alert" className={cn(CP_NOTE, 'col-span-full')}>
                 <strong>{current.modo === 'template' ? 'A arte saiu pelo template.' : 'Confira a arte.'}</strong> {current.modoAviso}
               </p>
             )}
             {current && !loading && current.imageWarning && (
-              <p role="alert" className="cp-note cp-preview-wide">
+              <p role="alert" className={cn(CP_NOTE, 'col-span-full')}>
                 <strong>A foto de fundo é um placeholder.</strong> {current.imageWarning} O prompt e o JSON abaixo continuam valendo
                 para gerar a foto em outra IA.
               </p>
@@ -398,11 +415,11 @@ export default function GeneratorPage() {
           )}
 
           {current && !loading && !canPublish && (
-            <section className="cp-card cp-publish" aria-labelledby="publicar-titulo">
-              <h2 id="publicar-titulo" className="cp-title">
+            <section className={cn(CP_CARD, CP_PUBLISH)} aria-labelledby="publicar-titulo">
+              <h2 id="publicar-titulo" className={CP_TITLE}>
                 Publicar no Instagram
               </h2>
-              <p className="cp-hint">
+              <p className={CP_HINT}>
                 Este post não está ligado a um dia do calendário, por isso não fica salvo e não dá para publicar ou agendar daqui. Baixe a
                 arte e copie a legenda, ou comece por um dia do <Link href="/calendario">Calendário</Link>.
               </p>

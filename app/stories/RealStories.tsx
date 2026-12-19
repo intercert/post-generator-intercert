@@ -1,6 +1,28 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  BTN_PRIMARY,
+  ERROR_BOX,
+  NOTICE_OK,
+  PN_ART_ROW,
+  PN_CHIP,
+  PN_GRID,
+  PN_KPI,
+  PN_LINK,
+  PN_NOTE,
+  PN_NUM_MD,
+  PN_PAGE,
+  PN_SECTION_H2,
+  PN_SECTION_HEAD,
+  PN_STORY,
+  PN_STORY_DD,
+  PN_STORY_DT,
+  PN_STORY_GRID,
+  PN_STORY_STAT,
+  PN_STORY_STATS,
+  SPAN_3
+} from '@/app/_painel/estilos';
 import { Card, Eyebrow, Hot, NoDataState, Sentence, SkeletonCard, Underline } from '@/components/painel/ui';
 import { apiJson, errorFrom, readKeepAliveJson } from '@/lib/api-client';
 import { formatInt, formatPercent } from '@/lib/format-number';
@@ -14,10 +36,19 @@ import {
   type StoryCollectionView,
   type StoryView
 } from '@/lib/publishing/stories-view';
-import './stories.css';
 
 const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+
+/** Cabeçalho da tela: a frase ocupa o que sobra e o botão fica ao lado (embaixo no celular). */
+const HEAD = 'flex items-start justify-between gap-4 max-[720px]:flex-col [&>h1]:flex-1';
+/** Miniatura do story: a imagem cobre tudo e as faixas de chips ficam por cima dela. */
+const THUMB = 'relative flex aspect-[9/13] flex-col justify-between overflow-hidden rounded-2xl bg-(image:--art-1) p-3';
+const THUMB_IMG = 'absolute inset-0 h-full w-full object-cover';
+const STATUS = 'rounded-xl bg-danger-wash px-3 py-2.5 text-[0.8125rem] leading-[1.4] text-ink data-[kind=espera]:bg-[rgba(0,0,0,0.04)] data-[kind=espera]:text-muted';
+const NAV_DT = 'font-mono text-[0.625rem] tracking-[0.06em] text-muted uppercase';
+const NAV_DD = 'font-mono text-[0.875rem] font-medium';
+const WARN = 'text-[0.75rem] leading-[1.4] text-muted';
 
 /** Stories reais da conta: lidos de /api/stories (só da empresa atual, sem token), coletados pelo job de 3 em 3 horas. */
 export default function RealStories() {
@@ -69,25 +100,25 @@ export default function RealStories() {
   }, [stories]);
 
   const button = (
-    <button type="button" className="btn btn-primary" onClick={refresh} disabled={busy || (stories === null && !loadError)}>
+    <button type="button" className={BTN_PRIMARY} onClick={refresh} disabled={busy || (stories === null && !loadError)}>
       {busy ? 'Coletando… pode levar alguns instantes' : 'Atualizar agora'}
     </button>
   );
 
   const messages = (
-    <div className="st-messages">
+    <div className="flex flex-col gap-2">
       {notice && (
-        <p className="notice-ok" role="status">
+        <p className={NOTICE_OK} role="status">
           {notice}
         </p>
       )}
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className={ERROR_BOX}>
           {error}
         </p>
       )}
       {loadError && (
-        <p role="alert" className="error">
+        <p role="alert" className={ERROR_BOX}>
           {loadError}
         </p>
       )}
@@ -96,16 +127,16 @@ export default function RealStories() {
 
   if (stories === null) {
     return (
-      <main className="pn-page">
-        <div className="st-head">
+      <main className={PN_PAGE}>
+        <div className={HEAD}>
           <Sentence>Seus stories</Sentence>
           {button}
         </div>
         {messages}
         {!loadError && (
-          <section className="pn-grid" aria-label="Carregando os stories" aria-busy="true">
+          <section className={PN_GRID} aria-label="Carregando os stories" aria-busy="true">
             {[0, 1, 2, 3].map((i) => (
-              <SkeletonCard key={i} className="pn-span-3" />
+              <SkeletonCard key={i} className={SPAN_3} />
             ))}
           </section>
         )}
@@ -115,8 +146,8 @@ export default function RealStories() {
 
   if (stories.length === 0) {
     return (
-      <main className="pn-page">
-        <div className="st-head">
+      <main className={PN_PAGE}>
+        <div className={HEAD}>
           <Sentence>Nenhum story coletado ainda.</Sentence>
           {button}
         </div>
@@ -130,8 +161,8 @@ export default function RealStories() {
   }
 
   return (
-    <main className="pn-page">
-      <div className="st-head">
+    <main className={PN_PAGE}>
+      <div className={HEAD}>
         <Sentence>
           {summary.reachAverage === null ? (
             <>
@@ -155,35 +186,35 @@ export default function RealStories() {
       </div>
       {messages}
 
-      <section className="pn-grid" aria-label="Resumo dos stories">
-        <Card className="pn-span-3 pn-kpi">
+      <section className={PN_GRID} aria-label="Resumo dos stories">
+        <Card className={`${SPAN_3} ${PN_KPI}`}>
           <Eyebrow>Stories em 30 dias</Eyebrow>
-          <p className="pn-num pn-num-md">{summary.count}</p>
+          <p className={PN_NUM_MD}>{summary.count}</p>
         </Card>
-        <Card className="pn-span-3 pn-kpi">
+        <Card className={`${SPAN_3} ${PN_KPI}`}>
           <Eyebrow>Alcance médio</Eyebrow>
-          <p className="pn-num pn-num-md">{summary.reachAverage === null ? 'sem dado' : formatInt(summary.reachAverage)}</p>
+          <p className={PN_NUM_MD}>{summary.reachAverage === null ? 'sem dado' : formatInt(summary.reachAverage)}</p>
         </Card>
-        <Card className="pn-span-3 pn-kpi">
+        <Card className={`${SPAN_3} ${PN_KPI}`}>
           <Eyebrow>Taxa de saída</Eyebrow>
-          <p className="pn-num pn-num-md">{summary.exitRate === null ? 'sem dado' : formatPercent(summary.exitRate)}</p>
+          <p className={PN_NUM_MD}>{summary.exitRate === null ? 'sem dado' : formatPercent(summary.exitRate)}</p>
         </Card>
-        <Card className="pn-span-3 pn-kpi">
+        <Card className={`${SPAN_3} ${PN_KPI}`}>
           <Eyebrow>Respostas</Eyebrow>
-          <p className="pn-num pn-num-md">{summary.replies === null ? 'sem dado' : formatInt(summary.replies)}</p>
+          <p className={PN_NUM_MD}>{summary.replies === null ? 'sem dado' : formatInt(summary.replies)}</p>
         </Card>
       </section>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }} aria-label="Cada story">
-        <div className="pn-section-head">
-          <h2>Cada story</h2>
-          <span className="pn-note">
+        <div className={PN_SECTION_HEAD}>
+          <h2 className={PN_SECTION_H2}>Cada story</h2>
+          <span className={PN_NOTE}>
             {lastCollected ? `Última coleta: ${when(lastCollected)}. ` : ''}
             {summary.poucosEspectadores > 0 ? `${summary.poucosEspectadores} com poucos espectadores. ` : ''}
             {summary.semNumeros > 0 ? `${summary.semNumeros} sem números.` : ''}
           </span>
         </div>
-        <div className="pn-story-grid">
+        <div className={PN_STORY_GRID}>
           {stories.map((story) => (
             <StoryCard key={story.id} story={story} best={story.id === summary.bestId} />
           ))}
@@ -199,61 +230,61 @@ function StoryCard({ story, best }: { story: StoryView; best: boolean }) {
   const showLink = !story.expirado && story.permalink?.startsWith('https://');
 
   return (
-    <Card className="pn-story">
-      <div className="st-thumb" data-tone="1">
+    <Card className={PN_STORY}>
+      <div className={THUMB} data-tone="1">
         {story.miniatura && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={story.miniatura} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+          <img className={THUMB_IMG} src={story.miniatura} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
         )}
-        <div className="pn-art-row">
-          <span className="pn-chip" data-kind="tipo">
+        <div className={`${PN_ART_ROW} relative`}>
+          <span className={PN_CHIP} data-kind="tipo">
             {story.tipo === 'video' ? 'Story em vídeo' : 'Story'}
           </span>
-          <span className="pn-chip" data-kind="origem">
+          <span className={PN_CHIP} data-kind="origem">
             {dayOf(story.publicadoEm)}
           </span>
         </div>
-        <div className="pn-art-row st-thumb-foot">
-          <span className="pn-chip" data-kind={story.expirado ? 'origem' : 'publicado'}>
+        <div className={`${PN_ART_ROW} relative mt-auto`}>
+          <span className={PN_CHIP} data-kind={story.expirado ? 'origem' : 'publicado'}>
             {story.expirado ? 'Expirado' : `Ativo até ${when(story.expiraEm)}`}
           </span>
           {best && (
-            <span className="pn-chip" data-kind="best">
+            <span className={PN_CHIP} data-kind="best">
               Mais respostas
             </span>
           )}
         </div>
       </div>
 
-      {story.legenda && <p className="st-warn">{story.legenda}</p>}
+      {story.legenda && <p className={WARN}>{story.legenda}</p>}
 
-      <dl className="pn-story-stats">
-        <div>
-          <dt>Alcance</dt>
-          <dd>{countOrNoData(v?.reach)}</dd>
+      <dl className={PN_STORY_STATS}>
+        <div className={PN_STORY_STAT}>
+          <dt className={PN_STORY_DT}>Alcance</dt>
+          <dd className={PN_STORY_DD}>{countOrNoData(v?.reach)}</dd>
         </div>
-        <div>
-          <dt>Saídas</dt>
-          <dd>{countOrNoData(v?.exits)}</dd>
+        <div className={PN_STORY_STAT}>
+          <dt className={PN_STORY_DT}>Saídas</dt>
+          <dd className={PN_STORY_DD}>{countOrNoData(v?.exits)}</dd>
         </div>
-        <div>
-          <dt>Respostas</dt>
-          <dd>{countOrNoData(v?.replies)}</dd>
+        <div className={PN_STORY_STAT}>
+          <dt className={PN_STORY_DT}>Respostas</dt>
+          <dd className={PN_STORY_DD}>{countOrNoData(v?.replies)}</dd>
         </div>
       </dl>
 
       {status === 'poucos-espectadores' && (
-        <p className="st-status" role="note">
+        <p className={STATUS} role="note">
           Poucos espectadores: a Meta só mostra os números de um story com 5 espectadores ou mais.
         </p>
       )}
       {status === 'sem-numeros' && (
-        <p className="st-status" role="note">
+        <p className={STATUS} role="note">
           Sem números. {story.tentativa?.motivo ?? 'A Meta não devolveu os números deste story.'}
         </p>
       )}
       {status === 'aguardando' && (
-        <p className="st-status" data-kind="espera" role="note">
+        <p className={STATUS} data-kind="espera" role="note">
           Aguardando a primeira coleta (de 3 em 3 horas).
         </p>
       )}
@@ -261,40 +292,40 @@ function StoryCard({ story, best }: { story: StoryView; best: boolean }) {
       {v && hasNavigation(v) && (
         <div>
           <Eyebrow>Navegação</Eyebrow>
-          <dl className="st-nav">
-            <div>
-              <dt>Avançar</dt>
-              <dd>{countOrNoData(v.tapsForward)}</dd>
+          <dl className="grid grid-cols-4 gap-2">
+            <div className={PN_STORY_STAT}>
+              <dt className={NAV_DT}>Avançar</dt>
+              <dd className={NAV_DD}>{countOrNoData(v.tapsForward)}</dd>
             </div>
-            <div>
-              <dt>Voltar</dt>
-              <dd>{countOrNoData(v.tapsBack)}</dd>
+            <div className={PN_STORY_STAT}>
+              <dt className={NAV_DT}>Voltar</dt>
+              <dd className={NAV_DD}>{countOrNoData(v.tapsBack)}</dd>
             </div>
-            <div>
-              <dt>Sair</dt>
-              <dd>{countOrNoData(v.exits)}</dd>
+            <div className={PN_STORY_STAT}>
+              <dt className={NAV_DT}>Sair</dt>
+              <dd className={NAV_DD}>{countOrNoData(v.exits)}</dd>
             </div>
-            <div>
-              <dt>Próximo story</dt>
-              <dd>{countOrNoData(v.nextStory)}</dd>
+            <div className={PN_STORY_STAT}>
+              <dt className={NAV_DT}>Próximo story</dt>
+              <dd className={NAV_DD}>{countOrNoData(v.nextStory)}</dd>
             </div>
           </dl>
         </div>
       )}
 
-      {story.ultima?.aviso && <p className="st-warn">{story.ultima.aviso}</p>}
+      {story.ultima?.aviso && <p className={WARN}>{story.ultima.aviso}</p>}
 
       {story.serie.length > 0 && (
-        <details className="st-series">
-          <summary>
+        <details>
+          <summary className="cursor-pointer text-[0.8125rem] font-medium text-accent-text">
             {story.serie.length} {story.serie.length === 1 ? 'coleta' : 'coletas'}
             {story.ultima ? `, a última com números em ${when(story.ultima.collectedAt)}` : ''}
           </summary>
-          <ul>
+          <ul className="mt-2.5 flex flex-col gap-1.5 text-[0.8125rem]">
             {[...story.serie].reverse().map((c) => (
-              <li key={c.collectedAt}>
+              <li key={c.collectedAt} className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-muted">
                 <span>{when(c.collectedAt)}</span>
-                <strong>{collectionLabel(c)}</strong>
+                <strong className="font-medium text-ink">{collectionLabel(c)}</strong>
               </li>
             ))}
           </ul>
@@ -302,7 +333,7 @@ function StoryCard({ story, best }: { story: StoryView; best: boolean }) {
       )}
 
       {showLink && (
-        <a className="pn-link" href={story.permalink ?? undefined} target="_blank" rel="noopener noreferrer">
+        <a className={PN_LINK} href={story.permalink ?? undefined} target="_blank" rel="noopener noreferrer">
           Abrir no Instagram
         </a>
       )}

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAccountData } from '@/app/_conta/use-account-data';
+import { BTN_PRIMARY_SM, BTN_QUIET_SM, PN_CARD_BASE } from '@/app/_painel/estilos';
 import { Eyebrow } from '@/components/painel/ui';
 import type { PeriodId } from '@/lib/account-view';
 import { askAgencyHref, type AnalysisResponse, type AnalysisView, type Fact } from '@/lib/agents/analyst-types';
@@ -12,6 +13,21 @@ import './analista.css';
 
 const STEPS = ['Lendo os números da conta…', 'Comparando com o período anterior…', 'Escrevendo a explicação…'] as const;
 const STEP_MS = 4000;
+
+/** Selo pequeno (Sem dado, Análise parcial, formato da sugestão). */
+const BADGE =
+  'inline-flex items-center rounded-full border border-line-strong bg-surface-variant px-2.5 py-0.5 font-mono text-[0.6875rem] font-semibold tracking-[0.04em] whitespace-nowrap text-ink uppercase data-[kind=parcial]:border-[color-mix(in_srgb,var(--pop)_70%,var(--line-strong))] data-[kind=parcial]:bg-[color-mix(in_srgb,var(--pop)_22%,transparent)] data-[kind=semdado]:border-dashed data-[kind=semdado]:text-muted';
+const NOTE =
+  'text-[0.8125rem] leading-[1.5] text-muted data-[kind=parcial]:rounded-md data-[kind=parcial]:border-l-[3px] data-[kind=parcial]:border-l-pop data-[kind=parcial]:bg-surface-variant data-[kind=parcial]:px-3 data-[kind=parcial]:py-2.5 data-[kind=parcial]:text-ink';
+const SECTION_TITLE = 'mb-2.5 text-[0.8125rem] font-semibold tracking-[0.06em] text-muted uppercase';
+/** Cada achado e cada pedido sugerido. */
+const ITEM = 'min-w-0 rounded-xl border border-line bg-surface-high px-4 py-3.5';
+const ITEM_TITLE = 'mb-1.5 flex flex-wrap items-center gap-2 text-[0.9375rem]';
+const ITEM_P = 'mt-1 text-[0.875rem] leading-[1.5] [overflow-wrap:anywhere]';
+const STEP =
+  'relative pl-[22px] text-[0.9375rem] text-muted before:absolute before:top-[0.45em] before:left-0.5 before:size-[9px] before:rounded-full before:border-2 before:border-line-strong data-[state=done]:text-ink data-[state=done]:before:border-ok data-[state=done]:before:bg-ok data-[state=now]:font-semibold data-[state=now]:text-ink data-[state=now]:before:animate-[an-pulse_1.1s_ease-in-out_infinite] data-[state=now]:before:border-accent-text motion-reduce:data-[state=now]:before:animate-none';
+const SKELETON = '[display:block] h-3.5 rounded-md bg-surface-variant';
+const EMPTY_P = 'max-w-[60ch] leading-[1.5] text-muted';
 
 /** "16/12 às 14:30", no fuso de São Paulo. */
 export function whenLabel(iso: string): string {
@@ -24,7 +40,7 @@ export function whenLabel(iso: string): string {
 
 function SemDado() {
   return (
-    <span className="an-badge" data-kind="semdado">
+    <span className={BADGE} data-kind="semdado">
       Sem dado
     </span>
   );
@@ -32,9 +48,12 @@ function SemDado() {
 
 function FactRow({ fact }: { fact: Fact }) {
   return (
-    <li className="an-fact" data-semdado={fact.semDado || undefined}>
-      <span className="an-fact-label">{fact.rotulo}</span>
-      <span className="an-fact-text">
+    <li
+      className="group grid grid-cols-[minmax(120px,200px)_1fr] gap-x-3.5 gap-y-1 border-t border-line py-2 text-[0.875rem] leading-[1.45] max-[640px]:grid-cols-[1fr]"
+      data-semdado={fact.semDado || undefined}
+    >
+      <span className="text-muted">{fact.rotulo}</span>
+      <span className="group-data-[semdado]:text-muted">
         {fact.semDado && <SemDado />} {fact.frase}
       </span>
     </li>
@@ -43,9 +62,9 @@ function FactRow({ fact }: { fact: Fact }) {
 
 function Facts({ fatos, open }: { fatos: readonly Fact[]; open: boolean }) {
   return (
-    <details className="an-facts" open={open}>
-      <summary>Números usados nesta análise</summary>
-      <ul>
+    <details open={open}>
+      <summary className="cursor-pointer text-[0.875rem] text-muted">Números usados nesta análise</summary>
+      <ul className="mt-2.5 grid gap-1.5">
         {fatos
           .filter((f) => f.frase !== '')
           .map((f) => (
@@ -61,7 +80,7 @@ function MissingNote({ fatos }: { fatos: readonly Fact[] }) {
   const missing = fatos.filter((f) => f.semDado && (f.id === 'alcance' || f.id === 'visualizacoes'));
   if (missing.length === 0) return null;
   return (
-    <p className="an-nodata" role="note">
+    <p className="flex flex-wrap items-baseline gap-1.5 rounded-[10px] border border-dashed border-line-strong px-3 py-2.5 text-[0.875rem] leading-[1.5] text-muted" role="note">
       <SemDado /> {missing.map((f) => f.rotulo.toLowerCase()).join(' e ')}: {missing[0].frase.replace(/^[^:]*: sem dado\.\s*/i, '')}
     </p>
   );
@@ -71,31 +90,31 @@ function Result({ analise, outdated }: { analise: AnalysisView; outdated: boolea
   return (
     <>
       {outdated && (
-        <p className="an-note" role="note">
+        <p className={NOTE} role="note">
           Esta análise é dos {analise.periodo.dias} dias até {analise.periodo.ate.split('-').reverse().slice(0, 2).join('/')}. O período já andou: atualize para incluir os dias mais novos.
         </p>
       )}
       {analise.parcial && analise.motivoParcial && (
-        <p className="an-note" data-kind="parcial" role="note">
+        <p className={NOTE} data-kind="parcial" role="note">
           {analise.motivoParcial}
         </p>
       )}
 
-      <p className="an-summary">{analise.resumo}</p>
+      <p className="max-w-[68ch] text-[1.0625rem] leading-[1.55]">{analise.resumo}</p>
       <MissingNote fatos={analise.fatos} />
 
       {analise.achados.length > 0 && (
         <section aria-label="O que o Analista achou">
-          <h3 className="an-h">O que achei</h3>
-          <ol className="an-findings">
+          <h3 className={SECTION_TITLE}>O que achei</h3>
+          <ol className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3">
             {analise.achados.map((a) => (
-              <li key={a.titulo}>
-                <h4>{a.titulo}</h4>
-                <p>
-                  <b>Os números:</b> {a.evidencia}
+              <li key={a.titulo} className={ITEM}>
+                <h4 className={ITEM_TITLE}>{a.titulo}</h4>
+                <p className={ITEM_P}>
+                  <b className="font-semibold text-muted">Os números:</b> {a.evidencia}
                 </p>
-                <p>
-                  <b>O que pode significar:</b> {a.porque}
+                <p className={ITEM_P}>
+                  <b className="font-semibold text-muted">O que pode significar:</b> {a.porque}
                 </p>
               </li>
             ))}
@@ -105,29 +124,29 @@ function Result({ analise, outdated }: { analise: AnalysisView; outdated: boolea
 
       {analise.acoes.length > 0 && (
         <section aria-label="Próximos pedidos sugeridos">
-          <h3 className="an-h">Próximos pedidos que sugiro</h3>
-          <ul className="an-actions">
+          <h3 className={SECTION_TITLE}>Próximos pedidos que sugiro</h3>
+          <ul className="grid gap-3">
             {analise.acoes.map((a) => (
-              <li key={a.objetivo}>
-                <div>
-                  <h4>
+              <li key={a.objetivo} className={`${ITEM} flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5`}>
+                <div className="min-w-0 flex-[1_1_240px]">
+                  <h4 className={ITEM_TITLE}>
                     {a.titulo}
-                    {a.formato && <span className="an-badge">{SUGGESTION_FORMAT_LABELS[a.formato]}</span>}
+                    {a.formato && <span className={BADGE}>{SUGGESTION_FORMAT_LABELS[a.formato]}</span>}
                   </h4>
-                  <p>{a.objetivo}</p>
+                  <p className={ITEM_P}>{a.objetivo}</p>
                 </div>
-                <Link className="btn btn-primary btn-small" href={askAgencyHref(a)}>
+                <Link className={`${BTN_PRIMARY_SM} max-[640px]:w-full max-[640px]:justify-center`} href={askAgencyHref(a)}>
                   Pedir à agência
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="an-note">O botão só abre a tela de Pedidos com o objetivo preenchido: você confere e confirma lá. O Analista não pede nada sozinho.</p>
+          <p className={NOTE}>O botão só abre a tela de Pedidos com o objetivo preenchido: você confere e confirma lá. O Analista não pede nada sozinho.</p>
         </section>
       )}
 
       <Facts fatos={analise.fatos} open={analise.parcial && analise.achados.length === 0} />
-      <p className="an-note">
+      <p className={NOTE}>
         Feita em {whenLabel(analise.geradaEm)}
         {analise.ia ? ` com ${analise.ia.provider}` : ''}. Usa só os números que o painel já coletou.
       </p>
@@ -165,20 +184,20 @@ export default function AnalystCard({ period }: { period: PeriodId }) {
   const analise = state.status === 'ok' ? state.data.analise : null;
 
   return (
-    <section className="pn-card an-card" aria-label="O Analista" aria-busy={busy || state.status === 'loading'}>
-      <header className="an-head">
+    <section className={`${PN_CARD_BASE} gap-[18px] border-line p-6`} aria-label="O Analista" aria-busy={busy || state.status === 'loading'}>
+      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div>
           <Eyebrow>O Analista</Eyebrow>
-          <h2>O que os números dizem</h2>
+          <h2 className="mt-1.5 text-[1.25rem] tracking-[-0.01em]">O que os números dizem</h2>
         </div>
-        <div className="an-head-actions">
+        <div className="flex flex-wrap items-center gap-2 max-[640px]:w-full">
           {analise?.parcial && (
-            <span className="an-badge" data-kind="parcial">
+            <span className={BADGE} data-kind="parcial">
               Análise parcial
             </span>
           )}
           {analise && (
-            <button type="button" className="btn btn-quiet btn-small" onClick={() => void run(true)} disabled={busy}>
+            <button type="button" className={`${BTN_QUIET_SM} max-[640px]:w-full`} onClick={() => void run(true)} disabled={busy}>
               {busy ? 'Analisando…' : 'Atualizar análise'}
             </button>
           )}
@@ -186,15 +205,15 @@ export default function AnalystCard({ period }: { period: PeriodId }) {
       </header>
 
       {error && (
-        <p className="an-error" role="alert">
+        <p className="rounded-[10px] border border-danger px-3 py-2.5 text-[0.875rem] text-danger" role="alert">
           {error}
         </p>
       )}
 
       {busy && (
-        <ol className="an-steps" role="status" aria-live="polite" aria-label="Andamento da análise">
+        <ol className="grid gap-2" role="status" aria-live="polite" aria-label="Andamento da análise">
           {STEPS.map((label, i) => (
-            <li key={label} data-state={i < step ? 'done' : i === step ? 'now' : 'next'}>
+            <li key={label} className={STEP} data-state={i < step ? 'done' : i === step ? 'now' : 'next'}>
               {label}
             </li>
           ))}
@@ -202,27 +221,27 @@ export default function AnalystCard({ period }: { period: PeriodId }) {
       )}
 
       {!busy && state.status === 'loading' && (
-        <div className="an-skeleton" aria-label="Carregando a análise">
-          <i />
-          <i />
-          <i />
+        <div className="grid gap-2.5" aria-label="Carregando a análise">
+          <i className={`${SKELETON} w-[90%]`} />
+          <i className={`${SKELETON} w-3/4`} />
+          <i className={`${SKELETON} w-[55%]`} />
         </div>
       )}
 
       {!busy && state.status === 'error' && (
-        <div className="an-empty" role="alert">
-          <p>{state.message}</p>
-          <button type="button" className="btn btn-quiet btn-small" onClick={reload}>
+        <div className="grid justify-items-start gap-2" role="alert">
+          <p className={EMPTY_P}>{state.message}</p>
+          <button type="button" className={BTN_QUIET_SM} onClick={reload}>
             Tentar de novo
           </button>
         </div>
       )}
 
       {!busy && state.status === 'ok' && !analise && (
-        <div className="an-empty">
+        <div className="grid justify-items-start gap-2">
           <h3>Ainda não analisei este período</h3>
-          <p>O Analista lê os números que o painel já coletou, compara com o período anterior e explica o que aconteceu, em português simples.</p>
-          <button type="button" className="btn btn-primary btn-small" onClick={() => void run(false)}>
+          <p className={EMPTY_P}>O Analista lê os números que o painel já coletou, compara com o período anterior e explica o que aconteceu, em português simples.</p>
+          <button type="button" className={BTN_PRIMARY_SM} onClick={() => void run(false)}>
             Analisar este período
           </button>
         </div>

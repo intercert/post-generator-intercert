@@ -11,6 +11,16 @@ import LocalDataMigration from '@/components/LocalDataMigration';
 import TopBar from '@/components/TopBar';
 import { screenForShortcut } from '@/lib/nav';
 
+/**
+ * A casca: o brilho da marca no fundo (::before fixo) e o conteúdo acima dele.
+ * `relative z-1` vem da regra antiga `.app > :not(.dock)`, que valia para a barra, o conteúdo e a paleta (o dock não).
+ * Na impressão do relatório (`.rp-doc`) o brilho some.
+ */
+const APP =
+  "min-h-screen before:content-[''] before:fixed before:inset-0 before:z-0 before:pointer-events-none before:bg-[radial-gradient(60%_45%_at_50%_8%,color-mix(in_srgb,var(--brand)_11%,transparent)_0%,transparent_100%)] print:[body:has(.rp-doc)_&]:before:hidden!";
+/** O dock flutua sobre a página: sem o espaço de baixo ele cobriria o fim do conteúdo. */
+const APP_MAIN = 'relative z-1 min-w-0 pb-[calc(var(--dock-clearance)_+_env(safe-area-inset-bottom))]';
+
 // A tela de login e a página pública de aprovação do cliente (/aprovar/<código>) ocupam a página inteira, sem barra, dock
 // nem chamadas à API: quem as abre não tem login e não vê nada do painel.
 export default function AppShell({ children }: { children: ReactNode }) {
@@ -58,9 +68,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
   if (isLogin) return <>{children}</>;
 
   return (
-    <div className="app">
+    <div className={APP}>
       <TopBar onOpenPalette={() => setPaletteOpen(true)} />
-      <div className="app-main">
+      <div className={APP_MAIN}>
         <ConnectionBanner />
         <DataBanner />
         <LocalDataMigration />

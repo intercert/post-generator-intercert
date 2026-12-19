@@ -1,7 +1,7 @@
 'use client';
 
-import './custos.css';
 import { useState } from 'react';
+import { PN_BAR, PN_BAR_START, PN_CARD_HEAD, PN_EMPTY, PN_EMPTY_H2, PN_EMPTY_P, PN_GRID, PN_KPI, PN_NOTE, PN_NUM, PN_PAGE, PN_TAB, PN_TABS, SPAN_12, SPAN_3, SPAN_6 } from '@/app/_painel/estilos';
 import { ErrorState, LoadingGrid } from '@/app/_conta/AccountStates';
 import { useAccountData } from '@/app/_conta/use-account-data';
 import { LineChart } from '@/components/painel/charts';
@@ -11,29 +11,35 @@ import { formatUsd, USAGE_PERIODS, type UsageDay, type UsageGroup, type UsagePer
 
 const PERIOD_LABELS: Record<UsagePeriod, string> = { '7d': '7 dias', '30d': '30 dias', '90d': '90 dias' };
 
+/** Texto de apoio sob o número do cartão. */
+const SUB = 'text-[0.8125rem] text-muted';
+/** Células da tabela por tarefa e por provedor; a cor do texto vem de quem usa. */
+const TH = 'border-b border-line px-3 py-2.5 text-right font-mono text-[0.6875rem] font-medium tracking-[0.06em] whitespace-nowrap text-muted uppercase first:pl-0 first:text-left';
+const TD = 'border-b border-line px-3 py-2.5 text-right font-mono whitespace-nowrap tabular-nums first:pl-0 first:text-left first:[font-family:inherit]';
+
 /** Custos de IA: quanto cada tarefa e cada provedor gastou (estimado), o gasto de hoje e o teto diário. */
 export default function CostsView() {
   const [period, setPeriod] = useState<UsagePeriod>('30d');
   const { state, reload } = useAccountData<UsageSummary>(`/api/ia/uso?periodo=${period}`);
 
   const bar = (
-    <section className="pn-bar" aria-label="Período">
-      <div className="pn-bar-start">
-        <div className="pn-tabs" role="tablist" aria-label="Período de análise">
+    <section className={PN_BAR} aria-label="Período">
+      <div className={PN_BAR_START}>
+        <div className={PN_TABS} role="tablist" aria-label="Período de análise">
           {USAGE_PERIODS.map((p) => (
-            <button key={p} type="button" role="tab" aria-selected={p === period} onClick={() => setPeriod(p)}>
+            <button key={p} type="button" role="tab" className={PN_TAB} aria-selected={p === period} onClick={() => setPeriod(p)}>
               {PERIOD_LABELS[p]}
             </button>
           ))}
         </div>
-        <span className="pn-note">Valores estimados pela tabela de preços do painel, não a fatura dos provedores.</span>
+        <span className={PN_NOTE}>Valores estimados pela tabela de preços do painel, não a fatura dos provedores.</span>
       </div>
     </section>
   );
 
   if (state.status === 'loading') {
     return (
-      <main className="pn-page">
+      <main className={PN_PAGE}>
         {bar}
         <LoadingGrid />
       </main>
@@ -41,7 +47,7 @@ export default function CostsView() {
   }
   if (state.status === 'error') {
     return (
-      <main className="pn-page">
+      <main className={PN_PAGE}>
         <ErrorState message={state.message} onRetry={reload} />
       </main>
     );
@@ -50,36 +56,38 @@ export default function CostsView() {
   const u = state.data;
   if (u.totals.calls === 0) {
     return (
-      <main className="pn-page">
+      <main className={PN_PAGE}>
         {bar}
-        <div className="pn-empty">
-          <h2>Nenhuma chamada de IA neste período</h2>
-          <p>Cada texto, imagem e análise de marca gerados pelo painel passam a aparecer aqui, com o provedor, o modelo e o custo estimado.</p>
+        <div className={PN_EMPTY}>
+          <h2 className={PN_EMPTY_H2}>Nenhuma chamada de IA neste período</h2>
+          <p className={PN_EMPTY_P}>Cada texto, imagem e análise de marca gerados pelo painel passam a aparecer aqui, com o provedor, o modelo e o custo estimado.</p>
         </div>
       </main>
     );
   }
+  // Teto alcançado: a borda do cartão fica vermelha (o `!` vence a borda própria do Card)
+  const todayAlert = u.today.reached ? ' border-danger!' : '';
   return (
-    <main className="pn-page">
+    <main className={PN_PAGE}>
       {bar}
       <Summary u={u} />
-      <section className="pn-grid" aria-label="Indicadores de custo">
-        <Card className="pn-span-3 pn-kpi" label="Custo estimado no período">
+      <section className={PN_GRID} aria-label="Indicadores de custo">
+        <Card className={`${SPAN_3} ${PN_KPI}`} label="Custo estimado no período">
           <Eyebrow>Custo no período</Eyebrow>
-          <p className="pn-num">{formatUsd(u.totals.costUsd)}</p>
-          <span className="cs-sub">
+          <p className={PN_NUM}>{formatUsd(u.totals.costUsd)}</p>
+          <span className={SUB}>
             {formatInt(u.totals.calls)} {u.totals.calls === 1 ? 'chamada' : 'chamadas'}, {formatInt(u.totals.failures)} {u.totals.failures === 1 ? 'falha' : 'falhas'}
           </span>
         </Card>
-        <Card className={`pn-span-3 pn-kpi${u.today.reached ? ' cs-alert' : ''}`} label="Gasto de hoje">
+        <Card className={`${SPAN_3} ${PN_KPI}${todayAlert}`} label="Gasto de hoje">
           <Eyebrow>Gasto de hoje</Eyebrow>
-          <p className="pn-num">{formatUsd(u.today.spentUsd)}</p>
-          <span className="cs-sub">Dia de São Paulo</span>
+          <p className={PN_NUM}>{formatUsd(u.today.spentUsd)}</p>
+          <span className={SUB}>Dia de São Paulo</span>
         </Card>
-        <Card className={`pn-span-3 pn-kpi${u.today.reached ? ' cs-alert' : ''}`} label="Teto diário">
+        <Card className={`${SPAN_3} ${PN_KPI}${todayAlert}`} label="Teto diário">
           <Eyebrow>Teto diário</Eyebrow>
-          <p className="pn-num">{u.today.limitUsd === null ? 'Sem teto' : formatUsd(u.today.limitUsd)}</p>
-          <span className="cs-sub">
+          <p className={PN_NUM}>{u.today.limitUsd === null ? 'Sem teto' : formatUsd(u.today.limitUsd)}</p>
+          <span className={SUB}>
             {u.today.limitUsd === null
               ? 'Defina AI_DAILY_LIMIT_USD no servidor para limitar o gasto do dia.'
               : u.today.reached
@@ -87,29 +95,29 @@ export default function CostsView() {
                 : `Ainda cabem ${formatUsd(u.today.remainingUsd)} hoje.`}
           </span>
         </Card>
-        <Card className="pn-span-3 pn-kpi" label="Custo registrado">
+        <Card className={`${SPAN_3} ${PN_KPI}`} label="Custo registrado">
           <Eyebrow>Com custo estimado</Eyebrow>
-          <p className="pn-num">{u.coverage.pct === null ? 'Sem dado' : formatPercent(u.coverage.pct)}</p>
-          <span className="cs-sub">
+          <p className={PN_NUM}>{u.coverage.pct === null ? 'Sem dado' : formatPercent(u.coverage.pct)}</p>
+          <span className={SUB}>
             {formatInt(u.coverage.withCost)} de {formatInt(u.coverage.succeeded)} chamadas que deram certo
           </span>
         </Card>
 
-        <Card className="pn-span-12" label="Custo por dia">
-          <div className="pn-card-head">
+        <Card className={SPAN_12} label="Custo por dia">
+          <div className={PN_CARD_HEAD}>
             <Eyebrow>Custo estimado por dia</Eyebrow>
           </div>
           <DayChart days={u.byDay} />
         </Card>
 
-        <Card className="pn-span-6" label="Por tarefa">
-          <div className="pn-card-head">
+        <Card className={SPAN_6} label="Por tarefa">
+          <div className={PN_CARD_HEAD}>
             <Eyebrow>Por tarefa</Eyebrow>
           </div>
           <GroupTable rows={u.byTask} first="Tarefa" />
         </Card>
-        <Card className="pn-span-6" label="Por provedor">
-          <div className="pn-card-head">
+        <Card className={SPAN_6} label="Por provedor">
+          <div className={PN_CARD_HEAD}>
             <Eyebrow>Por provedor</Eyebrow>
           </div>
           <GroupTable rows={u.byProvider} first="Provedor" />
@@ -153,23 +161,31 @@ function DayChart({ days }: { days: readonly UsageDay[] }) {
 
 function GroupTable({ rows, first }: { rows: readonly UsageGroup[]; first: string }) {
   return (
-    <div className="cs-table-wrap">
-      <table className="cs-table">
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-[0.875rem]">
         <thead>
           <tr>
-            <th scope="col">{first}</th>
-            <th scope="col">Chamadas</th>
-            <th scope="col">Falhas</th>
-            <th scope="col">Custo</th>
+            <th scope="col" className={TH}>
+              {first}
+            </th>
+            <th scope="col" className={TH}>
+              Chamadas
+            </th>
+            <th scope="col" className={TH}>
+              Falhas
+            </th>
+            <th scope="col" className={TH}>
+              Custo
+            </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.key}>
-              <td>{r.label}</td>
-              <td>{formatInt(r.calls)}</td>
-              <td className={r.failures > 0 ? 'cs-fail' : undefined}>{formatInt(r.failures)}</td>
-              <td className={r.costUsd === null ? 'cs-nodata' : undefined}>{formatUsd(r.costUsd)}</td>
+            <tr key={r.key} className="[&:last-child>td]:border-b-0">
+              <td className={`${TD} text-ink`}>{r.label}</td>
+              <td className={`${TD} text-ink`}>{formatInt(r.calls)}</td>
+              <td className={`${TD} ${r.failures > 0 ? 'text-danger' : 'text-ink'}`}>{formatInt(r.failures)}</td>
+              <td className={`${TD} ${r.costUsd === null ? 'text-muted italic' : 'text-ink'}`}>{formatUsd(r.costUsd)}</td>
             </tr>
           ))}
         </tbody>

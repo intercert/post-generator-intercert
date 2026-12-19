@@ -15,6 +15,8 @@ import { DEFAULT_WORKSPACE_SLUG } from '@/lib/clients';
 import { brandStore } from '@/lib/use-brand';
 import { useClients } from '@/lib/use-clients';
 import { calendarStore } from '@/lib/use-calendar';
+import { cn } from '@/lib/utils';
+import { BTN_PRIMARY_SM, BTN_QUIET_SM } from '@/components/styles';
 
 /**
  * Se o banco está vazio mas este navegador guarda dados das versões anteriores (identidade, calendário,
@@ -68,7 +70,7 @@ export default function LocalDataMigration() {
 
   if (phase === 'done') {
     return (
-      <p className="notice-ok migration-done" role="status">
+      <p className="mb-5 px-4 py-3 rounded-lg bg-ok-wash text-ok font-[650] print:[body:has(.rp-doc)_&]:hidden!" role="status">
         {message}
       </p>
     );
@@ -83,17 +85,17 @@ export default function LocalDataMigration() {
   ].filter(Boolean);
 
   return (
-    <div className="migration-banner" role="region" aria-label="Dados antigos deste navegador">
-      <p>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-4 mx-[clamp(16px,4vw,40px)] px-4 py-3 border-l-4 border-pop rounded-(--radius-card) bg-accent-wash text-ink print:[body:has(.rp-doc)_&]:hidden!" role="region" aria-label="Dados antigos deste navegador">
+      <p className="max-w-[70ch]">
         <strong>Encontrei dados salvos só neste navegador:</strong> {parts.join(', ')}. Enviar para o banco para a equipe
         toda usar? Os dados daqui não são apagados.
         {phase === 'error' && <span className="text-danger"> Não deu certo: {message}</span>}
       </p>
-      <div className="actions">
-        <button type="button" className="btn btn-primary btn-small" onClick={send} disabled={phase === 'working'}>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={cn(BTN_PRIMARY_SM, 'flex-none [@media(max-width:639px)]:min-h-11')} onClick={send} disabled={phase === 'working'}>
           {phase === 'working' ? 'Enviando…' : 'Enviar para o banco'}
         </button>
-        <button type="button" className="btn btn-quiet btn-small" onClick={dismiss} disabled={phase === 'working'}>
+        <button type="button" className={cn(BTN_QUIET_SM, 'flex-none [@media(max-width:639px)]:min-h-11')} onClick={dismiss} disabled={phase === 'working'}>
           Agora não
         </button>
       </div>

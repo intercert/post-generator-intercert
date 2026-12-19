@@ -25,6 +25,28 @@ import {
   type LayoutKind
 } from '@/lib/brand';
 import { fileToPng } from '@/lib/image-tools';
+import { cn } from '@/lib/utils';
+import {
+  BTN_PRIMARY_FULL,
+  BTN_QUIET_FULL,
+  BTN_QUIET_SM,
+  CAPTION_HEAD,
+  COUNTER,
+  HINT,
+  INPUT,
+  LABEL,
+  MODAL,
+  MODAL_BODY,
+  MODAL_FOOT,
+  MODAL_FOOT_BTN,
+  MODAL_FOOT_BTN_PRIMARY,
+  MODAL_FORM,
+  MODAL_HEAD,
+  MODAL_SECTION_TITLE,
+  MODAL_TITLE,
+  TEXTAREA,
+  TEXTAREA_SHORT
+} from '@/components/styles';
 
 type TextKey = Exclude<keyof typeof TEXT_LIMITS, 'quando' | 'descricao'>;
 
@@ -34,6 +56,11 @@ const COLOR_LABELS: Record<ColorKey, { label: string; hint: string }> = {
   corFundo: { label: 'Fundo claro', hint: 'Fundo dos posts claros.' },
   corTexto: { label: 'Texto sobre claro', hint: 'Títulos em fundo claro.' }
 };
+
+/** Duas colunas a partir de 640 px. */
+const TWO = 'grid gap-4 min-[640px]:grid-cols-[1fr_1fr]';
+const LOGO_PREVIEW =
+  'grid flex-none place-items-center w-40 h-24 p-2.5 border-[1.5px] border-line rounded-xl bg-white text-muted text-[0.875rem]';
 
 interface Props {
   initial: Brand;
@@ -65,19 +92,19 @@ function Field({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="field">
-      <div className="caption-head">
-        <label htmlFor={id} className="label">
+    <div>
+      <div className={CAPTION_HEAD}>
+        <label htmlFor={id} className={LABEL}>
           {label}
         </label>
-        <span className="counter">
+        <span className={COUNTER}>
           {value.length}/{max}
         </span>
       </div>
       {multiline ? (
         <textarea
           id={id}
-          className="input textarea textarea-short"
+          className={cn(INPUT, TEXTAREA, TEXTAREA_SHORT)}
           rows={max > 2000 ? 12 : max > 600 ? 6 : undefined}
           value={value}
           maxLength={max}
@@ -87,7 +114,7 @@ function Field({
       ) : (
         <input
           id={id}
-          className="input"
+          className={INPUT}
           type="text"
           value={value}
           maxLength={max}
@@ -95,7 +122,7 @@ function Field({
           onChange={(e) => onChange(e.target.value)}
         />
       )}
-      {hint && <p className="hint">{hint}</p>}
+      {hint && <p className={HINT}>{hint}</p>}
     </div>
   );
 }
@@ -114,11 +141,11 @@ function Select<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="field">
-      <label htmlFor={id} className="label">
+    <div>
+      <label htmlFor={id} className={cn(LABEL, 'block mb-1.5')}>
         {label}
       </label>
-      <select id={id} className="input" value={value} onChange={(e) => onChange(e.target.value as T)}>
+      <select id={id} className={INPUT} value={value} onChange={(e) => onChange(e.target.value as T)}>
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
@@ -157,29 +184,30 @@ function LogoPicker({
   }
 
   return (
-    <div className="logo-picker">
-      <div className={`logo-preview${dark ? ' logo-preview-dark' : ''}`}>
+    <div className="flex items-center gap-4">
+      <div className={cn(LOGO_PREVIEW, dark && 'bg-[#1f2937] border-[#1f2937]')}>
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt={`Pré-visualização: ${title}`} />
+          <img className="max-w-full max-h-full object-contain" src={value} alt={`Pré-visualização: ${title}`} />
         ) : (
-          <span>Sem arquivo</span>
+          <span className={dark ? 'text-[#cbd5e1]' : undefined}>Sem arquivo</span>
         )}
       </div>
-      <div className="logo-actions">
+      <div className="flex flex-col gap-1 min-w-0">
         <strong>{title}</strong>
-        <small>{hint}</small>
-        <div className="actions">
-          <button type="button" className="btn btn-small btn-quiet" onClick={() => inputRef.current?.click()}>
+        <small className="text-muted">{hint}</small>
+        <div className="flex flex-wrap gap-2 mt-1">
+          <button type="button" className={cn(BTN_QUIET_SM, 'flex-none')} onClick={() => inputRef.current?.click()}>
             {value ? 'Trocar arquivo' : 'Enviar arquivo'}
           </button>
           {value && (
-            <button type="button" className="btn btn-small btn-quiet" onClick={() => onChange('')}>
+            <button type="button" className={cn(BTN_QUIET_SM, 'flex-none')} onClick={() => onChange('')}>
               Remover
             </button>
           )}
         </div>
-        {error && <small className="text-danger">{error}</small>}
+        {/* Na versão em CSS antigo a regra `.logo-actions small` (cinza) vencia o vermelho do erro; a cor segue igual. */}
+        {error && <small className="text-muted">{error}</small>}
         <input
           ref={inputRef}
           type="file"
@@ -237,15 +265,15 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
     const list = draft[field];
 
     return (
-      <section className="modal-section" key={kind}>
-        <h3>{story ? 'Layouts dos stories' : 'Layouts dos posts de feed'}</h3>
-        <p className="hint">
+      <section key={kind}>
+        <h3 className={MODAL_SECTION_TITLE}>{story ? 'Layouts dos stories' : 'Layouts dos posts de feed'}</h3>
+        <p className={HINT}>
           {story
             ? 'Stories são verticais (9:16) e costumam ter composição própria. Se você não marcar nenhum, os stories usam os layouts do feed.'
             : 'A IA escolhe um deles para cada tema. Marque ao menos um.'}
         </p>
         {(!story || list.length > 0) && (
-          <div className="fields">
+          <div className="flex flex-col gap-5">
             <Select
               id={`m-${positionKey}`}
               label={story ? 'Onde a logo fica nos stories' : 'Onde a logo fica nos posts de feed'}
@@ -255,22 +283,22 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
             />
           </div>
         )}
-        <div className="layout-list">
+        <div className="flex flex-col gap-2.5">
           {LAYOUT_KINDS.map((tipo) => {
             const current = list.find((l) => l.tipo === tipo);
             return (
-              <div key={tipo} className="layout-item" data-on={!!current}>
-                <label className="layout-check">
-                  <input type="checkbox" checked={!!current} onChange={(e) => toggleLayout(field, tipo, e.target.checked)} />
+              <div key={tipo} className="flex flex-col gap-2.5 px-3.5 py-3 border-[1.5px] border-line rounded-xl data-[on=true]:border-accent-text data-[on=true]:bg-accent-wash" data-on={!!current}>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input className="mt-[5px] size-[18px]" type="checkbox" checked={!!current} onChange={(e) => toggleLayout(field, tipo, e.target.checked)} />
                   <span>
-                    <strong>{LAYOUT_LABELS[tipo]}</strong>
-                    <small>{LAYOUT_HELP[tipo]}</small>
+                    <strong className="block">{LAYOUT_LABELS[tipo]}</strong>
+                    <small className="block text-muted">{LAYOUT_HELP[tipo]}</small>
                   </span>
                 </label>
                 {current && (
                   <>
                     <input
-                      className="input"
+                      className={INPUT}
                       type="text"
                       aria-label={`Quando usar o layout ${LAYOUT_LABELS[tipo]} ${story ? 'nos stories' : 'no feed'}`}
                       value={current.quando}
@@ -279,7 +307,7 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
                       onChange={(e) => setLayoutField(field, tipo, 'quando', e.target.value)}
                     />
                     <textarea
-                      className="input textarea textarea-short"
+                      className={cn(INPUT, TEXTAREA, TEXTAREA_SHORT)}
                       rows={4}
                       aria-label={`Descrição visual do layout ${LAYOUT_LABELS[tipo]} ${story ? 'nos stories' : 'no feed'}`}
                       value={current.descricao}
@@ -306,27 +334,27 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
   return (
     <dialog
       ref={dialogRef}
-      className="modal"
+      className={MODAL}
       aria-labelledby="modal-title"
       onCancel={(e) => {
         e.preventDefault();
         onCancel();
       }}
     >
-      <form onSubmit={handleSubmit} noValidate className="modal-form">
-        <header className="modal-head">
-          <h2 id="modal-title">Confira o que a IA entendeu</h2>
-          <p className="hint">
+      <form onSubmit={handleSubmit} noValidate className={MODAL_FORM}>
+        <header className={MODAL_HEAD}>
+          <h2 id="modal-title" className={MODAL_TITLE}>Confira o que a IA entendeu</h2>
+          <p className={HINT}>
             {source ? `${source}. ` : ''}A IA pode errar uma letra do nome ou recortar a logo errada. Corrija o que for
             preciso; é isto que vai guiar todos os próximos posts.
           </p>
         </header>
 
-        <div className="modal-body">
+        <div className={MODAL_BODY}>
           {notes.length > 0 && (
-            <div className="callout" role="note">
+            <div className="mt-3 px-4 py-3 border-l-4 border-accent rounded-sm bg-accent-wash text-ink" role="note">
               <strong>A IA pediu para você conferir:</strong>
-              <ul>
+              <ul className="mt-1.5 pl-5 list-disc">
                 {notes.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
@@ -334,9 +362,9 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
             </div>
           )}
 
-          <section className="modal-section">
-            <h3>Empresa</h3>
-            <div className="fields">
+          <section>
+            <h3 className={MODAL_SECTION_TITLE}>Empresa</h3>
+            <div className="flex flex-col gap-5">
               {text('nome', 'Nome da empresa', { hint: 'Como aparece na logo.' })}
               {text('subMarcas', 'Sub-marcas ou produtos', { placeholder: 'Ex.: Gourmet, ERP, Ponto' })}
               {text('segmento', 'O que a empresa faz', { multiline: true })}
@@ -344,16 +372,16 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
                 multiline: true,
                 hint: 'Ex.: o que é o Bird ID, o que a empresa vende, diferenciais. A IA usa só estes fatos ao falar dos produtos e não inventa o resto.'
               })}
-              <div className="two">
+              <div className={TWO}>
                 {text('instagram', 'Perfil nas redes', { placeholder: '@suaempresa' })}
                 {text('site', 'Site', { placeholder: 'suaempresa.com.br' })}
               </div>
             </div>
           </section>
 
-          <section className="modal-section">
-            <h3>Logo</h3>
-            <div className="fields">
+          <section>
+            <h3 className={MODAL_SECTION_TITLE}>Logo</h3>
+            <div className="flex flex-col gap-5">
               <LogoPicker
                 title="Logo principal"
                 hint="Recortada automaticamente das suas imagens ou do manual. Para a melhor qualidade, envie o arquivo original (PNG com fundo transparente)."
@@ -374,21 +402,22 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
             </div>
           </section>
 
-          <section className="modal-section">
-            <h3>Cores</h3>
-            <p className="hint">As quatro cores abaixo são as que a arte do app usa. A paleta oficial completa fica salva à parte.</p>
-            <div className="colors">
+          <section>
+            <h3 className={MODAL_SECTION_TITLE}>Cores</h3>
+            <p className={HINT}>As quatro cores abaixo são as que a arte do app usa. A paleta oficial completa fica salva à parte.</p>
+            <div className="grid gap-3">
               {COLOR_KEYS.map((key) => (
-                <div key={key} className="color">
+                <div key={key} className="flex items-center gap-3.5">
                   <input
+                    className="flex-none size-[52px] p-0.5 border-[1.5px] border-line-strong rounded-xl bg-surface cursor-pointer"
                     id={`m-${key}`}
                     type="color"
                     value={draft[key]}
                     onChange={(e) => set(key, e.target.value.toUpperCase())}
                   />
-                  <label htmlFor={`m-${key}`}>
+                  <label htmlFor={`m-${key}`} className="flex flex-col min-w-0">
                     <strong>{COLOR_LABELS[key].label}</strong>
-                    <small>
+                    <small className="text-muted">
                       {draft[key]} · {COLOR_LABELS[key].hint}
                     </small>
                   </label>
@@ -397,9 +426,9 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
             </div>
           </section>
 
-          <section className="modal-section">
-            <h3>Manual de identidade visual</h3>
-            <div className="fields">
+          <section>
+            <h3 className={MODAL_SECTION_TITLE}>Manual de identidade visual</h3>
+            <div className="flex flex-col gap-5">
               {text('paleta', 'Paleta oficial', {
                 multiline: true,
                 hint: 'Uma cor por linha, com nome e código. Ex.: Laranja #F47C3B. Vem do manual, quando você envia o PDF.'
@@ -411,10 +440,10 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
             </div>
           </section>
 
-          <section className="modal-section">
-            <h3>Estilo dos posts</h3>
-            <div className="fields">
-              <div className="two">
+          <section>
+            <h3 className={MODAL_SECTION_TITLE}>Estilo dos posts</h3>
+            <div className="flex flex-col gap-5">
+              <div className={TWO}>
                 <Select
                   id="m-motivo"
                   label="Desenho de fundo"
@@ -462,9 +491,9 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
 
           {FORMAT_KINDS.map((kind) => layoutSection(kind))}
 
-          <section className="modal-section">
-            <h3>Imagens e texto</h3>
-            <div className="fields">
+          <section>
+            <h3 className={MODAL_SECTION_TITLE}>Imagens e texto</h3>
+            <div className="flex flex-col gap-5">
               {text('estiloImagem', 'Estilo das imagens', {
                 multiline: true,
                 hint: 'Em inglês. Descreva o estilo (tipo de foto, luz, clima), não uma cena específica: o assunto de cada foto vem do tema do post.'
@@ -476,11 +505,11 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
           </section>
         </div>
 
-        <footer className="modal-foot">
-          <button type="button" className="btn btn-quiet" onClick={onCancel}>
+        <footer className={MODAL_FOOT}>
+          <button type="button" className={cn(BTN_QUIET_FULL, MODAL_FOOT_BTN)} onClick={onCancel}>
             Cancelar
           </button>
-          <button type="submit" className="btn btn-primary" disabled={draft.layouts.length === 0}>
+          <button type="submit" className={cn(BTN_PRIMARY_FULL, MODAL_FOOT_BTN, MODAL_FOOT_BTN_PRIMARY)} disabled={draft.layouts.length === 0}>
             Salvar identidade visual
           </button>
         </footer>

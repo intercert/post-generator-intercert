@@ -6,8 +6,12 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { PlanBlock, PlanView } from '@/lib/agents/publication-manager';
 import type { Slot } from '@/lib/calendar';
+import { BTN_SMALL, ERROR, btn } from '@/app/_conta/estilos';
 import { fetchPlan, requestPlan } from './publicacao-client';
-import './publicacao.css';
+
+// Os parágrafos desta janela não têm margem (a caixa já espaça com o gap).
+const HINT_FLAT = 'text-[0.875rem] text-muted';
+const COLUMN = 'flex flex-col items-start gap-2';
 
 type State =
   | { status: 'loading' }
@@ -44,22 +48,22 @@ export default function PublicationRequest({ date, slot }: { date: string; slot:
   }
 
   return (
-    <section className="pubreq" aria-label="Plano de publicação" aria-busy={state.status === 'loading' || state.status === 'asking'}>
-      <h3 className="pubreq-title">Publicação</h3>
-      {state.status === 'loading' && <p className="hint">Conferindo se este post já pode ser publicado…</p>}
+    <section className={`${COLUMN} px-3.5 py-3 border border-line rounded-xl`} aria-label="Plano de publicação" aria-busy={state.status === 'loading' || state.status === 'asking'}>
+      <h3 className="font-display text-[0.9375rem]">Publicação</h3>
+      {state.status === 'loading' && <p className={HINT_FLAT}>Conferindo se este post já pode ser publicado…</p>}
       {state.status === 'error' && (
         <div role="alert">
-          <p className="error">{state.message}</p>
-          <button type="button" className="btn btn-quiet btn-small" onClick={() => setAttempt((n) => n + 1)}>
+          <p className={ERROR}>{state.message}</p>
+          <button type="button" className={btn('quiet', BTN_SMALL)} onClick={() => setAttempt((n) => n + 1)}>
             Tentar de novo
           </button>
         </div>
       )}
       {state.status === 'blocked' && (
-        <div className="pubreq-blocked" role="status">
+        <div className={COLUMN} role="status">
           <p>{state.block.mensagem}</p>
           {state.block.caminho && (
-            <Link className="btn btn-quiet btn-small" href={state.block.caminho.href}>
+            <Link className={btn('quiet', BTN_SMALL)} href={state.block.caminho.href}>
               {state.block.caminho.rotulo}
             </Link>
           )}
@@ -67,24 +71,24 @@ export default function PublicationRequest({ date, slot }: { date: string; slot:
       )}
       {(state.status === 'ready' || state.status === 'asking') && (
         <>
-          <p className="hint">O Gerente de publicação sugere o melhor horário e você confirma nas Aprovações. Nada é agendado antes do seu clique.</p>
-          <button type="button" className="btn btn-quiet btn-small" disabled={state.status === 'asking'} onClick={() => void ask()}>
+          <p className={HINT_FLAT}>O Gerente de publicação sugere o melhor horário e você confirma nas Aprovações. Nada é agendado antes do seu clique.</p>
+          <button type="button" className={btn('quiet', BTN_SMALL)} disabled={state.status === 'asking'} onClick={() => void ask()}>
             {state.status === 'asking' ? 'Pedindo o plano…' : 'Pedir plano de publicação'}
           </button>
         </>
       )}
       {askError && (
-        <p role="alert" className="error">
+        <p role="alert" className={ERROR}>
           {askError}
         </p>
       )}
       {state.status === 'waiting' && (
-        <div className="pubreq-waiting" role="status">
+        <div className={COLUMN} role="status">
           <p>
             <strong>Plano esperando você:</strong> publicar em {state.plan.quandoTexto}.
           </p>
-          {state.plan.motivo && <p className="hint">{state.plan.motivo}</p>}
-          <Link className="btn btn-primary btn-small" href="/aprovacoes">
+          {state.plan.motivo && <p className={HINT_FLAT}>{state.plan.motivo}</p>}
+          <Link className={btn('primary', BTN_SMALL)} href="/aprovacoes">
             Abrir as Aprovações
           </Link>
         </div>

@@ -3,12 +3,22 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { useAccountData } from '@/app/_conta/use-account-data';
+import { BTN_QUIET, PN_DRAWER, PN_DRAWER_CHART, PN_DRAWER_CLOSE, PN_DRAWER_HEAD, PN_EYEBROW, PN_STAT, PN_STAT_B, PN_STAT_DD, PN_STAT_DT, PN_STAT_SMALL, PN_STATS } from '@/app/_painel/estilos';
 import { LineChart } from '@/components/painel/charts';
 import { formatLastActivity, formatMicroUsd, formatRefusal, formatWhen, plural } from '@/lib/agents/team-format';
 import { AUTONOMY_LABEL, TASK_STATE_LABEL } from '@/lib/agents/task-types';
 import type { AgentDetail } from '@/lib/agents/team-view';
 import { formatUsd, type UsageDay, type UsagePeriod } from '@/lib/ai/usage-view';
 import { formatInt } from '@/lib/format-number';
+
+/** Texto de apoio da gaveta. */
+const SUB = 'text-[0.8125rem] text-muted';
+const H3 = 'mb-2 font-mono text-[0.75rem] font-medium tracking-[0.06em] text-muted uppercase';
+const LIST = 'flex flex-col';
+const LIST_ITEM = 'flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 border-b border-line py-2 last:border-b-0';
+const LIST_TITLE = 'flex-[1_1_100%] text-[0.875rem] [overflow-wrap:anywhere]';
+const TASK_STATE =
+  'text-[0.75rem] font-semibold data-[state=aguardando_aprovacao]:text-warn-text data-[state=aprovada]:text-ok data-[state=falhou]:text-danger data-[state=recusada]:text-danger';
 
 /** "03/12" a partir de "2026-12-03". */
 const shortDay = (day: string): string => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
@@ -44,9 +54,9 @@ export default function AgentDrawer({ id, period, onClose }: { id: string; perio
   }, [onClose]);
 
   const head = (name: string) => (
-    <div className="pn-drawer-head">
-      <h2 className="eq-drawer-title">{name}</h2>
-      <button ref={closeRef} type="button" className="pn-drawer-close" onClick={onClose} aria-label="Fechar o detalhe">
+    <div className={PN_DRAWER_HEAD}>
+      <h2 className="font-display text-[1.375rem] font-semibold tracking-[-0.02em]">{name}</h2>
+      <button ref={closeRef} type="button" className={PN_DRAWER_CLOSE} onClick={onClose} aria-label="Fechar o detalhe">
         ×
       </button>
     </div>
@@ -54,16 +64,16 @@ export default function AgentDrawer({ id, period, onClose }: { id: string; perio
 
   if (state.status !== 'ok') {
     return (
-      <aside className="pn-drawer" role="dialog" aria-label="Detalhe do agente">
+      <aside className={PN_DRAWER} role="dialog" aria-label="Detalhe do agente">
         {head('Agente')}
         {state.status === 'loading' ? (
-          <p className="eq-sub" aria-busy="true">
+          <p className={SUB} aria-busy="true">
             Carregando o detalhe…
           </p>
         ) : (
-          <div role="alert" className="eq-drawer-error">
+          <div role="alert" className="flex flex-col items-start gap-2.5 text-danger">
             <p>{state.message}</p>
-            <button type="button" className="btn btn-quiet" onClick={reload}>
+            <button type="button" className={BTN_QUIET} onClick={reload}>
               Tentar de novo
             </button>
           </div>
@@ -76,58 +86,63 @@ export default function AgentDrawer({ id, period, onClose }: { id: string; perio
   const a = d.agent;
   const now = new Date();
   return (
-    <aside className="pn-drawer" role="dialog" aria-label={`Detalhe: ${a.nome}`}>
+    <aside className={PN_DRAWER} role="dialog" aria-label={`Detalhe: ${a.nome}`}>
       {head(a.nome)}
-      <p className="eq-desc">{a.descricao}</p>
+      <p className="text-[0.9375rem] text-ink">{a.descricao}</p>
 
-      <dl className="pn-stats eq-drawer-stats">
-        <div className="pn-stat">
-          <dt>Custo</dt>
-          <dd className={a.costMicroUsd === null ? 'eq-nodata' : undefined}>{formatMicroUsd(a.costMicroUsd)}</dd>
+      <dl className={PN_STATS}>
+        <div className={PN_STAT}>
+          <dt className={PN_STAT_DT}>Custo</dt>
+          <dd className={`${PN_STAT_DD}${a.costMicroUsd === null ? ' text-muted italic' : ''}`}>{formatMicroUsd(a.costMicroUsd)}</dd>
         </div>
-        <div className="pn-stat">
-          <dt>Chamadas de IA</dt>
-          <dd>
-            {formatInt(a.calls)} {a.failures > 0 ? <small><b>{plural(a.failures, 'falha', 'falhas')}</b></small> : null}
+        <div className={PN_STAT}>
+          <dt className={PN_STAT_DT}>Chamadas de IA</dt>
+          <dd className={PN_STAT_DD}>
+            {formatInt(a.calls)}{' '}
+            {a.failures > 0 ? (
+              <small className={PN_STAT_SMALL}>
+                <b className={PN_STAT_B}>{plural(a.failures, 'falha', 'falhas')}</b>
+              </small>
+            ) : null}
           </dd>
         </div>
-        <div className="pn-stat">
-          <dt>Aprovadas</dt>
-          <dd>{formatInt(a.approved)}</dd>
+        <div className={PN_STAT}>
+          <dt className={PN_STAT_DT}>Aprovadas</dt>
+          <dd className={PN_STAT_DD}>{formatInt(a.approved)}</dd>
         </div>
-        <div className="pn-stat">
-          <dt>Recusadas</dt>
-          <dd>
-            {formatInt(a.refused)} <small>{formatRefusal(a.refusalRate)}</small>
+        <div className={PN_STAT}>
+          <dt className={PN_STAT_DT}>Recusadas</dt>
+          <dd className={PN_STAT_DD}>
+            {formatInt(a.refused)} <small className={PN_STAT_SMALL}>{formatRefusal(a.refusalRate)}</small>
           </dd>
         </div>
       </dl>
 
       {a.suggestions ? (
-        <p className="eq-sub">
+        <p className={SUB}>
           Sugeriu {plural(a.suggestions.sugeridas, 'post', 'posts')}: {formatInt(a.suggestions.aprovadas)} aprovados, {formatInt(a.suggestions.recusadas)} recusados e {formatInt(a.suggestions.aguardando)} esperando você.
         </p>
       ) : null}
 
-      <section className="pn-stat pn-drawer-chart" aria-label="Custo por dia">
-        <span className="pn-eyebrow">Custo estimado por dia</span>
-        {a.costMicroUsd === null ? <p className="eq-sub">Sem dado de custo neste período.</p> : <DayChart days={d.costByDay} />}
+      <section className={PN_DRAWER_CHART} aria-label="Custo por dia">
+        <span className={PN_EYEBROW}>Custo estimado por dia</span>
+        {a.costMicroUsd === null ? <p className={SUB}>Sem dado de custo neste período.</p> : <DayChart days={d.costByDay} />}
       </section>
 
       <section aria-label="Tarefas recentes">
-        <h3 className="eq-h3">Tarefas recentes</h3>
+        <h3 className={H3}>Tarefas recentes</h3>
         {d.recentTasks.length === 0 ? (
-          <p className="eq-sub">Nenhuma tarefa neste período.</p>
+          <p className={SUB}>Nenhuma tarefa neste período.</p>
         ) : (
-          <ul className="eq-list">
+          <ul className={LIST}>
             {d.recentTasks.map((t) => (
-              <li key={t.id}>
-                <span className="eq-list-title">{t.titulo}</span>
-                <span className="eq-state" data-state={t.estado}>
+              <li key={t.id} className={LIST_ITEM}>
+                <span className={LIST_TITLE}>{t.titulo}</span>
+                <span className={TASK_STATE} data-state={t.estado}>
                   {TASK_STATE_LABEL[t.estado]}
                 </span>
-                <span className="eq-sub">{formatWhen(t.createdAt)}</span>
-                {t.nota ? <span className="eq-note">{t.nota}</span> : null}
+                <span className={SUB}>{formatWhen(t.createdAt)}</span>
+                {t.nota ? <span className="flex-[1_1_100%] text-[0.8125rem] text-muted [overflow-wrap:anywhere]">{t.nota}</span> : null}
               </li>
             ))}
           </ul>
@@ -135,29 +150,33 @@ export default function AgentDrawer({ id, period, onClose }: { id: string; perio
       </section>
 
       <section aria-label="Erros recentes">
-        <h3 className="eq-h3">Erros recentes</h3>
+        <h3 className={H3}>Erros recentes</h3>
         {d.recentErrors.length === 0 ? (
-          <p className="eq-sub">Nenhum erro neste período.</p>
+          <p className={SUB}>Nenhum erro neste período.</p>
         ) : (
-          <ul className="eq-list">
+          <ul className={LIST}>
             {d.recentErrors.map((e, i) => (
-              <li key={`${e.at}-${i}`}>
-                <span className="eq-list-title">{e.mensagem}</span>
-                <span className="eq-sub">{formatWhen(e.at)}</span>
+              <li key={`${e.at}-${i}`} className={LIST_ITEM}>
+                <span className={LIST_TITLE}>{e.mensagem}</span>
+                <span className={SUB}>{formatWhen(e.at)}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section aria-label="Autonomia" className="eq-auto">
-        <h3 className="eq-h3">Autonomia</h3>
-        <p className="eq-auto-level">{AUTONOMY_LABEL[a.autonomia]}</p>
-        <p className="eq-sub">
+      <section aria-label="Autonomia">
+        <h3 className={H3}>Autonomia</h3>
+        <p className="mb-1 font-semibold">{AUTONOMY_LABEL[a.autonomia]}</p>
+        <p className={SUB}>
           {a.rodaSozinho ? 'Roda sozinho quando cabe.' : 'Só roda quando você pede.'} Posts e pautas sempre esperam a sua decisão.
         </p>
-        <p className="eq-sub">
-          Última atividade: {formatLastActivity(a.lastActivityAt, now)}. Para mudar o nível, use <Link href="/aprovacoes">Aprovações</Link>.
+        <p className={SUB}>
+          Última atividade: {formatLastActivity(a.lastActivityAt, now)}. Para mudar o nível, use{' '}
+          <Link href="/aprovacoes" className="text-accent-text">
+            Aprovações
+          </Link>
+          .
         </p>
       </section>
     </aside>

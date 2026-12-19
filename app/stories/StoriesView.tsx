@@ -1,5 +1,25 @@
 'use client';
 
+import {
+  PN_ART_ROW,
+  PN_ART_STORY,
+  PN_ART_TITLE,
+  PN_CHIP,
+  PN_GRID,
+  PN_KPI,
+  PN_NOTE,
+  PN_NUM_MD,
+  PN_PAGE,
+  PN_SECTION_H2,
+  PN_SECTION_HEAD,
+  PN_STORY,
+  PN_STORY_DD,
+  PN_STORY_DT,
+  PN_STORY_GRID,
+  PN_STORY_STAT,
+  PN_STORY_STATS,
+  SPAN_3
+} from '@/app/_painel/estilos';
 import { Retention } from '@/components/painel/charts';
 import { Card, DemoNote, Eyebrow, Hot, Sentence, Underline } from '@/components/painel/ui';
 import { formatInt } from '@/lib/format-number';
@@ -17,63 +37,63 @@ export default function StoriesView() {
   const s = storiesSummary();
 
   return (
-    <main className="pn-page">
+    <main className={PN_PAGE}>
       <DemoNote />
 
       <Sentence>
         Seus <Hot>{s.count} stories</Hot> alcançaram em média <Underline>{formatInt(s.reachAverage)} pessoas</Underline>, e {s.exitRate}% saíram antes do fim.
       </Sentence>
 
-      <section className="pn-grid" aria-label="Resumo dos stories">
-        <Card className="pn-span-3 pn-kpi">
+      <section className={PN_GRID} aria-label="Resumo dos stories">
+        <Card className={`${SPAN_3} ${PN_KPI}`}>
           <Eyebrow>Stories no período</Eyebrow>
-          <p className="pn-num pn-num-md">{s.count}</p>
+          <p className={PN_NUM_MD}>{s.count}</p>
         </Card>
-        <Card className="pn-span-3 pn-kpi">
+        <Card className={`${SPAN_3} ${PN_KPI}`}>
           <Eyebrow>Alcance médio</Eyebrow>
-          <p className="pn-num pn-num-md">{formatInt(s.reachAverage)}</p>
+          <p className={PN_NUM_MD}>{formatInt(s.reachAverage)}</p>
         </Card>
-        <Card className="pn-span-3 pn-kpi">
+        <Card className={`${SPAN_3} ${PN_KPI}`}>
           <Eyebrow>Taxa de saída</Eyebrow>
-          <p className="pn-num pn-num-md">{s.exitRate}%</p>
+          <p className={PN_NUM_MD}>{s.exitRate}%</p>
         </Card>
-        <Card className="pn-span-3 pn-kpi">
+        <Card className={`${SPAN_3} ${PN_KPI}`}>
           <Eyebrow>Respostas</Eyebrow>
-          <p className="pn-num pn-num-md">{formatInt(s.replies)}</p>
+          <p className={PN_NUM_MD}>{formatInt(s.replies)}</p>
         </Card>
       </section>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }} aria-label="Cada story">
-        <div className="pn-section-head">
-          <h2>Cada story</h2>
-          <span className="pn-note">Mais respostas: {s.bestTitle}</span>
+        <div className={PN_SECTION_HEAD}>
+          <h2 className={PN_SECTION_H2}>Cada story</h2>
+          <span className={PN_NOTE}>Mais respostas: {s.bestTitle}</span>
         </div>
-        <div className="pn-story-grid">
+        <div className={PN_STORY_GRID}>
           {MOCK_STORIES.map((st) => (
-            <Card key={st.id} className="pn-story">
-              <div className="pn-art" data-tone={st.tone}>
-                <div className="pn-art-row">
-                  <span className="pn-chip" data-kind="tipo">
+            <Card key={st.id} className={PN_STORY}>
+              <div className={PN_ART_STORY} data-tone={st.tone}>
+                <div className={PN_ART_ROW}>
+                  <span className={PN_CHIP} data-kind="tipo">
                     Story
                   </span>
-                  <span className="pn-chip" data-kind="origem">
+                  <span className={PN_CHIP} data-kind="origem">
                     {st.date.slice(0, 5)}
                   </span>
                 </div>
-                <p className="pn-art-title">{st.title}</p>
+                <p className={PN_ART_TITLE}>{st.title}</p>
               </div>
-              <dl className="pn-story-stats">
-                <div>
-                  <dt>Alcance</dt>
-                  <dd>{formatInt(st.reach)}</dd>
+              <dl className={PN_STORY_STATS}>
+                <div className={PN_STORY_STAT}>
+                  <dt className={PN_STORY_DT}>Alcance</dt>
+                  <dd className={PN_STORY_DD}>{formatInt(st.reach)}</dd>
                 </div>
-                <div>
-                  <dt>Saídas</dt>
-                  <dd>{formatInt(st.exits)}</dd>
+                <div className={PN_STORY_STAT}>
+                  <dt className={PN_STORY_DT}>Saídas</dt>
+                  <dd className={PN_STORY_DD}>{formatInt(st.exits)}</dd>
                 </div>
-                <div>
-                  <dt>Respostas</dt>
-                  <dd>{st.replies}</dd>
+                <div className={PN_STORY_STAT}>
+                  <dt className={PN_STORY_DT}>Respostas</dt>
+                  <dd className={PN_STORY_DD}>{st.replies}</dd>
                 </div>
               </dl>
               <div>

@@ -1,6 +1,28 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import {
+  ACTIONS,
+  ACTION_BTN,
+  CAL_TOOL,
+  CAL_TOOL_QUIET,
+  CARD,
+  ERROR,
+  EYEBROW,
+  FACE,
+  FACE_PILL,
+  HINT,
+  LEAD,
+  MASTHEAD,
+  MASTHEAD_H1,
+  NOTICE_OK,
+  PICK,
+  PICK_INPUT,
+  PN_EYEBROW,
+  Q,
+  SHELL,
+  btn
+} from '@/app/_conta/estilos';
 import BrandModal from '@/components/BrandModal';
 import {
   FORMAT_KIND_LABELS,
@@ -97,6 +119,17 @@ function parsePalette(brand: Brand): PaletteColor[] {
   return SWATCHES.map((sw) => ({ name: sw.label, hex: brand[sw.key].toUpperCase(), use: '' }));
 }
 
+// Painel da identidade: faixa da marca, cartões (cores, layouts, estilo), prévia e envio de posts.
+const BOARD_H = 'mb-3.5 font-mono text-[0.75rem] font-medium tracking-[0.08em] uppercase text-muted';
+const BOARD_NAME_P = 'max-w-[60ch] mt-1 text-[0.9375rem] opacity-90';
+const LAYOUT_LI = 'grid gap-0.5 pl-3.5 border-l-2 border-(color:--pop-fill)';
+const LAYOUT_SUB_H = 'mb-2 text-[0.8125rem] font-normal text-muted';
+const FACT = 'grid gap-0.5 py-2.5';
+const FACT_WIDE_FIRST = 'grid gap-0.5 col-span-full pt-4 pb-2.5 border-t border-line';
+const FACT_WIDE = 'grid gap-0.5 col-span-full pt-0 pb-2.5';
+const FACT_DD = 'text-[0.9375rem]';
+const THUMB_BTN = 'absolute top-1 right-1 h-[26px] w-[26px] rounded-full bg-[rgba(11,19,43,0.82)] text-white text-[1rem] leading-none cursor-pointer';
+
 const hexagon = (cx: number, cy: number, r: number) =>
   [0, 1, 2, 3, 4, 5]
     .map((i) => {
@@ -109,7 +142,7 @@ const hexagon = (cx: number, cy: number, r: number) =>
 function BoardPattern({ kind }: { kind: Brand['motivo'] }) {
   if (kind === 'nenhum' || kind === 'grade') return null;
   return (
-    <svg className="board-pattern" viewBox="0 0 600 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <svg className="absolute inset-0 h-full w-full fill-on-brand [fill-opacity:0.09] pointer-events-none" viewBox="0 0 600 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
       {kind === 'hexagonos' ? (
         <>
           <polygon points={hexagon(470, 60, 118)} />
@@ -125,6 +158,10 @@ function BoardPattern({ kind }: { kind: Brand['motivo'] }) {
     </svg>
   );
 }
+
+// Prévia do post dentro do par Feed/Story: ocupa a largura da coluna (a proporção vem do style).
+const FIGCAPTION = 'mt-1.5 text-[0.8125rem] font-[650] text-muted';
+const SAMPLE = 'block w-full max-w-none border border-line rounded-lg aspect-[4/5] object-cover bg-accent-wash';
 
 /** Arte de exemplo montada com a identidade salva, para a pessoa ver o resultado do aprendizado. */
 function SamplePreview({ brand, formato, kind }: { brand: Brand; formato: string; kind: FormatKind }) {
@@ -170,12 +207,12 @@ function SamplePreview({ brand, formato, kind }: { brand: Brand; formato: string
   }, [key]);
 
   const ratio = kind === 'story' ? '9 / 16' : '4 / 5';
-  if (failed) return <p className="hint">Não foi possível montar a prévia agora.</p>;
-  if (!url) return <div className="sample sample-loading" style={{ aspectRatio: ratio }} aria-busy="true" />;
+  if (failed) return <p className={HINT}>Não foi possível montar a prévia agora.</p>;
+  if (!url) return <div className={`${SAMPLE} animate-[pulse_1.2s_ease-in-out_infinite]`} style={{ aspectRatio: ratio }} aria-busy="true" />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      className="sample"
+      className={SAMPLE}
       style={{ aspectRatio: ratio }}
       src={url}
       alt={`Arte de exemplo de ${FORMAT_KIND_LABELS[kind].toLowerCase()} com a identidade visual salva`}
@@ -413,27 +450,27 @@ export default function BrandPage() {
   }
 
   return (
-    <main className="shell">
-      <header className="masthead page-head brand-head">
+    <main className={SHELL}>
+      <header className={`${MASTHEAD} flex flex-wrap items-end justify-between gap-x-6 gap-y-4`}>
         <div>
-          <p className="eyebrow">Marca</p>
-          <h1>Identidade visual</h1>
-          <p className="lead">
+          <p className={EYEBROW}>Marca</p>
+          <h1 className={MASTHEAD_H1}>Identidade visual</h1>
+          <p className={LEAD}>
             Envie posts que a empresa já publicou. A IA analisa o padrão (logo, cores, layout, estilo das imagens e tom do
             texto) e passa a criar novos posts iguais, a partir só do tema.
           </p>
         </div>
         {configured && !wantsUpload && (
-          <div className="brand-tools">
-            <button type="button" className="btn btn-quiet cal-tool" onClick={() => setWantsUpload(true)}>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={btn('quiet', CAL_TOOL, CAL_TOOL_QUIET)} onClick={() => setWantsUpload(true)}>
               Analisar novos posts
             </button>
-            <button type="button" className="btn btn-quiet cal-tool" onClick={handleReset}>
+            <button type="button" className={btn('quiet', CAL_TOOL, CAL_TOOL_QUIET)} onClick={handleReset}>
               Restaurar padrão
             </button>
             <button
               type="button"
-              className="btn btn-primary cal-tool"
+              className={btn('primary', CAL_TOOL)}
               onClick={() => setDraft({ brand: saved, notes: [], source: '', samples: [] })}
             >
               Editar identidade
@@ -443,25 +480,26 @@ export default function BrandPage() {
       </header>
 
       {loadingBrand && (
-        <p className="hint" role="status">
+        <p className={HINT} role="status">
           Carregando a identidade visual…
         </p>
       )}
 
       {notice && (
-        <p className="notice-ok" role="status">
+        <p className={NOTICE_OK} role="status">
           {notice}
         </p>
       )}
 
       {configured && !wantsUpload && (
-        <section className="board" aria-labelledby="board-title">
-          <div className="board-hero">
+        <section className="flex flex-col gap-8" aria-labelledby="board-title">
+          <div className="relative flex flex-wrap items-center gap-x-8 gap-y-5 px-7 py-6 overflow-hidden rounded-[18px] border border-[color-mix(in_srgb,var(--brand)_55%,transparent)] bg-[linear-gradient(100deg,color-mix(in_srgb,var(--brand)_42%,#0a0a0b)_0%,color-mix(in_srgb,var(--brand)_30%,#0a0a0b)_100%)] text-[#f4f4f6]">
             <BoardPattern kind={saved.motivo} />
-            <div className="board-logo">
+            <div className="relative grid place-items-center min-w-[150px] max-w-[260px] px-5 py-3.5 rounded-[14px] bg-white text-(color:--brand-ink) text-[1.25rem] font-extrabold has-[img[data-on-brand=true]]:p-0 has-[img[data-on-brand=true]]:bg-transparent">
               {saved.logoClara || saved.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
+                  className="block max-h-14 max-w-full object-contain"
                   src={saved.logoClara || saved.logo}
                   alt={`Logo de ${saved.nome}`}
                   data-on-brand={!!saved.logoClara}
@@ -470,60 +508,62 @@ export default function BrandPage() {
                 <span>{saved.nome}</span>
               )}
             </div>
-            <div className="board-name">
-              <h2 id="board-title">{saved.nome}</h2>
-              {saved.segmento && <p>{saved.segmento}</p>}
-              {saved.subMarcas && <p className="board-sub">Sub-marcas: {saved.subMarcas}</p>}
+            <div className="relative flex-[1_1_280px] min-w-0">
+              <h2 id="board-title" className="font-display text-[1.375rem] font-semibold leading-[1.1] tracking-[-0.02em]">
+                {saved.nome}
+              </h2>
+              {saved.segmento && <p className={BOARD_NAME_P}>{saved.segmento}</p>}
+              {saved.subMarcas && <p className={BOARD_NAME_P}>Sub-marcas: {saved.subMarcas}</p>}
             </div>
           </div>
 
-          <div className="board-grid">
-            <div className="board-main">
-              <section className="card" aria-labelledby="palette-title">
-                <h3 id="palette-title" className="board-h">
+          <div className="grid items-start gap-9 min-[1100px]:grid-cols-12 min-[1100px]:items-stretch">
+            <div className="flex flex-col gap-8 min-w-0 min-[1100px]:contents">
+              <section className={`${CARD} min-[1100px]:col-span-7 min-[1100px]:order-1`} aria-labelledby="palette-title">
+                <h3 id="palette-title" className={BOARD_H}>
                   Cores
                 </h3>
-                <ul className="palette">
+                <ul className="grid grid-cols-3 gap-4 [@media(max-width:639px)]:grid-cols-2">
                   {palette.map((c) => (
-                    <li key={`${c.name}-${c.hex}`}>
-                      <span className="palette-chip" style={{ background: c.hex }} />
-                      <strong>{c.name}</strong>
-                      <code>{c.hex}</code>
-                      {c.use && <small>{c.use}</small>}
+                    <li key={`${c.name}-${c.hex}`} className="grid content-start gap-0.5 [@media(max-width:639px)]:min-w-0 [@media(max-width:639px)]:*:[overflow-wrap:anywhere]">
+                      <span className="h-20 mb-2.5 border border-[color-mix(in_srgb,var(--ink)_12%,transparent)] rounded-xl" style={{ background: c.hex }} />
+                      <strong className="text-[0.9375rem] font-medium">{c.name}</strong>
+                      <code className="[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.8125rem] text-muted">{c.hex}</code>
+                      {c.use && <small className="leading-[1.3] text-muted">{c.use}</small>}
                     </li>
                   ))}
                 </ul>
               </section>
 
-              <section className="card" aria-labelledby="layouts-title">
-                <h3 id="layouts-title" className="board-h">
+              <section className={`${CARD} min-[1100px]:col-span-6 min-[1100px]:order-3`} aria-labelledby="layouts-title">
+                <h3 id="layouts-title" className={BOARD_H}>
                   Layouts
                 </h3>
-                <div className="layout-groups">
+                <div className="grid gap-5 min-[700px]:grid-cols-[1fr_1fr]">
                   <div>
-                    <h4 className="board-sub-h">Feed</h4>
-                    <ul className="layout-summary">
+                    <h4 className={LAYOUT_SUB_H}>Feed</h4>
+                    <ul className="grid gap-4">
                       {saved.layouts.map((l) => (
-                        <li key={l.tipo}>
-                          <strong>{LAYOUT_LABELS[l.tipo]}</strong>
-                          <span>{l.quando || 'Sem descrição de uso.'}</span>
+                        <li key={l.tipo} className={LAYOUT_LI}>
+                          <strong className="text-[0.9375rem] font-medium">{LAYOUT_LABELS[l.tipo]}</strong>
+                          <span className="text-[0.8125rem] text-muted">{l.quando || 'Sem descrição de uso.'}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div>
-                    <h4 className="board-sub-h">Story</h4>
+                    <h4 className={LAYOUT_SUB_H}>Story</h4>
                     {saved.layoutsStory.length > 0 ? (
-                      <ul className="layout-summary">
+                      <ul className="grid gap-4">
                         {saved.layoutsStory.map((l) => (
-                          <li key={l.tipo}>
-                            <strong>{LAYOUT_LABELS[l.tipo]}</strong>
-                            <span>{l.quando || 'Sem descrição de uso.'}</span>
+                          <li key={l.tipo} className={LAYOUT_LI}>
+                            <strong className="text-[0.9375rem] font-medium">{LAYOUT_LABELS[l.tipo]}</strong>
+                            <span className="text-[0.8125rem] text-muted">{l.quando || 'Sem descrição de uso.'}</span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="hint">
+                      <p className={HINT}>
                         Nenhum story foi analisado, então os stories usam os layouts do feed. Use “Analisar novos posts” e
                         envie alguns stories.
                       </p>
@@ -532,29 +572,29 @@ export default function BrandPage() {
                 </div>
               </section>
 
-              <section className="card" aria-labelledby="style-title">
-                <h3 id="style-title" className="board-h">
+              <section className={`${CARD} min-[1100px]:col-span-6 min-[1100px]:order-4`} aria-labelledby="style-title">
+                <h3 id="style-title" className={BOARD_H}>
                   Estilo
                 </h3>
-                <dl className="facts">
-                  <div>
-                    <dt>Desenho de fundo</dt>
-                    <dd>{MOTIF_LABELS[saved.motivo]}</dd>
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
+                  <div className={FACT}>
+                    <dt className={PN_EYEBROW}>Desenho de fundo</dt>
+                    <dd className={FACT_DD}>{MOTIF_LABELS[saved.motivo]}</dd>
                   </div>
-                  <div>
-                    <dt>Destaque no título</dt>
-                    <dd>{HIGHLIGHT_LABELS[saved.destaqueEstilo]}</dd>
+                  <div className={FACT}>
+                    <dt className={PN_EYEBROW}>Destaque no título</dt>
+                    <dd className={FACT_DD}>{HIGHLIGHT_LABELS[saved.destaqueEstilo]}</dd>
                   </div>
-                  <div>
-                    <dt>Logo no post</dt>
-                    <dd>
+                  <div className={FACT}>
+                    <dt className={PN_EYEBROW}>Logo no post</dt>
+                    <dd className={FACT_DD}>
                       Feed: {LOGO_POSITION_LABELS[saved.logoPosicao]}
                       {saved.layoutsStory.length > 0 && <>. Story: {LOGO_POSITION_LABELS[saved.logoPosicaoStory]}</>}
                     </dd>
                   </div>
-                  <div>
-                    <dt>Referências da IA</dt>
-                    <dd>
+                  <div className={FACT}>
+                    <dt className={PN_EYEBROW}>Referências da IA</dt>
+                    <dd className={FACT_DD}>
                       {SAMPLE_KINDS.some((k) => sampleCounts[k] > 0)
                         ? `Guardadas: ${SAMPLE_KINDS.filter((k) => sampleCounts[k] > 0)
                             .map((k) => `${sampleCounts[k]} ${SAMPLE_KIND_LABELS[k]}`)
@@ -562,40 +602,40 @@ export default function BrandPage() {
                         : 'Nenhuma guardada ainda. Use “Analisar novos posts” para a IA aprender com a arte dos seus posts.'}
                     </dd>
                   </div>
-                  <div data-wide="true">
-                    <dt>Tom de voz</dt>
-                    <dd>{saved.tomDeVoz}</dd>
+                  <div data-wide="true" className={FACT_WIDE_FIRST}>
+                    <dt className={PN_EYEBROW}>Tom de voz</dt>
+                    <dd className={FACT_DD}>{saved.tomDeVoz}</dd>
                   </div>
-                  <div data-wide="true">
-                    <dt>Estilo das imagens</dt>
-                    <dd>{saved.estiloImagem}</dd>
+                  <div data-wide="true" className={FACT_WIDE}>
+                    <dt className={PN_EYEBROW}>Estilo das imagens</dt>
+                    <dd className={FACT_DD}>{saved.estiloImagem}</dd>
                   </div>
                   {saved.manual && (
-                    <div data-wide="true">
-                      <dt>Manual de identidade</dt>
-                      <dd>Lido e salvo ({saved.manual.length} caracteres). Edite em “Editar identidade”.</dd>
+                    <div data-wide="true" className={FACT_WIDE}>
+                      <dt className={PN_EYEBROW}>Manual de identidade</dt>
+                      <dd className={FACT_DD}>Lido e salvo ({saved.manual.length} caracteres). Edite em “Editar identidade”.</dd>
                     </div>
                   )}
                 </dl>
               </section>
 
-              <p className="hint">
+              <p className={`${HINT} min-[1100px]:col-[1/-1] min-[1100px]:order-5`}>
                 Guardada no banco, na conta da empresa. Quem entra no painel em outro computador ou navegador vê a mesma identidade. As prévias usam texto e foto de exemplo; no post de verdade a IA escreve o texto e gera a foto.
               </p>
             </div>
 
-            <aside className="card board-preview" aria-labelledby="sample-title">
-              <h3 id="sample-title" className="board-h">
+            <aside className={`${CARD} sticky top-[calc(var(--topbar-h)+12px)] min-[1100px]:static min-[1100px]:col-span-5 min-[1100px]:order-2`} aria-labelledby="sample-title">
+              <h3 id="sample-title" className={BOARD_H}>
                 Como um post fica
               </h3>
-              <div className="sample-pair">
-                <figure>
+              <div className="flex items-start gap-4">
+                <figure className="w-32">
                   <SamplePreview brand={saved} formato="instagram-feed-retrato" kind="feed" />
-                  <figcaption>Feed</figcaption>
+                  <figcaption className={FIGCAPTION}>Feed</figcaption>
                 </figure>
-                <figure>
+                <figure className="w-[92px]">
                   <SamplePreview brand={saved} formato="instagram-story" kind="story" />
-                  <figcaption>Story{saved.layoutsStory.length === 0 ? ' (padrão do feed)' : ''}</figcaption>
+                  <figcaption className={FIGCAPTION}>Story{saved.layoutsStory.length === 0 ? ' (padrão do feed)' : ''}</figcaption>
                 </figure>
               </div>
             </aside>
@@ -604,11 +644,11 @@ export default function BrandPage() {
       )}
 
       {showUpload && (
-        <section className="upload card" aria-labelledby="upload-title">
-          <h2 id="upload-title" className="q">
+        <section className={`${CARD} flex flex-col gap-5 max-w-[760px] p-7`} aria-labelledby="upload-title">
+          <h2 id="upload-title" className={Q}>
             {configured ? 'Analisar novos posts' : 'Comece enviando alguns posts da empresa'}
           </h2>
-          <p className="hint">
+          <p className={HINT}>
             Envie de 3 a 8 posts já publicados, de preferência de temas diferentes e em boa resolução. Misture posts de feed e <strong>stories</strong>: a IA aprende o padrão de cada um separadamente. Ela reconhece o tipo pela proporção da imagem, e você pode trocar clicando na etiqueta &quot;Feed&quot;/&quot;Story&quot; de cada miniatura. Se a empresa tem um{' '}
             <strong>manual de identidade visual em PDF</strong>, envie também: as regras dele (cores oficiais, fontes, uso da
             logo) valem mais que os posts e ficam salvas na identidade. Os arquivos em si não ficam guardados, mas ao salvar a
@@ -618,7 +658,7 @@ export default function BrandPage() {
           </p>
 
           <label
-            className="dropzone"
+            className="flex flex-col items-center gap-1 px-5 py-8 border-2 border-dashed border-line-strong rounded-[14px] text-center cursor-pointer hover:border-accent-text hover:bg-accent-wash focus-within:border-accent-text focus-within:bg-accent-wash data-[busy=true]:cursor-progress"
             data-busy={reading}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
@@ -627,6 +667,7 @@ export default function BrandPage() {
             }}
           >
             <input
+              className="absolute h-px w-px opacity-0"
               ref={fileRef}
               type="file"
               accept="image/*,application/pdf,.pdf"
@@ -635,23 +676,23 @@ export default function BrandPage() {
               onChange={(e) => void addFiles(e.target.files)}
             />
             <strong>{reading ? 'Lendo os arquivos…' : 'Escolha os posts e o manual (PDF) ou arraste para cá'}</strong>
-            <span>
+            <span className="text-[0.875rem] text-muted">
 {feedCount} de feed · {storyCount} stories · {pageCount} páginas de manual (limite de {MAX_IMAGES} imagens)
             </span>
           </label>
 
           {uploads.length > 0 && (
-            <ul className="thumbs">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-2.5">
               {uploads.map((u) => (
-                <li key={u.id}>
+                <li key={u.id} className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={u.dataUrl} alt={`${u.origem === 'manual' ? 'Página do manual' : 'Post enviado'}: ${u.name} ${u.caption}`} />
+                  <img className="block w-full aspect-square object-cover border border-line rounded-lg" src={u.dataUrl} alt={`${u.origem === 'manual' ? 'Página do manual' : 'Post enviado'}: ${u.name} ${u.caption}`} />
                   {u.origem === 'manual' ? (
-                    <span className="thumb-tag">Manual · {u.caption}</span>
+                    <span className="absolute left-1 bottom-1 px-[7px] py-px rounded-[999px] bg-[rgba(11,19,43,0.82)] text-white text-[0.6875rem] font-[650]">Manual · {u.caption}</span>
                   ) : (
                     <button
                       type="button"
-                      className="thumb-kind"
+                      className={`${THUMB_BTN} left-1 bottom-1 px-2 py-px font-bold data-[kind=story]:bg-pop data-[kind=story]:text-on-pop`}
                       data-kind={u.formato}
                       disabled={busy}
                       aria-label={`${u.name}: ${FORMAT_KIND_LABELS[u.formato]}. Clique para trocar.`}
@@ -666,6 +707,7 @@ export default function BrandPage() {
                   )}
                   <button
                     type="button"
+                    className={THUMB_BTN}
                     aria-label={`Remover ${u.name}`}
                     disabled={busy}
                     onClick={() => setUploads((cur) => cur.filter((x) => x.id !== u.id))}
@@ -677,12 +719,13 @@ export default function BrandPage() {
             </ul>
           )}
 
-          <fieldset className="fs">
-            <legend className="q">Qual IA faz a análise?</legend>
-            <div className="row">
+          <fieldset className="min-w-0">
+            <legend className={Q}>Qual IA faz a análise?</legend>
+            <div className="flex flex-wrap gap-2">
               {PROVIDERS.map((p) => (
-                <label key={p.id} className="pick">
+                <label key={p.id} className={PICK}>
                   <input
+                    className={PICK_INPUT}
                     type="radio"
                     name="analise"
                     value={p.id}
@@ -690,23 +733,23 @@ export default function BrandPage() {
                     disabled={busy || !available[p.id]}
                     onChange={() => setProvider(p.id)}
                   />
-                  <span className="face face-pill">{available[p.id] ? p.label : `${p.label} (sem chave)`}</span>
+                  <span className={`${FACE} ${FACE_PILL}`}>{available[p.id] ? p.label : `${p.label} (sem chave)`}</span>
                 </label>
               ))}
             </div>
-            <p className="hint">Se esse modelo falhar, o próximo disponível assume.</p>
+            <p className={HINT}>Se esse modelo falhar, o próximo disponível assume.</p>
           </fieldset>
 
           {error && (
-            <p role="alert" className="error">
+            <p role="alert" className={ERROR}>
               {error}
             </p>
           )}
 
-          <div className="actions">
+          <div className={ACTIONS}>
             <button
               type="button"
-              className="btn btn-primary"
+              className={btn('primary', ACTION_BTN)}
               onClick={analyze}
               aria-disabled={uploads.length === 0 || busy}
               disabled={uploads.length === 0 || busy}
@@ -714,13 +757,13 @@ export default function BrandPage() {
               {analyzing ? 'Analisando os posts…' : 'Analisar posts'}
             </button>
             {configured && (
-              <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => setWantsUpload(false)}>
+              <button type="button" className={btn('quiet', ACTION_BTN)} disabled={busy} onClick={() => setWantsUpload(false)}>
                 Voltar
               </button>
             )}
           </div>
           {analyzing && (
-            <p className="hint" role="status">
+            <p className={HINT} role="status">
               A IA está olhando cada post, em detalhes. Isso leva de 20 a 60 segundos.
             </p>
           )}

@@ -2,6 +2,7 @@ import { NETWORKS, type NetworkId } from '@/lib/formats';
 import type { ArtMode } from '@/lib/samples';
 import ArtModePicker from './ArtModePicker';
 import Segmented from './Segmented';
+import { CP_FIELD, CP_INPUT, CP_LABEL, CP_MORE, CP_MORE_BODY, CP_MORE_HINT, CP_MORE_SUMMARY, CP_OPTIONAL } from './styles';
 
 /** "Mais opções": o que quase nunca muda (objetivo, rede social e modo da arte). Abre e fecha sem sair da tela. */
 export default function MoreOptions({
@@ -22,19 +23,19 @@ export default function MoreOptions({
   onArtMode: (mode: ArtMode) => void;
 }) {
   return (
-    <details className="cp-more">
-      <summary>
+    <details className={CP_MORE}>
+      <summary className={CP_MORE_SUMMARY}>
         <span>Mais opções</span>
-        <span className="cp-more-hint">objetivo, rede social e modo da arte</span>
+        <span className={CP_MORE_HINT}>objetivo, rede social e modo da arte</span>
       </summary>
-      <div className="cp-more-body">
-        <div className="cp-field">
-          <label className="cp-label" htmlFor="objetivo">
-            O que você quer com este post? <span className="cp-optional">(opcional)</span>
+      <div className={CP_MORE_BODY}>
+        <div className={CP_FIELD}>
+          <label className={CP_LABEL} htmlFor="objetivo">
+            O que você quer com este post? <span className={CP_OPTIONAL}>(opcional)</span>
           </label>
           <input
             id="objetivo"
-            className="cp-input"
+            className={CP_INPUT}
             type="text"
             value={objetivo}
             maxLength={300}

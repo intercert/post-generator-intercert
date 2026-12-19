@@ -1,26 +1,28 @@
 import type { Brand } from '@/lib/brand';
 import CopyBlock from './CopyBlock';
 import type { GeneratedPost } from './types';
+import { cn } from '@/lib/utils';
+import { CP_BTN_GHOST_SM, CP_CARD, CP_HINT, CP_MORE, CP_MORE_BODY, CP_MORE_SUMMARY, CP_REUSE, CP_REUSE_BODY, CP_REUSE_SUMMARY, CP_SUB, CP_TITLE } from './styles';
 
 /** Prompts e JSON para gerar a arte pronta em outra IA. Fica recolhido: abre com um toque, sem sair da tela. */
 export default function ReusePanel({ current, brand }: { current: GeneratedPost; brand: Brand }) {
   return (
-    <details className="cp-card cp-reuse">
-      <summary>
-        <span className="cp-title">Para gerar a arte pronta em outra IA</span>
-        <span className="cp-sub">Prompt e JSON do post, para colar no ChatGPT ou no Gemini</span>
+    <details className={cn(CP_CARD, CP_REUSE)}>
+      <summary className={CP_REUSE_SUMMARY}>
+        <span className={CP_TITLE}>Para gerar a arte pronta em outra IA</span>
+        <span className={CP_SUB}>Prompt e JSON do post, para colar no ChatGPT ou no Gemini</span>
       </summary>
-      <div className="cp-reuse-body">
+      <div className={CP_REUSE_BODY}>
         {current.postPrompt ? (
           <>
-            <p className="cp-hint">
+            <p className={CP_HINT}>
               Cole no ChatGPT ou no Gemini com a <strong>logo</strong> e 2 ou 3 <strong>posts de referência</strong> anexados.
               Este prompt descreve o post inteiro: foto, textos, cards, logo e desenho de fundo.
             </p>
             {brand.logo && (
               <div>
                 <a
-                  className="cp-btn cp-btn-ghost cp-btn-sm"
+                  className={CP_BTN_GHOST_SM}
                   href={brand.logo}
                   download={`logo-${brand.nome.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`}
                 >
@@ -43,15 +45,15 @@ export default function ReusePanel({ current, brand }: { current: GeneratedPost;
             />
           </>
         ) : (
-          <p className="cp-hint">Este post foi salvo antes do prompt completo existir. Gere de novo para obtê-lo.</p>
+          <p className={CP_HINT}>Este post foi salvo antes do prompt completo existir. Gere de novo para obtê-lo.</p>
         )}
 
-        <details className="cp-more cp-more-inner">
-          <summary>
+        <details className={CP_MORE}>
+          <summary className={cn(CP_MORE_SUMMARY, 'text-muted')}>
             <span>Só a foto de fundo (sem textos nem logo) e identidade usada</span>
           </summary>
-          <div className="cp-more-body">
-            <p className="cp-hint">Fundo gerado por {current.imageProvider}. Use isto se quiser apenas a foto e montar a arte aqui no app.</p>
+          <div className={CP_MORE_BODY}>
+            <p className={CP_HINT}>Fundo gerado por {current.imageProvider}. Use isto se quiser apenas a foto e montar a arte aqui no app.</p>
             <CopyBlock
               label="Prompt da foto"
               hint="Já inclui o estilo, as cores e o formato da marca."

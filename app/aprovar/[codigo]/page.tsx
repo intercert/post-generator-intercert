@@ -8,6 +8,7 @@ import { approvalDeps } from '@/lib/agents/client-approval-repo';
 import { splitHashtags } from '@/lib/agents/client-approval-view';
 import { guarded } from '@/lib/agents/client-approval-http';
 import AnswerForm from '../AnswerForm';
+import { CARD, CARD_H2, NOTICE_TEXT, NOTICE_TITLE, PAGE } from '../ui';
 import '../aprovar.css';
 
 // PÚBLICA (sem login, `proxy.ts`): o cliente vê o post e responde. Sem barra, dock nem chamadas ao painel (AppShell e
@@ -39,10 +40,10 @@ async function open(codigo: string): Promise<Outcome> {
 
 function Notice({ titulo, texto }: { titulo: string; texto: string }) {
   return (
-    <main className="ac-page">
-      <section className="ac-card ac-notice" role="status">
-        <h1>{titulo}</h1>
-        <p>{texto}</p>
+    <main className={PAGE}>
+      <section className={`${CARD} items-start`} role="status">
+        <h1 className={NOTICE_TITLE}>{titulo}</h1>
+        <p className={NOTICE_TEXT}>{texto}</p>
       </section>
     </main>
   );
@@ -61,28 +62,34 @@ async function Approval({ params }: { params: PageProps<'/aprovar/[codigo]'>['pa
 
   const { view } = out;
   return (
-    <main className="ac-page">
-      <header className="ac-head">
-        <p className="ac-kicker">{view.cliente ? `Post de ${view.cliente}` : 'Post para aprovação'}</p>
-        <h1>{view.titulo}</h1>
-        <p className="ac-lead">Veja a arte e o texto abaixo. Depois, diga se está tudo certo ou o que precisa mudar.</p>
+    <main className={PAGE}>
+      <header>
+        <p className="text-muted text-[0.875rem]">{view.cliente ? `Post de ${view.cliente}` : 'Post para aprovação'}</p>
+        <h1 className="mt-1 mb-2 font-display text-[1.5rem] leading-[1.2] font-[650] [overflow-wrap:anywhere]">{view.titulo}</h1>
+        <p className="text-muted text-[0.9375rem] leading-[1.5]">Veja a arte e o texto abaixo. Depois, diga se está tudo certo ou o que precisa mudar.</p>
       </header>
 
-      <section className="ac-card" aria-label="O post">
+      <section className={CARD} aria-label="O post">
         {view.temImagem && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="ac-art" src={`/api/public/aprovacao/${codigo}/imagem`} alt={`Arte do post “${view.titulo}”`} />
+          <img className="block w-full h-auto border border-line rounded-xl bg-surface-variant" src={`/api/public/aprovacao/${codigo}/imagem`} alt={`Arte do post “${view.titulo}”`} />
         )}
         {view.legenda && (
-          <div className="ac-block">
-            <h2>Texto do post</h2>
-            <p className="ac-caption">{view.legenda}</p>
+          <div>
+            <h2 className={CARD_H2}>Texto do post</h2>
+            <p className="text-[1rem] leading-[1.55] whitespace-pre-wrap [overflow-wrap:anywhere]">{view.legenda}</p>
           </div>
         )}
         {view.hashtags.length > 0 && (
-          <div className="ac-block">
-            <h2>Hashtags</h2>
-            <p className="ac-tags">{splitHashtags(view.hashtags).map((t) => <span key={t}>{t}</span>)}</p>
+          <div>
+            <h2 className={CARD_H2}>Hashtags</h2>
+            <p className="flex flex-wrap gap-1.5">
+              {splitHashtags(view.hashtags).map((t) => (
+                <span key={t} className="px-2.5 py-[3px] rounded-full bg-accent-wash text-accent-text text-[0.875rem] [overflow-wrap:anywhere]">
+                  {t}
+                </span>
+              ))}
+            </p>
           </div>
         )}
       </section>
@@ -96,9 +103,9 @@ export default function ApprovalPage({ params }: PageProps<'/aprovar/[codigo]'>)
   return (
     <Suspense
       fallback={
-        <main className="ac-page" aria-busy="true">
-          <section className="ac-card ac-notice">
-            <p>Abrindo o post…</p>
+        <main className={PAGE} aria-busy="true">
+          <section className={`${CARD} items-start`}>
+            <p className={NOTICE_TEXT}>Abrindo o post…</p>
           </section>
         </main>
       }

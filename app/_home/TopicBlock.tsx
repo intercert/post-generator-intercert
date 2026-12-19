@@ -1,4 +1,6 @@
 import { OCCASIONS } from './constants';
+import { cn } from '@/lib/utils';
+import { CP_CHIP, CP_FIELD, CP_INPUT, CP_LABEL, CP_SUGGEST, CP_SUGGEST_LABEL, CP_TEXTAREA } from './styles';
 
 /** O tema do post (campo grande, com as datas comemorativas como sugestões discretas logo abaixo). */
 export default function TopicBlock({
@@ -18,13 +20,13 @@ export default function TopicBlock({
   onSubmit: () => void;
 }) {
   return (
-    <div className="cp-field">
-      <label className="cp-label" htmlFor="topic">
+    <div className={CP_FIELD}>
+      <label className={CP_LABEL} htmlFor="topic">
         Tema
       </label>
       <textarea
         id="topic"
-        className="cp-input cp-textarea"
+        className={cn(CP_INPUT, CP_TEXTAREA)}
         rows={4}
         value={topic}
         maxLength={500}
@@ -39,10 +41,10 @@ export default function TopicBlock({
         aria-describedby={hasError ? 'form-error' : undefined}
       />
       {!fromCalendar && (
-        <div className="cp-suggest" role="group" aria-label="Sugestões de datas comemorativas">
-          <span className="cp-suggest-label">Sugestões</span>
+        <div className={CP_SUGGEST} role="group" aria-label="Sugestões de datas comemorativas">
+          <span className={CP_SUGGEST_LABEL}>Sugestões</span>
           {OCCASIONS.map((name) => (
-            <button key={name} type="button" className="cp-chip" aria-pressed={topic === name} onClick={() => onTopic(name)}>
+            <button key={name} type="button" className={CP_CHIP} aria-pressed={topic === name} onClick={() => onTopic(name)}>
               {name}
             </button>
           ))}

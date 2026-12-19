@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { BTN_PRIMARY, BTN_QUIET, CONFIRM, ERROR_BOX, INPUT, LABEL, PN_DRAWER, PN_DRAWER_CLOSE, PN_DRAWER_HEAD, PN_TAB, PN_TABS } from '@/app/_painel/estilos';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import { MAX_CLIENT_NAME, PROFILE_TEXT_LIMITS, type ClientDetail, type ClientFicha } from '@/lib/clients';
 import MemoryPanel from './MemoryPanel';
@@ -19,6 +20,9 @@ const toForm = (c: ClientDetail): Form => ({
   notas: c.ficha.notas ?? '',
   ativo: c.ficha.ativo
 });
+
+/** Texto de apoio da ficha. */
+const SUB = 'text-[0.8125rem] text-muted';
 
 type Load = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ok'; client: ClientDetail };
 
@@ -109,9 +113,9 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
 
   const title = !targetId ? 'Novo cliente' : load.status === 'ok' ? load.client.nome : 'Cliente';
   const head = (
-    <div className="pn-drawer-head">
-      <h2 className="cl-drawer-title">{title}</h2>
-      <button ref={closeRef} type="button" className="pn-drawer-close" onClick={onClose} aria-label="Fechar a ficha">
+    <div className={PN_DRAWER_HEAD}>
+      <h2 className="font-display text-[1.25rem] font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">{title}</h2>
+      <button ref={closeRef} type="button" className={PN_DRAWER_CLOSE} onClick={onClose} aria-label="Fechar a ficha">
         ×
       </button>
     </div>
@@ -119,9 +123,9 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
 
   if (load.status === 'loading') {
     return (
-      <aside className="pn-drawer" role="dialog" aria-label="Ficha do cliente">
+      <aside className={PN_DRAWER} role="dialog" aria-label="Ficha do cliente">
         {head}
-        <p className="cl-sub" aria-busy="true">
+        <p className={SUB} aria-busy="true">
           Carregando a ficha…
         </p>
       </aside>
@@ -129,11 +133,11 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
   }
   if (load.status === 'error') {
     return (
-      <aside className="pn-drawer" role="dialog" aria-label="Ficha do cliente">
+      <aside className={PN_DRAWER} role="dialog" aria-label="Ficha do cliente">
         {head}
-        <div role="alert" className="cl-drawer-error">
+        <div role="alert" className="flex flex-col items-start gap-2">
           <p>{load.message}</p>
-          <button type="button" className="btn btn-quiet" onClick={() => { setLoad({ status: 'loading' }); setVersion((v) => v + 1); }}>
+          <button type="button" className={BTN_QUIET} onClick={() => { setLoad({ status: 'loading' }); setVersion((v) => v + 1); }}>
             Tentar de novo
           </button>
         </div>
@@ -145,21 +149,21 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
   const isNew = !targetId;
   const currentInUse = createdId ? false : inUse;
   return (
-    <aside className="pn-drawer" role="dialog" aria-label={isNew ? 'Novo cliente' : `Ficha: ${client.nome}`}>
+    <aside className={PN_DRAWER} role="dialog" aria-label={isNew ? 'Novo cliente' : `Ficha: ${client.nome}`}>
       {head}
       {!isNew ? (
-        <p className="cl-sub">
+        <p className={SUB}>
           {client.postsDoMes} {client.postsDoMes === 1 ? 'post' : 'posts'} no mês · {client.instagramConectado ? 'Instagram conectado' : 'Instagram não conectado'}
           {client.padrao ? ' · empresa padrão do painel' : ''}
         </p>
       ) : null}
 
       {!isNew ? (
-        <div className="pn-tabs cl-tabs" role="tablist" aria-label="Seções da ficha">
-          <button type="button" role="tab" id="cl-tab-ficha" aria-selected={tab === 'ficha'} aria-controls="cl-panel" onClick={() => setTab('ficha')}>
+        <div className={`${PN_TABS} mb-3 self-start`} role="tablist" aria-label="Seções da ficha">
+          <button type="button" role="tab" className={PN_TAB} id="cl-tab-ficha" aria-selected={tab === 'ficha'} aria-controls="cl-panel" onClick={() => setTab('ficha')}>
             Ficha
           </button>
-          <button type="button" role="tab" id="cl-tab-memoria" aria-selected={tab === 'memoria'} aria-controls="cl-panel" onClick={() => setTab('memoria')}>
+          <button type="button" role="tab" className={PN_TAB} id="cl-tab-memoria" aria-selected={tab === 'memoria'} aria-controls="cl-panel" onClick={() => setTab('memoria')}>
             Memória
           </button>
         </div>
@@ -170,55 +174,55 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
           <MemoryPanel inUse={currentInUse} clientName={client.nome} onWork={client.ficha.ativo && onWork ? () => onWork(client.id) : undefined} onChanged={onMemoryChanged ?? (() => undefined)} />
         </div>
       ) : (
-      <form className="cl-form" id="cl-panel" onSubmit={submit} noValidate>
+      <form className="flex flex-col gap-3.5" id="cl-panel" onSubmit={submit} noValidate>
         <Field label="Nome do cliente" htmlFor="cl-nome">
-          <input id="cl-nome" className="input" value={form.nome} maxLength={MAX_CLIENT_NAME} required onChange={(e) => set('nome', e.target.value)} />
+          <input id="cl-nome" className={INPUT} value={form.nome} maxLength={MAX_CLIENT_NAME} required onChange={(e) => set('nome', e.target.value)} />
         </Field>
         <Field label="Responsável" htmlFor="cl-resp">
-          <input id="cl-resp" className="input" value={form.responsavel} maxLength={PROFILE_TEXT_LIMITS.responsavel} onChange={(e) => set('responsavel', e.target.value)} />
+          <input id="cl-resp" className={INPUT} value={form.responsavel} maxLength={PROFILE_TEXT_LIMITS.responsavel} onChange={(e) => set('responsavel', e.target.value)} />
         </Field>
         <Field label="E-mail" htmlFor="cl-email">
-          <input id="cl-email" type="email" className="input" value={form.email} maxLength={PROFILE_TEXT_LIMITS.email} onChange={(e) => set('email', e.target.value)} />
+          <input id="cl-email" type="email" className={INPUT} value={form.email} maxLength={PROFILE_TEXT_LIMITS.email} onChange={(e) => set('email', e.target.value)} />
         </Field>
         <Field label="Telefone" htmlFor="cl-tel">
-          <input id="cl-tel" type="tel" className="input" value={form.telefone} maxLength={PROFILE_TEXT_LIMITS.telefone} onChange={(e) => set('telefone', e.target.value)} />
+          <input id="cl-tel" type="tel" className={INPUT} value={form.telefone} maxLength={PROFILE_TEXT_LIMITS.telefone} onChange={(e) => set('telefone', e.target.value)} />
         </Field>
         <Field label="Site" htmlFor="cl-site">
-          <input id="cl-site" className="input" value={form.site} placeholder="https://exemplo.com.br" maxLength={PROFILE_TEXT_LIMITS.site} onChange={(e) => set('site', e.target.value)} />
+          <input id="cl-site" className={INPUT} value={form.site} placeholder="https://exemplo.com.br" maxLength={PROFILE_TEXT_LIMITS.site} onChange={(e) => set('site', e.target.value)} />
         </Field>
         <Field label="Instagram" htmlFor="cl-ig" hint="Só o nome do perfil, como @perfil. A conexão da conta fica em Instagram.">
-          <input id="cl-ig" className="input" value={form.instagram} placeholder="@perfil" maxLength={PROFILE_TEXT_LIMITS.instagram + 1} onChange={(e) => set('instagram', e.target.value)} />
+          <input id="cl-ig" className={INPUT} value={form.instagram} placeholder="@perfil" maxLength={PROFILE_TEXT_LIMITS.instagram + 1} onChange={(e) => set('instagram', e.target.value)} />
         </Field>
         <Field label="Notas" htmlFor="cl-notas" hint="O que vale lembrar sobre este cliente.">
-          <textarea id="cl-notas" className="input cl-notes" rows={5} value={form.notas} maxLength={PROFILE_TEXT_LIMITS.notas} onChange={(e) => set('notas', e.target.value)} />
+          <textarea id="cl-notas" className={`${INPUT} min-h-24 resize-y`} rows={5} value={form.notas} maxLength={PROFILE_TEXT_LIMITS.notas} onChange={(e) => set('notas', e.target.value)} />
         </Field>
         {!isNew && !client.padrao ? (
-          <label className="cl-check">
-            <input type="checkbox" checked={form.ativo} onChange={(e) => set('ativo', e.target.checked)} />
+          <label className="flex items-start gap-2.5">
+            <input type="checkbox" className="mt-1" checked={form.ativo} onChange={(e) => set('ativo', e.target.checked)} />
             <span>
               Cliente ativo
-              <small className="cl-sub"> Inativo some do seletor, mas todos os dados dele ficam guardados.</small>
+              <small className="[display:block] text-[0.8125rem] text-muted"> Inativo some do seletor, mas todos os dados dele ficam guardados.</small>
             </span>
           </label>
         ) : null}
 
         {error ? (
-          <p className="error" role="alert">
+          <p className={ERROR_BOX} role="alert">
             {error}
           </p>
         ) : null}
         {saved ? (
-          <p className="confirm" role="status">
+          <p className={CONFIRM} role="status">
             {saved}
           </p>
         ) : null}
 
-        <div className="cl-form-actions">
-          <button type="submit" className="btn btn-primary" disabled={saving || !form.nome.trim()}>
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" className={BTN_PRIMARY} disabled={saving || !form.nome.trim()}>
             {saving ? 'Salvando…' : isNew ? 'Criar cliente' : 'Salvar ficha'}
           </button>
           {!isNew && !currentInUse && form.ativo && client.ficha.ativo && onWork ? (
-            <button type="button" className="btn btn-quiet" onClick={() => onWork(client.id)}>
+            <button type="button" className={BTN_QUIET} onClick={() => onWork(client.id)}>
               Trabalhar com este cliente
             </button>
           ) : null}
@@ -231,12 +235,12 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
 
 function Field({ label, htmlFor, hint, children }: { label: string; htmlFor: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="cl-field">
-      <label htmlFor={htmlFor} className="label">
+    <div className="flex flex-col gap-1">
+      <label htmlFor={htmlFor} className={LABEL}>
         {label}
       </label>
       {children}
-      {hint ? <small className="cl-sub">{hint}</small> : null}
+      {hint ? <small className={SUB}>{hint}</small> : null}
     </div>
   );
 }

@@ -9,6 +9,22 @@ import { ICON_LOGOUT, ICON_SPARKLE } from '@/components/nav-icons';
 import { logout } from '@/lib/session';
 import { useBrand } from '@/lib/use-brand';
 
+/**
+ * Barra superior. `relative z-1` vem da regra antiga `.app > :not(.dock)`, que ganhava da posição fixa da barra.
+ * Na impressão do relatório (`.rp-doc`) ela some.
+ */
+const HEADER =
+  'relative z-1 flex items-center gap-4 max-w-[1360px] mx-auto pt-5 pb-4 px-[clamp(16px,3vw,32px)] [@media(max-width:899px)]:gap-2.5 print:[body:has(.rp-doc)_&]:hidden!';
+const BRAND =
+  'flex items-center gap-3 min-w-0 px-3 py-2 rounded-full text-ink no-underline [transition:background-color_120ms_ease-out] hover:bg-surface-high';
+/** Campo que abre a paleta: no celular vira só o ícone (44 px). */
+const COMMAND_FIELD =
+  'flex flex-auto items-center gap-2.5 max-w-[448px] min-h-10 mx-auto pl-3.5 pr-2.5 border border-line rounded-full bg-surface-high text-muted text-[0.875rem] cursor-pointer [transition:border-color_120ms,color_120ms] hover:border-accent-text hover:text-ink [@media(max-width:899px)]:flex-none [@media(max-width:899px)]:justify-center [@media(max-width:899px)]:w-11 [@media(max-width:899px)]:min-h-11 [@media(max-width:899px)]:ml-auto [@media(max-width:899px)]:mr-0 [@media(max-width:899px)]:p-0';
+const AVATAR =
+  'grid place-items-center size-9 border border-line rounded-full bg-surface-high text-ink font-mono text-[0.75rem] font-semibold cursor-pointer [transition:color_120ms,border-color_120ms] hover:border-line-strong [@media(max-width:899px)]:size-11';
+const MENU_ITEM =
+  'flex items-center gap-2.5 w-full px-3 py-[9px] rounded-[10px] bg-transparent text-muted font-medium cursor-pointer hover:bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] hover:text-danger';
+
 const noopSubscribe = () => () => {};
 
 /** Barra superior: empresa, campo de comando, conexão do Instagram, tema e avatar com a saída. */
@@ -38,14 +54,14 @@ export default function TopBar({ onOpenPalette }: { onOpenPalette: () => void })
   }, [menuOpen]);
 
   return (
-    <header className="topbar">
-      <div className="cs-bar">
-        <Link href="/" className="topbar-brand" aria-label={`${brand.nome}: criar post`}>
+    <header className={HEADER}>
+      <div className="flex flex-none items-center gap-1 min-w-0">
+        <Link href="/" className={BRAND} aria-label={`${brand.nome}: criar post`}>
           {brand.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="topbar-logo" src={brand.logo} alt={brand.nome} />
+            <img className="block max-w-[150px] max-h-[30px] object-contain" src={brand.logo} alt={brand.nome} />
           ) : (
-            <span className="topbar-mark" aria-hidden="true">
+            <span className="grid flex-none place-items-center size-8 rounded-lg bg-brand text-on-brand font-display font-bold" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <rect x="2" y="2" width="5" height="5" rx="1.2" fill="currentColor" />
                 <rect x="9" y="2" width="5" height="5" rx="1.2" fill="currentColor" fillOpacity="0.5" />
@@ -58,24 +74,24 @@ export default function TopBar({ onOpenPalette }: { onOpenPalette: () => void })
         <ClientSwitcher fallbackName={brand.nome} />
       </div>
 
-      <button type="button" className="command-field" onClick={onOpenPalette} aria-label="Abrir a paleta de comandos" aria-keyshortcuts="Meta+K Control+K">
-        <span className="command-spark" aria-hidden="true">
+      <button type="button" className={COMMAND_FIELD} onClick={onOpenPalette} aria-label="Abrir a paleta de comandos" aria-keyshortcuts="Meta+K Control+K">
+        <span className="inline-flex flex-none text-accent-text" aria-hidden="true">
           {ICON_SPARKLE}
         </span>
-        <span>Pedir ou buscar…</span>
-        <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+        <span className="flex-1 text-left [@media(max-width:899px)]:hidden">Pedir ou buscar…</span>
+        <kbd className="[@media(max-width:899px)]:hidden!">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
 
-      <div className="topbar-end">
+      <div className="flex flex-none items-center gap-2.5 [@media(max-width:899px)]:gap-1.5">
         <ConnectionPill />
         <ThemeToggle />
-        <div className="avatar-wrap" ref={menuRef}>
-          <button type="button" className="avatar" onClick={() => setMenuOpen((open) => !open)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Menu da conta">
+        <div className="relative" ref={menuRef}>
+          <button type="button" className={AVATAR} onClick={() => setMenuOpen((open) => !open)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Menu da conta">
             {initial}
           </button>
           {menuOpen && (
-            <div className="avatar-menu" role="menu">
-              <button type="button" role="menuitem" onClick={logout}>
+            <div className="absolute top-[calc(100%_+_8px)] right-0 min-w-40 p-1.5 border border-line rounded-2xl bg-surface shadow-(--shadow-float)" role="menu">
+              <button type="button" role="menuitem" className={MENU_ITEM} onClick={logout}>
                 {ICON_LOGOUT}
                 <span>Sair</span>
               </button>

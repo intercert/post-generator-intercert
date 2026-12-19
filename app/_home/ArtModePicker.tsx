@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ArtMode } from '@/lib/samples';
 import { ART_MODE_OPTIONS } from './constants';
 import Segmented from './Segmented';
+import { CP_FIELD, CP_HINT } from './styles';
 
 /** Como criar a arte: por IA com referências (só com posts de exemplo guardados) ou por template. */
 export default function ArtModePicker({
@@ -14,7 +15,7 @@ export default function ArtModePicker({
   onArtMode: (mode: ArtMode) => void;
 }) {
   return (
-    <div className="cp-field">
+    <div className={CP_FIELD}>
       <Segmented
         legend="Como criar a arte?"
         name="modo-arte"
@@ -28,7 +29,7 @@ export default function ArtModePicker({
         hint={ART_MODE_OPTIONS.find((m) => m.id === artMode)?.hint}
       />
       {!hasSamples && (
-        <p className="cp-hint">
+        <p className={CP_HINT}>
           Para usar referências, guarde posts de exemplo em <Link href="/marca">Identidade</Link> com “Analisar novos posts”.
         </p>
       )}

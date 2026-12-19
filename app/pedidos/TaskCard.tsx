@@ -4,7 +4,9 @@ import { agentInfo, isAgentId } from '@/lib/agents/roster';
 import { BRIEFING_FORMAT_LABEL } from '@/lib/agents/order-types';
 import { createPostHref, plainTitle, readPostDraft, readReviewOutput } from '@/lib/agents/order-output';
 import { TASK_STATE_LABEL, type TaskView } from '@/lib/agents/task-types';
+import { EYEBROW, btn } from '@/app/_agencia/ui';
 import ArtAction from './ArtAction';
+import { ACTIONS, CHIP, DOT, HINT, NOTE, NOTE_FAILED, taskTone, verdictTone } from './ui';
 
 const MAX_POINTS = 5;
 
@@ -13,25 +15,25 @@ function PostDraftBlock({ task, objetivo }: { task: TaskView; objetivo: string }
   const draft = readPostDraft(task.output);
   if (!draft) return null;
   return (
-    <div className="pd-draft">
-      <p className="pd-draft-meta">
+    <div className="flex flex-col gap-2">
+      <p className="text-muted font-mono text-[0.6875rem] tracking-[0.06em] uppercase">
         {BRIEFING_FORMAT_LABEL[draft.formato]} · tema: {draft.tema || '—'}
       </p>
-      {draft.eyebrow && <p className="pd-draft-eyebrow">{draft.eyebrow}</p>}
-      <h4>{plainTitle(draft.titulo)}</h4>
-      {draft.subtitulo && <p className="pd-draft-sub">{draft.subtitulo}</p>}
+      {draft.eyebrow && <p className="text-muted font-mono text-[0.6875rem] tracking-[0.06em] uppercase">{draft.eyebrow}</p>}
+      <h4 className="font-display text-[1.125rem] font-semibold leading-[1.25]">{plainTitle(draft.titulo)}</h4>
+      {draft.subtitulo && <p className="text-[0.9375rem]">{draft.subtitulo}</p>}
       {draft.itens.length > 0 && (
-        <ul className="pd-draft-items">
+        <ul className="m-0 pl-5 text-[0.875rem]">
           {draft.itens.map((i) => (
             <li key={i}>{i}</li>
           ))}
         </ul>
       )}
-      <p className="pd-draft-caption">{draft.legenda}</p>
-      {draft.hashtags.length > 0 && <p className="pd-draft-tags">{draft.hashtags.join(' ')}</p>}
-      <p className="pd-hint">A arte é feita pelo Diretor de arte, pela identidade visual da empresa, depois que você aprova o texto. Se preferir, crie-a você mesmo no Criar post.</p>
-      <div className="pd-actions">
-        <Link className="btn btn-primary btn-small" href={createPostHref(draft, objetivo)}>
+      <p className="p-3 border-l-[3px] border-l-accent bg-surface text-[0.875rem] leading-[1.5] whitespace-pre-wrap [overflow-wrap:anywhere]">{draft.legenda}</p>
+      {draft.hashtags.length > 0 && <p className="text-accent-text text-[0.8125rem] [overflow-wrap:anywhere]">{draft.hashtags.join(' ')}</p>}
+      <p className={HINT}>A arte é feita pelo Diretor de arte, pela identidade visual da empresa, depois que você aprova o texto. Se preferir, crie-a você mesmo no Criar post.</p>
+      <div className={ACTIONS}>
+        <Link className={btn('primary', 'sm')} href={createPostHref(draft, objetivo)}>
           Abrir no Criar post
         </Link>
       </div>
@@ -47,28 +49,32 @@ function ReviewBlock({ task }: { task: TaskView }) {
   const points = orderPoints(review.pontos);
   const shown = points.slice(0, MAX_POINTS);
   return (
-    <div className="pd-review">
-      <p className="pd-review-head">
-        <span className="pd-chip" data-verdict={review.veredito}>
+    <div className="flex flex-col gap-2 text-[0.875rem]">
+      <p className="flex flex-wrap items-center gap-2">
+        <span className={`${CHIP} ${verdictTone(review.veredito)}`}>
           {VERDICT_LABELS[review.veredito]}
         </span>
         <strong>{VERDICT_HEADLINES[review.veredito]}</strong>
       </p>
       {review.parecer && <p>{review.parecer}</p>}
-      {points.length > 0 && <p className="pd-hint">{countsLine(points)}</p>}
+      {points.length > 0 && <p className={HINT}>{countsLine(points)}</p>}
       {shown.length > 0 && (
-        <ul className="pd-points">
+        <ul className="flex flex-col gap-2 m-0 p-0 list-none">
           {shown.map((p, i) => (
-            <li key={`${p.tipo}-${i}`} data-gravidade={p.gravidade}>
+            <li
+              key={`${p.tipo}-${i}`}
+              className="flex flex-col gap-0.5 px-3 py-2 border-l-[3px] border-l-line-strong bg-surface data-[gravidade=grave]:border-l-danger data-[gravidade=atencao]:border-l-warn"
+              data-gravidade={p.gravidade}
+            >
               <strong>{KIND_LABELS[p.tipo]}</strong>
-              {p.trecho && <q>{p.trecho}</q>}
+              {p.trecho && <q className="text-muted italic [overflow-wrap:anywhere]">{p.trecho}</q>}
               <span>{p.motivo}</span>
-              {p.sugestao && <em>Sugestão: {p.sugestao}</em>}
+              {p.sugestao && <em className="text-accent-text not-italic">Sugestão: {p.sugestao}</em>}
             </li>
           ))}
         </ul>
       )}
-      {points.length > shown.length && <p className="pd-hint">E mais {points.length - shown.length} {points.length - shown.length === 1 ? 'ponto' : 'pontos'}.</p>}
+      {points.length > shown.length && <p className={HINT}>E mais {points.length - shown.length} {points.length - shown.length === 1 ? 'ponto' : 'pontos'}.</p>}
     </div>
   );
 }
@@ -77,14 +83,14 @@ function ReviewBlock({ task }: { task: TaskView }) {
 export default function TaskCard({ task, objetivo }: { task: TaskView; objetivo: string }) {
   const agent = isAgentId(task.agent) ? agentInfo(task.agent) : null;
   return (
-    <li className="pd-task" data-estado={task.estado}>
-      <header>
+    <li className="flex flex-col gap-3 p-4 border border-line rounded-(--radius-control) bg-surface-high" data-estado={task.estado}>
+      <header className="flex items-start justify-between gap-3">
         <div>
-          <span className="pn-eyebrow">{agent ? `${agent.nome} · ${agent.papel}` : task.agent}</span>
-          <h3>{task.titulo}</h3>
+          <span className={EYEBROW}>{agent ? `${agent.nome} · ${agent.papel}` : task.agent}</span>
+          <h3 className="mt-0.5 text-[0.9375rem] font-semibold [overflow-wrap:anywhere]">{task.titulo}</h3>
         </div>
-        <span className="pd-chip" data-estado={task.estado}>
-          {task.estado === 'em_andamento' && <i className="pd-dot" aria-hidden="true" />}
+        <span className={`${CHIP} ${taskTone(task.estado)}`}>
+          {task.estado === 'em_andamento' && <i className={DOT} aria-hidden="true" />}
           {TASK_STATE_LABEL[task.estado]}
         </span>
       </header>
@@ -94,14 +100,14 @@ export default function TaskCard({ task, objetivo }: { task: TaskView; objetivo:
       <ArtAction task={task} />
 
       {task.nota && (
-        <p className="pd-note" data-estado={task.estado} role={task.estado === 'falhou' ? 'alert' : undefined}>
+        <p className={task.estado === 'falhou' ? NOTE_FAILED : NOTE} role={task.estado === 'falhou' ? 'alert' : undefined}>
           {task.nota}
         </p>
       )}
-      {task.estado === 'pendente' && <p className="pd-hint">Na fila: ainda não começou.</p>}
+      {task.estado === 'pendente' && <p className={HINT}>Na fila: ainda não começou.</p>}
       {task.estado === 'aguardando_aprovacao' && (
-        <div className="pd-actions">
-          <Link className="btn btn-quiet btn-small" href="/aprovacoes">
+        <div className={ACTIONS}>
+          <Link className={btn('quiet', 'sm')} href="/aprovacoes">
             Ver em Aprovações
           </Link>
         </div>

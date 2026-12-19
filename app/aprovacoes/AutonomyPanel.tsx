@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useAccountData } from '@/app/_conta/use-account-data';
 import type { AutonomyResponse } from '@/lib/agents/autonomy-settings';
+import { FORM_INPUT, FORM_LABEL, btn } from '@/app/_agencia/ui';
 import { saveAutonomy } from './inbox-client';
+import { ERROR, FIELD, PN_CARD, SOFT } from './ui';
 
 /**
  * "Autonomia dos agentes": quanto o dono quer ser consultado, por agente. A regra fixa (AD-8) aparece como texto, não como
@@ -31,19 +33,19 @@ export default function AutonomyPanel() {
   }
 
   return (
-    <section className="ap-autonomy pn-card" aria-labelledby="ap-autonomia-titulo">
+    <section className={`${PN_CARD} gap-4`} aria-labelledby="ap-autonomia-titulo">
       <div>
-        <h2 id="ap-autonomia-titulo" className="ap-h2">
+        <h2 id="ap-autonomia-titulo" className="mb-1 font-display text-[1.25rem] font-semibold">
           Autonomia dos agentes
         </h2>
-        <p className="ap-soft">Escolha quanto cada agente pode seguir sozinho. Nenhum agente aprova nem publica por você.</p>
+        <p className={SOFT}>Escolha quanto cada agente pode seguir sozinho. Nenhum agente aprova nem publica por você.</p>
       </div>
 
-      {state.status === 'loading' && !data && <p className="ap-soft">Carregando…</p>}
+      {state.status === 'loading' && !data && <p className={SOFT}>Carregando…</p>}
       {state.status === 'error' && !data && (
         <div role="alert">
-          <p className="ap-error">{state.message}</p>
-          <button type="button" className="btn btn-quiet btn-small" onClick={reload}>
+          <p className={ERROR}>{state.message}</p>
+          <button type="button" className={btn('quiet', 'sm')} onClick={reload}>
             Tentar de novo
           </button>
         </div>
@@ -51,21 +53,21 @@ export default function AutonomyPanel() {
 
       {data && (
         <>
-          <p className="ap-rule" role="note">
+          <p className="px-4 py-3 border border-line border-l-4 border-l-accent rounded-(--radius-control) bg-surface-high text-[0.9375rem]" role="note">
             <strong>Regra fixa.</strong> {data.regraFixa.texto}
           </p>
-          <ul className="ap-agents">
+          <ul className="grid gap-3 m-0 p-0 list-none min-[900px]:grid-cols-[1fr_1fr]">
             {data.agentes.map((a) => (
-              <li key={a.agente} className="ap-agent" data-disabled={!a.configuravel}>
-                <div className="ap-agent-id">
+              <li key={a.agente} className="flex flex-col gap-3 p-4 border border-line rounded-(--radius-control) data-[disabled=true]:opacity-55" data-disabled={!a.configuravel}>
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                   <strong>{a.nome}</strong>
-                  <span className="ap-soft">{a.papel}</span>
-                  {!a.configuravel && <span className="ap-badge">Em breve</span>}
+                  <span className={SOFT}>{a.papel}</span>
+                  {!a.configuravel && <span className="px-2 py-0.5 border border-line rounded-full text-[0.6875rem]">Em breve</span>}
                 </div>
-                <label className="ap-field ap-level">
-                  <span className="label">Quando me consultar</span>
+                <label className={FIELD}>
+                  <span className={FORM_LABEL}>Quando me consultar</span>
                   <select
-                    className="input"
+                    className={FORM_INPUT}
                     value={a.autonomia}
                     disabled={!a.configuravel || busy === a.agente}
                     onChange={(e) => void change(a.agente, { autonomia: e.target.value })}
@@ -77,12 +79,12 @@ export default function AutonomyPanel() {
                     ))}
                   </select>
                 </label>
-                <label className="ap-check">
-                  <input type="checkbox" checked={a.ativo} disabled={!a.configuravel || busy === a.agente} onChange={(e) => void change(a.agente, { ativo: e.target.checked })} />
+                <label className="flex items-center gap-2 text-[0.875rem]">
+                  <input className="size-[18px] accent-accent" type="checkbox" checked={a.ativo} disabled={!a.configuravel || busy === a.agente} onChange={(e) => void change(a.agente, { ativo: e.target.checked })} />
                   <span>Trabalha sozinho quando algo acontece</span>
                 </label>
                 {message?.agent === a.agente && (
-                  <p className={message.error ? 'ap-error' : 'ap-soft'} role={message.error ? 'alert' : 'status'}>
+                  <p className={message.error ? ERROR : SOFT} role={message.error ? 'alert' : 'status'}>
                     {message.text}
                   </p>
                 )}

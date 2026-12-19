@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { PN_PAGE } from '@/app/_painel/estilos';
 import { SkeletonCard } from '@/components/painel/ui';
 import { isReportType, REPORT_TYPES } from '@/lib/reports';
 import ReportDocument from '../ReportDocument';
@@ -23,7 +24,7 @@ export default function ReportPage({ params }: PageProps<'/relatorios/[tipo]'>) 
   return (
     <Suspense
       fallback={
-        <main className="pn-page rp-doc" aria-busy="true">
+        <main className={`${PN_PAGE} rp-doc`} aria-busy="true">
           <SkeletonCard />
         </main>
       }

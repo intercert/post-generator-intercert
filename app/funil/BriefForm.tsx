@@ -3,13 +3,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { FUNNEL_DAYS, FUNNEL_GOALS, FUNNEL_GOAL_LABEL, FUNNEL_LIMITS, FUNNEL_PACES, FUNNEL_PACE_LABEL, type FunnelBrief } from '@/lib/agents/funnel-types';
 import { DEFAULT_BRIEF_FORM, validateBrief, type BriefErrors, type BriefField, type BriefForm } from '@/lib/agents/funnel-view';
+import { EYEBROW, btn } from '@/app/_agencia/ui';
+import { BANNER_TEXT, BANNER_TONE, CARD, DOT, FIELD, FIELD_ERROR, H2, HINT, INPUT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PILL } from './ui';
+
+/** Cada faixa do aviso de "montando o funil": pulsa, e a de baixo é mais estreita (a animação está em funil.css). */
+const BAND_BAR = 'h-2.5 rounded-[5px] bg-accent opacity-35 animate-[fn-pulse_1.4s_ease-in-out_infinite] motion-reduce:animate-none';
 
 const FIELD_ORDER: BriefField[] = ['objetivo', 'oferta', 'publico', 'duracaoDias', 'observacoes'];
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={`${id}-erro`} className="fn-field-error" role="alert">
+    <p id={`${id}-erro`} className={FIELD_ERROR} role="alert">
       {message}
     </p>
   );
@@ -60,38 +65,39 @@ export default function BriefFormView({
   const invalid = (f: BriefField) => (errors[f] ? { 'aria-invalid': true, 'aria-describedby': `fn-${f}-erro` } : {});
 
   return (
-    <section className="fn-card fn-form" aria-label="Novo funil" aria-busy={creating}>
-      <header className="fn-card-head">
-        <span className="pn-eyebrow">Novo funil</span>
-        <h2>O que o funil precisa conseguir?</h2>
-        <p className="fn-hint">Só o objetivo e a oferta são obrigatórios; o resto já vem preenchido. Nada é enviado nem publicado sem a sua aprovação.</p>
+    <section className={`${CARD} gap-3.5 max-w-[52rem]`} aria-label="Novo funil" aria-busy={creating}>
+      <header className="flex flex-col gap-1">
+        <span className={EYEBROW}>Novo funil</span>
+        <h2 className={H2}>O que o funil precisa conseguir?</h2>
+        <p className={HINT}>Só o objetivo e a oferta são obrigatórios; o resto já vem preenchido. Nada é enviado nem publicado sem a sua aprovação.</p>
       </header>
 
       {creating && (
-        <div className="fn-making" role="status" aria-live="polite">
-          <p>
-            <i className="fn-dot" aria-hidden="true" />O Arquiteto de funil está montando o funil…
+        <div className="flex flex-col gap-2.5 px-4 py-3.5 border border-dashed border-accent rounded-(--radius-control) bg-accent-wash" role="status" aria-live="polite">
+          <p className="flex items-center gap-2.5 font-semibold">
+            <i className={DOT} aria-hidden="true" />O Arquiteto de funil está montando o funil…
           </p>
-          <p className="fn-hint">O plano pode levar alguns instantes para ficar pronto. Deixe esta tela aberta.</p>
-          <div className="fn-making-bands" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
+          <p className={HINT}>O plano pode levar alguns instantes para ficar pronto. Deixe esta tela aberta.</p>
+          <div className="flex flex-col items-center gap-1" aria-hidden="true">
+            <i className={`${BAND_BAR} w-full`} />
+            <i className={`${BAND_BAR} w-[84%] [animation-delay:0.15s]`} />
+            <i className={`${BAND_BAR} w-[68%] [animation-delay:0.3s]`} />
+            <i className={`${BAND_BAR} w-[52%] [animation-delay:0.45s]`} />
           </div>
         </div>
       )}
 
       {error && !creating && (
-        <div className="fn-banner" data-tone="erro" role="alert" tabIndex={-1} ref={errorBox}>
-          <p>{error}</p>
+        <div className={BANNER_TONE.erro} role="alert" tabIndex={-1} ref={errorBox}>
+          <p className={BANNER_TEXT}>{error}</p>
         </div>
       )}
 
-      <form className="fn-fields" onSubmit={(e) => void submit(e)} noValidate hidden={creating}>
-        <div className="fn-field">
-          <label htmlFor="fn-objetivo">Objetivo do funil</label>
+      <form className="flex flex-col gap-[18px]" onSubmit={(e) => void submit(e)} noValidate hidden={creating}>
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fn-objetivo">Objetivo do funil</label>
           <textarea
+            className={INPUT}
             id="fn-objetivo"
             rows={3}
             maxLength={FUNNEL_LIMITS.objetivo}
@@ -104,22 +110,23 @@ export default function BriefFormView({
           <FieldError id="fn-objetivo" message={errors.objetivo} />
         </div>
 
-        <fieldset className="fn-field" disabled={creating}>
-          <legend>Tipo de funil</legend>
-          <div className="fn-seg" role="radiogroup" aria-label="Tipo de funil">
+        <fieldset className={FIELD} disabled={creating}>
+          <legend className={LABEL}>Tipo de funil</legend>
+          <div className={SEG} role="radiogroup" aria-label="Tipo de funil">
             {FUNNEL_GOALS.map((g) => (
-              <label key={g} className="fn-seg-opt">
-                <input type="radio" name="fn-tipo" value={g} checked={form.tipo === g} onChange={() => set('tipo', g)} />
-                <span>{FUNNEL_GOAL_LABEL[g]}</span>
+              <label key={g} className={SEG_OPT}>
+                <input className={SEG_INPUT} type="radio" name="fn-tipo" value={g} checked={form.tipo === g} onChange={() => set('tipo', g)} />
+                <span className={SEG_PILL}>{FUNNEL_GOAL_LABEL[g]}</span>
               </label>
             ))}
           </div>
-          <p className="fn-hint">Muda a oferta de cada etapa e a métrica que importa.</p>
+          <p className={HINT}>Muda a oferta de cada etapa e a métrica que importa.</p>
         </fieldset>
 
-        <div className="fn-field">
-          <label htmlFor="fn-oferta">Oferta</label>
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fn-oferta">Oferta</label>
           <input
+            className={INPUT}
             id="fn-oferta"
             type="text"
             maxLength={FUNNEL_LIMITS.oferta}
@@ -129,13 +136,14 @@ export default function BriefFormView({
             placeholder="Ex.: consulta gratuita sobre o certificado ideal"
             {...invalid('oferta')}
           />
-          <p className="fn-hint">O que a empresa oferece no fim do funil: produto, serviço, consulta ou material.</p>
+          <p className={HINT}>O que a empresa oferece no fim do funil: produto, serviço, consulta ou material.</p>
           <FieldError id="fn-oferta" message={errors.oferta} />
         </div>
 
-        <div className="fn-field">
-          <label htmlFor="fn-publico">Público (opcional)</label>
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fn-publico">Público (opcional)</label>
           <input
+            className={INPUT}
             id="fn-publico"
             type="text"
             maxLength={FUNNEL_LIMITS.publico}
@@ -148,10 +156,11 @@ export default function BriefFormView({
           <FieldError id="fn-publico" message={errors.publico} />
         </div>
 
-        <div className="fn-row">
-          <div className="fn-field">
-            <label htmlFor="fn-duracaoDias">Duração, em dias</label>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-[18px] min-[720px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <div className={FIELD}>
+            <label className={LABEL} htmlFor="fn-duracaoDias">Duração, em dias</label>
             <input
+              className={`${INPUT} max-w-36`}
               id="fn-duracaoDias"
               type="text"
               inputMode="numeric"
@@ -160,28 +169,29 @@ export default function BriefFormView({
               onChange={(e) => set('duracaoDias', e.target.value)}
               {...invalid('duracaoDias')}
             />
-            <p className="fn-hint">
+            <p className={HINT}>
               De {FUNNEL_DAYS.min} a {FUNNEL_DAYS.max}. O padrão é {FUNNEL_DAYS.padrao}.
             </p>
             <FieldError id="fn-duracaoDias" message={errors.duracaoDias} />
           </div>
 
-          <fieldset className="fn-field" disabled={creating}>
-            <legend>Ritmo</legend>
-            <div className="fn-seg" role="radiogroup" aria-label="Ritmo de publicação">
+          <fieldset className={FIELD} disabled={creating}>
+            <legend className={LABEL}>Ritmo</legend>
+            <div className={SEG} role="radiogroup" aria-label="Ritmo de publicação">
               {FUNNEL_PACES.map((p) => (
-                <label key={p} className="fn-seg-opt">
-                  <input type="radio" name="fn-ritmo" value={p} checked={form.ritmo === p} onChange={() => set('ritmo', p)} />
-                  <span>{FUNNEL_PACE_LABEL[p]}</span>
+                <label key={p} className={SEG_OPT}>
+                  <input className={SEG_INPUT} type="radio" name="fn-ritmo" value={p} checked={form.ritmo === p} onChange={() => set('ritmo', p)} />
+                  <span className={SEG_PILL}>{FUNNEL_PACE_LABEL[p]}</span>
                 </label>
               ))}
             </div>
           </fieldset>
         </div>
 
-        <div className="fn-field">
-          <label htmlFor="fn-observacoes">Observações (opcional)</label>
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fn-observacoes">Observações (opcional)</label>
           <textarea
+            className={INPUT}
             id="fn-observacoes"
             rows={3}
             maxLength={FUNNEL_LIMITS.observacoes}
@@ -194,12 +204,12 @@ export default function BriefFormView({
           <FieldError id="fn-observacoes" message={errors.observacoes} />
         </div>
 
-        <div className="fn-actions">
-          <button type="submit" className="btn btn-primary" disabled={creating}>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="submit" className={btn('primary')} disabled={creating}>
             {creating ? 'Montando o funil…' : 'Montar o funil'}
           </button>
           {hasFunnels && (
-            <button type="button" className="btn btn-quiet" disabled={creating} onClick={onCancel}>
+            <button type="button" className={btn('quiet')} disabled={creating} onClick={onCancel}>
               Voltar aos funis
             </button>
           )}

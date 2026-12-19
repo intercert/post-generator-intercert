@@ -4,14 +4,22 @@ import { useRef, useState } from 'react';
 import type { ClientLinkStatus } from '@/lib/agents/client-approval';
 import type { InboxItem } from '@/lib/agents/inbox';
 import { answeredBy, canSendToClient, clientBadge, taskIdOf, validityLabel } from '@/lib/agents/client-approval-view';
+import { FORM_INPUT, FORM_LABEL, btn } from '@/app/_agencia/ui';
 import { cancelClientLink, createClientLink, fetchClientLink } from './inbox-client';
+import { ACTIONS, BLOCK, BLOCK_ERROR, BLOCK_SOFT, BLOCK_TITLE, BLOCK_TEXT, FIELD } from './ui';
+
+const BADGE_TONE: Record<string, string> = {
+  ok: 'border-ok bg-ok-wash text-ok',
+  ajustes: 'border-warn bg-warn-wash text-warn-text',
+  espera: 'border-line-strong bg-surface-high text-ink'
+};
 
 /** O selo do cartão: "Cliente aprovou", "Cliente pediu ajustes: …" ou "Aguardando o cliente". Só informa; não decide nada. */
 export function ClientBadge({ status }: { status: ClientLinkStatus | null | undefined }) {
   const badge = clientBadge(status);
   if (!badge) return null;
   return (
-    <p className="ap-client-badge" data-tom={badge.tom}>
+    <p className={`inline-block mt-1.5 px-2.5 py-[3px] border rounded-full text-[0.8125rem] leading-[1.35] [overflow-wrap:anywhere] ${BADGE_TONE[badge.tom] ?? 'border-line bg-surface-high text-muted'}`}>
       {badge.texto}
     </p>
   );
@@ -85,54 +93,54 @@ export default function ClientLink({ item, onChanged }: Props) {
   const answered = status?.estado === 'aprovado' || status?.estado === 'ajustes';
 
   return (
-    <section className="ap-block ap-client" aria-label="Aprovação do cliente">
-      <h3>Aprovação do cliente</h3>
+    <section className={BLOCK} aria-label="Aprovação do cliente">
+      <h3 className={BLOCK_TITLE}>Aprovação do cliente</h3>
 
       {answered && status && (
-        <div className="ap-client-answer" data-tom={status.estado === 'aprovado' ? 'ok' : 'ajustes'} role="status">
-          <p>
+        <div className={`flex flex-col gap-1.5 px-3 py-2.5 border rounded-[10px] ${status.estado === 'aprovado' ? BADGE_TONE.ok : BADGE_TONE.ajustes}`} role="status">
+          <p className={BLOCK_TEXT}>
             <strong>{status.estado === 'aprovado' ? 'Cliente aprovou' : 'Cliente pediu ajustes'}</strong> · {answeredBy(status)}
           </p>
-          {status.comentario && <p className="ap-client-comment">{status.comentario}</p>}
-          <p className="ap-soft">Isto só informa você. A tarefa continua esperando a sua decisão aqui.</p>
+          {status.comentario && <p className={`${BLOCK_TEXT} whitespace-pre-wrap [overflow-wrap:anywhere]`}>{status.comentario}</p>}
+          <p className="text-[0.9375rem] opacity-85">Isto só informa você. A tarefa continua esperando a sua decisão aqui.</p>
         </div>
       )}
 
       {waiting && status && (
-        <p className="ap-soft" role="status">
+        <p className={BLOCK_SOFT} role="status">
           Aguardando o cliente. {validityLabel(status.expiraEm)}
         </p>
       )}
-      {status?.estado === 'expirado' && <p className="ap-soft">O último link venceu sem resposta.</p>}
+      {status?.estado === 'expirado' && <p className={BLOCK_SOFT}>O último link venceu sem resposta.</p>}
 
       {url && (
-        <div className="ap-client-link">
-          <label className="ap-field">
-            <span className="label">Link para mandar ao cliente</span>
-            <input ref={field} className="input" readOnly value={url} onFocus={(e) => e.currentTarget.select()} />
+        <div className="flex flex-col gap-2">
+          <label className={FIELD}>
+            <span className={FORM_LABEL}>Link para mandar ao cliente</span>
+            <input ref={field} className={`${FORM_INPUT} font-mono text-[0.8125rem]`} readOnly value={url} onFocus={(e) => e.currentTarget.select()} />
           </label>
-          <div className="ap-actions">
-            <button type="button" className="btn btn-primary btn-small" onClick={() => void copy()}>
+          <div className={ACTIONS}>
+            <button type="button" className={btn('primary', 'sm')} onClick={() => void copy()}>
               {copied ? 'Link copiado' : 'Copiar link'}
             </button>
           </div>
-          <p className="ap-soft">Por segurança o link aparece só agora. Se perder, gere outro: o anterior deixa de valer. Quem tiver o link vê o post sem fazer login.</p>
+          <p className={BLOCK_SOFT}>Por segurança o link aparece só agora. Se perder, gere outro: o anterior deixa de valer. Quem tiver o link vê o post sem fazer login.</p>
         </div>
       )}
 
-      <div className="ap-actions">
-        <button type="button" className="btn btn-quiet btn-small" disabled={busy !== null} onClick={() => void create(taskId)}>
+      <div className={ACTIONS}>
+        <button type="button" className={btn('quiet', 'sm')} disabled={busy !== null} onClick={() => void create(taskId)}>
           {busy === 'criar' ? 'Gerando…' : waiting ? 'Gerar outro link' : answered ? 'Enviar de novo ao cliente' : 'Enviar para o cliente aprovar'}
         </button>
         {waiting && (
-          <button type="button" className="btn btn-quiet btn-small" disabled={busy !== null} onClick={() => void cancel(taskId)}>
+          <button type="button" className={btn('quiet', 'sm')} disabled={busy !== null} onClick={() => void cancel(taskId)}>
             {busy === 'cancelar' ? 'Cancelando…' : 'Cancelar link'}
           </button>
         )}
       </div>
-      {!status && !url && <p className="ap-soft">Gera um link para o cliente ver o post e responder “Aprovado” ou “Pedir ajustes”, sem entrar no painel. Vale 7 dias.</p>}
+      {!status && !url && <p className={BLOCK_SOFT}>Gera um link para o cliente ver o post e responder “Aprovado” ou “Pedir ajustes”, sem entrar no painel. Vale 7 dias.</p>}
       {error && (
-        <p role="alert" className="ap-error">
+        <p role="alert" className={BLOCK_ERROR}>
           {error}
         </p>
       )}

@@ -4,6 +4,7 @@ import type { Network, PostFormat } from '@/lib/formats';
 import type { RemoteStatus } from '@/lib/remote-store';
 import { shortFormatLabel } from './caption-view';
 import Segmented from './Segmented';
+import { CP_NOTE } from './styles';
 
 /** O formato da rede escolhida, com o aviso de que a marca ainda não tem padrão de story. */
 export default function FormatPicker({
@@ -31,7 +32,7 @@ export default function FormatPicker({
         onChange={onFormat}
       />
       {brandStatus === 'ready' && brandConfigured && formatKindOfSize(selected.width, selected.height) === 'story' && brand.layoutsStory.length === 0 && (
-        <p className="cp-note" role="note">
+        <p className={CP_NOTE} role="note">
           <strong>A marca ainda não tem padrão de story.</strong> Este story usa os layouts do feed. Em{' '}
           <Link href="/marca">Identidade</Link>, use “Analisar novos posts” e envie alguns stories.
         </p>

@@ -1,5 +1,11 @@
 import type { CSSProperties } from 'react';
 
+/** Linha do mapa de calor: a coluna do dia e uma por faixa de horário (`--cols` vem do estilo do mapa). */
+const HEAT_ROW = 'grid grid-cols-[40px_repeat(calc(var(--cols)_-_1),minmax(0,1fr))] items-center gap-2';
+/** Célula do mapa de calor: do cinza (nível 0) ao destaque (nível 4). */
+const HEAT_CELL =
+  'block h-6 rounded-lg bg-surface-variant data-[level=1]:bg-[color-mix(in_srgb,var(--brand)_40%,var(--surface-variant))] data-[level=2]:bg-[color-mix(in_srgb,var(--brand)_65%,var(--surface-variant))] data-[level=3]:bg-brand data-[level=4]:bg-(--pop-fill)';
+
 // Gráficos do painel em SVG e CSS próprios, sem biblioteca. As cores vêm das variáveis do tema.
 
 /** Caminho suave (Catmull-Rom convertido em Bézier) por uma lista de pontos. */
@@ -53,8 +59,8 @@ export function LineChart({
   const line = smoothPath(cur);
   const last = cur[cur.length - 1];
   return (
-    <div className="pn-line" data-compact={compact}>
-      <svg viewBox="0 0 760 200" className="pn-line-svg" role="img" aria-label={ariaLabel}>
+    <div className="w-full" data-compact={compact}>
+      <svg viewBox="0 0 760 200" className={compact ? 'block w-full h-24 overflow-visible' : 'block w-full h-56 overflow-visible'} role="img" aria-label={ariaLabel}>
         <defs>
           <linearGradient id={`${id}-fade`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.26" />
@@ -75,9 +81,9 @@ export function LineChart({
         <circle cx={last[0]} cy={last[1]} r="2.5" fill="#fff" />
       </svg>
       {!compact && (
-        <div className="pn-line-axis">
+        <div className="flex justify-between pt-2 text-muted font-mono text-[0.75rem]">
           {labels.map((l, i) => (
-            <span key={`${l}-${i}`} data-last={i === labels.length - 1}>
+            <span key={`${l}-${i}`} className="data-[last=true]:text-ink" data-last={i === labels.length - 1}>
               {l}
             </span>
           ))}
@@ -92,7 +98,7 @@ export function Sparkline({ series, tone }: { series: readonly number[]; tone: '
   const pts = toPoints(series, 92, 4, 28, Math.min(...series), Math.max(...series));
   const color = tone === 'up' ? 'var(--pop-text)' : tone === 'down' ? 'var(--danger)' : 'var(--brand-text)';
   return (
-    <svg className="pn-spark" width="96" height="32" viewBox="-2 0 96 32" aria-hidden="true">
+    <svg className="flex-none" width="96" height="32" viewBox="-2 0 96 32" aria-hidden="true">
       <path d={smoothPath(pts)} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
@@ -101,11 +107,13 @@ export function Sparkline({ series, tone }: { series: readonly number[]; tone: '
 /** Barras verticais pequenas, uma por horário. */
 export function HourBars({ hours, ariaLabel }: { hours: readonly { label: string; level: number; highlight: 'none' | 'brand' | 'pop' }[]; ariaLabel: string }) {
   return (
-    <div className="pn-hours" role="img" aria-label={ariaLabel}>
+    <div className="flex items-end gap-2 min-h-24" role="img" aria-label={ariaLabel}>
       {hours.map((h) => (
-        <div key={h.label} className="pn-hour">
-          <i data-highlight={h.highlight} style={{ height: `${Math.round(h.level * 72) + 8}px` }} />
-          <span data-highlight={h.highlight}>{h.label}</span>
+        <div key={h.label} className="flex flex-col items-center gap-1">
+          <i className="block w-3 rounded-lg bg-surface-variant data-[highlight=brand]:bg-brand data-[highlight=pop]:bg-(--pop-fill)" data-highlight={h.highlight} style={{ height: `${Math.round(h.level * 72) + 8}px` }} />
+          <span className="text-muted font-mono text-[0.75rem] data-[highlight=pop]:text-pop-text" data-highlight={h.highlight}>
+            {h.label}
+          </span>
         </div>
       ))}
     </div>
@@ -115,9 +123,9 @@ export function HourBars({ hours, ariaLabel }: { hours: readonly { label: string
 /** Barra horizontal com um ou dois trechos (como homens e mulheres). */
 export function StackBar({ parts, max = 100 }: { parts: readonly { value: number; color: 'brand' | 'pop' | 'muted' }[]; max?: number }) {
   return (
-    <div className="pn-stack">
+    <div className="flex h-4 overflow-hidden rounded-full bg-surface-variant">
       {parts.map((p, i) => (
-        <i key={i} data-color={p.color} style={{ width: `${(p.value / max) * 100}%` }} />
+        <i key={i} className="block h-full data-[color=brand]:bg-brand data-[color=pop]:bg-(--pop-fill) data-[color=muted]:bg-line-strong" data-color={p.color} style={{ width: `${(p.value / max) * 100}%` }} />
       ))}
     </div>
   );
@@ -141,22 +149,22 @@ export function Heatmap({
 }) {
   const style = { '--cols': columns.length + 1 } as CSSProperties;
   return (
-    <div className="pn-heat" style={style} role="table" aria-label={ariaLabel}>
-      <div className="pn-heat-row" role="row">
+    <div className="flex flex-col gap-2" style={style} role="table" aria-label={ariaLabel}>
+      <div className={HEAT_ROW} role="row">
         <span className="sr-only">Dia</span>
         {columns.map((c, i) => (
-          <span key={c} role="columnheader" className="pn-heat-col" data-hot={highlightColumns?.includes(c) ?? false} style={{ gridColumn: i + 2 }}>
+          <span key={c} role="columnheader" className="text-muted font-mono text-[0.75rem] text-center data-[hot=true]:text-pop-text" data-hot={highlightColumns?.includes(c) ?? false} style={{ gridColumn: i + 2 }}>
             {c}
           </span>
         ))}
       </div>
       {rows.map((r, ri) => (
-        <div key={r} className="pn-heat-row" role="row">
-          <span role="rowheader" className="pn-heat-day" data-hot={highlightRow === r}>
+        <div key={r} className={HEAT_ROW} role="row">
+          <span role="rowheader" className="text-muted font-mono text-[0.75rem] text-left data-[hot=true]:text-pop-text" data-hot={highlightRow === r}>
             {r}
           </span>
           {values[ri].map((level, ci) => (
-            <i key={ci} role="cell" data-level={level} aria-label={`${r} ${columns[ci]}: nível ${level} de 4`} />
+            <i key={ci} role="cell" className={HEAT_CELL} data-level={level} aria-label={`${r} ${columns[ci]}: nível ${level} de 4`} />
           ))}
         </div>
       ))}
@@ -167,11 +175,11 @@ export function Heatmap({
 /** Funil de retenção de um story: quanto do público ainda via em cada quadro. */
 export function Retention({ values }: { values: readonly number[] }) {
   return (
-    <div className="pn-retention" role="img" aria-label={`Retenção por quadro: ${values.map((v) => `${v}%`).join(', ')}`}>
+    <div className="flex items-end gap-1.5 min-h-[52px]" role="img" aria-label={`Retenção por quadro: ${values.map((v) => `${v}%`).join(', ')}`}>
       {values.map((v, i) => (
-        <div key={i} className="pn-retention-col">
-          <i style={{ height: `${Math.max(v * 0.4, 4)}px` }} />
-          <span>{i + 1}</span>
+        <div key={i} className="flex flex-1 flex-col items-stretch gap-1 text-center">
+          <i className="block rounded-md bg-brand" style={{ height: `${Math.max(v * 0.4, 4)}px` }} />
+          <span className="text-muted font-mono text-[0.6875rem]">{i + 1}</span>
         </div>
       ))}
     </div>

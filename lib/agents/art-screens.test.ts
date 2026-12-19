@@ -100,6 +100,6 @@ describe('ArtAction e TaskCard', () => {
   it('a miniatura da caixa de Aprovações usa só o endereço da imagem', () => {
     const html = renderToStaticMarkup(createElement(ArtThumb, { imagem: { src: '/api/posts/2026-12-18/image?slot=1', alt: 'Arte do post' }, large: true }));
     expect(html).toContain('<img');
-    expect(html).toContain('pa-thumb-lg');
+    expect(html).toContain('w-[min(100%,320px)]');
   });
 });

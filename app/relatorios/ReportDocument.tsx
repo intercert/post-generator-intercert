@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useAccountData } from '@/app/_conta/use-account-data';
 import AnalystSummary from '@/app/visao-geral/AnalystSummary';
+import { BTN_PRIMARY, BTN_PRIMARY_SM, BTN_QUIET, BTN_QUIET_SM, PN_BIG, PN_DELTA, PN_EMPTY, PN_EMPTY_ACTIONS, PN_EMPTY_H2, PN_EMPTY_P, PN_LINK, PN_NOTE, PN_NUM, PN_PAGE } from '@/app/_painel/estilos';
 import { LineChart } from '@/components/painel/charts';
 import { Card, Eyebrow, NoDataState, SkeletonCard } from '@/components/painel/ui';
 import { bucketSeries, longLabel, shortLabel } from '@/lib/account-view';
@@ -15,6 +16,20 @@ import { downloadReportCsv } from './download-csv';
 import './relatorios.css';
 
 const NO_DATA = 'Sem dado';
+
+/** Corpo de cada cartão do relatório: título pequeno, texto e listas em coluna. */
+const CARD_BODY = 'flex flex-col gap-2.5';
+const CARD_H2 = 'font-display text-[1.125rem] font-semibold tracking-[-0.02em]';
+const CARD_P = 'text-[0.875rem] leading-[1.5] text-muted';
+const LIST = 'grid gap-1.5 text-[0.875rem]';
+const LIST_ITEM = 'flex justify-between gap-3';
+const LIST_B = 'font-mono font-medium';
+const TH = 'border-b border-line px-2 py-1.5 text-right font-medium text-muted first:text-left';
+const TD = 'border-b border-line px-2 py-1.5 text-right first:text-left';
+/** Duas ou três colunas que viram uma só no celular (e ficam mais juntas na impressão). */
+const COLS_3 = 'grid grid-cols-3 gap-4 max-[760px]:grid-cols-[1fr] print:gap-2.5';
+const COLS_2 = 'grid grid-cols-2 gap-4 max-[760px]:grid-cols-[1fr] print:gap-2.5';
+const KPI_SMALL = 'text-[0.75rem] text-muted';
 const num = (n: number | null) => (n === null ? NO_DATA : formatInt(n));
 
 /** A variação e o tom do selo: sem comparação nunca vira queda. */
@@ -26,17 +41,17 @@ function deltaOf(percent: number | null): { text: string; tone: 'up' | 'down' | 
 function MetricCard({ label, metric, days }: { label: string; metric: ReportMetric; days: number }) {
   const delta = deltaOf(metric.variacaoPercent);
   return (
-    <Card className="rp-kpi" label={label}>
+    <Card className="gap-2!" label={label}>
       <Eyebrow>{label}</Eyebrow>
-      <div className="pn-big">
-        <p className="pn-num">{num(metric.total)}</p>
-        <span className="pn-delta" data-tone={delta.tone}>
+      <div className={PN_BIG}>
+        <p className={PN_NUM}>{num(metric.total)}</p>
+        <span className={PN_DELTA} data-tone={delta.tone}>
           {delta.text}
         </span>
       </div>
-      <small>Período anterior: {num(metric.anterior)}</small>
+      <small className={KPI_SMALL}>Período anterior: {num(metric.anterior)}</small>
       {metric.total !== null && metric.diasComDado < days && (
-        <small>
+        <small className={KPI_SMALL}>
           Com dado em {metric.diasComDado} de {days} dias
         </small>
       )}
@@ -48,16 +63,16 @@ function FollowersCard({ report }: { report: Report }) {
   const f = report.seguidores;
   const delta = deltaOf(f.variacaoPercent);
   return (
-    <Card className="rp-kpi" label="Seguidores ganhos">
+    <Card className="gap-2!" label="Seguidores ganhos">
       <Eyebrow>Seguidores ganhos</Eyebrow>
-      <div className="pn-big">
-        <p className="pn-num">{f.ganhos === null ? NO_DATA : `${f.ganhos > 0 ? '+' : ''}${formatInt(f.ganhos)}`}</p>
-        <span className="pn-delta" data-tone={delta.tone}>
+      <div className={PN_BIG}>
+        <p className={PN_NUM}>{f.ganhos === null ? NO_DATA : `${f.ganhos > 0 ? '+' : ''}${formatInt(f.ganhos)}`}</p>
+        <span className={PN_DELTA} data-tone={delta.tone}>
           {delta.text}
         </span>
       </div>
-      <small>Período anterior: {num(f.anterior)}</small>
-      <small>
+      <small className={KPI_SMALL}>Período anterior: {num(f.anterior)}</small>
+      <small className={KPI_SMALL}>
         {f.fonte === 'total' && 'Do primeiro ao último total de seguidores do período'}
         {f.fonte === 'novos' && 'Soma dos seguidores novos de cada dia'}
         {f.fonte === null && 'A Meta não devolveu seguidores neste período'}
@@ -81,10 +96,10 @@ function ReportBody({ report }: { report: Report }) {
 
   return (
     <>
-      <header className="rp-head">
+      <header>
         <Eyebrow>{REPORT_TYPE_LABELS[report.tipo]}</Eyebrow>
-        <h1>{report.titulo}</h1>
-        <p>
+        <h1 className="mb-1.5 font-display text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.03em]">{report.titulo}</h1>
+        <p className="text-[0.875rem] text-muted">
           {report.conta.username ? `@${report.conta.username} · ` : ''}
           {longLabel(periodo.inicio)} a {longLabel(periodo.fim)} ({periodo.dias} {periodo.dias === 1 ? 'dia' : 'dias'}) · comparado com {longLabel(anterior.inicio)} a {longLabel(anterior.fim)} · gerado em{' '}
           {collectedLabel(report.geradoEm)}
@@ -101,113 +116,121 @@ function ReportBody({ report }: { report: Report }) {
         </NoDataState>
       ) : (
         <>
-          <section className="rp-kpis" aria-label="Indicadores do período">
+          <section className={COLS_3} aria-label="Indicadores do período">
             <MetricCard label="Alcance total" metric={report.alcance} days={periodo.dias} />
             <MetricCard label="Interações" metric={report.interacoes} days={periodo.dias} />
             <FollowersCard report={report} />
           </section>
 
           <Card label="Alcance por dia">
-            <div className="rp-card-body">
+            <div className={CARD_BODY}>
               <Eyebrow>Alcance por dia</Eyebrow>
               {series.length >= 2 ? (
                 <LineChart id="rp-reach" series={series} labels={axisLabels(report)} ariaLabel={`Alcance por dia de ${longLabel(periodo.inicio)} a ${longLabel(periodo.fim)}`} />
               ) : (
-                <p>Há poucos dias com dado de alcance para desenhar o gráfico.</p>
+                <p className={CARD_P}>Há poucos dias com dado de alcance para desenhar o gráfico.</p>
               )}
             </div>
           </Card>
 
-          <section className="rp-split" aria-label="Posts e horários">
+          <section className={COLS_2} aria-label="Posts e horários">
             <Card label="Melhor post">
-              <div className="rp-card-body">
+              <div className={CARD_BODY}>
                 <Eyebrow>Melhor post (maior alcance)</Eyebrow>
                 {best ? (
                   <>
-                    <h2>{best.titulo}</h2>
-                    <p>
+                    <h2 className={CARD_H2}>{best.titulo}</h2>
+                    <p className={CARD_P}>
                       {best.tipo} · {best.data} às {best.hora}
                     </p>
-                    <ul className="rp-list">
-                      <li>
-                        Alcance <b>{formatInt(best.alcance)}</b>
+                    <ul className={LIST}>
+                      <li className={LIST_ITEM}>
+                        Alcance <b className={LIST_B}>{formatInt(best.alcance)}</b>
                       </li>
-                      <li>
-                        Interações <b>{num(best.interacoes)}</b>
+                      <li className={LIST_ITEM}>
+                        Interações <b className={LIST_B}>{num(best.interacoes)}</b>
                       </li>
                     </ul>
                     {best.link && (
-                      <a href={best.link} target="_blank" rel="noreferrer" className="pn-link">
+                      <a href={best.link} target="_blank" rel="noreferrer" className={PN_LINK}>
                         Abrir no Instagram
                       </a>
                     )}
                   </>
                 ) : (
-                  <p>{pubs && pubs.total > 0 ? 'Os posts deste período ainda não têm número de alcance coletado.' : 'Nenhum post publicado neste período.'}</p>
+                  <p className={CARD_P}>{pubs && pubs.total > 0 ? 'Os posts deste período ainda não têm número de alcance coletado.' : 'Nenhum post publicado neste período.'}</p>
                 )}
               </div>
             </Card>
 
             <Card label="Publicações">
-              <div className="rp-card-body">
+              <div className={CARD_BODY}>
                 <Eyebrow>Publicações por tipo</Eyebrow>
                 {pubs ? (
                   <>
-                    <ul className="rp-list">
+                    <ul className={LIST}>
                       {pubs.porTipo.map((t) => (
-                        <li key={t.tipo}>
-                          {t.rotulo} <b>{t.quantidade}</b>
+                        <li key={t.tipo} className={LIST_ITEM}>
+                          {t.rotulo} <b className={LIST_B}>{t.quantidade}</b>
                         </li>
                       ))}
-                      <li>
-                        Total <b>{pubs.total}</b>
+                      <li className={LIST_ITEM}>
+                        Total <b className={LIST_B}>{pubs.total}</b>
                       </li>
                     </ul>
-                    <p>Período anterior: {pubs.anterior === null ? NO_DATA.toLowerCase() : `${pubs.anterior} ${pubs.anterior === 1 ? 'publicação' : 'publicações'}`}</p>
+                    <p className={CARD_P}>Período anterior: {pubs.anterior === null ? NO_DATA.toLowerCase() : `${pubs.anterior} ${pubs.anterior === 1 ? 'publicação' : 'publicações'}`}</p>
                   </>
                 ) : (
-                  <p>O painel ainda não guardou os posts desta conta.</p>
+                  <p className={CARD_P}>O painel ainda não guardou os posts desta conta.</p>
                 )}
               </div>
             </Card>
           </section>
 
           <Card label="Melhores horários">
-            <div className="rp-card-body">
+            <div className={CARD_BODY}>
               <Eyebrow>Melhores horários para publicar</Eyebrow>
               {times ? (
                 <>
-                  <h2>{times.faixa}</h2>
-                  <p>
+                  <h2 className={CARD_H2}>{times.faixa}</h2>
+                  <p className={CARD_P}>
                     Média de {formatInt(times.mediaOnline)} seguidores online nessas duas horas
                     {times.pico ? `; o pico da semana é ${times.pico}` : ''}. Leitura do público de {collectedLabel(times.lidoEm)}, a mais recente (não é só do período).
                   </p>
                 </>
               ) : (
-                <p>Sem leitura de seguidores online ainda. A Meta só entrega horários de contas com 100 seguidores ou mais, e a leitura é semanal.</p>
+                <p className={CARD_P}>Sem leitura de seguidores online ainda. A Meta só entrega horários de contas com 100 seguidores ou mais, e a leitura é semanal.</p>
               )}
             </div>
           </Card>
 
           {periodo.dias <= 31 && (
             <Card label="Dia a dia">
-              <div className="rp-card-body">
+              <div className={CARD_BODY}>
                 <Eyebrow>Dia a dia</Eyebrow>
-                <table className="rp-table">
+                <table className="w-full border-collapse font-mono text-[0.8125rem]">
                   <thead>
                     <tr>
-                      <th scope="col">Dia</th>
-                      <th scope="col">Alcance</th>
-                      <th scope="col">Interações</th>
-                      <th scope="col">Seguidores novos</th>
+                      <th scope="col" className={TH}>
+                        Dia
+                      </th>
+                      <th scope="col" className={TH}>
+                        Alcance
+                      </th>
+                      <th scope="col" className={TH}>
+                        Interações
+                      </th>
+                      <th scope="col" className={TH}>
+                        Seguidores novos
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.dias.map((d) => (
-                      <tr key={d.dia}>
-                        <td>{longLabel(d.dia)}</td>
+                      <tr key={d.dia} className="print:break-inside-avoid">
+                        <td className={`${TD} text-ink`}>{longLabel(d.dia)}</td>
                         {[d.alcance, d.interacoes, d.seguidoresNovos].map((v, i) => (
-                          <td key={i} className={v === null ? 'rp-none' : undefined}>
+                          <td key={i} className={`${TD} ${v === null ? 'text-muted' : 'text-ink'}`}>
                             {v === null ? 'sem dado' : formatInt(v)}
                           </td>
                         ))}
@@ -223,9 +246,9 @@ function ReportBody({ report }: { report: Report }) {
 
       {report.avisos.length > 0 && (
         <Card label="Avisos">
-          <div className="rp-card-body">
+          <div className={CARD_BODY}>
             <Eyebrow>Avisos</Eyebrow>
-            <ul className="rp-notices">
+            <ul className="grid gap-1.5 pl-5 text-[0.8125rem] text-muted">
               {report.avisos.map((a) => (
                 <li key={a}>{a}</li>
               ))}
@@ -233,7 +256,7 @@ function ReportBody({ report }: { report: Report }) {
           </div>
         </Card>
       )}
-      {report.diasProvisorios > 0 && <p className="pn-note">{report.diasProvisorios} dias deste período ainda são provisórios: a Meta pode ajustar os números em até 48 horas.</p>}
+      {report.diasProvisorios > 0 && <p className={PN_NOTE}>{report.diasProvisorios} dias deste período ainda são provisórios: a Meta pode ajustar os números em até 48 horas.</p>}
     </>
   );
 }
@@ -262,42 +285,42 @@ export default function ReportDocument({ tipo }: { tipo: ReportType }) {
   const ready = state.status === 'ok';
 
   return (
-    <main className="pn-page rp-doc">
-      <div className="rp-toolbar">
-        <Link href="/relatorios" className="pn-link">
+    <main className={`${PN_PAGE} rp-doc`}>
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden!">
+        <Link href="/relatorios" className={PN_LINK}>
           ← Todos os relatórios
         </Link>
-        <div className="rp-toolbar-actions">
-          <button type="button" className="btn btn-quiet btn-small" onClick={onCsv} disabled={!ready || busy}>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className={BTN_QUIET_SM} onClick={onCsv} disabled={!ready || busy}>
             {busy ? 'Gerando…' : 'Baixar CSV'}
           </button>
-          <button type="button" className="btn btn-primary btn-small" onClick={() => window.print()} disabled={!ready}>
+          <button type="button" className={BTN_PRIMARY_SM} onClick={() => window.print()} disabled={!ready}>
             Imprimir / salvar em PDF
           </button>
         </div>
       </div>
       {csvError && (
-        <p className="rp-error" role="alert">
+        <p className="text-[0.8125rem] text-danger" role="alert">
           {csvError}
         </p>
       )}
 
       {state.status === 'loading' && (
-        <section className="rp-kpis" aria-busy="true" aria-label="Carregando o relatório">
+        <section className={COLS_3} aria-busy="true" aria-label="Carregando o relatório">
           <SkeletonCard />
           <SkeletonCard />
           <SkeletonCard />
         </section>
       )}
       {state.status === 'error' && (
-        <div className="pn-empty" role="alert">
-          <h2>Não foi possível montar o relatório</h2>
-          <p>{state.message}</p>
-          <div className="pn-empty-actions">
-            <button type="button" className="btn btn-primary" onClick={reload}>
+        <div className={PN_EMPTY} role="alert">
+          <h2 className={PN_EMPTY_H2}>Não foi possível montar o relatório</h2>
+          <p className={PN_EMPTY_P}>{state.message}</p>
+          <div className={`${PN_EMPTY_ACTIONS} print:hidden!`}>
+            <button type="button" className={BTN_PRIMARY} onClick={reload}>
               Tentar de novo
             </button>
-            <Link className="btn btn-quiet" href="/relatorios">
+            <Link className={BTN_QUIET} href="/relatorios">
               Voltar aos relatórios
             </Link>
           </div>

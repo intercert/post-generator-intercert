@@ -1,5 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CopyState } from './types';
+import { cn } from '@/lib/utils';
+import { BTN_OK, BTN_QUIET_SM, CAPTION_HEAD, INPUT, LABEL, TEXTAREA } from '@/components/styles';
+
+/** Fonte monoespaçada para prompts em JSON. */
+const MONO = 'font-[family-name:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.8125rem] leading-normal';
 
 export default function CopyBlock({
   label,
@@ -36,24 +41,24 @@ export default function CopyBlock({
   }
 
   return (
-    <div className="copyblock">
-      <div className="caption-head">
-        <label className="label" htmlFor={id}>
+    <div className="flex flex-col gap-2">
+      <div className={cn(CAPTION_HEAD, 'items-center mb-0')}>
+        <label className={LABEL} htmlFor={id}>
           {label}
         </label>
-        <button type="button" className={`btn btn-small btn-quiet${state === 'copied' ? ' btn-ok' : ''}`} onClick={copy}>
+        <button type="button" className={cn(BTN_QUIET_SM, state === 'copied' && BTN_OK)} onClick={copy}>
           {state === 'copied' ? 'Copiado' : state === 'failed' ? 'Não foi possível copiar' : 'Copiar'}
         </button>
       </div>
       <textarea
         id={id}
-        className={`input textarea${mono ? ' mono' : ''}`}
+        className={cn(INPUT, TEXTAREA, mono && MONO)}
         style={{ minHeight: 0 }}
         rows={rows}
         value={value}
         readOnly
       />
-      <p className="hint">{hint}</p>
+      <p className="text-[0.875rem] text-muted">{hint}</p>
     </div>
   );
 }

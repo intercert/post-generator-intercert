@@ -15,7 +15,7 @@ export default function DemoPosts() {
       top={<DemoNote />}
       headline={
         <Sentence>
-          Foram <Hot>{publishedCards(DEMO_CARDS).length} publicações</Hot> nos últimos 30 dias, com os <span className="pn-pop">Reels</span> puxando {reelShare}% do alcance.
+          Foram <Hot>{publishedCards(DEMO_CARDS).length} publicações</Hot> nos últimos 30 dias, com os <span className="text-pop-text">Reels</span> puxando {reelShare}% do alcance.
         </Sentence>
       }
     />

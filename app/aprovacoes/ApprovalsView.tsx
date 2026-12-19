@@ -1,6 +1,5 @@
 'use client';
 
-import './aprovacoes.css';
 import { useState } from 'react';
 import { Hot, Sentence } from '@/components/painel/ui';
 import type { InboxItem } from '@/lib/agents/inbox';
@@ -10,7 +9,12 @@ import { ClientBadge } from './ClientLink';
 import AutonomyPanel from './AutonomyPanel';
 import { decideMany, type BatchResponse, type InboxFilterState } from './inbox-client';
 import ItemDrawer from './ItemDrawer';
+import { FORM_INPUT, FORM_LABEL, PAGE, btn } from '@/app/_agencia/ui';
+import { EMPTY, EMPTY_ACTIONS, EMPTY_TEXT, EMPTY_TITLE, ERROR, FIELD, KICKER, OK, PN_CARD, SKELETON, SOFT } from './ui';
 import { useInbox } from './use-inbox';
+
+/** Pílula do agente e do tipo no cartão. */
+const CHIP = 'px-2.5 py-0.5 border border-line rounded-full bg-surface-high text-ink font-sans text-[0.75rem] font-medium';
 
 const NO_FILTER: InboxFilterState = { agente: '', tipo: '' };
 
@@ -60,7 +64,7 @@ export default function ApprovalsView() {
   const kindOptions = withCurrent(data?.filtros.tipos.map((t) => ({ id: t.id, label: `${t.rotulo} (${t.total})` })) ?? [], filter.tipo);
 
   return (
-    <main className="pn-page ap-page">
+    <main className={PAGE}>
       <Sentence>
         {data === null ? (
           'Aprovações'
@@ -73,16 +77,16 @@ export default function ApprovalsView() {
         )}
       </Sentence>
       {data !== null && data.total > 0 && (
-        <p className="ap-soft" aria-label="Pendências por origem">
+        <p className={SOFT} aria-label="Pendências por origem">
           {data.porOrigem.tarefa} {data.porOrigem.tarefa === 1 ? 'tarefa' : 'tarefas'} dos agentes · {data.porOrigem.sugestao} {data.porOrigem.sugestao === 1 ? 'sugestão' : 'sugestões'} do Estrategista. Aprovar não publica nem agenda nada.
         </p>
       )}
 
       {data !== null && (data.total > 0 || filtered) && (
-        <section className="ap-filters" aria-label="Filtros">
-          <label className="ap-field">
-            <span className="label">Agente</span>
-            <select className="input" value={filter.agente} onChange={(e) => (setFilter({ ...filter, agente: e.target.value }), setSelected([]))}>
+        <section className="flex flex-wrap items-end gap-x-4 gap-y-3" aria-label="Filtros">
+          <label className={`${FIELD} min-w-[200px]`}>
+            <span className={FORM_LABEL}>Agente</span>
+            <select className={FORM_INPUT} value={filter.agente} onChange={(e) => (setFilter({ ...filter, agente: e.target.value }), setSelected([]))}>
               <option value="">Todos</option>
               {agentOptions.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -91,9 +95,9 @@ export default function ApprovalsView() {
               ))}
             </select>
           </label>
-          <label className="ap-field">
-            <span className="label">Tipo</span>
-            <select className="input" value={filter.tipo} onChange={(e) => (setFilter({ ...filter, tipo: e.target.value }), setSelected([]))}>
+          <label className={`${FIELD} min-w-[200px]`}>
+            <span className={FORM_LABEL}>Tipo</span>
+            <select className={FORM_INPUT} value={filter.tipo} onChange={(e) => (setFilter({ ...filter, tipo: e.target.value }), setSelected([]))}>
               <option value="">Todos</option>
               {kindOptions.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -103,7 +107,7 @@ export default function ApprovalsView() {
             </select>
           </label>
           {filtered && (
-            <button type="button" className="btn btn-quiet btn-small" onClick={() => (setFilter(NO_FILTER), setSelected([]))}>
+            <button type="button" className={btn('quiet', 'sm')} onClick={() => (setFilter(NO_FILTER), setSelected([]))}>
               Limpar filtros
             </button>
           )}
@@ -111,42 +115,42 @@ export default function ApprovalsView() {
       )}
 
       {batchNote && (
-        <p role={batchNote.error ? 'alert' : 'status'} className={batchNote.error ? 'ap-error' : 'ap-ok'}>
+        <p role={batchNote.error ? 'alert' : 'status'} className={batchNote.error ? ERROR : OK}>
           {batchNote.text}
         </p>
       )}
 
       {error ? (
-        <div className="pn-empty" role="alert">
-          <h2>Não consegui abrir a caixa</h2>
-          <p>{error}</p>
-          <div className="pn-empty-actions">
-            <button type="button" className="btn btn-primary" onClick={reload}>
+        <div className={EMPTY} role="alert">
+          <h2 className={EMPTY_TITLE}>Não consegui abrir a caixa</h2>
+          <p className={EMPTY_TEXT}>{error}</p>
+          <div className={EMPTY_ACTIONS}>
+            <button type="button" className={btn('primary')} onClick={reload}>
               Tentar de novo
             </button>
           </div>
         </div>
       ) : data === null ? (
-        <div className="ap-list" aria-busy="true" aria-label="Carregando">
+        <div className="flex flex-col gap-3 m-0 p-0 list-none" aria-busy="true" aria-label="Carregando">
           {[0, 1, 2].map((n) => (
-            <div key={n} className="pn-card pn-skeleton" aria-hidden="true">
-              <i />
-              <i />
-              <i />
+            <div key={n} className={`${PN_CARD} gap-3`} aria-hidden="true">
+              <i className={`${SKELETON} h-4 w-[40%]`} />
+              <i className={`${SKELETON} h-7 w-[24%]`} />
+              <i className={`${SKELETON} h-24 w-full`} />
             </div>
           ))}
         </div>
       ) : data.total === 0 ? (
-        <div className="pn-empty">
-          <h2>Nada esperando você</h2>
-          <p>Quando um agente terminar um post, uma pauta ou uma revisão, ele aparece aqui para você decidir. Por enquanto, pode respirar.</p>
+        <div className={EMPTY}>
+          <h2 className={EMPTY_TITLE}>Nada esperando você</h2>
+          <p className={EMPTY_TEXT}>Quando um agente terminar um post, uma pauta ou uma revisão, ele aparece aqui para você decidir. Por enquanto, pode respirar.</p>
         </div>
       ) : items.length === 0 ? (
-        <div className="pn-empty">
-          <h2>Nenhum item com esses filtros</h2>
-          <p>Há {data.total} {data.total === 1 ? 'item esperando' : 'itens esperando'} em outros filtros.</p>
-          <div className="pn-empty-actions">
-            <button type="button" className="btn btn-quiet" onClick={() => (setFilter(NO_FILTER), setSelected([]))}>
+        <div className={EMPTY}>
+          <h2 className={EMPTY_TITLE}>Nenhum item com esses filtros</h2>
+          <p className={EMPTY_TEXT}>Há {data.total} {data.total === 1 ? 'item esperando' : 'itens esperando'} em outros filtros.</p>
+          <div className={EMPTY_ACTIONS}>
+            <button type="button" className={btn('quiet')} onClick={() => (setFilter(NO_FILTER), setSelected([]))}>
               Limpar filtros
             </button>
           </div>
@@ -154,59 +158,63 @@ export default function ApprovalsView() {
       ) : (
         <>
           {chosen.length > 0 && (
-            <div className="ap-batch" role="region" aria-label="Seleção em lote">
+            <div className="sticky top-2 z-2 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 border border-accent rounded-(--radius-control) bg-accent-wash text-[0.875rem]" role="region" aria-label="Seleção em lote">
               <strong>{chosen.length === 1 ? '1 selecionado' : `${chosen.length} selecionados`}</strong>
               {!sameKind ? (
-                <span className="ap-error">Escolha itens do mesmo tipo para decidir de uma vez.</span>
+                <span className={ERROR}>Escolha itens do mesmo tipo para decidir de uma vez.</span>
               ) : confirming ? (
                 <>
                   <span>
                     {confirming === 'aprovar' ? 'Aprovar' : 'Recusar'} {chosen.length} {chosen.length === 1 ? 'item' : 'itens'} de {chosen[0].tipoRotulo.toLowerCase()}?{' '}
                     {confirming === 'aprovar' ? 'Nada será publicado nem agendado.' : ''}
                   </span>
-                  <button type="button" className="btn btn-primary btn-small" disabled={batching} onClick={() => void runBatch(confirming)}>
+                  <button type="button" className={btn('primary', 'sm')} disabled={batching} onClick={() => void runBatch(confirming)}>
                     {batching ? 'Salvando…' : 'Confirmar'}
                   </button>
-                  <button type="button" className="btn btn-quiet btn-small" disabled={batching} onClick={() => setConfirming(null)}>
+                  <button type="button" className={btn('quiet', 'sm')} disabled={batching} onClick={() => setConfirming(null)}>
                     Voltar
                   </button>
                 </>
               ) : (
                 <>
-                  <button type="button" className="btn btn-primary btn-small" onClick={() => setConfirming('aprovar')}>
+                  <button type="button" className={btn('primary', 'sm')} onClick={() => setConfirming('aprovar')}>
                     Aprovar selecionados
                   </button>
-                  <button type="button" className="btn btn-quiet btn-small" onClick={() => setConfirming('recusar')}>
+                  <button type="button" className={btn('quiet', 'sm')} onClick={() => setConfirming('recusar')}>
                     Recusar selecionados
                   </button>
                 </>
               )}
-              <button type="button" className="btn btn-quiet btn-small" disabled={batching} onClick={() => (setSelected([]), setConfirming(null))}>
+              <button type="button" className={btn('quiet', 'sm')} disabled={batching} onClick={() => (setSelected([]), setConfirming(null))}>
                 Limpar seleção
               </button>
             </div>
           )}
 
-          <ul className="ap-list" aria-busy={loading} data-stale={loading}>
+          <ul className="flex flex-col gap-3 m-0 p-0 list-none data-[stale=true]:opacity-60" aria-busy={loading} data-stale={loading}>
             {items.map((item) => (
-              <li key={item.id} className="pn-card ap-card" data-origin={item.origem}>
-                <label className="ap-pick">
-                  <input type="checkbox" checked={selected.includes(item.id)} onChange={() => toggle(item.id)} aria-label={`Selecionar “${item.titulo}”`} />
+              <li
+                key={item.id}
+                className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 min-w-0 px-5 py-4 overflow-hidden border border-line rounded-(--radius-card) bg-surface max-[641px]:grid-cols-[auto_minmax(0,1fr)]"
+                data-origin={item.origem}
+              >
+                <label className="grid place-items-center size-8 cursor-pointer">
+                  <input className="size-[18px] accent-accent" type="checkbox" checked={selected.includes(item.id)} onChange={() => toggle(item.id)} aria-label={`Selecionar “${item.titulo}”`} />
                 </label>
-                <div className="ap-card-main">
-                  <p className="ap-kicker">
-                    <span className="ap-chip">{item.agenteNome}</span>
-                    <span className="ap-chip" data-kind={item.tipo}>
+                <div className="flex flex-col gap-1.5 min-w-0">
+                  <p className={KICKER}>
+                    <span className={CHIP}>{item.agenteNome}</span>
+                    <span className={`${CHIP} data-[kind=post]:border-[color-mix(in_srgb,var(--accent)_50%,var(--line))]`} data-kind={item.tipo}>
                       {item.tipoRotulo}
                     </span>
                     <time dateTime={item.criadoEm}>{whenLabel(item.criadoEm)}</time>
                   </p>
-                  <h2 className="ap-card-title">{item.titulo}</h2>
-                  <p className="ap-summary">{item.resumo}</p>
+                  <h2 className="font-display text-[1.0625rem] font-semibold [overflow-wrap:anywhere]">{item.titulo}</h2>
+                  <p className="line-clamp-2 text-muted text-[0.875rem]">{item.resumo}</p>
                   <ClientBadge status={item.cliente} />
                   {item.conteudo.imagem && <ArtThumb imagem={item.conteudo.imagem} />}
                 </div>
-                <button type="button" className="btn btn-quiet btn-small" onClick={() => setOpen(item)} aria-label={`Abrir “${item.titulo}”`}>
+                <button type="button" className={`${btn('quiet', 'sm')} max-[641px]:col-2 max-[641px]:justify-self-start`} onClick={() => setOpen(item)} aria-label={`Abrir “${item.titulo}”`}>
                   Abrir
                 </button>
               </li>

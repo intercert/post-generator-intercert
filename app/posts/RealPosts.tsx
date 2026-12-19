@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { EMPTY_NOTE, ERROR, NOTICE_OK, NO_DATA, PAGE, btn } from '@/app/_conta/estilos';
 import { Hot, NoDataState, Sentence, SkeletonCard } from '@/components/painel/ui';
 import { apiJson, errorFrom, readKeepAliveJson } from '@/lib/api-client';
 import {
@@ -79,22 +80,22 @@ export default function RealPosts() {
   const last = posts ? lastCollection(posts) : null;
 
   const top = (
-    <div style={{ display: 'grid', gap: 8 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <p className="no-data" style={{ margin: 0 }}>
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className={NO_DATA}>
           {last ? `Última coleta: ${collectedLabel(last)}.` : 'Ainda não houve coleta.'}
         </p>
-        <button type="button" className="btn btn-primary" onClick={refresh} disabled={busy || posts === null}>
+        <button type="button" className={btn('primary')} onClick={refresh} disabled={busy || posts === null}>
           {busy ? 'Atualizando… pode levar alguns instantes' : 'Atualizar agora'}
         </button>
       </div>
       {notice && (
-        <p className="notice-ok" role="status">
+        <p className={NOTICE_OK} role="status">
           {notice}
         </p>
       )}
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className={ERROR}>
           {error}
         </p>
       )}
@@ -103,9 +104,9 @@ export default function RealPosts() {
 
   if (loadError) {
     return (
-      <main className="pn-page">
+      <main className={PAGE}>
         {top}
-        <p role="alert" className="error">
+        <p role="alert" className={ERROR}>
           {loadError}
         </p>
       </main>
@@ -114,9 +115,9 @@ export default function RealPosts() {
 
   if (posts === null) {
     return (
-      <main className="pn-page" aria-busy="true">
+      <main className={PAGE} aria-busy="true">
         <Sentence>Seus posts</Sentence>
-        <p className="pn-empty-note">Carregando…</p>
+        <p className={EMPTY_NOTE}>Carregando…</p>
         <SkeletonCard />
       </main>
     );
@@ -124,7 +125,7 @@ export default function RealPosts() {
 
   if (posts.length === 0) {
     return (
-      <main className="pn-page">
+      <main className={PAGE}>
         {top}
         <NoDataState title="Ainda não coletamos os posts desta conta">
           O painel lista os posts e reels do Instagram a cada rodada de coleta. Conecte a conta e use “Atualizar agora” para trazer a primeira lista agora.
@@ -143,7 +144,7 @@ export default function RealPosts() {
           Foram <Hot>{countSince(cards, loadedAt, WINDOW_DAYS)} publicações</Hot> nos últimos {WINDOW_DAYS} dias
           {reelShare === null ? '.' : (
             <>
-              , com os <span className="pn-pop">Reels</span> puxando {reelShare}% do alcance.
+              , com os <span className="text-pop-text">Reels</span> puxando {reelShare}% do alcance.
             </>
           )}
         </Sentence>

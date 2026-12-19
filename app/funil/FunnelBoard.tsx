@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { FUNNEL_GOAL_LABEL, FUNNEL_PACE_LABEL, MAX_SEND_PIECES, type FunnelPieceEdit, type FunnelStage, type FunnelView } from '@/lib/agents/funnel-types';
 import { NO_DATA, countPieces, countsLine, formatCreated, funnelActions, funnelStatus, groupByStage, nextStep, plural, sendBatch, textOrNoData } from '@/lib/agents/funnel-view';
+import { EYEBROW, btn } from '@/app/_agencia/ui';
 import StageBand from './StageBand';
+import { BANNER_TEXT, BANNER_TONE, CARD, CHIP, CHIP_TONE, DD, DT, HINT } from './ui';
 import type { Notice } from './use-funnels';
 
 /** O funil aberto: resumo, o que falta fazer, as ações do dono e as quatro faixas que afunilam. */
@@ -43,103 +45,103 @@ export default function FunnelBoard({
   const busy = sending !== null;
 
   return (
-    <article className="fn-board" aria-label={`Funil: ${textOrNoData(funil.titulo)}`} data-estado={funil.estado}>
-      <header className="fn-card fn-board-head">
-        <div className="fn-board-title">
+    <article className="flex flex-col gap-4 min-w-0" aria-label={`Funil: ${textOrNoData(funil.titulo)}`} data-estado={funil.estado}>
+      <header className={`${CARD} gap-2.5`}>
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div>
-            <span className="pn-eyebrow">Criado em {formatCreated(funil.createdAt)}</span>
-            <h2>{textOrNoData(funil.titulo)}</h2>
+            <span className={EYEBROW}>Criado em {formatCreated(funil.createdAt)}</span>
+            <h2 className="mt-1 font-display text-[1.5rem] font-semibold leading-[1.2] [overflow-wrap:anywhere]">{textOrNoData(funil.titulo)}</h2>
           </div>
-          <span className="fn-chip" data-tone={status.tone}>
+          <span className={`${CHIP} ${CHIP_TONE[status.tone]}`}>
             {status.label}
           </span>
         </div>
-        <p className="fn-summary">{textOrNoData(funil.resumo)}</p>
-        <p className="fn-board-count">{countsLine(counts)}</p>
+        <p className="max-w-[52rem] text-[0.9375rem]">{textOrNoData(funil.resumo)}</p>
+        <p className="text-muted font-mono text-[0.75rem] tracking-[0.04em]">{countsLine(counts)}</p>
 
-        <details className="fn-brief">
-          <summary>Ver o pedido que gerou este funil</summary>
-          <dl>
+        <details>
+          <summary className="w-fit text-accent-text text-[0.8125rem] font-semibold cursor-pointer focus-visible:outline-2! focus-visible:outline-accent!">Ver o pedido que gerou este funil</summary>
+          <dl className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-x-5 gap-y-2.5 mt-3 p-3 border border-dashed border-line-strong rounded-(--radius-control) text-[0.8125rem]">
             <div>
-              <dt>Objetivo</dt>
-              <dd>{textOrNoData(brief?.objetivo)}</dd>
+              <dt className={DT}>Objetivo</dt>
+              <dd className={DD}>{textOrNoData(brief?.objetivo)}</dd>
             </div>
             <div>
-              <dt>Tipo</dt>
-              <dd>{(brief && FUNNEL_GOAL_LABEL[brief.tipo]) ?? NO_DATA}</dd>
+              <dt className={DT}>Tipo</dt>
+              <dd className={DD}>{(brief && FUNNEL_GOAL_LABEL[brief.tipo]) ?? NO_DATA}</dd>
             </div>
             <div>
-              <dt>Oferta</dt>
-              <dd>{textOrNoData(brief?.oferta)}</dd>
+              <dt className={DT}>Oferta</dt>
+              <dd className={DD}>{textOrNoData(brief?.oferta)}</dd>
             </div>
             <div>
-              <dt>Público</dt>
-              <dd>{brief?.publico ? brief.publico : 'Não informado'}</dd>
+              <dt className={DT}>Público</dt>
+              <dd className={DD}>{brief?.publico ? brief.publico : 'Não informado'}</dd>
             </div>
             <div>
-              <dt>Duração</dt>
-              <dd>{duracao === null ? NO_DATA : plural(duracao, 'dia', 'dias')}</dd>
+              <dt className={DT}>Duração</dt>
+              <dd className={DD}>{duracao === null ? NO_DATA : plural(duracao, 'dia', 'dias')}</dd>
             </div>
             <div>
-              <dt>Ritmo</dt>
-              <dd>{(brief && FUNNEL_PACE_LABEL[brief.ritmo]) ?? NO_DATA}</dd>
+              <dt className={DT}>Ritmo</dt>
+              <dd className={DD}>{(brief && FUNNEL_PACE_LABEL[brief.ritmo]) ?? NO_DATA}</dd>
             </div>
             <div>
-              <dt>Observações</dt>
-              <dd>{brief?.observacoes ? brief.observacoes : 'Nenhuma'}</dd>
+              <dt className={DT}>Observações</dt>
+              <dd className={DD}>{brief?.observacoes ? brief.observacoes : 'Nenhuma'}</dd>
             </div>
           </dl>
         </details>
       </header>
 
       {notice && (
-        <div className="fn-banner" data-tone={notice.tone === 'ok' ? 'ok' : 'erro'} role={notice.tone === 'ok' ? 'status' : 'alert'}>
-          <p>{notice.text}</p>
-          <span className="fn-banner-actions">
+        <div className={BANNER_TONE[notice.tone === 'ok' ? 'ok' : 'erro']} role={notice.tone === 'ok' ? 'status' : 'alert'}>
+          <p className={BANNER_TEXT}>{notice.text}</p>
+          <span className="inline-flex flex-wrap gap-2">
             {notice.href && (
-              <Link className="btn btn-quiet btn-small" href={notice.href}>
+              <Link className={btn('quiet', 'sm')} href={notice.href}>
                 {notice.linkLabel ?? 'Abrir'}
               </Link>
             )}
-            <button type="button" className="btn btn-quiet btn-small" onClick={onDismissNotice}>
+            <button type="button" className={btn('quiet', 'sm')} onClick={onDismissNotice}>
               Dispensar
             </button>
           </span>
         </div>
       )}
 
-      <div className="fn-banner" data-tone={step.kind === 'aprovar' ? 'espera' : step.kind === 'arquivado' ? 'neutro' : 'info'} role="status">
-        <p>
+      <div className={BANNER_TONE[step.kind === 'aprovar' ? 'espera' : step.kind === 'arquivado' ? 'neutro' : 'info']} role="status">
+        <p className={BANNER_TEXT}>
           <strong>O que falta: </strong>
           {step.message}
         </p>
         {step.href && (
-          <Link className="btn btn-quiet btn-small" href={step.href}>
+          <Link className={btn('quiet', 'sm')} href={step.href}>
             {step.linkLabel ?? 'Abrir'}
           </Link>
         )}
       </div>
 
       {!actions.somenteLeitura && (
-        <div className="fn-toolbar" role="group" aria-label="Ações do funil">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2" role="group" aria-label="Ações do funil">
           {funil.estado === 'aprovado' && all.podeEnviar && (
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onSend()}>
+            <button type="button" className={btn('primary')} disabled={busy} onClick={() => onSend()}>
               {sending === 'todas' ? 'Enviando à agência…' : all.rotulo}
             </button>
           )}
-          {funil.estado === 'aprovado' && all.motivo && <span className="fn-hint">{all.motivo}</span>}
-          {funil.estado === 'aprovado' && all.limitado && <span className="fn-hint">Cada envio leva até {MAX_SEND_PIECES} peças; as outras {all.total - all.ids.length} ficam para o próximo.</span>}
+          {funil.estado === 'aprovado' && all.motivo && <span className={HINT}>{all.motivo}</span>}
+          {funil.estado === 'aprovado' && all.limitado && <span className={HINT}>Cada envio leva até {MAX_SEND_PIECES} peças; as outras {all.total - all.ids.length} ficam para o próximo.</span>}
           {actions.arquivar && !confirming && (
-            <button type="button" className="btn btn-quiet fn-toolbar-end" disabled={busy || archiving} onClick={() => setConfirming(true)}>
+            <button type="button" className={`${btn('quiet')} ml-auto`} disabled={busy || archiving} onClick={() => setConfirming(true)}>
               Arquivar
             </button>
           )}
           {confirming && (
-            <span className="fn-confirm fn-toolbar-end" role="group" aria-label="Confirmar o arquivamento">
+            <span className="inline-flex flex-wrap items-center gap-2 ml-auto px-3 py-2 border border-warn rounded-(--radius-control) bg-warn-wash text-[0.8125rem]" role="group" aria-label="Confirmar o arquivamento">
               <span>Arquivar este funil? Ele fica só para consulta. Pedidos já enviados continuam em Pedidos.</span>
               <button
                 type="button"
-                className="btn btn-primary btn-small"
+                className={btn('primary', 'sm')}
                 disabled={archiving}
                 onClick={() => {
                   onArchive();
@@ -148,7 +150,7 @@ export default function FunnelBoard({
               >
                 {archiving ? 'Arquivando…' : 'Sim, arquivar'}
               </button>
-              <button type="button" className="btn btn-quiet btn-small" onClick={() => setConfirming(false)}>
+              <button type="button" className={btn('quiet', 'sm')} onClick={() => setConfirming(false)}>
                 Cancelar
               </button>
             </span>
@@ -156,7 +158,7 @@ export default function FunnelBoard({
         </div>
       )}
 
-      <div className="fn-funnel">
+      <div className="flex flex-col gap-1.5 [--fn-d:28px] max-[901px]:[--fn-d:10px] max-[561px]:[--fn-d:4px]">
         {groups.map((group, i) => (
           <StageBand
             key={group.etapa}

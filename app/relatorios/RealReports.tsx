@@ -3,14 +3,27 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
+import {
+  BTN_PRIMARY_SM,
+  BTN_QUIET_SM,
+  PN_NOTE,
+  PN_PAGE,
+  PN_REPORT_ACTIONS,
+  PN_REPORT_GRID,
+  PN_REPORT_H3,
+  PN_REPORT_HEAD,
+  PN_SECTION_H2,
+  PN_SECTION_HEAD
+} from '@/app/_painel/estilos';
 import { Card, Eyebrow, Hot, NoDataState, Sentence, SkeletonCard, Underline } from '@/components/painel/ui';
 import { addDays, longLabel } from '@/lib/account-view';
 import { useAccountView } from '@/lib/use-account-view';
 import { closedMonths, closedWeeks, REPORT_TYPE_LABELS, reportPagePath, resolvePeriod, saoPauloDayOf, type ReportOption } from '@/lib/reports';
 import { downloadReportCsv } from './download-csv';
-import './relatorios.css';
 
 const MONTHS = 3;
+/** Campo de data do relatório de campanha. */
+const DATE_INPUT = 'min-h-10 rounded-xl border border-line bg-surface px-3 text-ink [color-scheme:light_dark]';
 const WEEKS = 4;
 
 const noopSubscribe = () => () => {};
@@ -32,8 +45,8 @@ export default function RealReports() {
 
   if (!today) {
     return (
-      <main className="pn-page">
-        <section className="pn-report-grid" aria-busy="true" aria-label="Carregando os relatórios">
+      <main className={PN_PAGE}>
+        <section className={PN_REPORT_GRID} aria-busy="true" aria-label="Carregando os relatórios">
           <SkeletonCard />
           <SkeletonCard />
           <SkeletonCard />
@@ -44,7 +57,7 @@ export default function RealReports() {
 
   if (account && !account.conectada) {
     return (
-      <main className="pn-page">
+      <main className={PN_PAGE}>
         <NoDataState title="Conecte o Instagram para ver relatórios">Os relatórios saem dos números coletados da conta. Eles aparecem aqui quando a conta estiver conectada e a coleta rodar.</NoDataState>
       </main>
     );
@@ -84,28 +97,28 @@ export default function RealReports() {
   }
 
   const group = (title: string, options: ReportOption[]) => (
-    <section className="rp-section" aria-label={title}>
-      <div className="pn-section-head">
-        <h2>{title}</h2>
+    <section className="flex flex-col gap-4" aria-label={title}>
+      <div className={PN_SECTION_HEAD}>
+        <h2 className={PN_SECTION_H2}>{title}</h2>
       </div>
-      <div className="pn-report-grid">
+      <div className={PN_REPORT_GRID}>
         {options.map((o) => {
           const key = `${o.tipo}-${o.inicio}`;
           return (
             <Card key={key}>
-              <div className="pn-report-head">
+              <div className={PN_REPORT_HEAD}>
                 <div>
-                  <h3>{o.titulo}</h3>
+                  <h3 className={PN_REPORT_H3}>{o.titulo}</h3>
                   <Eyebrow>
                     {REPORT_TYPE_LABELS[o.tipo]} · {longLabel(o.inicio)} a {longLabel(o.fim)}
                   </Eyebrow>
                 </div>
               </div>
-              <div className="pn-report-actions">
-                <Link href={reportPagePath(o.tipo, o.inicio, o.fim)} className="btn btn-primary btn-small">
+              <div className={PN_REPORT_ACTIONS}>
+                <Link href={reportPagePath(o.tipo, o.inicio, o.fim)} className={BTN_PRIMARY_SM}>
                   Abrir relatório
                 </Link>
-                <button type="button" className="btn btn-quiet btn-small" onClick={() => void csv(key, o)} disabled={busyKey === key}>
+                <button type="button" className={BTN_QUIET_SM} onClick={() => void csv(key, o)} disabled={busyKey === key}>
                   {busyKey === key ? 'Gerando…' : 'Baixar CSV'}
                 </button>
               </div>
@@ -117,14 +130,14 @@ export default function RealReports() {
   );
 
   return (
-    <main className="pn-page">
+    <main className={PN_PAGE}>
       <Sentence>
         Abra o <Hot>relatório do mês</Hot> ou da <Underline>semana</Underline>, ou monte o de uma campanha.
       </Sentence>
-      <p className="pn-note">Os relatórios são calculados agora, com os números que o painel já coletou. Dia sem dado da Meta aparece como “sem dado”, nunca como zero.</p>
+      <p className={PN_NOTE}>Os relatórios são calculados agora, com os números que o painel já coletou. Dia sem dado da Meta aparece como “sem dado”, nunca como zero.</p>
 
       {error && (
-        <p className="rp-error" role="alert">
+        <p className="text-[0.8125rem] text-danger" role="alert">
           {error}
         </p>
       )}
@@ -132,28 +145,28 @@ export default function RealReports() {
       {group('Meses fechados', closedMonths(today, MONTHS))}
       {group('Últimas semanas', closedWeeks(today, WEEKS))}
 
-      <section className="rp-section" aria-label="Relatório de campanha">
-        <div className="pn-section-head">
-          <h2>Relatório de campanha</h2>
+      <section className="flex flex-col gap-4" aria-label="Relatório de campanha">
+        <div className={PN_SECTION_HEAD}>
+          <h2 className={PN_SECTION_H2}>Relatório de campanha</h2>
         </div>
         <Card>
-          <form className="rp-campaign" onSubmit={openCampaign}>
-            <label className="rp-field">
+          <form className="flex flex-wrap items-end gap-x-4 gap-y-3" onSubmit={openCampaign}>
+            <label className="flex flex-col gap-1.5 text-[0.8125rem] text-muted">
               Data inicial
-              <input type="date" value={start} max={yesterday} onChange={(e) => setStart(e.target.value)} required />
+              <input className={DATE_INPUT} type="date" value={start} max={yesterday} onChange={(e) => setStart(e.target.value)} required />
             </label>
-            <label className="rp-field">
+            <label className="flex flex-col gap-1.5 text-[0.8125rem] text-muted">
               Data final
-              <input type="date" value={end} max={yesterday} onChange={(e) => setEnd(e.target.value)} required />
+              <input className={DATE_INPUT} type="date" value={end} max={yesterday} onChange={(e) => setEnd(e.target.value)} required />
             </label>
-            <button type="submit" className="btn btn-primary btn-small">
+            <button type="submit" className={BTN_PRIMARY_SM}>
               Abrir relatório
             </button>
-            <button type="button" className="btn btn-quiet btn-small" onClick={campaignCsv} disabled={busyKey === 'campanha'}>
+            <button type="button" className={BTN_QUIET_SM} onClick={campaignCsv} disabled={busyKey === 'campanha'}>
               {busyKey === 'campanha' ? 'Gerando…' : 'Baixar CSV'}
             </button>
           </form>
-          <p className="pn-note">Vai até ontem, no máximo 366 dias, e compara com os dias imediatamente antes.</p>
+          <p className={PN_NOTE}>Vai até ontem, no máximo 366 dias, e compara com os dias imediatamente antes.</p>
         </Card>
       </section>
     </main>

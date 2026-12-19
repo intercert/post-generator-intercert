@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { CP_FIELD, CP_HINT, CP_LABEL, CP_SEG, CP_SEG_FACE, CP_SEG_INPUT, CP_SEG_NOTE, CP_SEG_OPT } from './styles';
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -33,12 +34,13 @@ export default function Segmented<T extends string>({
   hint?: string;
 }) {
   return (
-    <fieldset className="cp-field">
-      <legend className="cp-label">{legend}</legend>
-      <div className="cp-seg" data-tone={tone} data-wrap={wrap} style={{ '--n': options.length } as CSSProperties}>
+    <fieldset className={CP_FIELD}>
+      <legend className={CP_LABEL}>{legend}</legend>
+      <div className={CP_SEG} data-tone={tone} data-wrap={wrap} style={{ '--n': options.length } as CSSProperties}>
         {options.map((o) => (
-          <label key={o.value} className="cp-seg-opt">
+          <label key={o.value} className={CP_SEG_OPT}>
             <input
+              className={CP_SEG_INPUT}
               type="radio"
               name={name}
               value={o.value}
@@ -46,14 +48,14 @@ export default function Segmented<T extends string>({
               disabled={o.disabled}
               onChange={() => onChange(o.value)}
             />
-            <span>
+            <span className={CP_SEG_FACE}>
               {o.label}
-              {o.note && <small>{o.note}</small>}
+              {o.note && <small className={CP_SEG_NOTE}>{o.note}</small>}
             </span>
           </label>
         ))}
       </div>
-      {hint && <p className="cp-hint">{hint}</p>}
+      {hint && <p className={CP_HINT}>{hint}</p>}
     </fieldset>
   );
 }

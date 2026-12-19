@@ -1,5 +1,19 @@
 'use client';
 
+import {
+  BTN_PRIMARY_SM,
+  PN_NOTE,
+  PN_PAGE,
+  PN_REPORT_ACTIONS,
+  PN_REPORT_GRID,
+  PN_REPORT_H3,
+  PN_REPORT_HEAD,
+  PN_REPORT_STATS,
+  PN_STAT,
+  PN_STAT_DD,
+  PN_STAT_DT,
+  PN_STATUS
+} from '@/app/_painel/estilos';
 import { Card, DemoNote, Eyebrow, Hot, Sentence, Underline } from '@/components/painel/ui';
 import { MOCK_REPORTS, reportToCsv, type MockReport } from '@/lib/mock/painel';
 import { useDemoMode } from '@/lib/use-demo';
@@ -32,7 +46,7 @@ function DemoReports() {
   const scheduled = MOCK_REPORTS.find((r) => r.status === 'agendado');
 
   return (
-    <main className="pn-page">
+    <main className={PN_PAGE}>
       <DemoNote />
 
       <Sentence>
@@ -46,36 +60,36 @@ function DemoReports() {
         .
       </Sentence>
 
-      <section className="pn-report-grid" aria-label="Relatórios">
+      <section className={PN_REPORT_GRID} aria-label="Relatórios">
         {MOCK_REPORTS.map((r) => (
           <Card key={r.id}>
-            <div className="pn-report-head">
+            <div className={PN_REPORT_HEAD}>
               <div>
-                <h3>{r.title}</h3>
+                <h3 className={PN_REPORT_H3}>{r.title}</h3>
                 <Eyebrow>
                   {r.kind} · {r.period}
                 </Eyebrow>
               </div>
-              <span className="pn-status" data-status={r.status}>
+              <span className={PN_STATUS} data-status={r.status}>
                 {STATUS_LABELS[r.status]}
               </span>
             </div>
-            <dl className="pn-stats pn-report-stats">
+            <dl className={PN_REPORT_STATS}>
               {r.highlights.map((h) => (
-                <div key={h.label} className="pn-stat">
-                  <dt>{h.label}</dt>
-                  <dd style={{ fontSize: '1.0625rem' }}>{h.value}</dd>
+                <div key={h.label} className={PN_STAT}>
+                  <dt className={PN_STAT_DT}>{h.label}</dt>
+                  <dd className={PN_STAT_DD} style={{ fontSize: '1.0625rem' }}>{h.value}</dd>
                 </div>
               ))}
             </dl>
-            <div className="pn-report-actions">
-              <button type="button" className="btn btn-primary btn-small" onClick={() => downloadCsv(r)} disabled={r.status === 'gerando'}>
+            <div className={PN_REPORT_ACTIONS}>
+              <button type="button" className={BTN_PRIMARY_SM} onClick={() => downloadCsv(r)} disabled={r.status === 'gerando'}>
                 Baixar CSV
               </button>
-              <span className="pn-note" title="A exportação em PDF chega depois">
+              <span className={PN_NOTE} title="A exportação em PDF chega depois">
                 PDF em breve
               </span>
-              {r.status === 'agendado' && r.nextRun && <span className="pn-note">Próximo: {r.nextRun}</span>}
+              {r.status === 'agendado' && r.nextRun && <span className={PN_NOTE}>Próximo: {r.nextRun}</span>}
             </div>
           </Card>
         ))}

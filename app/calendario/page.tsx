@@ -3,7 +3,36 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
+import {
+  ACTIONS,
+  ACTION_BTN,
+  BTN_SMALL,
+  CAL_TOOL,
+  CAL_TOOL_QUIET,
+  ERROR,
+  EYEBROW,
+  FIELDS,
+  FIELD_HINT,
+  HINT,
+  INPUT,
+  INPUT_DATE,
+  INPUT_SMALL,
+  LABEL,
+  LEAD,
+  MASTHEAD_H1,
+  MODAL_BTN,
+  MODAL_BTN_PRIMARY,
+  NOTICE_OK,
+  PICK,
+  PICK_INPUT,
+  FACE,
+  FACE_PILL,
+  Q,
+  SHELL,
+  btn
+} from '@/app/_conta/estilos';
 import Modal from '@/components/Modal';
+import { cn } from '@/lib/utils';
 import {
   ENTRY_LIMITS,
   ENTRY_STATUSES,
@@ -41,6 +70,40 @@ import { describeMonthSummary, summarizeMonth } from '@/lib/month-summary';
 import { useToday } from '@/lib/use-today';
 import PublicationRequest from './PublicationRequest';
 import StrategistPanel from './StrategistPanel';
+
+// ---- Estilos desta tela (as classes inteiras, para o Tailwind achar) ----
+
+const TEXTAREA = 'min-h-36 resize-y leading-[1.5]';
+const TEXTAREA_SHORT = 'min-h-20 resize-y leading-[1.5]';
+const MONO = '[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.8125rem] leading-[1.5]';
+const LABEL_PLAIN = 'font-[650]';
+const CAPTION_HEAD = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2';
+const COUNTER = 'text-[0.875rem] text-muted tabular-nums';
+const CALLOUT = 'mt-3 px-4 py-3 border-l-4 border-accent rounded-[4px] bg-accent-wash text-ink';
+// Calendário do mês: dias, números e etiquetas dos posts.
+const STEPPER_BTN =
+  'grid place-items-center h-7 w-7 border border-line rounded-[50%] bg-surface-high text-ink text-[1rem] leading-none cursor-pointer transition-[background-color] duration-120 hover:text-accent-text focus-visible:outline-offset-[-3px]! [@media(max-width:899px)]:h-11 [@media(max-width:899px)]:w-11';
+const CAL_DAY_BASE = 'relative flex flex-col items-stretch gap-1 min-h-[76px] px-2.5 py-2 border rounded-[14px] text-ink';
+const CAL_NUM =
+  'relative z-[1] grid flex-none place-items-start font-mono text-[0.75rem] font-normal tabular-nums group-data-[today=true]/day:h-5 group-data-[today=true]/day:w-5 group-data-[today=true]/day:place-items-center group-data-[today=true]/day:rounded-[50%] group-data-[today=true]/day:bg-accent group-data-[today=true]/day:font-medium';
+const CAL_CHIP =
+  'relative z-[1] flex items-center gap-1.5 w-fit max-w-full min-w-0 px-2.5 py-0.5 rounded-full bg-accent-wash text-accent-text text-[0.75rem] leading-[1.25] font-[650] text-left cursor-pointer transition-[filter] duration-120 hover:brightness-[0.96] focus-visible:outline-offset-1! data-[status=gerado]:bg-pop data-[status=gerado]:text-on-pop data-[status=agendado]:bg-sched-wash data-[status=agendado]:text-sched-text data-[status=postado]:bg-surface-variant data-[status=postado]:text-ink';
+const CAL_ADD_BASE = 'font-[650] text-accent-text cursor-pointer opacity-0 group-hover/day:opacity-100 focus-visible:opacity-100 focus-visible:outline-offset-[-3px]!';
+const CAL_ADD_EMPTY = `${CAL_ADD_BASE} absolute inset-0 z-0 block px-3 py-2 text-right text-[1.25rem] leading-7 transition-[opacity] duration-120`;
+const CAL_ADD = `${CAL_ADD_BASE} mt-auto self-start px-1.5 py-[3px] rounded-md text-[0.75rem] transition-[opacity,background-color] duration-120 hover:bg-accent-wash`;
+const TOUCH = '[@media(max-width:899px)]:min-h-11';
+
+// Bolinha e etiqueta de cada situação (a cor segue o status).
+const STATUS_BADGE: Record<EntryStatus, string> = {
+  pendente: 'bg-accent-wash text-accent-text',
+  gerado: 'bg-warn-wash text-warn-text',
+  agendado: 'bg-sched-wash text-sched-text',
+  postado: 'bg-ok-wash text-ok'
+};
+const STATUS_DOT: Record<EntryStatus, string> = { pendente: 'bg-accent', gerado: 'bg-warn', agendado: 'bg-sched', postado: 'bg-ok' };
+const BADGE = 'px-2.5 py-0.5 rounded-[999px] text-[0.75rem] font-bold';
+const LEGEND_DOT: Record<EntryStatus, string> = { pendente: 'bg-brand', gerado: 'bg-(--pop-fill)', agendado: 'bg-sched', postado: 'bg-muted' };
+const CHIP_DOT: Record<EntryStatus, string> = { pendente: 'bg-accent', gerado: 'bg-on-pop', agendado: 'bg-sched', postado: 'bg-muted' };
 
 /** "quinta-feira, 22 de outubro de 2026", ou um aviso se a data não for válida. */
 function dateHint(date: string): string {
@@ -145,7 +208,7 @@ function EntryDialog({
           {entry && (
             <button
               type="button"
-              className="btn btn-quiet btn-danger"
+              className={btn('danger', MODAL_BTN)}
               onClick={() => {
                 if (window.confirm(`Remover o post de ${formatDay(entry.date)} do calendário?`)) onDelete(entry);
               }}
@@ -153,36 +216,36 @@ function EntryDialog({
               Remover
             </button>
           )}
-          <span className="spacer" />
+          <span className="flex-1" />
           {entry && hasPost && (
-            <button type="button" className="btn btn-quiet" onClick={() => onViewPost(entry)}>
+            <button type="button" className={btn('quiet', MODAL_BTN)} onClick={() => onViewPost(entry)}>
               Ver post gerado
             </button>
           )}
-          <button type="submit" className="btn btn-quiet">
+          <button type="submit" className={btn('quiet', MODAL_BTN)}>
             Salvar
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => commit(true)}>
+          <button type="button" className={btn('primary', MODAL_BTN_PRIMARY)} onClick={() => commit(true)}>
             Salvar e gerar post
           </button>
         </>
       }
     >
-      <div className="fields">
+      <div className={FIELDS}>
         {error && (
-          <p role="alert" className="error">
+          <p role="alert" className={ERROR}>
             {error}
           </p>
         )}
 
-        <div className="field">
-          <label htmlFor="e-date" className="label">
+        <div>
+          <label htmlFor="e-date" className={LABEL}>
             Data da postagem
           </label>
-          <input id="e-date" className="input input-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          <p className="hint">{dateHint(date)}</p>
+          <input id="e-date" className={cn(INPUT, INPUT_DATE)} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <p className={HINT}>{dateHint(date)}</p>
           {others.length > 0 && !saving && (
-            <p className="hint day-note" data-full={!slot}>
+            <p className="mt-1 text-[0.875rem] font-semibold text-accent-text data-[full=true]:text-danger" data-full={!slot}>
               {slot
                 ? `Este dia já tem um post (${entryLabel(others[0])}). Este será o ${ordinal(slot)} do dia.`
                 : `Este dia já tem ${MAX_POSTS_PER_DAY} posts.`}
@@ -190,14 +253,14 @@ function EntryDialog({
           )}
         </div>
 
-        <fieldset className="fs field">
-          <legend className="label">Situação</legend>
-          <div className="row status-group">
+        <fieldset className="min-w-0">
+          <legend className={LABEL}>Situação</legend>
+          <div className="flex flex-wrap gap-2 mt-2">
             {ENTRY_STATUSES.map((s) => (
-              <label key={s} className="pick">
-                <input type="radio" name="e-status" value={s} checked={status === s} onChange={() => setStatus(s)} />
-                <span className="face face-pill status-opt" data-status={s}>
-                  <i aria-hidden="true" />
+              <label key={s} className={PICK}>
+                <input className={PICK_INPUT} type="radio" name="e-status" value={s} checked={status === s} onChange={() => setStatus(s)} />
+                <span className={cn(FACE, FACE_PILL, 'inline-flex items-center gap-2 px-3.5 py-[7px] text-[0.9375rem]')} data-status={s}>
+                  <i className={`h-2 w-2 rounded-[999px] ${STATUS_DOT[s]}`} aria-hidden="true" />
                   {STATUS_LABELS[s]}
                 </span>
               </label>
@@ -205,14 +268,14 @@ function EntryDialog({
           </div>
         </fieldset>
 
-        <div className="field">
-          <label htmlFor="e-ocasioes" className="label">
+        <div>
+          <label htmlFor="e-ocasioes" className={LABEL}>
             Datas comemorativas do dia
           </label>
-          <p className="hint field-hint">Uma por linha.</p>
+          <p className={FIELD_HINT}>Uma por linha.</p>
           <textarea
             id="e-ocasioes"
-            className="input textarea textarea-short"
+            className={cn(INPUT, TEXTAREA_SHORT)}
             rows={3}
             value={ocasioes}
             placeholder="Ex.: Dia do professor"
@@ -220,18 +283,18 @@ function EntryDialog({
           />
         </div>
 
-        <div className="field">
-          <div className="caption-head">
-            <label htmlFor="e-objetivo" className="label">
+        <div>
+          <div className={CAPTION_HEAD}>
+            <label htmlFor="e-objetivo" className={LABEL_PLAIN}>
               Objetivo do post
             </label>
-            <span className="counter">
+            <span className={COUNTER}>
               {objetivo.length}/{ENTRY_LIMITS.objetivo}
             </span>
           </div>
           <input
             id="e-objetivo"
-            className="input"
+            className={INPUT}
             type="text"
             maxLength={ENTRY_LIMITS.objetivo}
             value={objetivo}
@@ -240,19 +303,19 @@ function EntryDialog({
           />
         </div>
 
-        <div className="field">
-          <div className="caption-head">
-            <label htmlFor="e-detalhes" className="label">
-              Detalhes para a IA <span className="optional">(opcional)</span>
+        <div>
+          <div className={CAPTION_HEAD}>
+            <label htmlFor="e-detalhes" className={LABEL_PLAIN}>
+              Detalhes para a IA <span className="font-medium text-muted">(opcional)</span>
             </label>
-            <span className="counter">
+            <span className={COUNTER}>
               {detalhes.length}/{ENTRY_LIMITS.detalhes}
             </span>
           </div>
-          <p className="hint field-hint">O que é o produto da campanha, o que destacar e o que não falar.</p>
+          <p className={FIELD_HINT}>O que é o produto da campanha, o que destacar e o que não falar.</p>
           <textarea
             id="e-detalhes"
-            className="input textarea textarea-short"
+            className={cn(INPUT, TEXTAREA_SHORT)}
             rows={3}
             maxLength={ENTRY_LIMITS.detalhes}
             value={detalhes}
@@ -295,10 +358,10 @@ function ImportDialog({
       onClose={onClose}
       footer={
         <>
-          <span className="spacer" />
+          <span className="flex-1" />
           <button
             type="button"
-            className="btn btn-primary"
+            className={btn('primary', MODAL_BTN_PRIMARY)}
             disabled={!parsed || parsed.entries.length === 0}
             onClick={() => parsed && onImport(parsed.entries)}
           >
@@ -307,18 +370,18 @@ function ImportDialog({
         </>
       }
     >
-      <div className="fields">
-        <div className="field">
-          <label htmlFor="i-text" className="label">
+      <div className={FIELDS}>
+        <div>
+          <label htmlFor="i-text" className={LABEL}>
             Texto do calendário
           </label>
-          <p className="hint field-hint">
-            Cada dia começa com a data, como &ldquo;15 de outubro&rdquo;. Depois de <code className="mono">-&gt;</code> vem o
+          <p className={FIELD_HINT}>
+            Cada dia começa com a data, como &ldquo;15 de outubro&rdquo;. Depois de <code className={MONO}>-&gt;</code> vem o
             objetivo, e as datas comemorativas ficam nas linhas de baixo.
           </p>
           <textarea
             id="i-text"
-            className="input textarea mono"
+            className={cn(INPUT, TEXTAREA, MONO)}
             rows={9}
             value={text}
             placeholder={'15 de outubro -> postar para engajamento\nDia do professor\n\n16 de outubro -> vínculo com nossa empresa\nDia da ciência e tecnologia'}
@@ -326,42 +389,47 @@ function ImportDialog({
           />
         </div>
 
-        <div className="field">
-          <label htmlFor="i-year" className="label">
+        <div>
+          <label htmlFor="i-year" className={LABEL}>
             Ano
           </label>
           <input
             id="i-year"
-            className="input input-short"
+            className={cn(INPUT, 'block max-w-[8rem]')}
             type="number"
             min={2000}
             max={2100}
             value={year}
             onChange={(e) => setYear(e.target.value)}
           />
-          <p className="hint">O texto não traz o ano, então ele vem daqui.</p>
+          <p className={HINT}>O texto não traz o ano, então ele vem daqui.</p>
         </div>
 
         {parsed && parsed.entries.length > 0 && (
           <div>
-            <h3 className="label">O que será importado ({parsed.entries.length})</h3>
-            <ul className="preview-list">
+            <h3 className={LABEL_PLAIN}>O que será importado ({parsed.entries.length})</h3>
+            <ul className="flex flex-col gap-2 mt-2 max-h-[260px] overflow-y-auto">
               {parsed.entries.map((e) => (
-                <li key={entryKey(e.date, e.slot)}>
+                <li
+                  key={entryKey(e.date, e.slot)}
+                  className="grid grid-cols-[8.5rem_minmax(0,1fr)_auto] items-start gap-x-3.5 gap-y-1 px-3 py-2.5 border border-line rounded-lg bg-surface [@media(max-width:519px)]:grid-cols-[minmax(0,1fr)_auto]"
+                >
                   <strong>
                     {formatDay(e.date)}
-                    {e.slot > 1 && <small className="slot-tag">{ordinal(e.slot)} post</small>}
+                    {e.slot > 1 && <small className="block mt-0.5 text-[0.75rem] font-[650] text-muted">{ordinal(e.slot)} post</small>}
                   </strong>
-                  <div>
+                  <div className="grid gap-px min-w-0 [@media(max-width:519px)]:col-[1/-1]">
                     <span>{e.objetivo || 'Sem objetivo informado'}</span>
-                    <small>{e.ocasioes.join(', ') || 'Sem datas comemorativas'}</small>
+                    <small className="text-muted">{e.ocasioes.join(', ') || 'Sem datas comemorativas'}</small>
                   </div>
-                  {existingKeys.has(entryKey(e.date, e.slot)) && <em>Substitui</em>}
+                  {existingKeys.has(entryKey(e.date, e.slot)) && (
+                    <em className="px-2 py-px rounded-[999px] bg-danger-wash text-danger text-[0.8125rem] not-italic font-[650]">Substitui</em>
+                  )}
                 </li>
               ))}
             </ul>
             {replaced > 0 && (
-              <p className="hint">
+              <p className={HINT}>
                 {replaced} {replaced === 1 ? 'dia já existe e será substituído' : 'dias já existem e serão substituídos'}.
               </p>
             )}
@@ -369,9 +437,9 @@ function ImportDialog({
         )}
 
         {parsed && parsed.problems.length > 0 && (
-          <div className="callout" role="note">
+          <div className={CALLOUT} role="note">
             <strong>Avisos</strong>
-            <ul>
+            <ul className="mt-1.5 pl-5 list-disc">
               {parsed.problems.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -380,7 +448,7 @@ function ImportDialog({
         )}
 
         {parsed && parsed.entries.length === 0 && (
-          <p className="hint">Não encontrei nenhuma data nesse texto. Cada dia precisa começar com algo como &ldquo;15 de outubro&rdquo;.</p>
+          <p className={HINT}>Não encontrei nenhuma data nesse texto. Cada dia precisa começar com algo como &ldquo;15 de outubro&rdquo;.</p>
         )}
       </div>
     </Modal>
@@ -421,7 +489,7 @@ function ViewPostDialog({
         <>
           <button
             type="button"
-            className="btn btn-quiet btn-danger"
+            className={btn('danger', MODAL_BTN)}
             onClick={() => {
               if (!window.confirm('Apagar o post salvo deste dia? O dia continua no calendário.')) return;
               void deletePost(post.date, post.slot);
@@ -431,14 +499,14 @@ function ViewPostDialog({
           >
             Apagar post
           </button>
-          <span className="spacer" />
-          <Link className="btn btn-quiet" href={`/?data=${post.date}&pos=${post.slot}&auto=1`}>
+          <span className="flex-1" />
+          <Link className={btn('quiet', MODAL_BTN)} href={`/?data=${post.date}&pos=${post.slot}&auto=1`}>
             Gerar de novo
           </Link>
           {entry && needsWork(entry.status) && (
             <button
               type="button"
-              className="btn btn-quiet"
+              className={btn('quiet', MODAL_BTN)}
               onClick={() => {
                 setEntryStatus(entry, 'agendado');
                 onClose();
@@ -450,7 +518,7 @@ function ViewPostDialog({
           {entry && entry.status !== 'postado' && (
             <button
               type="button"
-              className="btn btn-primary"
+              className={btn('primary', MODAL_BTN_PRIMARY)}
               onClick={() => {
                 setEntryStatus(entry, 'postado');
                 onClose();
@@ -460,45 +528,45 @@ function ViewPostDialog({
             </button>
           )}
           {(!entry || entry.status === 'postado') && (
-            <button type="button" className="btn btn-quiet" onClick={onClose}>
+            <button type="button" className={btn('quiet', MODAL_BTN)} onClick={onClose}>
               Fechar
             </button>
           )}
         </>
       }
     >
-      <div className="post-view">
+      <div className="grid gap-5 min-[700px]:grid-cols-[minmax(0,300px)_minmax(0,1fr)] min-[700px]:items-start">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="post-view-img" src={post.imageUrl} alt={`Arte do post: ${post.titulo}`} />
-        <div className="post-view-side">
+        <img className="w-full max-h-[60vh] border border-line rounded-[10px] object-contain bg-accent-wash" src={post.imageUrl} alt={`Arte do post: ${post.titulo}`} />
+        <div className="flex flex-col gap-3">
           {post.imageWarning && (
-            <p className="callout" role="note">
+            <p className={CALLOUT} role="note">
               <strong>Foto de fundo é um placeholder.</strong> {post.imageWarning}
             </p>
           )}
-          <dl className="post-facts">
+          <dl className="grid gap-1.5">
             {format && (
-              <div>
-                <dt>Formato</dt>
-                <dd>
+              <div className="flex gap-2 text-[0.9375rem]">
+                <dt className="min-w-[4.5rem] text-muted">Formato</dt>
+                <dd className="font-semibold">
                   {format.label}, {format.width} × {format.height}
                 </dd>
               </div>
             )}
-            <div>
-              <dt>Layout</dt>
-              <dd>{LAYOUT_LABELS[post.layout]}</dd>
+            <div className="flex gap-2 text-[0.9375rem]">
+              <dt className="min-w-[4.5rem] text-muted">Layout</dt>
+              <dd className="font-semibold">{LAYOUT_LABELS[post.layout]}</dd>
             </div>
           </dl>
-          <div className="caption-head">
-            <span className="label">Legenda</span>
-            <button type="button" className={`btn btn-small btn-quiet${copied ? ' btn-ok' : ''}`} onClick={copy}>
+          <div className={CAPTION_HEAD}>
+            <span className={LABEL_PLAIN}>Legenda</span>
+            <button type="button" className={btn('quiet', BTN_SMALL, copied && 'border-ok bg-ok-wash text-ok')} onClick={copy}>
               {copied ? 'Copiado' : 'Copiar legenda'}
             </button>
           </div>
-          <textarea className="input textarea" rows={10} readOnly value={post.legenda} aria-label="Legenda do post" />
-          <div className="actions">
-            <a className="btn btn-primary" href={post.imageUrl} download={`post-${post.formatId}-${post.date}${post.slot > 1 ? `-${post.slot}` : ''}.png`}>
+          <textarea className={cn(INPUT, TEXTAREA)} rows={10} readOnly value={post.legenda} aria-label="Legenda do post" />
+          <div className={ACTIONS}>
+            <a className={btn('primary', ACTION_BTN)} href={post.imageUrl} download={`post-${post.formatId}-${post.date}${post.slot > 1 ? `-${post.slot}` : ''}.png`}>
               Baixar PNG
             </a>
           </div>
@@ -529,60 +597,69 @@ function EntryCard({
   const late = entry.date < today && entry.status === 'pendente';
 
   return (
-    <li className="agenda-item" data-today={isToday} data-status={entry.status}>
-      <div className="agenda-date" aria-hidden="true">
-        <strong>{p?.day}</strong>
-        <span>{p ? MONTH_NAMES[p.month].slice(0, 3) : ''}</span>
-        <small>{weekdayOf(entry.date)}</small>
+    <li
+      className="flex gap-4 px-5 py-[18px] border border-line rounded-(--radius-card) bg-surface data-[today=true]:shadow-[inset_4px_0_0_var(--pop)] data-[status=postado]:bg-[color-mix(in_srgb,var(--ok-wash)_30%,var(--surface))] [@media(max-width:519px)]:gap-3 [@media(max-width:519px)]:p-3.5"
+      data-today={isToday}
+      data-status={entry.status}
+    >
+      <div className="flex flex-none flex-col items-center self-start w-[58px] py-2 rounded-xl bg-canvas leading-[1.1] text-center" aria-hidden="true">
+        <strong className="font-mono text-[1.5rem] font-extrabold">{p?.day}</strong>
+        <span className="text-[0.8125rem] font-[650] text-accent-text">{p ? MONTH_NAMES[p.month].slice(0, 3) : ''}</span>
+        <small className="font-mono text-[0.75rem] text-muted">{weekdayOf(entry.date)}</small>
       </div>
 
       {post && (
-        <button type="button" className="agenda-thumb" onClick={() => onView(entryKey(entry.date, entry.slot))} aria-label={`Ver o post de ${formatDay(entry.date)}`}>
+        <button
+          type="button"
+          className="flex-none self-start h-[84px] w-[84px] p-0 overflow-hidden border-[1.5px] border-line rounded-[10px] bg-accent-wash cursor-pointer [@media(max-width:519px)]:h-[60px] [@media(max-width:519px)]:w-[60px]"
+          onClick={() => onView(entryKey(entry.date, entry.slot))}
+          aria-label={`Ver o post de ${formatDay(entry.date)}`}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.imageUrl} alt="" />
+          <img className="block h-full w-full object-cover" src={post.imageUrl} alt="" />
         </button>
       )}
 
-      <div className="agenda-body">
-        <div className="agenda-top">
-          <h3>{entryLabel(entry)}</h3>
-          {ofDay > 1 && <span className="badge badge-slot">{ordinal(entry.slot)} post</span>}
-          <span className="badge" data-status={entry.status}>
+      <div className="flex-1 min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          <h3 className="text-[1.0625rem] font-bold">{entryLabel(entry)}</h3>
+          {ofDay > 1 && <span className={`${BADGE} bg-canvas text-muted shadow-[inset_0_0_0_1px_var(--line)]`}>{ordinal(entry.slot)} post</span>}
+          <span className={`${BADGE} ${STATUS_BADGE[entry.status]}`} data-status={entry.status}>
             {statusMark(entry.status)}
             {STATUS_LABELS[entry.status]}
           </span>
-          {isToday && <span className="badge badge-today">Hoje</span>}
-          {late && <span className="badge badge-late">Atrasado</span>}
+          {isToday && <span className={`${BADGE} bg-pop text-on-pop`}>Hoje</span>}
+          {late && <span className={`${BADGE} bg-danger-wash text-danger`}>Atrasado</span>}
         </div>
         {entry.ocasioes.length > 1 && (
-          <ul className="agenda-occasions">
+          <ul className="mt-1 pl-[18px] list-disc text-muted text-[0.9375rem]">
             {entry.ocasioes.slice(1).map((o) => (
               <li key={o}>{o}</li>
             ))}
           </ul>
         )}
-        {entry.objetivo && <p className="agenda-goal">{entry.objetivo}</p>}
-        {entry.detalhes && <p className="hint">{entry.detalhes}</p>}
+        {entry.objetivo && <p className="mt-1.5 font-semibold">{entry.objetivo}</p>}
+        {entry.detalhes && <p className={HINT}>{entry.detalhes}</p>}
 
-        <div className="agenda-actions">
+        <div className="flex flex-wrap items-center gap-2 mt-3">
           {post && (
-            <button type="button" className="btn btn-primary btn-small" onClick={() => onView(entryKey(entry.date, entry.slot))}>
+            <button type="button" className={btn('primary', BTN_SMALL, TOUCH)} onClick={() => onView(entryKey(entry.date, entry.slot))}>
               Ver post
             </button>
           )}
-          <Link className={`btn btn-small ${post ? 'btn-quiet' : 'btn-primary'}`} href={`/?data=${entry.date}&pos=${entry.slot}&auto=1`}>
+          <Link className={btn(post ? 'quiet' : 'primary', BTN_SMALL, TOUCH)} href={`/?data=${entry.date}&pos=${entry.slot}&auto=1`}>
             {post ? 'Gerar de novo' : 'Gerar post'}
           </Link>
-          <button type="button" className="btn btn-quiet btn-small" onClick={() => onEdit(entry)}>
+          <button type="button" className={btn('quiet', BTN_SMALL, TOUCH)} onClick={() => onEdit(entry)}>
             Editar
           </button>
-          <label className="status-pick">
+          <label>
             <span className="sr-only">
               Situação do post de {formatDay(entry.date)}
               {ofDay > 1 ? `, ${ordinal(entry.slot)} do dia` : ''}
             </span>
             <select
-              className="input input-small"
+              className={cn(INPUT, INPUT_SMALL, TOUCH)}
               value={entry.status}
               onChange={(e) => setEntryStatus(entry, e.target.value as EntryStatus)}
             >
@@ -625,10 +702,10 @@ export default function CalendarPage() {
 
   if (!today || calendarStatus === 'loading') {
     return (
-      <main className="shell">
-        <header className="masthead">
-          <h1>Calendário de posts</h1>
-          <p className="lead" role="status">
+      <main className={SHELL}>
+        <header className="mb-[clamp(24px,4vw,40px)]">
+          <h1 className={MASTHEAD_H1}>Calendário de posts</h1>
+          <p className={LEAD} role="status">
             Carregando o calendário…
           </p>
         </header>
@@ -704,24 +781,24 @@ export default function CalendarPage() {
   }
 
   return (
-    <main className="shell">
-      <header className="masthead page-head cal-head">
+    <main className={SHELL}>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
-          <p className="eyebrow">Planejamento</p>
-          <h1>Calendário de posts</h1>
-          <p className="lead">
+          <p className={EYEBROW}>Planejamento</p>
+          <h1 className={MASTHEAD_H1}>Calendário de posts</h1>
+          <p className={LEAD}>
           Planeje os dias com antecedência: datas comemorativas e o objetivo de cada post. No dia, é só abrir e gerar,
           já com tudo preenchido e no padrão da marca.
         </p>
         </div>
-        <div className="cal-tools">
-          <button type="button" className="btn btn-quiet cal-tool" onClick={() => setImporting(true)}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <button type="button" className={btn('quiet', CAL_TOOL, CAL_TOOL_QUIET)} onClick={() => setImporting(true)}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 1.5h5l3 3V14a.5.5 0 0 1-.5.5h-7.5A.5.5 0 0 1 3.5 14V2a.5.5 0 0 1 .5-.5Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/><path d="M9 1.5V5h3.5M5.5 8h5M5.5 10.5h5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
             Importar de um texto
           </button>
           <button
             type="button"
-            className="btn btn-primary cal-tool"
+            className={btn('primary', CAL_TOOL)}
             onClick={() => setEditing({ entry: null, date: nextOpenDate(today) })}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
@@ -731,45 +808,45 @@ export default function CalendarPage() {
       </header>
 
       {notice && (
-        <p className="notice-ok" role="status">
+        <p className={NOTICE_OK} role="status">
           {notice}
         </p>
       )}
       {failure && (
-        <p role="alert" className="error">
+        <p role="alert" className={ERROR}>
           {failure}
         </p>
       )}
 
       <StrategistPanel year={year} month={month} entries={entries} />
 
-      <div className="cal-layout">
-      <section className="card cal-card" aria-label="Calendário do mês">
-      <div className="cal-bar">
-        <div className="cal-nav">
-          <h2 className="cal-title">
+      <div className="grid items-start gap-4 min-[1180px]:grid-cols-[minmax(0,1fr)_320px] min-[1180px]:gap-6">
+      <section className="min-w-0 p-5 border border-line rounded-(--radius-card) bg-surface" aria-label="Calendário do mês">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-[18px]">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="min-w-0 font-display text-[1.375rem] font-semibold leading-[1.1] tracking-[-0.02em]">
             {MONTH_NAMES[month].charAt(0).toUpperCase() + MONTH_NAMES[month].slice(1)} de {year}
           </h2>
-          <div className="cal-stepper">
-            <button type="button" onClick={() => shift(-1)} aria-label="Mês anterior">
+          <div className="inline-flex gap-1.5">
+            <button type="button" className={STEPPER_BTN} onClick={() => shift(-1)} aria-label="Mês anterior">
               ‹
             </button>
-            <button type="button" onClick={() => shift(1)} aria-label="Próximo mês">
+            <button type="button" className={STEPPER_BTN} onClick={() => shift(1)} aria-label="Próximo mês">
               ›
             </button>
           </div>
           {(year !== now.year || month !== now.month) && (
-            <button type="button" className="btn btn-quiet btn-small" onClick={() => setView(null)}>
+            <button type="button" className={btn('quiet', BTN_SMALL)} onClick={() => setView(null)}>
               Hoje
             </button>
           )}
         </div>
-        <p className="cal-legend">
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-[0.75rem] font-medium text-muted">
         {ENTRY_STATUSES.map((st) => {
           const count = monthEntries.filter((e) => e.status === st).length;
           return (
-            <span key={st} data-status={st}>
-              <i aria-hidden="true" />
+            <span key={st} className="inline-flex items-center gap-[7px]" data-status={st}>
+              <i className={`h-2 w-2 rounded-[999px] ${LEGEND_DOT[st]}`} aria-hidden="true" />
               {count} {LEGEND_LABELS[st](count)}
             </span>
           );
@@ -777,56 +854,56 @@ export default function CalendarPage() {
         </p>
       </div>
 
-      <div className="cal-grid" role="group" aria-label={`Calendário de ${MONTH_NAMES[month]} de ${year}`}>
+      <div className="hidden min-[820px]:grid grid-cols-7 gap-2" role="group" aria-label={`Calendário de ${MONTH_NAMES[month]} de ${year}`}>
         {WEEKDAY_SHORT.map((d) => (
-          <div key={d} className="cal-weekday" aria-hidden="true">
+          <div key={d} className="px-1 pt-2 pb-1 font-mono text-[0.6875rem] font-medium tracking-[0.08em] uppercase text-left text-muted" aria-hidden="true">
             {d}
           </div>
         ))}
         {weeks.flat().map((date, i) => {
-          if (!date) return <div key={`blank-${i}`} className="cal-day cal-blank" aria-hidden="true" />;
+          if (!date) return <div key={`blank-${i}`} className={`${CAL_DAY_BASE} border-transparent bg-transparent`} aria-hidden="true" />;
           const dayEntries = entriesOn(date);
           const day = Number(date.slice(8));
           return (
             <div
               key={date}
-              className="cal-day"
+              className={`${CAL_DAY_BASE} group/day border-line bg-surface-high transition-[background-color] duration-120 hover:bg-accent-wash data-[weekend=true]:bg-background data-[today=true]:border-accent`}
               data-today={date === today}
               data-past={date < today}
               data-weekend={i % 7 === 0 || i % 7 === 6}
               data-count={dayEntries.length}
             >
-              <span className="cal-num">{day}</span>
-              {date === today && <span className="cal-today">Hoje</span>}
+              <span className={`${CAL_NUM} ${dayEntries.length > 0 ? 'text-ink' : 'text-muted group-data-[today=true]/day:text-on-accent'}`}>{day}</span>
+              {date === today && <span className="mt-auto text-accent-text text-[0.75rem] font-medium">Hoje</span>}
               {dayEntries.map((entry) => {
                 const post = posts[entryKey(entry.date, entry.slot)];
                 return (
                   <button
                     key={entry.slot}
                     type="button"
-                    className="cal-chip"
+                    className={CAL_CHIP}
                     data-status={entry.status}
                     aria-label={`${formatDay(date)}${dayEntries.length > 1 ? `, ${ordinal(entry.slot)} post` : ''}: ${entryLabel(entry)}, ${STATUS_LABELS[entry.status]}`}
                     onClick={() => setEditing({ entry, date })}
                   >
                     {post ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img className="cal-thumb" src={post.imageUrl} alt="" />
+                      <img className="hidden" src={post.imageUrl} alt="" />
                     ) : (
-                      <i aria-hidden="true" />
+                      <i className={`h-2 w-2 flex-none rounded-[999px] ${CHIP_DOT[entry.status]}`} aria-hidden="true" />
                     )}
-                    <span>
+                    <span className="block overflow-hidden text-ellipsis whitespace-nowrap">
                       {statusMark(entry.status)}
                       {entryLabel(entry)}
                     </span>
-                    {entry.ocasioes.length > 1 && <b>+{entry.ocasioes.length - 1}</b>}
+                    {entry.ocasioes.length > 1 && <b className="flex-none ml-auto opacity-80">+{entry.ocasioes.length - 1}</b>}
                   </button>
                 );
               })}
               {dayEntries.length < MAX_POSTS_PER_DAY && (
                 <button
                   type="button"
-                  className="cal-add"
+                  className={dayEntries.length === 0 ? CAL_ADD_EMPTY : CAL_ADD}
                   data-empty={dayEntries.length === 0}
                   aria-label={
                     dayEntries.length === 0
@@ -845,70 +922,70 @@ export default function CalendarPage() {
 
       </section>
 
-      <aside className="cal-aside">
+      <aside className="grid gap-4 order-[-1] min-[1180px]:order-[0] min-[1180px]:sticky min-[1180px]:top-[calc(var(--topbar-h)+12px)]">
       {next && (
-        <section className="next-card" aria-labelledby="next-title">
-          <div className="next-top">
-            <div className="next-date" aria-hidden="true">
-              <strong>{Number(next.date.slice(8))}</strong>
-              <span>{MONTH_NAMES[Number(next.date.slice(5, 7)) - 1].slice(0, 3)}</span>
+        <section className="flex flex-col flex-wrap items-stretch gap-5 mb-0 p-5 rounded-(--radius-card) bg-brand text-on-brand" aria-labelledby="next-title">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-none flex-row items-baseline justify-start self-start gap-1.5 w-auto px-3 py-1 rounded-full bg-[#0a0a0b] text-[#f4f4f6] leading-[1.05]" aria-hidden="true">
+              <strong className="font-mono text-[0.8125rem] font-medium tracking-[-0.02em]">{Number(next.date.slice(8))}</strong>
+              <span className="font-mono text-[0.8125rem] font-normal text-[#f4f4f6]">{MONTH_NAMES[Number(next.date.slice(5, 7)) - 1].slice(0, 3)}</span>
             </div>
-            <h2 id="next-title" className="next-label">
+            <h2 id="next-title" className="font-mono! text-[0.6875rem] font-medium tracking-[0.08em] uppercase opacity-90">
               {next.date === today ? 'Para postar hoje' : 'Próximo post'}
               <span className="sr-only">, {formatDay(next.date)}</span>
             </h2>
           </div>
-          <div className="next-body">
-            <p className="next-title">
+          <div className="flex-none min-w-0">
+            <p className="font-display text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.015em]">
               {entryLabel(next)}
               {next.ocasioes.length > 1 && ` +${next.ocasioes.length - 1}`}
             </p>
-            {next.objetivo && next.ocasioes.length > 0 && <p className="next-goal">{next.objetivo}</p>}
+            {next.objetivo && next.ocasioes.length > 0 && <p className="mt-0.5 opacity-85">{next.objetivo}</p>}
           </div>
-          <Link className="btn btn-on-brand" href={`/?data=${next.date}&pos=${next.slot}&auto=1`}>
+          <Link className={btn('onBrand', 'min-h-11 border-0 bg-[#0a0a0b] text-[#f4f4f6] hover:bg-[#0a0a0b]')} href={`/?data=${next.date}&pos=${next.slot}&auto=1`}>
             Gerar post
           </Link>
         </section>
       )}
 
       {summary.total > 0 && (
-        <section className="month-summary" aria-label="Resumo do mês">
-          <p>
-            <strong>{MONTH_NAMES[month].charAt(0).toUpperCase() + MONTH_NAMES[month].slice(1)}</strong>
-            <span>{describeMonthSummary(summary)}</span>
+        <section className="grid gap-3 px-5 py-4 border border-line rounded-(--radius-card) bg-surface" aria-label="Resumo do mês">
+          <p className="flex items-baseline justify-between gap-3">
+            <strong className="font-sans text-[0.9375rem] font-semibold">{MONTH_NAMES[month].charAt(0).toUpperCase() + MONTH_NAMES[month].slice(1)}</strong>
+            <span className="font-mono text-[0.8125rem] text-muted">{describeMonthSummary(summary)}</span>
           </p>
           <div
-            className="month-bar"
+            className="flex h-2 overflow-hidden rounded-full bg-surface-variant"
             role="img"
             aria-label={`${summary.postados} postados e ${summary.agendados} agendados, de ${summary.total} posts em ${MONTH_NAMES[month]}`}
           >
-            <i data-kind="postado" style={{ width: `${(summary.postados / summary.total) * 100}%` }} />
-            <i data-kind="gerado" style={{ width: `${(monthEntries.filter((e) => e.status === 'gerado').length / summary.total) * 100}%` }} />
-            <i data-kind="agendado" style={{ width: `${(summary.agendados / summary.total) * 100}%` }} />
+            <i className="block h-full bg-(--pop-fill)" data-kind="postado" style={{ width: `${(summary.postados / summary.total) * 100}%` }} />
+            <i className="block h-full bg-(--pop-fill) opacity-55" data-kind="gerado" style={{ width: `${(monthEntries.filter((e) => e.status === 'gerado').length / summary.total) * 100}%` }} />
+            <i className="block h-full bg-sched" data-kind="agendado" style={{ width: `${(summary.agendados / summary.total) * 100}%` }} />
           </div>
         </section>
       )}
       </aside>
       </div>
 
-      <section aria-labelledby="agenda-title" className="agenda">
-        <h2 id="agenda-title" className="q">
+      <section aria-labelledby="agenda-title" className="mt-10">
+        <h2 id="agenda-title" className={Q}>
           Posts de {MONTH_NAMES[month]}
         </h2>
         {monthEntries.length === 0 ? (
-          <div className="agenda-empty">
+          <div className="grid justify-items-start gap-1 p-5 border-[1.5px] border-dashed border-line-strong rounded-(--radius-card) text-muted font-semibold">
             <p>Nenhum post planejado em {MONTH_NAMES[month]}.</p>
-            <div className="actions">
-              <button type="button" className="btn btn-primary btn-small" onClick={() => setEditing({ entry: null, date: nextOpenDate(today) })}>
+            <div className={ACTIONS}>
+              <button type="button" className={btn('primary', BTN_SMALL, ACTION_BTN, TOUCH)} onClick={() => setEditing({ entry: null, date: nextOpenDate(today) })}>
                 Adicionar post
               </button>
-              <button type="button" className="btn btn-quiet btn-small" onClick={() => setImporting(true)}>
+              <button type="button" className={btn('quiet', BTN_SMALL, ACTION_BTN, TOUCH)} onClick={() => setImporting(true)}>
                 Importar de um texto
               </button>
             </div>
           </div>
         ) : (
-          <ul className="agenda-list">
+          <ul className="grid gap-3 overflow-hidden border-[1.5px] border-line rounded-(--radius-card) bg-surface">
             {monthEntries.map((entry) => (
               <EntryCard
                 key={entryKey(entry.date, entry.slot)}

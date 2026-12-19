@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { NOTE, btn } from '@/app/_conta/estilos';
 import { errorFrom, readKeepAliveJson } from '@/lib/api-client';
 
 interface Summary {
@@ -40,9 +41,9 @@ export default function CollectBar({ coletadoEm, onDone }: { coletadoEm: string 
   }
 
   return (
-    <div className="pn-note" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+    <div className={`${NOTE} flex flex-wrap items-center gap-3`}>
       <span>{coletadoEm ? `Última coleta: ${new Date(coletadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : 'Ainda não houve coleta.'}</span>
-      <button type="button" className="btn btn-quiet" onClick={collect} disabled={busy}>
+      <button type="button" className={btn('quiet')} onClick={collect} disabled={busy}>
         {busy ? 'Coletando…' : 'Atualizar agora'}
       </button>
       {message && <span role="status">{message}</span>}

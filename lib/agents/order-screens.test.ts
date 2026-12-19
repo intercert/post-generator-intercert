@@ -72,7 +72,7 @@ describe('blocos da tela Pedidos', () => {
     const html = renderToStaticMarkup(
       createElement(RequestCard, { pedido: detail, detail: null, open: false, work: { id: 'p1', line: 'Redator está escrevendo o post.' }, onToggle: () => undefined, onExecute: () => undefined, onCancel: () => undefined })
     );
-    expect(html).not.toContain('pd-tasks');
+    expect(html).not.toContain('Carregando as tarefas');
     expect(html).toContain('Redator está escrevendo o post.');
   });
 
@@ -80,7 +80,7 @@ describe('blocos da tela Pedidos', () => {
     const html = renderToStaticMarkup(createElement(BriefingForm, { busy: false, onSubmit: async () => true }));
     for (const nome of ['Post de data comemorativa', 'Divulgar serviço', 'Campanha de 4 posts']) expect(html).toContain(nome);
     expect(html).toContain('Objetivo do pedido');
-    expect(html).toMatch(/<button type="submit" class="btn btn-primary" disabled="">Continuar<\/button>/);
+    expect(html).toMatch(/<button type="submit" class="[^"]*" disabled="">Continuar<\/button>/);
   });
 
   it('as etapas mostram o plano e cada agente', () => {

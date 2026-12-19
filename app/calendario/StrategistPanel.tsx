@@ -9,13 +9,16 @@ import { COUNT_DEFAULT, COUNT_MAX, COUNT_MIN, PROPOSAL_LIMITS, SUGGESTION_FORMAT
 import { entryFromSuggestion, type SuggestionEdit, type SuggestionView } from '@/lib/agents/suggestions';
 import { MAX_POSTS_PER_DAY, MONTH_NAMES, byDateAndSlot, entryKey, formatDay, isValidDate, parseSlot, weekdayOf, type CalendarEntry } from '@/lib/calendar';
 import { calendarStore } from '@/lib/use-calendar';
+import { BTN_SMALL, CARD, ERROR, EYEBROW, FIELDS, HINT, INPUT, INPUT_DATE, INPUT_SMALL, LABEL, MODAL_BTN, MODAL_BTN_PRIMARY, NOTICE_OK, btn } from '@/app/_conta/estilos';
+import { cn } from '@/lib/utils';
 import { decideSuggestion, fetchSuggestions, requestPlan } from './strategist-client';
-import './estrategista.css';
 
 const STEPS = ['Lendo a marca e o calendário', 'Olhando o que funcionou nos seus posts', 'Montando a pauta com a IA (pode levar um minuto)', 'Conferindo datas e dias livres'];
 /** Passa para a etapa seguinte a cada tantos segundos enquanto espera; a última só termina com a resposta. */
 const STEP_SECONDS = 6;
 const LAST_WAITING_STEP = 2;
+
+const STRAT_ACTIONS = 'flex flex-wrap gap-2 mt-auto pt-1';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -72,33 +75,33 @@ function EditDialog({
       onSubmit={submit}
       footer={
         <>
-          <span className="spacer" />
-          <button type="button" className="btn btn-quiet" onClick={onClose}>
+          <span className="flex-1" />
+          <button type="button" className={btn('quiet', MODAL_BTN)} onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" className="btn btn-primary" disabled={saving}>
+          <button type="submit" className={btn('primary', MODAL_BTN_PRIMARY)} disabled={saving}>
             {saving ? 'Aprovando…' : 'Aprovar com as edições'}
           </button>
         </>
       }
     >
-      <div className="fields">
+      <div className={FIELDS}>
         {error && (
-          <p role="alert" className="error">
+          <p role="alert" className={ERROR}>
             {error}
           </p>
         )}
-        <div className="field">
-          <label htmlFor="s-tema" className="label">
+        <div>
+          <label htmlFor="s-tema" className={LABEL}>
             Tema
           </label>
-          <input id="s-tema" className="input" type="text" maxLength={PROPOSAL_LIMITS.tema} value={tema} onChange={(e) => setTema(e.target.value)} />
+          <input id="s-tema" className={INPUT} type="text" maxLength={PROPOSAL_LIMITS.tema} value={tema} onChange={(e) => setTema(e.target.value)} />
         </div>
-        <div className="field">
-          <label htmlFor="s-formato" className="label">
+        <div>
+          <label htmlFor="s-formato" className={LABEL}>
             Formato
           </label>
-          <select id="s-formato" className="input" value={formato} onChange={(e) => setFormato(normalizeFormat(e.target.value) ?? formato)}>
+          <select id="s-formato" className={INPUT} value={formato} onChange={(e) => setFormato(normalizeFormat(e.target.value) ?? formato)}>
             {SUGGESTION_FORMATS.map((f) => (
               <option key={f} value={f}>
                 {SUGGESTION_FORMAT_LABELS[f]}
@@ -106,18 +109,18 @@ function EditDialog({
             ))}
           </select>
         </div>
-        <div className="field">
-          <label htmlFor="s-objetivo" className="label">
+        <div>
+          <label htmlFor="s-objetivo" className={LABEL}>
             Objetivo
           </label>
-          <input id="s-objetivo" className="input" type="text" maxLength={PROPOSAL_LIMITS.objetivo} value={objetivo} onChange={(e) => setObjetivo(e.target.value)} />
+          <input id="s-objetivo" className={INPUT} type="text" maxLength={PROPOSAL_LIMITS.objetivo} value={objetivo} onChange={(e) => setObjetivo(e.target.value)} />
         </div>
-        <div className="field">
-          <label htmlFor="s-date" className="label">
+        <div>
+          <label htmlFor="s-date" className={LABEL}>
             Data da postagem
           </label>
-          <input id="s-date" className="input input-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          {full && <p className="hint">Este dia já tem {MAX_POSTS_PER_DAY} posts no calendário. Escolha outro.</p>}
+          <input id="s-date" className={cn(INPUT, INPUT_DATE)} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          {full && <p className={HINT}>Este dia já tem {MAX_POSTS_PER_DAY} posts no calendário. Escolha outro.</p>}
         </div>
       </div>
     </Modal>
@@ -221,20 +224,22 @@ export default function StrategistPanel({ year, month, entries }: Props) {
   }
 
   return (
-    <section className="card strat" aria-labelledby="strat-title">
-      <div className="strat-head">
+    <section className={`${CARD} flex flex-col gap-4 mb-6`} aria-labelledby="strat-title">
+      <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-3">
         <div>
-          <p className="eyebrow">Estrategista</p>
-          <h2 id="strat-title">Sugestões do Estrategista</h2>
-          <p className="hint">
+          <p className={EYEBROW}>Estrategista</p>
+          <h2 id="strat-title" className="font-display text-[1.15rem]">
+            Sugestões do Estrategista
+          </h2>
+          <p className="mt-1 max-w-[62ch] text-[0.875rem] text-muted">
             Ele lê a marca, o calendário e o que mais funcionou nos seus posts e propõe a pauta de {monthName}. Nada entra no calendário
             sem a sua aprovação.
           </p>
         </div>
-        <div className="strat-ask">
-          <label className="strat-count">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <label className="inline-flex items-center gap-2 text-[0.875rem] text-muted">
             Quantidade
-            <select className="input input-small" value={count} disabled={running} onChange={(e) => setCount(Number(e.target.value))}>
+            <select className={cn(INPUT, INPUT_SMALL)} value={count} disabled={running} onChange={(e) => setCount(Number(e.target.value))}>
               {Array.from({ length: COUNT_MAX - COUNT_MIN + 1 }, (_, i) => COUNT_MIN + i).map((n) => (
                 <option key={n} value={n}>
                   {n}
@@ -242,21 +247,21 @@ export default function StrategistPanel({ year, month, entries }: Props) {
               ))}
             </select>
           </label>
-          <button type="button" className="btn btn-primary" onClick={() => void ask()} disabled={running}>
+          <button type="button" className={btn('primary')} onClick={() => void ask()} disabled={running}>
             {running ? 'Montando a pauta…' : 'Pedir a pauta do mês'}
           </button>
         </div>
       </div>
 
       {running && (
-        <ol className="strat-steps" role="status" aria-live="polite" aria-label="Andamento da pauta">
+        <ol className="flex flex-col gap-2 p-4 border border-dashed border-line-strong rounded-(--radius-control) bg-surface-high" role="status" aria-live="polite" aria-label="Andamento da pauta">
           {STEPS.map((label, i) => {
             const step = plan.status === 'running' ? plan.step : 0;
             const state = i < step ? 'done' : i === step ? 'now' : 'pending';
             return (
-              <li key={label} data-state={state}>
-                <span className="step-mark" aria-hidden="true">
-                  {state === 'done' ? '✓' : state === 'now' ? <span className="spinner" /> : '·'}
+              <li key={label} className="flex items-center gap-2.5 text-muted data-[state=done]:text-ink data-[state=now]:text-ink data-[state=now]:font-[650]" data-state={state}>
+                <span className="inline-grid place-items-center w-[1.1em] flex-none" aria-hidden="true">
+                  {state === 'done' ? '✓' : state === 'now' ? <span className="h-[1em] w-[1em] rounded-[50%] border-2 border-current border-r-transparent motion-safe:animate-[spin_0.8s_linear_infinite]" /> : '·'}
                 </span>
                 {label}
               </li>
@@ -266,93 +271,100 @@ export default function StrategistPanel({ year, month, entries }: Props) {
       )}
 
       {plan.status === 'error' && (
-        <p role="alert" className="error">
+        <p role="alert" className={ERROR}>
           {plan.message}
         </p>
       )}
       {notice && !running && (
-        <p className="notice-ok" role="status">
+        <p className={NOTICE_OK} role="status">
           {notice}
         </p>
       )}
 
-      {loading && !running && <p className="hint" role="status">Carregando as sugestões de {monthName}…</p>}
+      {loading && !running && <p className={HINT} role="status">Carregando as sugestões de {monthName}…</p>}
       {failure && (
-        <p role="alert" className="error">
+        <p role="alert" className={ERROR}>
           {failure}
         </p>
       )}
 
       {items && batch.length === 0 && !running && (
-        <div className="strat-empty">
+        <div className="p-5 border border-dashed border-line rounded-(--radius-control) text-muted">
           <p>
-            <strong>Nenhuma sugestão para {monthName} ainda.</strong> Peça a pauta do mês e decida cada sugestão aqui.
+            <strong className="text-ink">Nenhuma sugestão para {monthName} ainda.</strong> Peça a pauta do mês e decida cada sugestão aqui.
           </p>
         </div>
       )}
 
       {batch.length > 0 && (
         <>
-          <p className="strat-foot" role="status">
+          <p className="text-[0.8125rem] text-muted" role="status">
             {waiting === 0 ? 'Você já decidiu todas as sugestões desta rodada.' : `${waiting} ${waiting === 1 ? 'sugestão espera' : 'sugestões esperam'} a sua decisão.`}
           </p>
-          <ul className="strat-list" aria-label={`Sugestões do Estrategista para ${monthName}`}>
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3" aria-label={`Sugestões do Estrategista para ${monthName}`}>
             {batch.map((s) => {
               const full = s.status === 'sugerida' && busy(s.date) >= MAX_POSTS_PER_DAY;
               const disabled = working !== null;
               return (
-                <li key={s.id} className="strat-card" data-status={s.status}>
-                  <div className="strat-card-top">
-                    <span className="strat-date">
+                <li
+                  key={s.id}
+                  className="flex flex-col gap-2.5 min-w-0 p-4 border border-line rounded-(--radius-control) bg-surface-high data-[status=aprovada]:border-[color-mix(in_srgb,var(--ok)_45%,var(--line))] data-[status=recusada]:opacity-60"
+                  data-status={s.status}
+                >
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                    <span className="font-mono text-[0.8125rem] font-[650] text-ink">
                       {formatDay(s.date)} · {weekdayOf(s.date)}
                     </span>
-                    <span className="strat-format">{SUGGESTION_FORMAT_LABELS[s.formato]}</span>
+                    <span className="px-2.5 py-0.5 rounded-[999px] bg-accent-wash text-accent-text text-[0.75rem] font-bold">{SUGGESTION_FORMAT_LABELS[s.formato]}</span>
                     {s.status !== 'sugerida' && (
-                      <span className="strat-state" data-status={s.status}>
+                      <span
+                        className="ml-auto px-2.5 py-0.5 rounded-[999px] text-[0.75rem] font-bold data-[status=aprovada]:bg-ok-wash data-[status=aprovada]:text-ok data-[status=recusada]:bg-surface-variant data-[status=recusada]:text-muted"
+                        data-status={s.status}
+                      >
                         {s.status === 'aprovada' ? '✓ Aprovada' : 'Recusada'}
                       </span>
                     )}
                   </div>
-                  <h3 className="strat-tema">{s.tema}</h3>
-                  {s.ocasiao && <p className="strat-occasion">{s.ocasiao}</p>}
-                  <p className="strat-goal">
+                  <h3 className="font-display text-[1.02rem] leading-[1.3] [overflow-wrap:anywhere]">{s.tema}</h3>
+                  {s.ocasiao && <p className="text-[0.8rem] text-warn-text">{s.ocasiao}</p>}
+                  <p className="text-[0.9rem]">
                     <strong>Objetivo:</strong> {s.objetivo}
                   </p>
-                  <p className="strat-why">{s.justificativa}</p>
+                  <p className="text-[0.85rem] text-muted">{s.justificativa}</p>
 
                   {full && (
-                    <p className="strat-busy" role="status">
+                    <p className="px-2.5 py-2 border-l-[3px] border-warn rounded-[4px] bg-warn-wash text-warn-text text-[0.8125rem] font-semibold" role="status">
                       Dia ocupado: {formatDay(s.date)} já tem {MAX_POSTS_PER_DAY} posts no calendário. Use “Editar e aprovar” para escolher outro dia.
                     </p>
                   )}
                   {cardErrors[s.id] && (
-                    <p className="strat-error" role="alert">
+                    <p className="px-2.5 py-2 border-l-[3px] border-danger rounded-[4px] bg-danger-wash text-danger text-[0.8125rem] font-semibold" role="alert">
                       {cardErrors[s.id]}
                     </p>
                   )}
 
                   {s.status === 'sugerida' && (
-                    <div className="strat-actions">
+                    <div className={STRAT_ACTIONS}>
                       <button
                         type="button"
-                        className="btn btn-primary btn-small"
+                        className={btn('primary', BTN_SMALL)}
                         disabled={disabled || full}
                         aria-label={`Aprovar a sugestão de ${formatDay(s.date)}`}
                         onClick={() => void decide(s, { acao: 'aprovar' })}
                       >
                         {working === s.id ? 'Salvando…' : 'Aprovar'}
                       </button>
-                      <button type="button" className="btn btn-quiet btn-small" disabled={disabled} aria-label={`Editar e aprovar a sugestão de ${formatDay(s.date)}`} onClick={() => setEditing(s)}>
+                      <button type="button" className={btn('quiet', BTN_SMALL)} disabled={disabled} aria-label={`Editar e aprovar a sugestão de ${formatDay(s.date)}`} onClick={() => setEditing(s)}>
                         Editar e aprovar
                       </button>
-                      <button type="button" className="btn btn-quiet btn-small" disabled={disabled} aria-label={`Recusar a sugestão de ${formatDay(s.date)}`} onClick={() => void decide(s, { acao: 'recusar' })}>
+                      <button type="button" className={btn('quiet', BTN_SMALL)} disabled={disabled} aria-label={`Recusar a sugestão de ${formatDay(s.date)}`} onClick={() => void decide(s, { acao: 'recusar' })}>
                         Recusar
                       </button>
                     </div>
                   )}
                   {s.status === 'aprovada' && (
-                    <div className="strat-actions">
-                      <Link className="btn btn-primary btn-small" href={`/?data=${s.date}&pos=${s.slot}&auto=1`}>
+                    <div className={STRAT_ACTIONS}>
+                      <Link className={btn('primary', BTN_SMALL)} href={`/?data=${s.date}&pos=${s.slot}&auto=1`}>
                         Gerar post
                       </Link>
                     </div>

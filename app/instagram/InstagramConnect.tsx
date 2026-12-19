@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ACTIONS, ACTION_BTN, CARD, ERROR, FIELDS, FIELD_HINT, HINT, INPUT, LABEL, NOTICE_OK, btn } from '@/app/_conta/estilos';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import type { AccountView, InstagramEstado } from '@/lib/publishing/types';
 
@@ -10,6 +11,10 @@ const ESTADOS: Record<InstagramEstado, string> = {
   vencida: 'Vencida',
   revogada: 'Revogada'
 };
+
+// Etiqueta com o estado do token: verde por padrão, amarela perto de vencer, vermelha se a Meta recusou.
+const ESTADO_TAG =
+  'px-3 py-[3px] rounded-full bg-ok-wash text-ok text-[0.75rem] font-medium data-[estado=perto_de_vencer]:bg-warn-wash data-[estado=perto_de_vencer]:text-warn-text data-[estado=vencida]:bg-[color-mix(in_srgb,var(--danger)_16%,transparent)] data-[estado=vencida]:text-danger data-[estado=revogada]:bg-[color-mix(in_srgb,var(--danger)_16%,transparent)] data-[estado=revogada]:text-danger';
 
 // Conexão da conta do Instagram. O token é colado aqui, vai direto ao servidor e nunca volta: a tela só recebe o perfil e o estado.
 export default function InstagramConnect() {
@@ -84,45 +89,47 @@ export default function InstagramConnect() {
   const connected = account?.conectada ? account : null;
 
   return (
-    <div className="ig-layout">
+    <div className="grid items-start gap-4 max-w-[1000px] min-[1000px]:grid-cols-2 min-[1000px]:gap-6">
       {account === null && !loadError && (
-        <p className="hint" role="status">
+        <p className={`${HINT} col-[1/-1]`} role="status">
           Carregando a conta…
         </p>
       )}
       {loadError && (
-        <p role="alert" className="error">
+        <p role="alert" className={`${ERROR} col-[1/-1]`}>
           {loadError}
         </p>
       )}
       {notice && (
-        <p className="notice-ok" role="status">
+        <p className={`${NOTICE_OK} col-[1/-1]`} role="status">
           {notice}
         </p>
       )}
 
       {connected && (
-        <section className="card ig-account" aria-labelledby="ig-conta">
-          <div className="ig-account-head">
-            <h2 id="ig-conta">@{connected.username}</h2>
-            <span className="ig-state" data-estado={connected.estado}>
+        <section className={`${CARD} grid gap-3.5`} aria-labelledby="ig-conta">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <h2 id="ig-conta" className="font-display text-[1.5rem] font-semibold tracking-[-0.02em]">
+              @{connected.username}
+            </h2>
+            <span className={ESTADO_TAG} data-estado={connected.estado}>
               {ESTADOS[connected.estado]}
             </span>
           </div>
-          <p className="hint">
+          <p className={HINT}>
             {connected.motivo ? `${connected.motivo}. ` : ''}Conectada em {new Date(connected.conectadaEm).toLocaleDateString('pt-BR')}.
           </p>
           {(connected.estado === 'vencida' || connected.estado === 'revogada') && (
-            <p role="alert" className="error">
+            <p role="alert" className={ERROR}>
               <strong>A Meta recusou o token desta conta.</strong> Nada será publicado nem medido até você gerar um token novo no painel da
               Meta e colá-lo no formulário de trocar a conta. Se já trocou o token na Meta e acha que foi engano, use &quot;Conferir agora&quot;.
             </p>
           )}
-          <div className="actions">
-            <button type="button" className="btn btn-quiet" onClick={check} disabled={busy}>
+          <div className={ACTIONS}>
+            <button type="button" className={btn('quiet', ACTION_BTN)} onClick={check} disabled={busy}>
               {busy ? 'Conferindo com a Meta…' : 'Conferir agora'}
             </button>
-            <button type="button" className="btn btn-quiet btn-danger" onClick={disconnect} disabled={busy}>
+            <button type="button" className={btn('danger', ACTION_BTN)} onClick={disconnect} disabled={busy}>
               Desconectar
             </button>
           </div>
@@ -130,35 +137,35 @@ export default function InstagramConnect() {
       )}
 
       {account !== null && (
-        <form className="fields card ig-form" onSubmit={connect} autoComplete="off">
-          <h2>{connected ? 'Trocar a conta' : 'Conectar a conta'}</h2>
+        <form className={`${FIELDS} ${CARD}`} onSubmit={connect} autoComplete="off">
+          <h2 className="font-display text-[1.25rem] font-semibold tracking-[-0.01em]">{connected ? 'Trocar a conta' : 'Conectar a conta'}</h2>
           {error && (
-            <p role="alert" className="error">
+            <p role="alert" className={ERROR}>
               {error}
             </p>
           )}
-          <div className="field">
-            <label htmlFor="ig-id" className="label">
+          <div>
+            <label htmlFor="ig-id" className={LABEL}>
               ID da conta do Instagram
             </label>
-            <p className="hint field-hint">Só números. Fica nas Configurações da empresa, em Contas, Contas do Instagram.</p>
+            <p className={FIELD_HINT}>Só números. Fica nas Configurações da empresa, em Contas, Contas do Instagram.</p>
             <input
               id="ig-id"
-              className="input"
+              className={INPUT}
               inputMode="numeric"
               value={igUserId}
               onChange={(e) => setIgUserId(e.target.value)}
               required
             />
           </div>
-          <div className="field">
-            <label htmlFor="ig-token" className="label">
+          <div>
+            <label htmlFor="ig-token" className={LABEL}>
               Token de acesso
             </label>
-            <p className="hint field-hint">Gerado no painel de desenvolvedores da Meta. Ele vai direto ao servidor, cifrado, e nunca volta para esta tela.</p>
+            <p className={FIELD_HINT}>Gerado no painel de desenvolvedores da Meta. Ele vai direto ao servidor, cifrado, e nunca volta para esta tela.</p>
             <input
               id="ig-token"
-              className="input"
+              className={INPUT}
               type="password"
               autoComplete="off"
               spellCheck={false}
@@ -167,8 +174,8 @@ export default function InstagramConnect() {
               required
             />
           </div>
-          <div className="actions">
-            <button type="submit" className="btn btn-primary" disabled={busy || !token || !igUserId}>
+          <div className={ACTIONS}>
+            <button type="submit" className={btn('primary', ACTION_BTN)} disabled={busy || !token || !igUserId}>
               {busy ? 'Conferindo com a Meta…' : connected ? 'Trocar conta' : 'Conectar'}
             </button>
           </div>
