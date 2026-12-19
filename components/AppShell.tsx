@@ -6,22 +6,25 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import CommandPalette from '@/components/CommandPalette';
 import ConnectionBanner from '@/components/ConnectionBanner';
 import DataBanner from '@/components/DataBanner';
-import Dock from '@/components/Dock';
 import LocalDataMigration from '@/components/LocalDataMigration';
+import MobileNav from '@/components/MobileNav';
+import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { screenForShortcut } from '@/lib/nav';
 
 /**
- * A casca: o brilho da marca no fundo (::before fixo) e o conteúdo acima dele.
- * `relative z-1` vem da regra antiga `.app > :not(.dock)`, que valia para a barra, o conteúdo e a paleta (o dock não).
- * Na impressão do relatório (`.rp-doc`) o brilho some.
+ * A casca: o brilho da marca no fundo (::before fixo), a barra lateral e a coluna com a barra de cima e o conteúdo.
+ * No celular a lateral dá lugar à barra de baixo. Na impressão do relatório (`.rp-doc`) o brilho some.
  */
 const APP =
   "min-h-screen before:content-[''] before:fixed before:inset-0 before:z-0 before:pointer-events-none before:bg-[radial-gradient(60%_45%_at_50%_8%,color-mix(in_srgb,var(--brand)_11%,transparent)_0%,transparent_100%)] print:[body:has(.rp-doc)_&]:before:hidden!";
-/** O dock flutua sobre a página: sem o espaço de baixo ele cobriria o fim do conteúdo. */
-const APP_MAIN = 'relative z-1 min-w-0 pb-[calc(var(--dock-clearance)_+_env(safe-area-inset-bottom))]';
+/** A folga de baixo só existe no celular, onde a barra de navegação flutua sobre a página. */
+const APP_MAIN = 'relative z-1 min-w-0 pb-[calc(var(--nav-clearance)_+_env(safe-area-inset-bottom))] outline-none!';
+/** Primeiro item do teclado: pula o menu e vai ao conteúdo. */
+const SKIP =
+  'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4! focus:py-2! focus:rounded-full focus:bg-accent focus:text-on-accent focus:font-semibold print:hidden!';
 
-// A tela de login e a página pública de aprovação do cliente (/aprovar/<código>) ocupam a página inteira, sem barra, dock
+// A tela de login e a página pública de aprovação do cliente (/aprovar/<código>) ocupam a página inteira, sem barras, menu
 // nem chamadas à API: quem as abre não tem login e não vê nada do painel.
 export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -69,14 +72,22 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={APP}>
-      <TopBar onOpenPalette={() => setPaletteOpen(true)} />
-      <div className={APP_MAIN}>
-        <ConnectionBanner />
-        <DataBanner />
-        <LocalDataMigration />
-        {children}
+      <a href="#conteudo" className={SKIP}>
+        Pular para o conteúdo
+      </a>
+      <div className="flex">
+        <Sidebar />
+        <div className="flex-1 min-w-0">
+          <TopBar onOpenPalette={() => setPaletteOpen(true)} />
+          <div id="conteudo" tabIndex={-1} className={APP_MAIN}>
+            <ConnectionBanner />
+            <DataBanner />
+            <LocalDataMigration />
+            {children}
+          </div>
+        </div>
       </div>
-      <Dock />
+      <MobileNav />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );

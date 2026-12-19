@@ -126,7 +126,7 @@ export const PN_EMPTY_ACTIONS = 'mt-2 flex flex-wrap gap-2';
 
 /** A gaveta lateral (embaixo, ocupando a largura, no celular e no tablet). */
 export const PN_DRAWER =
-  'fixed top-0 right-0 bottom-0 z-35 flex w-[min(380px,100vw)] animate-[pn-drawer-in_260ms_cubic-bezier(0.16,1,0.3,1)] flex-col gap-4 overflow-y-auto border-l border-line bg-surface p-6 pb-[calc(24px+var(--dock-clearance)+env(safe-area-inset-bottom))] shadow-(--shadow-float) motion-reduce:animate-none max-[1099px]:top-auto max-[1099px]:max-h-[82vh] max-[1099px]:w-screen max-[1099px]:rounded-t-(--radius-card) max-[1099px]:border-t max-[1099px]:border-l-0';
+  'fixed top-0 right-0 bottom-0 z-35 flex w-[min(380px,100vw)] animate-[pn-drawer-in_260ms_cubic-bezier(0.16,1,0.3,1)] flex-col gap-4 overflow-y-auto border-l border-line bg-surface p-6 pb-[calc(24px+var(--nav-clearance)+env(safe-area-inset-bottom))] shadow-(--shadow-float) motion-reduce:animate-none max-[1099px]:top-auto max-[1099px]:max-h-[82vh] max-[1099px]:w-screen max-[1099px]:rounded-t-(--radius-card) max-[1099px]:border-t max-[1099px]:border-l-0';
 export const PN_DRAWER_HEAD = 'flex items-center gap-2';
 export const PN_DRAWER_CLOSE =
   'ml-auto grid size-8 cursor-pointer place-items-center rounded-full border border-line bg-surface-high text-[1rem] text-ink max-[899px]:size-11';

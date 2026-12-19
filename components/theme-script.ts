@@ -2,7 +2,10 @@
 // cores ficam também numa cópia mínima no navegador (BrandTheme). O script roda no <head>, antes da primeira
 // pintura, e usa essa cópia para a tela não piscar; depois o BrandTheme aplica as cores vindas do banco.
 // Calcula também as cores de apoio (texto sobre a marca, versão escura para o tema claro e versão clara para o
-// tema escuro) com base no contraste. O script também marca o tema (escuro por padrão) antes da primeira pintura.
+// tema escuro) com base no contraste. O script também marca o tema (escuro por padrão) e o menu
+// lateral fixado antes da primeira pintura.
+
+import { NAV_PINNED_KEY } from '@/lib/nav';
 
 export const THEME_SCRIPT = `(function(){
   var KEY = 'post-generator:theme:v1';
@@ -36,6 +39,9 @@ export const THEME_SCRIPT = `(function(){
   } catch (e) {
     document.documentElement.dataset.theme = 'dark';
   }
+  try {
+    if (localStorage.getItem('${NAV_PINNED_KEY}') === '1') document.documentElement.dataset.nav = 'fixa';
+  } catch (e) {}
   try {
     var raw = localStorage.getItem(KEY);
     window.__applyBrandTheme(raw ? JSON.parse(raw) : FALLBACK);

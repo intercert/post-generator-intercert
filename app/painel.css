@@ -38,6 +38,6 @@
 
 @media (max-width: 639px) {
   :root {
-    --dock-clearance: 84px;
+    --nav-clearance: 60px;
   }
 }

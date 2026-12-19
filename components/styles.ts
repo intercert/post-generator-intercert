@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 
 /**
- * Utilitários do Tailwind que o shell (barra, dock, modal) e os blocos compartilhados repetem.
+ * Utilitários do Tailwind que o shell (barra, menu, modal) e os blocos compartilhados repetem.
  * Cada constante guarda as classes inteiras, escritas por extenso, para o Tailwind achar todas no código.
  * Substituem o antigo CSS escrito à mão de `.btn`, `.input`, `.hint`, `.modal` etc. (as cores vêm dos tokens do tema).
  */
