@@ -5,6 +5,7 @@ import type { FunnelBrief, FunnelListItem, FunnelPieceEdit, FunnelStage, FunnelV
 import { plural, sendBatch } from '@/lib/agents/funnel-view';
 import { useQueryParam } from '@/lib/use-query-param';
 import { archiveFunnel, createFunnel, getFunnel, listFunnels, sendPieces, updateFunnel, writePieceText } from './funnel-client';
+import { onFunnelChanged } from './piece-work-store';
 
 export type ListState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ok'; funis: FunnelListItem[] };
 
@@ -112,6 +113,20 @@ export function useFunnels() {
         : prev
     );
   }, []);
+
+  // Um cartão enviou a própria peça: relê o funil, para os botões e a contagem acompanharem
+  useEffect(
+    () =>
+      onFunnelChanged((id) => {
+        if (id !== openId) return;
+        getFunnel(id)
+          .then(adopt)
+          .catch(() => {
+            // a tela segue com o que tinha
+          });
+      }),
+    [openId, adopt]
+  );
 
   /** O Arquiteto de funil monta o plano; o funil novo nasce em rascunho e abre na tela. */
   const create = useCallback(

@@ -5,6 +5,7 @@ import { FUNNEL_LIMITS, PIECE_KIND_LABEL, type FunnelPieceEdit, type FunnelPiece
 import { NO_DATA, dayLabel, draftOf, pieceActions, pieceInStageRange, textOrNoData, validatePieceEdit, type PieceDraft, type PieceErrors, type PieceField } from '@/lib/agents/funnel-view';
 import { EYEBROW, btn } from '@/app/_agencia/ui';
 import { ICON_CHECK, ICON_COPY, PIECE_ICONS } from './icons';
+import PieceWork, { PieceSituationChip } from './PieceWork';
 import { CHIP, CHIP_TONE, DD, DOT, DT, FIELD, FIELD_ERROR, HINT, INPUT, LABEL } from './ui';
 
 /** Copia o texto para a área de transferência; sem a API (página sem HTTPS), cai no método antigo. */
@@ -136,13 +137,8 @@ export default function PieceCard({
     if (errors[field]) setErrors((x) => ({ ...x, [field]: undefined }));
   };
 
-  const chip: { tone: 'ok' | 'neutro'; text: string } = actions.apoio
-    ? actions.temTexto
-      ? { tone: 'ok', text: 'Texto escrito' }
-      : { tone: 'neutro', text: 'Sem texto ainda' }
-    : actions.enviada
-      ? { tone: 'ok', text: 'Enviada à agência' }
-      : { tone: 'neutro', text: 'Ainda não enviada' };
+  // A pílula das peças de apoio; a das peças do Instagram acompanha o pedido (PieceSituationChip)
+  const chip: { tone: 'ok' | 'neutro'; text: string } = actions.temTexto ? { tone: 'ok', text: 'Texto escrito' } : { tone: 'neutro', text: 'Sem texto ainda' };
 
   return (
     <li
@@ -178,9 +174,7 @@ export default function PieceCard({
             </div>
           </dl>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className={`${CHIP} ${CHIP_TONE[chip.tone]}`}>
-              {chip.text}
-            </span>
+            {actions.apoio ? <span className={`${CHIP} ${CHIP_TONE[chip.tone]}`}>{chip.text}</span> : <PieceSituationChip pieceId={piece.id} requestId={piece.requestId} />}
             <div className="flex flex-wrap gap-1.5">
               {actions.editar && (
                 <button type="button" ref={editButton} className={btn('quiet', 'sm')} onClick={open}>
@@ -203,6 +197,8 @@ export default function PieceCard({
           )}
         </>
       )}
+
+      {!editing && !actions.apoio && <PieceWork pieceId={piece.id} requestId={piece.requestId} canSend={actions.enviar} />}
 
       {actions.apoio && actions.temTexto && piece.texto && (
         <div className="flex flex-col gap-2 pt-2.5 border-t border-dashed border-line-strong">
