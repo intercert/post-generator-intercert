@@ -11,7 +11,7 @@ import AnswerForm from '../AnswerForm';
 import { CARD, CARD_H2, NOTICE_TEXT, NOTICE_TITLE, PAGE } from '../ui';
 import '../aprovar.css';
 
-// PÚBLICA (sem login, `proxy.ts`): o cliente vê o post e responde. Sem barra, dock nem chamadas ao painel (AppShell e
+// PÚBLICA (sem login, `proxy.ts`): o cliente vê o post e responde. Sem barra, menu nem chamadas ao painel (AppShell e
 // BrandTheme a tratam como a tela de login). Sem cookies, sem scripts de terceiros; o endereço não vai em Referer nem
 // em buscador. Esta página lê o link pelo mesmo núcleo e pelo mesmo limite de tentativas das rotas públicas.
 

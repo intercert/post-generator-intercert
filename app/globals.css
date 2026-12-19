@@ -22,7 +22,8 @@
   --radius-control: 12px;
   --radius-card: 20px;
   --stage-h: 56vh;
-  --dock-clearance: 112px;
+  /* Altura que a barra de baixo do celular ocupa; no computador o menu é lateral e não há folga */
+  --nav-clearance: 0px;
   --topbar-h: 68px;
 
   /* Escuro */
@@ -59,7 +60,7 @@
   --warn-text: #f2b84b;
   --warn-wash: color-mix(in srgb, #f2b84b 16%, #111113);
 
-  --dock-bg: rgba(23, 23, 26, 0.72);
+  --nav-bg: rgba(23, 23, 26, 0.72);
   --palette-bg: rgba(17, 17, 19, 0.94);
   --shadow-float: 0 14px 44px rgba(0, 0, 0, 0.55);
 }
@@ -95,7 +96,7 @@
   --warn-text: #8a5200;
   --warn-wash: #fdebc8;
 
-  --dock-bg: rgba(255, 255, 255, 0.78);
+  --nav-bg: rgba(255, 255, 255, 0.78);
   --palette-bg: rgba(255, 255, 255, 0.96);
   --shadow-float: 0 14px 44px rgba(10, 10, 11, 0.16);
 }
@@ -138,7 +139,7 @@
   --color-warn: var(--warn);
   --color-warn-text: var(--warn-text);
   --color-warn-wash: var(--warn-wash);
-  --color-dock-bg: var(--dock-bg);
+  --color-nav-bg: var(--nav-bg);
   --color-palette-bg: var(--palette-bg);
   --font-sans: var(--ff-body);
   --font-display: var(--ff-display);

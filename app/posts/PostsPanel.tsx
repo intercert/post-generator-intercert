@@ -140,9 +140,9 @@ function Drawer({ post, onClose }: { post: PostCard; onClose: () => void }) {
   const scheduled = post.status === 'agendado';
   const isReel = post.kind === 'reel';
   return (
-    // Gaveta fixa na direita (embaixo da tela abaixo de 1100px); o dock fica por cima, então o fim ganha folga.
+    // Gaveta fixa na direita (embaixo da tela abaixo de 1100px); no celular a barra de navegação fica por cima, então o fim ganha folga.
     <aside
-      className="fixed top-0 right-0 bottom-0 z-[35] flex flex-col gap-4 w-[min(380px,100vw)] p-6 pb-[calc(24px+var(--dock-clearance)+env(safe-area-inset-bottom))] overflow-y-auto border-l border-line bg-surface shadow-(--shadow-float) animate-[pn-drawer-in_260ms_cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none [@media(max-width:1099px)]:top-auto [@media(max-width:1099px)]:w-screen [@media(max-width:1099px)]:max-h-[82vh] [@media(max-width:1099px)]:border-t [@media(max-width:1099px)]:border-l-0 [@media(max-width:1099px)]:rounded-t-(--radius-card)"
+      className="fixed top-0 right-0 bottom-0 z-[35] flex flex-col gap-4 w-[min(380px,100vw)] p-6 pb-[calc(24px+var(--nav-clearance)+env(safe-area-inset-bottom))] overflow-y-auto border-l border-line bg-surface shadow-(--shadow-float) animate-[pn-drawer-in_260ms_cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none [@media(max-width:1099px)]:top-auto [@media(max-width:1099px)]:w-screen [@media(max-width:1099px)]:max-h-[82vh] [@media(max-width:1099px)]:border-t [@media(max-width:1099px)]:border-l-0 [@media(max-width:1099px)]:rounded-t-(--radius-card)"
       aria-label={`Detalhe: ${post.title}`}
     >
       <div className="flex items-center gap-2">

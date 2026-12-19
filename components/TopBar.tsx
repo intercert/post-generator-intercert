@@ -10,7 +10,7 @@ import { logout } from '@/lib/session';
 import { useBrand } from '@/lib/use-brand';
 
 /**
- * Barra superior. `relative z-1` vem da regra antiga `.app > :not(.dock)`, que ganhava da posição fixa da barra.
+ * Barra superior. `relative z-1` a mantém acima do brilho do fundo.
  * Na impressão do relatório (`.rp-doc`) ela some.
  */
 const HEADER =

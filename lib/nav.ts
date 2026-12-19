@@ -1,12 +1,19 @@
-// Telas e atalhos do painel: o dock e a paleta ⌘K leem a mesma lista. Funções puras, sem tela nem rede.
+// Telas e atalhos do painel: a navegação (lateral e do celular) e a paleta ⌘K leem a mesma lista. Funções puras, sem tela nem rede.
+
+export type NavGroup = 'Criar' | 'Planejar' | 'Resultados' | 'Agência';
+
+/** Ordem dos grupos na navegação. */
+export const NAV_GROUPS: readonly NavGroup[] = ['Criar', 'Planejar', 'Resultados', 'Agência'];
 
 export interface NavItem {
   id: string;
   href: string;
   label: string;
+  /** Grupo da tela na navegação; a conexão do Instagram não tem. */
+  group?: NavGroup;
   /** Palavras extras que a paleta aceita na busca. */
   keywords: string[];
-  /** Ação principal do dock (botão azul), separada das demais por um divisor. */
+  /** Ação principal da navegação (botão azul). */
   create?: boolean;
   /** Letra do atalho "G depois letra" que abre a tela. */
   shortcut?: string;
@@ -14,30 +21,36 @@ export interface NavItem {
 
 /** Uma entrada por tela que existe. As telas novas entram aqui junto com a história que as cria. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { id: 'visao-geral', href: '/visao-geral', label: 'Visão geral', shortcut: 'v', keywords: ['inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
-  { id: 'posts', href: '/posts', label: 'Posts', shortcut: 'p', keywords: ['insights', 'numeros', 'alcance', 'metricas', 'publicados', 'reels'] },
-  { id: 'stories', href: '/stories', label: 'Stories', shortcut: 's', keywords: ['story', 'enquete', 'retencao'] },
-  { id: 'publico', href: '/publico', label: 'Público', shortcut: 'u', keywords: ['audiencia', 'idade', 'cidade', 'genero', 'horarios', 'seguidores'] },
-  { id: 'relatorios', href: '/relatorios', label: 'Relatórios', shortcut: 'r', keywords: ['relatorio', 'exportar', 'csv', 'pdf', 'mensal'] },
-  { id: 'criar', href: '/', label: 'Criar post', shortcut: 'n', keywords: ['novo', 'gerar', 'publicar', 'inicio'], create: true },
-  { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
-  { id: 'pedidos', href: '/pedidos', label: 'Pedidos', shortcut: 'e', keywords: ['briefing', 'pedir', 'agencia', 'agentes', 'tarefa', 'conversa'] },
-  { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
-  { id: 'funil', href: '/funil', label: 'Funil', shortcut: 'f', keywords: ['funil', 'jornada', 'vendas', 'leads', 'captar', 'etapas', 'atracao', 'conversao', 'estrategia'] },
-  { id: 'equipe', href: '/equipe', label: 'Equipe', shortcut: 'q', keywords: ['agentes', 'estrategista', 'redator', 'revisor', 'analista', 'custo por agente'] },
-  { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', keywords: ['marca', 'cores', 'logo', 'visual'] },
-  { id: 'clientes', href: '/clientes', label: 'Clientes', shortcut: 'l', keywords: ['cliente', 'empresa', 'empresas', 'trocar', 'ficha', 'novo cliente', 'agencia', 'contas'] },
+  { id: 'criar', href: '/', label: 'Criar post', shortcut: 'n', group: 'Criar', keywords: ['novo', 'gerar', 'publicar', 'inicio'], create: true },
+  { id: 'pedidos', href: '/pedidos', label: 'Pedidos', shortcut: 'e', group: 'Criar', keywords: ['briefing', 'pedir', 'agencia', 'agentes', 'tarefa', 'conversa'] },
+  { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Criar', keywords: ['marca', 'cores', 'logo', 'visual'] },
+  { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Planejar', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
+  { id: 'funil', href: '/funil', label: 'Funil', shortcut: 'f', group: 'Planejar', keywords: ['funil', 'jornada', 'vendas', 'leads', 'captar', 'etapas', 'atracao', 'conversao', 'estrategia'] },
+  { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Planejar', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
+  { id: 'visao-geral', href: '/visao-geral', label: 'Visão geral', shortcut: 'v', group: 'Resultados', keywords: ['inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
+  { id: 'posts', href: '/posts', label: 'Posts', shortcut: 'p', group: 'Resultados', keywords: ['insights', 'numeros', 'alcance', 'metricas', 'publicados', 'reels'] },
+  { id: 'stories', href: '/stories', label: 'Stories', shortcut: 's', group: 'Resultados', keywords: ['story', 'enquete', 'retencao'] },
+  { id: 'publico', href: '/publico', label: 'Público', shortcut: 'u', group: 'Resultados', keywords: ['audiencia', 'idade', 'cidade', 'genero', 'horarios', 'seguidores'] },
+  { id: 'relatorios', href: '/relatorios', label: 'Relatórios', shortcut: 'r', group: 'Resultados', keywords: ['relatorio', 'exportar', 'csv', 'pdf', 'mensal'] },
+  { id: 'equipe', href: '/equipe', label: 'Equipe', shortcut: 'q', group: 'Agência', keywords: ['agentes', 'estrategista', 'redator', 'revisor', 'analista', 'custo por agente'] },
+  { id: 'clientes', href: '/clientes', label: 'Clientes', shortcut: 'l', group: 'Agência', keywords: ['cliente', 'empresa', 'empresas', 'trocar', 'ficha', 'novo cliente', 'agencia', 'contas'] },
   // "G depois U" já é do Público; Custos usa a letra "o" de "custos"
-  { id: 'custos', href: '/custos', label: 'Custos', shortcut: 'o', keywords: ['ia', 'gasto', 'preco', 'tokens', 'teto', 'orcamento', 'provedor', 'dolar'] }
+  { id: 'custos', href: '/custos', label: 'Custos', shortcut: 'o', group: 'Agência', keywords: ['ia', 'gasto', 'preco', 'tokens', 'teto', 'orcamento', 'provedor', 'dolar'] }
 ];
 
-/** A conexão do Instagram abre pela pílula da barra superior, não pelo dock. */
+/** A conexão do Instagram abre pela pílula da barra superior, não pela navegação. */
 export const CONNECTION_ITEM: NavItem = {
   id: 'instagram',
   href: '/instagram',
   label: 'Conexão do Instagram',
   keywords: ['conta', 'token', 'conectar', 'reconectar']
 };
+
+/** As telas que ficam sempre à mão na barra de baixo do celular; as outras ficam em "Mais". */
+export const MOBILE_MAIN_IDS: readonly string[] = ['criar', 'calendario', 'aprovacoes', 'posts'];
+
+/** Chave do navegador com a preferência de manter a barra lateral aberta ("1" = fixa). */
+export const NAV_PINNED_KEY = 'post-generator:nav-fixa:v1';
 
 export type CommandAction = 'tema' | 'sair' | 'exemplo';
 

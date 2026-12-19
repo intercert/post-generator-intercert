@@ -9,8 +9,8 @@ import { useTheme } from '@/lib/use-theme';
 import { ICON_SPARKLE, NAV_ICONS } from '@/components/nav-icons';
 
 /**
- * A paleta é um <dialog> modal, centrado no topo. `relative z-1` vem da regra antiga `.app > :not(.dock)`, que também
- * valia para ele (por isso `relative` e não a posição fixa do navegador).
+ * A paleta é um <dialog> modal, centrado no topo. `relative z-1` é herança do CSS antigo da casca
+ * (por isso `relative` e não a posição fixa do navegador).
  */
 const DIALOG =
   'relative z-1 w-[min(672px,calc(100vw_-_32px))] mt-[14vh] mx-auto mb-auto p-0 border border-line rounded-3xl bg-palette-bg [backdrop-filter:blur(24px)] shadow-(--shadow-float) text-ink backdrop:bg-[rgba(0,0,0,0.55)] [@media(max-width:639px)]:mt-[8vh]';
