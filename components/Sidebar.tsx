@@ -24,7 +24,7 @@ const RULE =
   'absolute inset-x-3 top-1/2 h-px bg-line [transition:opacity_200ms_ease] group-hover/nav:opacity-0 group-has-focus-visible/nav:opacity-0 [html[data-nav=fixa]_&]:opacity-0';
 /** `-outline-offset-3!` porque a barra corta o que passa da borda, inclusive o contorno de foco. */
 const ITEM_BASE =
-  'group/item relative flex flex-none items-center gap-3 w-full h-9 px-[12px] border-0 rounded-full bg-transparent text-muted text-[0.875rem] font-medium no-underline cursor-pointer [transition:background-color_160ms,color_160ms] focus-visible:-outline-offset-3! [&_svg]:flex-none [&_svg]:size-5';
+  'group/item relative flex flex-none items-center gap-3 w-full h-8 px-[12px] border-0 rounded-full bg-transparent text-muted text-[0.875rem] font-medium no-underline cursor-pointer [transition:background-color_160ms,color_160ms] focus-visible:-outline-offset-3! [&_svg]:flex-none [&_svg]:size-5';
 const ITEM = `${ITEM_BASE} hover:bg-surface-variant hover:text-ink aria-[current=page]:bg-surface-variant aria-[current=page]:text-ink aria-[current=page]:[&_svg]:text-accent-text aria-pressed:text-ink aria-pressed:[&_svg]:text-accent-text`;
 const ITEM_CREATE = cn(ITEM_BASE, 'bg-accent text-on-accent hover:bg-accent-hover aria-[current=page]:bg-accent-hover');
 
