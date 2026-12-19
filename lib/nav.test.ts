@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCommands, filterCommands, isActivePath, moveIndex, NAV_ITEMS, normalizeText, screenForShortcut } from './nav';
+import { buildCommands, filterCommands, isActivePath, moveIndex, MOBILE_MAIN_IDS, NAV_GROUPS, NAV_ITEMS, normalizeText, screenForShortcut } from './nav';
 import { parseThemeMode, toggledTheme } from './theme';
 
 describe('normalizeText', () => {
@@ -43,8 +43,19 @@ describe('NAV_ITEMS', () => {
     expect(filterCommands(buildCommands(), 'insights').map((c) => c.id)).toContain('posts');
   });
 
-  it('segue a ordem do dock do desenho', () => {
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'criar', 'calendario', 'pedidos', 'aprovacoes', 'funil', 'equipe', 'marca', 'clientes', 'custos']);
+  it('segue a ordem dos grupos da navegação', () => {
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'pedidos', 'marca', 'calendario', 'funil', 'aprovacoes', 'visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'equipe', 'clientes', 'custos']);
+  });
+
+  it('toda tela tem grupo, e os grupos vêm juntos e na ordem da navegação', () => {
+    const order = NAV_ITEMS.map((i) => NAV_GROUPS.indexOf(i.group!));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('a barra do celular tem 4 telas que existem', () => {
+    expect(MOBILE_MAIN_IDS).toHaveLength(4);
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(expect.arrayContaining([...MOBILE_MAIN_IDS]));
   });
 
   it('cada atalho "G depois letra" é único e leva a uma tela', () => {
