@@ -98,7 +98,8 @@ export default function StrategyFunnel({ estrategia, selected, onSelect }: { est
               <button
                 type="button"
                 className={overlay(i)}
-                style={position(layer.ring)}
+                /* Só o corpo do anel: a boca e a base elípticas, e o nome da camada de cima, invadem a área vizinha */
+                style={position({ ...layer.ring, y: layer.ring.y + Math.round(layer.top * 0.06) + 18, height: layer.ring.height - Math.round(layer.top * 0.06) - Math.round(layer.bottom * 0.06) - 8 })}
                 aria-pressed={selected === i}
                 aria-label={layerLabel(estrategia.camadas[i], i)}
                 onClick={() => onSelect(i)}

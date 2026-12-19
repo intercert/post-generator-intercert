@@ -262,5 +262,5 @@ function design(kind: StrategyCase, c: Ctx): Design {
 export function planDeterministic(brief: StrategyBrief): StrategyPlan {
   const kind = caseOf(brief);
   const d = design(kind, contextOf(brief, kind));
-  return { ...d, titulo: clip(`${d.titulo}: ${brief.produto ?? brief.intencao}`, TITLE_MAX), avisos: [] };
+  return { ...d, titulo: clip(brief.produto ? `${d.titulo}: ${brief.produto}` : `Funil de ${d.titulo.toLowerCase()}`, TITLE_MAX), avisos: [] };
 }
