@@ -117,6 +117,23 @@ export default function ResearchReport({ pesquisa, onDelete }: { pesquisa: Resea
       <Points title="Oportunidades" itens={pesquisa.oportunidades} fontes={fontes} />
       <Points title="Ameaças" itens={pesquisa.ameacas} fontes={fontes} />
 
+      {pesquisa.palavrasChave.length > 0 && (
+        <Section title="Palavras-chave">
+          <p className={HINT}>Termos para usar em posts, anúncios e no site. O volume de buscas não é informado.</p>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[800px]:grid-cols-2">
+            {pesquisa.palavrasChave.map((k, i) => (
+              <div key={i} className={BOX}>
+                <h3 className="text-[0.9375rem] font-semibold">
+                  {k.termo} <Refs ns={k.fontes} fontes={fontes} />
+                </h3>
+                {k.intencao && <p className="text-[0.875rem]">{k.intencao}</p>}
+                {k.uso && <p className="text-muted text-[0.8125rem]">{k.uso}</p>}
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+
       {pesquisa.ideias.length > 0 && (
         <Section title="Ideias de ações e de conteúdo">
           {pesquisa.ideias.map((idea, i) => (

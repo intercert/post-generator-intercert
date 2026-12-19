@@ -53,6 +53,7 @@ export function readReport(value: unknown): ResearchReport {
     concorrentes: objects(r.concorrentes).map(competitor),
     oportunidades: points(r.oportunidades),
     ameacas: points(r.ameacas),
+    palavrasChave: objects(r.palavrasChave).map((k) => ({ termo: str(k.termo), intencao: str(k.intencao), uso: str(k.uso), fontes: numbers(k.fontes) })),
     ideias: objects(r.ideias).map((i) => ({
       tipo: (IDEA_KINDS as readonly unknown[]).includes(i.tipo) ? (i.tipo as ResearchIdea['tipo']) : 'conteudo',
       titulo: str(i.titulo),
@@ -69,7 +70,8 @@ function readRequest(value: unknown): ResearchRequest {
   return {
     pergunta: str(r.pergunta),
     ...(str(r.concorrentes) ? { concorrentes: str(r.concorrentes) } : {}),
-    ...(str(r.regiao) ? { regiao: str(r.regiao) } : {})
+    ...(str(r.regiao) ? { regiao: str(r.regiao) } : {}),
+    ...(str(r.palavrasChave) ? { palavrasChave: str(r.palavrasChave) } : {})
   };
 }
 

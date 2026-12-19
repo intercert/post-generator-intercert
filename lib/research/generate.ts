@@ -51,6 +51,7 @@ export async function generateResearch(deps: GenerateResearchDeps): Promise<Rese
     concorrentes: [],
     oportunidades: [],
     ameacas: [],
+    palavrasChave: [],
     ideias: [],
     fontes: found.sources,
     avisos: [NOTICE_UNORGANIZED, NOTICE_CHECK]

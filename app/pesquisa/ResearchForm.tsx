@@ -6,7 +6,7 @@ import { parseResearchRequest } from '@/lib/research/request';
 import { RESEARCH_LIMITS, type ResearchRequest } from '@/lib/research/types';
 import { EXAMPLES } from '@/lib/research/view';
 
-const EMPTY = { pergunta: '', concorrentes: '', regiao: '' };
+const EMPTY = { pergunta: '', concorrentes: '', regiao: '', palavrasChave: '' };
 
 /** O pedido do dono. Fica montado durante a espera para não perder o texto. */
 export default function ResearchForm({
@@ -84,6 +84,13 @@ export default function ResearchForm({
               </button>
             ))}
           </div>
+        </div>
+
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="pe-palavras">
+            Palavras-chave (opcional)
+          </label>
+          <input id="pe-palavras" type="text" className={FIELD_INPUT} maxLength={RESEARCH_LIMITS.palavrasChave} value={form.palavrasChave} onChange={(e) => set('palavrasChave', e.target.value)} placeholder="Ex.: certificado digital, renovar e-CNPJ" />
         </div>
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[640px]:grid-cols-2">

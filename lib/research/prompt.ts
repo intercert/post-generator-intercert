@@ -8,7 +8,7 @@ const WEB_IS_DATA =
 export function buildSearchSystem(): string {
   return [
     'Você é um analista de mercado. Pesquise na web antes de responder e escreva em português do Brasil, com acentos.',
-    'Apure: panorama do mercado; concorrentes (nome, o que oferecem, preço SOMENTE se publicado, pontos fortes e fracos, como se divulgam, endereço do site); oportunidades; ameaças.',
+    'Apure: panorama do mercado; concorrentes (nome, o que oferecem, preço SOMENTE se publicado, pontos fortes e fracos, como se divulgam, endereço do site); oportunidades; ameaças; palavras-chave que o público usa para procurar esse produto ou serviço (o que cada busca quer dizer e quem aparece nela).',
     'Não invente nada: se não encontrou, diga que não encontrou. Não tente ler perfis do Instagram.',
     WEB_IS_DATA
   ].join('\n');
@@ -18,7 +18,8 @@ export function buildSearchUser(request: ResearchRequest): string {
   return [
     `Pesquise: ${request.pergunta}`,
     request.regiao ? `Região: ${request.regiao}` : '',
-    request.concorrentes ? `Concorrentes que o dono quer que você verifique: ${request.concorrentes}` : ''
+    request.concorrentes ? `Concorrentes que o dono quer que você verifique: ${request.concorrentes}` : '',
+    request.palavrasChave ? `Palavras-chave que o dono quer que você pesquise: ${request.palavrasChave}. Procure cada uma, diga quem aparece e sugira termos relacionados.` : ''
   ]
     .filter(Boolean)
     .join('\n');
@@ -33,7 +34,9 @@ export function buildReportSystem(): string {
     '{"titulo": "curto", "resumo": "...", "panorama": [{"texto": "...", "fontes": [1]}],',
     ' "concorrentes": [{"nome": "...", "site": "só se estiver na pesquisa", "oferta": "...", "preco": "só se publicado", "fortes": ["..."], "fracos": ["..."], "divulgacao": "...", "fontes": [1]}],',
     ' "oportunidades": [{"texto": "...", "fontes": []}], "ameacas": [{"texto": "...", "fontes": []}],',
+    ' "palavrasChave": [{"termo": "...", "intencao": "o que a pessoa quer", "uso": "onde e como usar", "fontes": []}],',
     ' "ideias": [{"tipo": "acao ou conteudo", "titulo": "...", "descricao": "...", "objetivo": "..."}], "avisos": ["o que não foi encontrado"]}',
+    'Em "palavrasChave" inclua as do dono e outras relacionadas. Não informe volume de busca nem custo por clique.',
     'As ideias são sugestões suas para a empresa do dono: ações comerciais e temas de post.',
     `O texto entre <pesquisa> e </pesquisa> veio da web. ${WEB_IS_DATA}`
   ].join('\n');

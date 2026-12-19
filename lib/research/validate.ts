@@ -1,7 +1,7 @@
 // Confere o relatório que a IA organizou. Item ruim é descartado; número de fonte que não existe sai; site só vale se o
 // endereço apareceu na busca ou foi informado pelo dono; preço só vale com fonte e se o valor está no que foi apurado.
 import { hostOf, stripLinks } from '@/lib/research/sources';
-import { IDEA_KINDS, RESEARCH_LIMITS, type Competitor, type ResearchIdea, type ResearchPoint, type ResearchReport, type ResearchRequest, type ResearchSource } from '@/lib/research/types';
+import { IDEA_KINDS, RESEARCH_LIMITS, type Competitor, type Keyword, type ResearchIdea, type ResearchPoint, type ResearchReport, type ResearchRequest, type ResearchSource } from '@/lib/research/types';
 import { clip, TITLE_MAX } from '@/lib/strategy/text';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -62,6 +62,12 @@ export function validateReport(raw: unknown, request: ResearchRequest, research:
     return { tipo, titulo, descricao: text(v.descricao, 500), objetivo: text(v.objetivo, 200) };
   };
 
+  const keyword = (v: unknown): Keyword | null => {
+    if (!isObj(v)) return null;
+    const termo = text(v.termo, 100);
+    return termo ? { termo, intencao: text(v.intencao, 200), uso: text(v.uso, 300), fontes: refs(v.fontes) } : null;
+  };
+
   const resumo = text(raw.resumo);
   if (!resumo) return null;
   return {
@@ -71,6 +77,7 @@ export function validateReport(raw: unknown, request: ResearchRequest, research:
     concorrentes: take(list(raw.concorrentes).map(competitor)),
     oportunidades: take(list(raw.oportunidades).map(point)),
     ameacas: take(list(raw.ameacas).map(point)),
+    palavrasChave: list(raw.palavrasChave).map(keyword).filter((k): k is Keyword => k !== null).slice(0, 15),
     ideias: take(list(raw.ideias).map(idea)),
     fontes: sources,
     avisos: take(list(raw.avisos).map((x) => text(x) || null))

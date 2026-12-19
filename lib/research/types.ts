@@ -15,9 +15,11 @@ export interface ResearchRequest {
   /** Nomes ou sites, como o dono escreveu. */
   concorrentes?: string;
   regiao?: string;
+  /** Termos que o dono quer ver pesquisados, separados por vírgula. */
+  palavrasChave?: string;
 }
 
-export const RESEARCH_LIMITS = { pergunta: 500, concorrentes: 500, regiao: 120, itens: 8, texto: 1500, fontes: 30 } as const;
+export const RESEARCH_LIMITS = { pergunta: 500, concorrentes: 500, regiao: 120, palavrasChave: 300, itens: 8, texto: 1500, fontes: 30 } as const;
 
 export interface ResearchSource {
   /** Número usado pelos itens para dizer de onde vieram (começa em 1). */
@@ -45,6 +47,16 @@ export interface Competitor {
   fontes: number[];
 }
 
+/** Um termo que o público pesquisa. Sem volume de busca: a pesquisa na web não informa esse número. */
+export interface Keyword {
+  termo: string;
+  /** O que a pessoa quer quando pesquisa. */
+  intencao: string;
+  /** Onde e como usar: post, anúncio, página. */
+  uso: string;
+  fontes: number[];
+}
+
 export const IDEA_KINDS = ['acao', 'conteudo'] as const;
 export type IdeaKind = (typeof IDEA_KINDS)[number];
 
@@ -62,6 +74,7 @@ export interface ResearchReport {
   concorrentes: Competitor[];
   oportunidades: ResearchPoint[];
   ameacas: ResearchPoint[];
+  palavrasChave: Keyword[];
   ideias: ResearchIdea[];
   fontes: ResearchSource[];
   avisos: string[];

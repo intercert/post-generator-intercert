@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { eventCostMicroUsd, type AiUsageEvent } from '@/lib/ai/usage';
 import { DEFAULT_BRAND } from '@/lib/brand';
 import { generateResearch, NOTICE_UNORGANIZED } from '@/lib/research/generate';
+import { buildSearchUser } from '@/lib/research/prompt';
 import { readReport } from '@/lib/research/repo';
 import { parseResearchRequest } from '@/lib/research/request';
 import { fromClaude, fromGemini, fromOpenai, searchWeb, type SearchAnswer, type SearchRunner } from '@/lib/research/search';
@@ -151,5 +152,15 @@ describe('relatório', () => {
   it('valida o pedido e monta o link de Criar post', () => {
     expect(() => parseResearchRequest({ pergunta: '  ' })).toThrow('Diga o que você quer pesquisar.');
     expect(ideaPostHref({ titulo: 'Renovar', descricao: '', objetivo: 'vender' })).toMatch(/^\/\?tema=Renovar.*objetivo=vender/);
+  });
+});
+
+describe('palavras-chave', () => {
+  it('vão no pedido e entram no relatório, sem fonte inventada', () => {
+    const request = parseResearchRequest({ pergunta: 'certificado', palavrasChave: ' renovar  e-CNPJ ' });
+    expect(request.palavrasChave).toBe('renovar e-CNPJ');
+    expect(buildSearchUser(request)).toContain('renovar e-CNPJ');
+    const report = validateReport({ resumo: 'r', palavrasChave: [{ termo: 'renovar e-CNPJ', fontes: [9] }, { termo: '' }] }, request, '', []);
+    expect(report?.palavrasChave).toEqual([{ termo: 'renovar e-CNPJ', intencao: '', uso: '', fontes: [] }]);
   });
 });
