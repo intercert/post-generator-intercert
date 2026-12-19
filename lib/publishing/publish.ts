@@ -19,6 +19,8 @@ export interface DayPost {
   image: Uint8Array;
   /** Quem gerou a imagem; posts antigos podem ter a foto padrão que o painel usava quando as IAs falhavam. */
   imageProvider: string;
+  /** O post é a capa de um carrossel: publicar só a capa não é permitido. */
+  carousel?: boolean;
 }
 
 /** Publicação agendada cuja hora chegou. */
@@ -102,9 +104,12 @@ export function publicBaseUrl(env: Env = process.env): string {
   return raw;
 }
 
+export const CAROUSEL_BLOCKED = 'Este post é um carrossel e o painel ainda não publica carrossel no Instagram: só a capa iria ao ar. Baixe os slides em Pedidos e publique pelo aplicativo do Instagram.';
+
 /** Tudo que pode ser conferido do post antes de qualquer chamada à Meta ou gravação. */
 function checkPost(post: DayPost | null): DayPost {
   if (!post) throw new ApiError('Este dia ainda não tem post salvo. Gere e salve o post antes de publicar.', 404);
+  if (post.carousel) throw new ApiError(CAROUSEL_BLOCKED, 400);
   if (!PUBLISHABLE_FORMATS.includes(post.formatId)) {
     throw new ApiError('Por enquanto o painel só publica posts de feed (quadrado ou retrato). Stories ainda não.', 400);
   }

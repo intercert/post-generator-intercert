@@ -72,10 +72,16 @@ export async function PUT(req: Request, context: Context) {
     if (!data.formatId) throw new ApiError('Informe o formato do post (formatId).', 400);
 
     const workspaceId = await currentWorkspaceId();
+    // Trocar a imagem de um carrossel o transforma num post comum; salvar a mesma capa de novo mantém o carrossel
+    const current = await getPrisma().post.findUnique({
+      where: { workspaceId_date_slot: { workspaceId, date, slot } },
+      select: { image: true, carouselTaskId: true }
+    });
+    const replaced = current?.carouselTaskId && !Buffer.from(current.image).equals(Buffer.from(data.image));
     const row = await getPrisma().post.upsert({
       where: { workspaceId_date_slot: { workspaceId, date, slot } },
       create: { workspaceId, date, slot, ...data },
-      update: data,
+      update: replaced ? { ...data, carouselTaskId: null } : data,
       select: { updatedAt: true }
     });
     return NextResponse.json({ date, slot, savedAt: row.updatedAt.getTime() });

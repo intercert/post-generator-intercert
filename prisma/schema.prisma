@@ -44,6 +44,7 @@ model Workspace {
   clientMemories    ClientMemory[]
   funnels           Funnel[]
   funnelPieces      FunnelPiece[]
+  carouselSlides    CarouselSlide[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -154,6 +155,8 @@ model Post {
   brandJson     String   @db.LongText
   imageType     String   @db.VarChar(40)
   image         Bytes    @db.LongBlob
+  /// Só no carrossel: a tarefa `arte` dona dos slides (`CarouselSlide`); `image` é a capa. Vazio num post comum.
+  carouselTaskId String? @db.VarChar(40)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -699,4 +702,24 @@ model FunnelPiece {
 
   @@index([funnelId, ordem])
   @@index([workspaceId, requestId])
+}
+
+/// A arte pronta de um slide de carrossel. A linha só existe depois de a imagem ficar pronta: é o que garante que refazer
+/// um slide que falhou não paga de novo pelos outros.
+model CarouselSlide {
+  id            String    @id @default(cuid())
+  workspaceId   String
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  /// A tarefa `arte` (AgentTask) do carrossel.
+  taskId        String    @db.VarChar(40)
+  /// 1 = capa.
+  ordem         Int
+  imageType     String    @db.VarChar(40)
+  image         Bytes     @db.LongBlob
+  imageProvider String    @db.VarChar(160)
+  aviso         String    @db.Text
+  createdAt     DateTime  @default(now())
+
+  @@unique([taskId, ordem])
+  @@index([workspaceId, taskId])
 }
