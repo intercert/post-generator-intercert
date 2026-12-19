@@ -74,11 +74,20 @@ async function renderByTemplate(content: PostContent, format: PostFormat, brand:
   return new Uint8Array(await res.arrayBuffer());
 }
 
-export const generateArtImage: ArtGenerator = async ({ draft, brand }): Promise<ArtImage> => {
+/** O mesmo número para o mesmo carrossel: todos os slides saem com o mesmo enquadramento. */
+const seriesIndex = (serie: string, size: number): number => [...serie].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 100_003, 0) % size;
+
+export const generateArtImage: ArtGenerator = async ({ draft, brand, slide }): Promise<ArtImage> => {
   const format = getFormat(draft.formatoId) ?? getFormat(FORMAT_ID_OF[draft.formato]);
   if (!format) throw new ArtImageError('O formato deste post não existe mais na lista de formatos.');
   const content = contentFromDraft(draft, format, brand);
-  const variety: Variety = { framing: FRAMINGS[Math.floor(Math.random() * FRAMINGS.length)], recent: await loadRecentPosts() };
+  if (slide) {
+    content.image_prompt = `${content.image_prompt}. This is slide ${slide.ordem} of ${slide.total} of one Instagram carousel: keep exactly the same color palette, typography, logo position, card style and photo treatment on every slide`;
+  }
+  // No carrossel o que importa é a semelhança entre os slides, não a variedade
+  const variety: Variety = slide
+    ? { framing: FRAMINGS[seriesIndex(slide.serie, FRAMINGS.length)], recent: [] }
+    : { framing: FRAMINGS[Math.floor(Math.random() * FRAMINGS.length)], recent: await loadRecentPosts() };
 
   // Arte completa pela IA com os posts de exemplo da marca; se falhar, cai para a foto de fundo + template (como em /api/generate)
   let fullArt: Awaited<ReturnType<typeof generateFullArt>> | null = null;

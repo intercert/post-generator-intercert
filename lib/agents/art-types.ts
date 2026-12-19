@@ -57,6 +57,8 @@ export interface ArtTaskView {
   nota: string | null;
   /** Preenchido quando a arte já está salva no calendário. */
   arte: (ArtOutput & { imagem: string }) | null;
+  /** Só no carrossel: os slides, prontos ou não. */
+  carrossel?: CarouselView;
   createdAt: string;
 }
 
@@ -68,6 +70,59 @@ export interface ArtCostEstimate {
   maxUsd: number | null;
   /** Texto pronto: "cerca de US$ 0,04 (até US$ 0,08 se precisar de uma segunda tentativa)". */
   texto: string;
+}
+
+/** O que a tarefa `arte` de um carrossel guarda em `output.carrossel`. As imagens ficam na tabela `CarouselSlide`. */
+export interface CarouselProgress {
+  /** Um título por slide, da capa à chamada final. */
+  titulos: string[];
+  /** As ordens (a partir de 1) com a imagem pronta. */
+  prontos: number[];
+  /** Por que cada slide que falhou não saiu. */
+  falhas: Record<string, string>;
+}
+
+export interface CarouselSlideView {
+  ordem: number;
+  titulo: string;
+  /** Endereço da imagem; nulo enquanto não está pronta. */
+  imagem: string | null;
+  nota: string | null;
+}
+
+export interface CarouselView {
+  total: number;
+  prontos: number;
+  slides: CarouselSlideView[];
+}
+
+export const slideImageHref = (artTaskId: string, ordem: number): string => `/api/agentes/arte/${encodeURIComponent(artTaskId)}/slides/${ordem}`;
+
+export function readCarouselProgress(output: unknown): CarouselProgress | null {
+  const r = asRecord(asRecord(output).carrossel);
+  const titulos = Array.isArray(r.titulos) ? r.titulos.map(asText) : [];
+  if (!titulos.length) return null;
+  const prontos = (Array.isArray(r.prontos) ? r.prontos : []).filter((n): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= titulos.length);
+  const falhas = Object.fromEntries(Object.entries(asRecord(r.falhas)).map(([k, v]) => [k, asText(v)]));
+  return { titulos, prontos, falhas };
+}
+
+/** Os slides como a tela os mostra; nulo quando a tarefa não é de um carrossel. */
+export function carouselView(artTaskId: string, output: unknown): CarouselView | null {
+  const p = readCarouselProgress(output);
+  if (!p) return null;
+  const slides = p.titulos.map((titulo, i) => {
+    const ordem = i + 1;
+    const pronto = p.prontos.includes(ordem);
+    return { ordem, titulo, imagem: pronto ? slideImageHref(artTaskId, ordem) : null, nota: pronto ? null : p.falhas[ordem] || null };
+  });
+  return { total: slides.length, prontos: slides.filter((s) => s.imagem).length, slides };
+}
+
+/** O aviso de custo para gerar `images` slides, a partir da estimativa de uma imagem. */
+export function carouselCostText(one: ArtCostEstimate | null, images: number): string {
+  if (!one || one.usd === null || one.maxUsd === null) return 'sem estimativa de preço para a IA de imagem configurada';
+  return `cerca de ${usd(one.usd * images)} no total, por ${images} ${images === 1 ? 'imagem' : 'imagens'} (até ${usd(one.maxUsd * images)} se precisarem de uma segunda tentativa)`;
 }
 
 const usd = (n: number) => `US$ ${n.toFixed(2).replace('.', ',')}`;

@@ -6,9 +6,9 @@
 // Sem Next, sem banco, sem rede: o repositório, o gerador de imagem, o teto de gasto e o relógio entram por parâmetro, então
 // os testes não gastam IA. A imagem em si sai da MESMA geração do `/api/generate` (ver `art-generator.ts`).
 import { ApiError } from '@/lib/api-error';
-import type { Brand } from '@/lib/brand';
+import { withoutLogos, type Brand } from '@/lib/brand';
 import { entryKey, freeSlot, isValidDate, SLOTS, todayISO, type Slot } from '@/lib/calendar';
-import { artImageHref, costText, readArtInput, readArtOutput, type ArtCostEstimate, type ArtOutput, type ArtTaskView } from '@/lib/agents/art-types';
+import { artImageHref, carouselView, costText, readArtInput, readArtOutput, readCarouselProgress, type ArtCostEstimate, type ArtOutput, type ArtTaskView, type CarouselProgress } from '@/lib/agents/art-types';
 import { estimateImageCostUsd } from '@/lib/ai/pricing';
 import { FORMAT_ID_OF, STALE_MS, type RequestRow, type TaskRow } from '@/lib/agents/executor';
 import { asRecord, asText, plainTitle, readPostDraft } from '@/lib/agents/order-output';
@@ -87,6 +87,17 @@ export interface ArtRequest {
   brand: Brand;
   /** O dia em que o post vai ficar (entra no prompt como data de publicação). */
   date: string;
+  /** Só no carrossel: qual slide é este. `serie` é a mesma em todos, para a arte sair igual em tudo o que é identidade. */
+  slide?: { ordem: number; total: number; serie: string };
+}
+
+export interface SlideToSave {
+  taskId: string;
+  ordem: number;
+  image: Uint8Array;
+  imageType: string;
+  imageProvider: string;
+  aviso: string;
 }
 
 /** Gera a arte. Lança `ArtImageError` quando nenhuma IA entrega a imagem. */
@@ -110,6 +121,8 @@ export interface PostToSave {
   brandJson: string;
   imageType: string;
   image: Uint8Array;
+  /** Só no carrossel: a tarefa `arte` dona dos slides; a imagem do post é a capa. */
+  carouselTaskId?: string;
   /** O item do calendário que acompanha o post (`status: gerado`). */
   entry: { objetivo: string; detalhes: string };
 }
@@ -130,6 +143,12 @@ export interface ArtRepo {
   /** Grava o `Post` e o item do calendário de uma vez. Lança `ApiError` 409 se o dia e a posição foram ocupados nesse meio-tempo. */
   savePost(workspaceId: string, post: PostToSave): Promise<{ postId: string }>;
   finishArt(workspaceId: string, id: string, patch: { estado: TaskState; output?: unknown; nota?: string | null }): Promise<void>;
+  /** As ordens dos slides que já têm imagem. */
+  readySlides(workspaceId: string, taskId: string): Promise<number[]>;
+  saveSlide(workspaceId: string, slide: SlideToSave): Promise<void>;
+  findSlide(workspaceId: string, taskId: string, ordem: number): Promise<SlideToSave | null>;
+  /** As tarefas `arte` de um pedido. */
+  listArtTasks(workspaceId: string, requestId: string): Promise<TaskRow[]>;
 }
 
 export interface ArtDeps {
@@ -156,26 +175,42 @@ export function estimateArtCost(configured: { openai: boolean; gemini: boolean }
 // ---------------------------------------------------------------- leitura
 
 /** A tarefa `arte` como a API a devolve: sem a imagem, só o endereço dela. */
-export function toArtView(row: TaskRow): ArtTaskView {
+export function toArtView(row: TaskRow, now?: Date): ArtTaskView {
   const out = readArtOutput(row.output);
+  const carrossel = carouselView(row.id, row.output);
+  // Um carrossel parado há muito tempo (servidor reiniciado) volta a oferecer os slides que faltam
+  const stalled = !!carrossel && !!now && row.estado === 'em_andamento' && now.getTime() - row.updatedAt.getTime() > STALE_MS;
   return {
     id: row.id,
     requestId: row.requestId,
     postTaskId: readArtInput(row.input).postTaskId,
     titulo: row.titulo,
-    estado: row.estado,
-    nota: row.nota,
+    estado: stalled ? 'falhou' : row.estado,
+    nota: stalled ? 'A geração parou no meio. Os slides prontos foram guardados.' : row.nota,
     arte: out ? { ...out, imagem: artImageHref(out.date, out.slot) } : null,
+    ...(carrossel ? { carrossel } : {}),
     createdAt: row.createdAt.toISOString()
   };
 }
 
 /** A arte de um post, ou null se ainda não há. */
-export async function getArt(repo: ArtRepo, workspaceId: string, postTaskId: string): Promise<ArtTaskView | null> {
+export async function getArt(repo: ArtRepo, workspaceId: string, postTaskId: string, now: Date = new Date()): Promise<ArtTaskView | null> {
   const post = await repo.findTask(workspaceId, postTaskId);
   if (!post || post.kind !== 'post') throw new ApiError('Tarefa de post não encontrada.', 404);
   const art = await repo.findArtTask(workspaceId, postTaskId);
-  return art ? toArtView(art) : null;
+  return art ? toArtView(art, now) : null;
+}
+
+/** Os carrosséis de um pedido (o cartão do funil mostra os slides). */
+export async function getCarousels(repo: ArtRepo, workspaceId: string, requestId: string, now: Date = new Date()): Promise<ArtTaskView[]> {
+  return (await repo.listArtTasks(workspaceId, requestId)).map((row) => toArtView(row, now)).filter((v) => v.carrossel);
+}
+
+/** A imagem de um slide pronto. */
+export async function getSlide(repo: ArtRepo, workspaceId: string, taskId: string, ordem: number): Promise<SlideToSave> {
+  const slide = await repo.findSlide(workspaceId, taskId, ordem);
+  if (!slide) throw new ApiError('Este slide ainda não tem imagem.', 404);
+  return slide;
 }
 
 // ---------------------------------------------------------------- a geração
@@ -211,7 +246,7 @@ function blockers(post: TaskRow, workspaceId: string, existing: TaskRow | null, 
  * teto diário, sem identidade visual) viram `ApiError` sem mexer em nada. Depois que começa, qualquer falha vira a tarefa
  * `arte` em `falhou` com uma nota em português (nunca a mensagem do provedor) e NADA é salvo no calendário.
  */
-export async function generateArt(deps: ArtDeps, postTaskId: string): Promise<ArtTaskView> {
+export async function generateArt(deps: ArtDeps, postTaskId: string, onlySlide?: number): Promise<ArtTaskView> {
   const { repo, workspaceId } = deps;
   const now = (deps.now ?? (() => new Date()))();
 
@@ -223,6 +258,7 @@ export async function generateArt(deps: ArtDeps, postTaskId: string): Promise<Ar
   const draft = readPostDraft(post.output) as PostDraft;
   const format = formatOf(draft);
   if (!format) throw new ApiError('O formato deste post não existe mais na lista de formatos.', 409);
+  if (onlySlide !== undefined && (!draft.slides || onlySlide < 1 || onlySlide > draft.slides.length)) throw new ApiError('Este post não tem esse slide.', 400);
 
   await deps.assertBudget(workspaceId);
 
@@ -245,6 +281,10 @@ export async function generateArt(deps: ArtDeps, postTaskId: string): Promise<Ar
     const row = await repo.findArtTask(workspaceId, postTaskId);
     return row ? toArtView(row) : { id: artId, requestId: post.requestId, postTaskId, titulo, estado: 'falhou', nota, arte: null, createdAt: now.toISOString() };
   };
+
+  if (draft.slides) {
+    return generateCarousel({ deps, artId, post, postTaskId, draft, brand, briefing, choice, formatId: format.id, titulo, previous: existing?.output, onlySlide, now });
+  }
 
   if (!choice) return fail(`Não achei um dia livre nos próximos ${SEARCH_DAYS} dias para este post. Libere um dia no Calendário e tente de novo.`);
 
@@ -287,12 +327,146 @@ export async function generateArt(deps: ArtDeps, postTaskId: string): Promise<Ar
 
   const output: ArtOutput = { postId: saved.postId, date: choice.date, slot: choice.slot, formatId: format.id, titulo: plainTitle(draft.titulo), imageProvider: image.provider };
   // AD-8: a arte SEMPRE espera o dono (`needsApproval` pede para `arte`). O post já está no calendário como rascunho.
-  const nota = placementNote(choice, image.warning);
+  // Um rascunho de carrossel antigo, sem o texto dos slides, vira uma imagem só: o dono precisa saber antes de publicar
+  const single = draft.formato === 'carrossel' ? 'Atenção: este rascunho de carrossel não tem o texto dos slides, então saiu UMA imagem só. Para um carrossel, faça um novo pedido.' : '';
+  const nota = placementNote(choice, [single, image.warning].filter(Boolean).join(' '));
   await repo.finishArt(workspaceId, artId, { estado: 'aguardando_aprovacao', output, nota });
   const row = await repo.findArtTask(workspaceId, postTaskId);
   return row
     ? toArtView(row)
     : { id: artId, requestId: post.requestId, postTaskId, titulo, estado: 'aguardando_aprovacao', nota, arte: { ...output, imagem: artImageHref(output.date, output.slot) }, createdAt: now.toISOString() };
+}
+
+// ---------------------------------------------------------------- carrossel
+
+const STOPPED = 'Não foi gerado: parei depois de duas falhas seguidas.';
+
+/** O rascunho de um slide, no formato que o gerador de arte já entende. */
+export function slideDraft(draft: PostDraft, index: number): PostDraft {
+  const slides = draft.slides ?? [];
+  const last = index === slides.length - 1;
+  return {
+    ...draft,
+    slides: undefined,
+    eyebrow: index === 0 ? draft.eyebrow : `${index + 1}/${slides.length}`,
+    titulo: slides[index].titulo,
+    subtitulo: slides[index].texto,
+    itens: [],
+    cta: last ? draft.cta : ''
+  };
+}
+
+interface CarouselRun {
+  deps: ArtDeps;
+  artId: string;
+  post: TaskRow;
+  postTaskId: string;
+  draft: PostDraft;
+  brand: Brand;
+  briefing: Partial<Briefing>;
+  choice: SlotChoice | null;
+  formatId: string;
+  titulo: string;
+  previous: unknown;
+  onlySlide?: number;
+  now: Date;
+}
+
+/**
+ * Gera os slides que faltam (ou só o pedido), um a um. Cada imagem é guardada assim que fica pronta, então uma falha nunca
+ * faz pagar de novo pelas outras. Com todos prontos, a capa vai para o calendário e a tarefa espera o dono (AD-8).
+ */
+async function generateCarousel(run: CarouselRun): Promise<ArtTaskView> {
+  const { deps, artId, post, postTaskId, draft, brand, briefing, choice, now } = run;
+  const { repo, workspaceId } = deps;
+  const slides = draft.slides ?? [];
+  const ready = new Set(await repo.readySlides(workspaceId, artId));
+  const falhas: Record<string, string> = { ...readCarouselProgress(run.previous)?.falhas };
+  const progress = (): CarouselProgress => ({ titulos: slides.map((s) => plainTitle(s.titulo)), prontos: [...ready].sort((a, b) => a - b), falhas: Object.fromEntries(Object.entries(falhas).filter(([k]) => !ready.has(Number(k)))) });
+  const save = (estado: TaskState, nota: string | null, extra: object = {}) => repo.finishArt(workspaceId, artId, { estado, nota, output: { ...extra, carrossel: progress() } });
+  const view = async (): Promise<ArtTaskView> => {
+    const row = await repo.findArtTask(workspaceId, postTaskId);
+    if (!row) throw new ApiError('A tarefa da arte sumiu. Recarregue a tela.', 404);
+    return toArtView(row);
+  };
+  const fail = async (nota: string) => {
+    await save('falhou', nota);
+    return view();
+  };
+
+  // Sem dia livre não se gasta com imagem
+  if (!choice) return fail(`Não achei um dia livre nos próximos ${SEARCH_DAYS} dias para este carrossel. Libere um dia no Calendário e tente de novo.`);
+
+  const todo = (run.onlySlide ? [run.onlySlide] : slides.map((_, i) => i + 1)).filter((ordem) => !ready.has(ordem));
+  let coverImage: ArtImage | null = null;
+  let streak = 0;
+  await save('em_andamento', null);
+  for (const [i, ordem] of todo.entries()) {
+    const rest = todo.slice(i);
+    if (streak >= 2) {
+      for (const n of rest) falhas[n] = STOPPED;
+      break;
+    }
+    if (i > 0) {
+      try {
+        await deps.assertBudget(workspaceId);
+      } catch (error) {
+        for (const n of rest) falhas[n] = error instanceof ApiError ? error.message : 'Não foi possível conferir o teto de gasto.';
+        break;
+      }
+    }
+    try {
+      const image = await deps.generate({ draft: slideDraft(draft, ordem - 1), brand, date: choice.date, slide: { ordem, total: slides.length, serie: artId } });
+      await repo.saveSlide(workspaceId, { taskId: artId, ordem, image: image.bytes, imageType: image.type, imageProvider: clip(image.provider, 160), aviso: clip(image.warning, 1000) });
+      if (ordem === 1) coverImage = image;
+      ready.add(ordem);
+      delete falhas[ordem];
+      streak = 0;
+    } catch (error) {
+      // Só o nome do erro no log: a mensagem do provedor pode carregar chave ou endereço
+      if (!(error instanceof ArtImageError)) console.warn('Falha ao gerar um slide:', error instanceof Error ? error.name : 'erro desconhecido');
+      falhas[ordem] = error instanceof ArtImageError ? error.message : FAILED_UNKNOWN;
+      streak++;
+    }
+    await save('em_andamento', null);
+  }
+
+  if (ready.size < slides.length) {
+    return fail(`${ready.size} de ${slides.length} slides prontos. Refazer um slide não cobra de novo pelos prontos.`);
+  }
+
+  const cover = await repo.findSlide(workspaceId, artId, 1);
+  if (!cover) return fail('Não foi possível ler a capa guardada. Tente de novo.');
+  let saved: { postId: string };
+  try {
+    saved = await repo.savePost(workspaceId, {
+      date: choice.date,
+      slot: choice.slot,
+      titulo: clip(plainTitle(draft.titulo), 255),
+      layout: draft.layout,
+      formatId: run.formatId,
+      legenda: clip(draft.legenda, 5000),
+      usedProvider: clip(draft.provider, 120),
+      imageProvider: cover.imageProvider,
+      imageWarning: cover.aviso,
+      imagePrompt: clip(coverImage?.prompt ?? '', 4000),
+      imageJson: coverImage ? JSON.stringify(coverImage.json, null, 2) : '{}',
+      postPrompt: coverImage?.postPrompt ?? '',
+      postJson: coverImage ? JSON.stringify(coverImage.postJson, null, 2) : '{}',
+      brandJson: coverImage?.brandJson ?? JSON.stringify(withoutLogos(brand), null, 2),
+      imageType: cover.imageType,
+      image: cover.image,
+      carouselTaskId: artId,
+      entry: { objetivo: clip(asText(briefing.objetivo), 200), detalhes: clip(`Carrossel de ${slides.length} slides do Diretor de arte${draft.tema ? ` para o pedido: ${draft.tema}` : ''}.`, 600) }
+    });
+  } catch (error) {
+    if (!(error instanceof ApiError)) console.warn('Falha ao salvar o carrossel no calendário:', error instanceof Error ? error.name : 'erro desconhecido');
+    return fail('Os slides ficaram prontos, mas não foi possível salvar o post no calendário. Tente de novo: nenhuma imagem é gerada outra vez.');
+  }
+
+  const output: ArtOutput = { postId: saved.postId, date: choice.date, slot: choice.slot, formatId: run.formatId, titulo: plainTitle(draft.titulo), imageProvider: cover.imageProvider };
+  await save('aguardando_aprovacao', placementNote(choice, cover.aviso), output);
+  return view();
 }
 
 const dayLabel = (date: string): string => date.split('-').reverse().join('/');
