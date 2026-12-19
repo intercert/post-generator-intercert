@@ -33,9 +33,9 @@ export function prismaPublicationRepo(): PublicationRepo {
     async postOfDay(workspaceId, date, slot) {
       const row = await prisma.post.findUnique({
         where: { workspaceId_date_slot: { workspaceId, date, slot } },
-        select: { formatId: true, legenda: true, image: true, imageProvider: true }
+        select: { formatId: true, legenda: true, image: true, imageProvider: true, carouselTaskId: true }
       });
-      return row ? { formatId: row.formatId, legenda: row.legenda, image: new Uint8Array(row.image), imageProvider: row.imageProvider } : null;
+      return row ? { formatId: row.formatId, legenda: row.legenda, image: new Uint8Array(row.image), imageProvider: row.imageProvider, carousel: !!row.carouselTaskId } : null;
     },
 
     async blocking(workspaceId, date, slot, exceptId) {

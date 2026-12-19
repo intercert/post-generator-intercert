@@ -1,5 +1,6 @@
 // Leitura do que os agentes gravam em `AgentTask.output` e link para continuar no Criar post. Sem nenhum import pesado:
 // a tela (código do navegador) também usa. Nunca confia no que está gravado: o que não bate vira vazio ou nulo.
+import { readSlides } from '@/lib/agents/carousel';
 import type { BrandReview, PointKind, ReviewPoint, ReviewVerdict, Severity } from '@/lib/agents/brand-review-types';
 import { POINT_KINDS, REVIEW_VERDICTS, SEVERITIES } from '@/lib/agents/brand-review-types';
 import type { BriefingFormat, PostDraft, ReviewOutput } from '@/lib/agents/order-types';
@@ -17,7 +18,9 @@ const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((i): i is
 export function readPostDraft(value: unknown): PostDraft | null {
   const r = asRecord(value);
   if (!asText(r.titulo).trim() && !asText(r.legenda).trim()) return null;
+  const slides = readSlides(r.slides);
   return {
+    ...(slides.length ? { slides } : {}),
     tema: asText(r.tema),
     formato: isFormat(r.formato) ? r.formato : 'feed',
     formatoId: asText(r.formatoId),

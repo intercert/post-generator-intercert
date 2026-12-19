@@ -2,7 +2,7 @@
 // `claimArt` atômico e `savePost` que recusa dia e posição ocupados.
 import { ApiError } from '@/lib/api-error';
 import { DEFAULT_BRAND, type Brand } from '@/lib/brand';
-import { ART_AGENT, type ArtRepo, type PostToSave } from '@/lib/agents/art-director';
+import { ART_AGENT, type ArtRepo, type PostToSave, type SlideToSave } from '@/lib/agents/art-director';
 import { readArtInput } from '@/lib/agents/art-types';
 import type { RequestRow, TaskRow } from '@/lib/agents/executor';
 import type { PostDraft } from '@/lib/agents/order-types';
@@ -16,6 +16,7 @@ export interface MemoryArtRepo extends ArtRepo {
   /** Chaves ocupadas por itens do calendário que não são de um post salvo aqui. */
   planned: string[];
   clock: { now: Date };
+  slides: Array<SlideToSave & { workspaceId: string }>;
 }
 
 export const WS = 'ws-1';
@@ -45,6 +46,20 @@ export function memoryArtRepo(): MemoryArtRepo {
     posts: [],
     planned: [],
     clock: { now: new Date('2026-12-17T12:00:00Z') },
+    slides: [],
+
+    async readySlides(ws, taskId) {
+      return repo.slides.filter((s) => s.workspaceId === ws && s.taskId === taskId).map((s) => s.ordem);
+    },
+    async saveSlide(ws, slide) {
+      repo.slides = [...repo.slides.filter((s) => !(s.taskId === slide.taskId && s.ordem === slide.ordem)), { ...slide, workspaceId: ws }];
+    },
+    async findSlide(ws, taskId, ordem) {
+      return repo.slides.find((s) => s.workspaceId === ws && s.taskId === taskId && s.ordem === ordem) ?? null;
+    },
+    async listArtTasks(ws, requestId) {
+      return repo.tasks.filter((t) => t.workspaceId === ws && t.requestId === requestId && t.kind === 'arte').map((t) => ({ ...t }));
+    },
 
     async findTask(ws, id) {
       const t = repo.tasks.find((x) => x.id === id && x.workspaceId === ws);

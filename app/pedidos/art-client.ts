@@ -15,10 +15,10 @@ const TOO_SLOW = 'O servidor demorou demais para responder. A arte pode ter cont
 export const getArt = (taskId: string) => apiJson<ArtInfo>(`/api/agentes/arte?taskId=${encodeURIComponent(taskId)}`, { cache: 'no-store' });
 
 /** Pede a arte de um post aprovado. Devolve a tarefa `arte`; se falhou, `estado` é `falhou` e `nota` diz por quê. */
-export async function requestArt(taskId: string): Promise<ArtTaskView> {
+export async function requestArt(taskId: string, slide?: number): Promise<ArtTaskView> {
   let res: Response;
   try {
-    res = await fetch('/api/agentes/arte', jsonRequest('POST', { taskId }));
+    res = await fetch('/api/agentes/arte', jsonRequest('POST', { taskId, ...(slide ? { slide } : {}) }));
   } catch {
     throw new Error(NETWORK_ERROR);
   }

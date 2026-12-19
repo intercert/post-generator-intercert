@@ -38,6 +38,15 @@ export function prismaArtRepo(): ArtRepo {
   const prisma = getPrisma();
 
   /** As tarefas `arte` do pedido (poucas); a do post certo sai do `input`, do mais antigo para o mais novo. */
+  const toSlide = (row: { taskId: string; ordem: number; image: Uint8Array; imageType: string; imageProvider: string; aviso: string }) => ({
+    taskId: row.taskId,
+    ordem: row.ordem,
+    image: new Uint8Array(row.image),
+    imageType: row.imageType,
+    imageProvider: row.imageProvider,
+    aviso: row.aviso
+  });
+
   async function artTasksOf(workspaceId: string, postTaskId: string, requestId: string | null): Promise<TaskRow[]> {
     const rows = await prisma.agentTask.findMany({ where: { workspaceId, kind: 'arte', agent: ART_AGENT, requestId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
     return rows.map(taskRow).filter((t) => readArtInput(t.input).postTaskId === postTaskId);
@@ -110,6 +119,26 @@ export function prismaArtRepo(): ArtRepo {
         if (isUniqueViolation(error)) throw new ApiError('Esse dia já tem um post nessa posição.', 409);
         throw error;
       }
+    },
+
+    async readySlides(workspaceId, taskId) {
+      const rows = await prisma.carouselSlide.findMany({ where: { workspaceId, taskId }, select: { ordem: true } });
+      return rows.map((r) => r.ordem);
+    },
+
+    async saveSlide(workspaceId, slide) {
+      const data = { ...slide, workspaceId, image: slide.image as Uint8Array<ArrayBuffer> };
+      await prisma.carouselSlide.upsert({ where: { taskId_ordem: { taskId: slide.taskId, ordem: slide.ordem } }, create: data, update: data });
+    },
+
+    async findSlide(workspaceId, taskId, ordem) {
+      const row = await prisma.carouselSlide.findFirst({ where: { workspaceId, taskId, ordem } });
+      return row ? toSlide(row) : null;
+    },
+
+    async listArtTasks(workspaceId, requestId) {
+      const rows = await prisma.agentTask.findMany({ where: { workspaceId, requestId, kind: 'arte', agent: ART_AGENT }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+      return rows.map(taskRow);
     },
 
     async finishArt(workspaceId, id, patch) {

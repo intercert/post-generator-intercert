@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { KIND_LABELS, VERDICT_HEADLINES, VERDICT_LABELS, countsLine, orderPoints } from '@/app/_home/review-view';
+import { slideLabel } from '@/lib/agents/carousel';
 import { agentInfo, isAgentId } from '@/lib/agents/roster';
 import { BRIEFING_FORMAT_LABEL } from '@/lib/agents/order-types';
 import { createPostHref, plainTitle, readPostDraft, readReviewOutput } from '@/lib/agents/order-output';
@@ -30,13 +31,30 @@ function PostDraftBlock({ task, objetivo }: { task: TaskView; objetivo: string }
         </ul>
       )}
       <p className="p-3 border-l-[3px] border-l-accent bg-surface text-[0.875rem] leading-[1.5] whitespace-pre-wrap [overflow-wrap:anywhere]">{draft.legenda}</p>
+      {draft.slides && (
+        <ol className="flex flex-col gap-1.5 m-0 p-0 list-none" aria-label="Texto dos slides">
+          {draft.slides.map((s, i) => (
+            <li key={i} className="px-3 py-2 border border-line rounded-(--radius-control) bg-surface text-[0.875rem] [overflow-wrap:anywhere]">
+              <span className="block text-muted font-mono text-[0.6875rem] tracking-[0.06em] uppercase">{slideLabel(i + 1, draft.slides!.length)}</span>
+              <strong>{plainTitle(s.titulo)}</strong>
+              {s.texto && <span className="block">{s.texto}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
       {draft.hashtags.length > 0 && <p className="text-accent-text text-[0.8125rem] [overflow-wrap:anywhere]">{draft.hashtags.join(' ')}</p>}
-      <p className={HINT}>A arte é feita pelo Diretor de arte, pela identidade visual da empresa, depois que você aprova o texto. Se preferir, crie-a você mesmo no Criar post.</p>
-      <div className={ACTIONS}>
-        <Link className={btn('primary', 'sm')} href={createPostHref(draft, objetivo)}>
-          Abrir no Criar post
-        </Link>
-      </div>
+      {draft.slides ? (
+        <p className={HINT}>O Diretor de arte faz uma arte para cada slide, depois que você aprova o texto.</p>
+      ) : (
+        <>
+          <p className={HINT}>A arte é feita pelo Diretor de arte, pela identidade visual da empresa, depois que você aprova o texto. Se preferir, crie-a você mesmo no Criar post.</p>
+          <div className={ACTIONS}>
+            <Link className={btn('primary', 'sm')} href={createPostHref(draft, objetivo)}>
+              Abrir no Criar post
+            </Link>
+          </div>
+        </>
+      )}
     </div>
   );
 }

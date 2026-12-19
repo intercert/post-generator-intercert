@@ -6,6 +6,7 @@ import { SUGGESTION_FORMATS, SUGGESTION_FORMAT_LABELS } from '@/lib/agents/sugge
 import type { DecisionResult } from '@/lib/agents/decide';
 import type { InboxItem } from '@/lib/agents/inbox';
 import { whenLabel } from '@/lib/agents/inbox-view';
+import Slides from '@/app/_agencia/Slides';
 import ArtThumb from './ArtThumb';
 import ClientLink from './ClientLink';
 import { decideItem, type DecisionBody } from './inbox-client';
@@ -107,7 +108,7 @@ export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClo
           </div>
         ) : (
           <>
-            {conteudo.imagem && <ArtThumb imagem={conteudo.imagem} large />}
+            {conteudo.carrossel ? <Slides carrossel={conteudo.carrossel} /> : conteudo.imagem && <ArtThumb imagem={conteudo.imagem} large />}
             {conteudo.campos.length > 0 && (
               <dl className="flex flex-col gap-3.5">
                 {conteudo.campos.map((f) => (

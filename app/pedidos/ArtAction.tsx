@@ -3,8 +3,10 @@
 import './pedidos.css';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ART_STEPS, artPhase, artStepAt, confirmText, placementLabel, type ArtPhase } from '@/lib/agents/art-action-view';
-import { artImageHref, CALENDAR_HREF, postHref, readArtOutput, type ArtCostEstimate, type ArtTaskView } from '@/lib/agents/art-types';
+import Slides from '@/app/_agencia/Slides';
+import { ART_STEPS, artPhase, artStepAt, carouselConfirmText, confirmText, placementLabel, type ArtPhase } from '@/lib/agents/art-action-view';
+import { artImageHref, CALENDAR_HREF, carouselCostText, carouselView, postHref, readArtOutput, type ArtCostEstimate, type ArtTaskView } from '@/lib/agents/art-types';
+import { readPostDraft } from '@/lib/agents/order-output';
 import type { TaskView } from '@/lib/agents/task-types';
 import { ART_THUMB, btn } from '@/app/_agencia/ui';
 import { getArt, requestArt, type ArtInfo } from './art-client';
@@ -55,13 +57,20 @@ export interface ArtPanelProps {
   seconds: number;
   confirming: boolean;
   error: string | null;
-  onAsk: () => void;
+  /** Quantos slides tem o rascunho; 0 quando não é carrossel. */
+  slides?: number;
+  /** O slide que o dono pediu para refazer; nulo quando é tudo o que falta. */
+  only?: number | null;
+  onAsk: (slide?: number) => void;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
 /** O bloco do Diretor de arte dentro do cartão de um post aprovado. Só desenha; quem tem o estado é `ArtAction`. */
-export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, onAsk, onConfirm, onCancel }: ArtPanelProps) {
+export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, slides = 0, only = null, onAsk, onConfirm, onCancel }: ArtPanelProps) {
+  const carrossel = arte?.carrossel;
+  const missing = only ? 1 : slides - (carrossel?.prontos ?? 0);
+  const failedSlides = carrossel?.slides.filter((s) => !s.imagem) ?? [];
   const cost = estimativa?.texto ?? 'sem estimativa de preço';
   const step = artStepAt(seconds);
 
@@ -81,6 +90,20 @@ export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, 
               {arte?.nota ?? 'A arte não foi gerada.'} Nada foi salvo no calendário.
             </p>
           )}
+          {phase === 'falhou' && carrossel && (
+            <>
+              <Slides carrossel={carrossel} />
+              {!confirming && failedSlides.length > 0 && (
+                <div className={ACTIONS}>
+                  {failedSlides.map((s) => (
+                    <button key={s.ordem} type="button" className={btn('quiet', 'sm')} onClick={() => onAsk(s.ordem)}>
+                      Refazer só o slide {s.ordem}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
           {error && (
             <p className={NOTE_FAILED} role="alert">
               {error}
@@ -88,7 +111,7 @@ export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, 
           )}
           {confirming ? (
             <>
-              <p className="text-ink text-[0.8125rem] leading-[1.45]">{confirmText(cost)}</p>
+              <p className="text-ink text-[0.8125rem] leading-[1.45]">{slides ? carouselConfirmText(carouselCostText(estimativa, missing), missing) : confirmText(cost)}</p>
               <div className={ACTIONS}>
                 <button type="button" className={btn('primary', 'sm')} onClick={onConfirm}>
                   Confirmar e gerar
@@ -100,10 +123,10 @@ export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, 
             </>
           ) : (
             <>
-              {phase === 'pedir' && <p className={HINT}>O texto foi aprovado. A arte ainda não foi criada: o custo aparece antes de gerar.</p>}
+              {phase === 'pedir' && <p className={HINT}>O texto foi aprovado. {slides ? `São ${slides} slides, uma arte para cada` : 'A arte ainda não foi criada'}: o custo aparece antes de gerar.</p>}
               <div className={ACTIONS}>
-                <button type="button" className={btn('primary', 'sm')} onClick={onAsk}>
-                  {phase === 'falhou' ? 'Tentar de novo' : 'Gerar a arte'}
+                <button type="button" className={btn('primary', 'sm')} onClick={() => onAsk()}>
+                  {slides ? (phase === 'falhou' ? 'Gerar os slides que faltam' : 'Gerar os slides') : phase === 'falhou' ? 'Tentar de novo' : 'Gerar a arte'}
                 </button>
               </div>
             </>
@@ -120,6 +143,12 @@ export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, 
               </li>
             ))}
           </ol>
+          {carrossel && (
+            <>
+              <p className={HINT}>{carrossel.prontos} de {carrossel.total} slides prontos.</p>
+              <Slides carrossel={carrossel} />
+            </>
+          )}
           <p className={HINT}>Pode levar alguns minutos. As etapas são aproximadas; você pode sair desta tela, a arte continua sendo feita.</p>
         </>
       )}
@@ -127,6 +156,8 @@ export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, 
       {phase === 'entregue' && arte?.arte && (
         <>
           <ArtReady arte={arte.arte} />
+          {carrossel && <Slides carrossel={carrossel} />}
+          {carrossel && <p className={NOTE}>O painel ainda não publica carrossel: baixe os slides e publique pelo aplicativo do Instagram.</p>}
           <p className={HINT}>O post já está no calendário como rascunho. Aprove a arte em Aprovações; publicar é outro passo, só seu.</p>
           {arte.nota && <p className={NOTE}>{arte.nota}</p>}
           <div className={ACTIONS}>
@@ -140,6 +171,7 @@ export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, 
       {phase === 'aprovada' && arte?.arte && (
         <>
           <ArtReady arte={arte.arte} />
+          {carrossel && <Slides carrossel={carrossel} />}
           <p className={HINT}>Arte aprovada. O post continua como rascunho no calendário; publicar é outro passo, só seu.</p>
         </>
       )}
@@ -166,6 +198,8 @@ function PostArt({ task }: { task: TaskView }) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [working, setWorking] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [only, setOnly] = useState<number | null>(null);
+  const slides = readPostDraft(task.output)?.slides?.length ?? 0;
   const [error, setError] = useState<string | null>(null);
   /** Muda para reler o estado no servidor (depois de um erro e a cada volta da leitura de acompanhamento). */
   const [reads, setReads] = useState(0);
@@ -193,18 +227,20 @@ function PostArt({ task }: { task: TaskView }) {
 
   // Uma arte que começou em outra visita (ou outra aba) continua sendo acompanhada
   useEffect(() => {
-    if (!generating || working) return;
+    // No carrossel a leitura segue mesmo enquanto esta tela espera: os slides aparecem um a um
+    if (!generating || (working && !slides)) return;
     const timer = setInterval(() => setReads((n) => n + 1), POLL_MS);
     return () => clearInterval(timer);
-  }, [generating, working]);
+  }, [generating, working, slides]);
 
   async function generate() {
     setConfirming(false);
     setError(null);
     setWorking(true);
     try {
-      const arte = await requestArt(task.id);
+      const arte = await requestArt(task.id, only ?? undefined);
       setInfo((prev) => (prev ? { ...prev, arte } : prev));
+      if (slides) setReads((n) => n + 1);
     } catch (e) {
       setError(messageOf(e, 'Não foi possível gerar a arte.'));
       setReads((n) => n + 1);
@@ -223,8 +259,11 @@ function PostArt({ task }: { task: TaskView }) {
           seconds={seconds}
           confirming={confirming}
           error={error}
-          onAsk={() => {
+          slides={slides}
+          only={only}
+          onAsk={(slide) => {
             setError(null);
+            setOnly(slide ?? null);
             setConfirming(true);
           }}
           onConfirm={() => void generate()}
@@ -247,9 +286,11 @@ export default function ArtAction({ task }: { task: TaskView }) {
   if (task.kind === 'arte') {
     const out = readArtOutput(task.output);
     if (!out || task.estado === 'falhou') return null;
+    const carrossel = carouselView(task.output);
     return (
       <div className={BOX}>
         <ArtReady arte={{ ...out, imagem: artImageHref(out.date, out.slot) }} />
+        {carrossel && <Slides carrossel={carrossel} />}
       </div>
     );
   }

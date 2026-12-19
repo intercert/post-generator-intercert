@@ -68,6 +68,14 @@ export interface PostDraft {
   hashtags: string[];
   provider: string;
   model: string;
+  /** Só no carrossel: a copy de cada slide, da capa à chamada final (3 a 8). */
+  slides?: CarouselSlide[];
+}
+
+/** O texto de um slide do carrossel. */
+export interface CarouselSlide {
+  titulo: string;
+  texto: string;
 }
 
 /** `AgentTask.output` de uma tarefa `revisao`. */
