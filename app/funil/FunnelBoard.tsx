@@ -5,7 +5,9 @@ import { useState } from 'react';
 import { FUNNEL_GOAL_LABEL, FUNNEL_PACE_LABEL, MAX_SEND_PIECES, type FunnelPieceEdit, type FunnelStage, type FunnelView } from '@/lib/agents/funnel-types';
 import { NO_DATA, countPieces, countsLine, formatCreated, funnelActions, funnelStatus, groupByStage, nextStep, plural, sendBatch, textOrNoData } from '@/lib/agents/funnel-view';
 import { EYEBROW, btn } from '@/app/_agencia/ui';
+import FunnelGraphic from './FunnelGraphic';
 import StageBand from './StageBand';
+import StageDetail from './StageDetail';
 import { BANNER_TEXT, BANNER_TONE, CARD, CHIP, CHIP_TONE, DD, DT, HINT } from './ui';
 import type { Notice } from './use-funnels';
 
@@ -34,6 +36,9 @@ export default function FunnelBoard({
   onArchive: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
+  // Guarda de qual funil é a etapa aberta: ao trocar de funil, o detalhe não vai junto.
+  const [detail, setDetail] = useState<{ funnelId: string; etapa: FunnelStage } | null>(null);
+  const etapaAberta = detail?.funnelId === funil.id ? detail.etapa : null;
   const status = funnelStatus(funil.estado);
   const actions = funnelActions(funil.estado);
   const step = nextStep(funil);
@@ -157,6 +162,9 @@ export default function FunnelBoard({
           )}
         </div>
       )}
+
+      <FunnelGraphic funil={funil} selected={etapaAberta} onSelect={(etapa) => setDetail({ funnelId: funil.id, etapa })} />
+      {etapaAberta && <StageDetail funil={funil} etapa={etapaAberta} onClose={() => setDetail(null)} />}
 
       <div className="flex flex-col gap-1.5 [--fn-d:28px] max-[901px]:[--fn-d:10px] max-[561px]:[--fn-d:4px]">
         {groups.map((group, i) => (
