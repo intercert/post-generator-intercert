@@ -77,7 +77,7 @@ export interface CompleteDeps {
   configured?: Record<ProviderId, boolean>;
   record?: (event: AiUsageEvent) => Promise<void>;
   now?: () => number;
-  /** Roda antes de qualquer chamada e pode recusar (lança). Padrão: o teto diário de gasto (AI_DAILY_LIMIT_USD, erro 429). */
+  /** Roda antes de qualquer chamada e pode recusar (lança). Padrão: os tetos de gasto, diário e mensal (lib/ai/budget-guard.ts, erro 429). */
   beforeCall?: (args: CompleteArgs) => Promise<void>;
 }
 

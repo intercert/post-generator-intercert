@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api-error';
 import { assertWithinDailyBudget } from './budget-guard';
-import { budgetMessage, checkBudget, dayKeySaoPaulo, parseDailyLimit, startOfDaySaoPaulo } from './budget';
+import { budgetMessage, checkBudget, dayKeySaoPaulo, monthlyStatus, parseDailyLimit, startOfDaySaoPaulo } from './budget';
 
 describe('parseDailyLimit', () => {
   it('lê número positivo, com ponto ou vírgula', () => {
@@ -41,24 +41,26 @@ describe('dia de São Paulo', () => {
   });
 });
 
+const semTeto = async () => monthlyStatus(0, { limitUsd: null, alertPct: 80 });
+
 describe('assertWithinDailyBudget', () => {
   it('sem teto não consulta o gasto', async () => {
     const spent = vi.fn(async () => 100);
-    await expect(assertWithinDailyBudget(undefined, { limitUsd: null, spentTodayUsd: spent })).resolves.toBeUndefined();
+    await expect(assertWithinDailyBudget(undefined, { limitUsd: null, spentTodayUsd: spent, monthly: semTeto })).resolves.toBeUndefined();
     expect(spent).not.toHaveBeenCalled();
   });
   it('abaixo do teto deixa passar', async () => {
-    await expect(assertWithinDailyBudget('w', { limitUsd: 5, spentTodayUsd: async () => 1 })).resolves.toBeUndefined();
+    await expect(assertWithinDailyBudget('w', { limitUsd: 5, spentTodayUsd: async () => 1, monthly: semTeto })).resolves.toBeUndefined();
   });
   it('passou do teto: ApiError 429 em português', async () => {
-    const error = await assertWithinDailyBudget('w', { limitUsd: 5, spentTodayUsd: async () => 5.2 }).catch((e: unknown) => e);
+    const error = await assertWithinDailyBudget('w', { limitUsd: 5, spentTodayUsd: async () => 5.2, monthly: semTeto }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(429);
     expect((error as ApiError).message).toContain('teto diário');
   });
   it('se o gasto não puder ser lido, não trava o pedido', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await expect(assertWithinDailyBudget('w', { limitUsd: 5, spentTodayUsd: async () => Promise.reject(new Error('banco com senha secreta')) })).resolves.toBeUndefined();
+    await expect(assertWithinDailyBudget('w', { limitUsd: 5, spentTodayUsd: async () => Promise.reject(new Error('banco com senha secreta')), monthly: semTeto })).resolves.toBeUndefined();
     expect(JSON.stringify(warn.mock.calls)).not.toContain('senha secreta');
     warn.mockRestore();
   });
