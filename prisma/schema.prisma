@@ -44,6 +44,7 @@ model Workspace {
   clientMemories    ClientMemory[]
   funnels           Funnel[]
   funnelPieces      FunnelPiece[]
+  aiSpendLimit      AiSpendLimit?
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -451,6 +452,18 @@ model AiUsage {
 
   @@index([workspaceId, createdAt])
   @@index([workspaceId, task])
+}
+
+/// Teto mensal de gasto com IA de uma empresa (tela Custos). Sem linha, ou com o limite nulo, não há teto.
+model AiSpendLimit {
+  workspaceId       String   @id
+  /// Limite do mês em centavos de dólar; nulo = sem limite
+  monthlyLimitCents Int?
+  /// Percentual do limite a partir do qual a tela avisa
+  alertPct          Int      @default(80)
+  updatedAt         DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 }
 
 // ==== modelos novos: pauta do mês (sessão pauta-mensal) — acrescente só abaixo desta linha ====
