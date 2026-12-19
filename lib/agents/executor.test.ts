@@ -19,7 +19,13 @@ const POST_JSON = JSON.stringify({
   cta: 'Fale com a gente',
   legenda: 'Cuidar de quem confia em você é o nosso trabalho. #certificadodigital #intercert',
   image_prompt: 'A friendly office scene',
-  image_spec: { subject: 'person' }
+  image_spec: { subject: 'person' },
+  // Só é lido quando o formato é carrossel
+  slides: [
+    { titulo: 'Capa do carrossel', texto: 'Arraste' },
+    { titulo: 'Um ponto', texto: 'Explicação curta.' },
+    { titulo: 'Fale com a gente', texto: 'Chame no direct.' }
+  ]
 });
 
 interface Ai {
@@ -135,6 +141,19 @@ describe('executar um pedido', () => {
     await executeRequest(deps, await order(repo));
     expect(seen).toContain('em_andamento');
     expect(seen.at(-1)).toBe('concluido');
+  });
+
+  it('carrossel: o Redator escreve a copy de cada slide; sem os slides, tenta de novo e falha', async () => {
+    const { repo, ai, deps } = setup();
+    await executeRequest(deps, await order(repo, 'Post de data', { formato: 'carrossel' }));
+    expect(ai.calls[0].system).toContain('ESTE POST É UM CARROSSEL');
+    expect((task(repo, 0).output as PostDraft).slides).toHaveLength(3);
+
+    const other = setup();
+    other.ai.posts = [JSON.stringify({ ...JSON.parse(POST_JSON), slides: [] })];
+    await executeRequest(other.deps, await order(other.repo, 'Post de data', { formato: 'carrossel' }));
+    expect(task(other.repo, 0).estado).toBe('falhou');
+    expect(other.ai.calls.filter((c) => c.task === 'texto-post')).toHaveLength(2);
   });
 
   it('campanha: os posts seguintes veem os títulos dos anteriores para não repetir', async () => {

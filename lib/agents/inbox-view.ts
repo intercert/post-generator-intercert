@@ -3,6 +3,7 @@
 //
 // O `output` de uma tarefa é JSON livre guardado pelo agente que a fez. Aqui ele é lido com tolerância: campo ausente ou
 // fora do formato vira vazio, nunca erro, porque o que está no banco pode ter vindo de uma versão mais antiga do agente.
+import { readSlides, slideLines } from '@/lib/agents/carousel';
 import { presentArt } from '@/lib/agents/art-view';
 import { readFunnelTask } from '@/lib/agents/funnel-task';
 import { FUNNEL_STAGE_LABEL } from '@/lib/agents/funnel-types';
@@ -114,6 +115,8 @@ export interface PostDraft {
   /** O assunto do post, quando o agente o guardou à parte. */
   tema: string;
   formato: string;
+  /** Uma linha por slide do carrossel; vazio nos outros formatos. */
+  slides: string[];
   /** O dia do calendário a que o post pertence, se houver. */
   data: string | null;
   slot: Slot;
@@ -137,6 +140,7 @@ export function readPostDraft(output: unknown): PostDraft {
     hashtags: asTextList(text.hashtags),
     tema: asText(root.tema) || asText(text.tema),
     formato: asText(root.formato) || asText(text.formato),
+    slides: slideLines(readSlides(text.slides ?? root.slides)),
     data: isValidDate(data) ? data : null,
     slot: parseSlot(root.slot ?? text.slot) ?? 1
   };
@@ -171,6 +175,7 @@ function postFields(d: PostDraft): InboxField[] {
     ...field('Subtítulo', d.subtitulo),
     ...field('Itens', d.itens.map((i) => `• ${i}`).join('\n')),
     ...field('Chamada para ação', d.cta),
+    ...field(`Slides (${d.slides.length})`, d.slides.join('\n')),
     ...field('Legenda', d.legenda),
     ...field('Hashtags', d.hashtags.join(' ')),
     ...field('Dia no calendário', d.data ? formatDay(d.data, true) : '')

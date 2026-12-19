@@ -8,6 +8,7 @@ import type { ProviderId } from '@/lib/ai-clients';
 import type { CompleteArgs, CompleteResult } from '@/lib/ai/complete';
 import { ApiError } from '@/lib/api-error';
 import { needsApproval } from '@/lib/agents/autonomy';
+import { CAROUSEL_INSTRUCTION, parseSlides, slideLines } from '@/lib/agents/carousel';
 import { extractHashtags, parseReviewPost, reviewBrand } from '@/lib/agents/brand-reviewer';
 import { asRecord, asText, isFormat, readPostDraft } from '@/lib/agents/order-output';
 import type { BriefingFormat, PostDraft, PostTaskInput, ReviewOutput, ReviewTaskInput } from '@/lib/agents/order-types';
@@ -204,6 +205,8 @@ async function runPost(ctx: Context, task: TaskRow): Promise<{ output: PostDraft
   const framings = ctx.deps.framings?.length ? ctx.deps.framings : ['framing that fits the theme'];
   const variety: Variety = { framing: framings[input.ordem % framings.length], recent: [...siblings, ...(ctx.deps.recentPosts ?? [])].slice(0, 6) };
 
+  const carousel = input.formato === 'carrossel';
+  const system = buildSystemPrompt(format, brand, variety, ctx.deps.memoria);
   let lastParse = false;
   for (let attempt = 1; attempt <= POST_ATTEMPTS; attempt++) {
     let answer: CompleteResult;
@@ -211,10 +214,10 @@ async function runPost(ctx: Context, task: TaskRow): Promise<{ output: PostDraft
       answer = await ctx.deps.complete({
         task: 'texto-post',
         provider: ctx.deps.provider,
-        system: buildSystemPrompt(format, brand, variety, ctx.deps.memoria),
+        system: carousel ? `${system}\n\n${CAROUSEL_INSTRUCTION}` : system,
         user: userMessage(buildPostRequest(input)),
         json: true,
-        maxTokens: 1500,
+        maxTokens: carousel ? 3000 : 1500,
         workspaceId: ctx.deps.workspaceId
       });
     } catch (error) {
@@ -222,6 +225,12 @@ async function runPost(ctx: Context, task: TaskRow): Promise<{ output: PostDraft
     }
     try {
       const content = parsePost(answer.text, format, brand);
+      const slides = carousel ? parseSlides(answer.text) : [];
+      // Carrossel sem os slides não é um rascunho válido: tenta de novo
+      if (carousel && !slides.length) {
+        lastParse = true;
+        continue;
+      }
       return {
         output: {
           tema: input.tema,
@@ -236,7 +245,8 @@ async function runPost(ctx: Context, task: TaskRow): Promise<{ output: PostDraft
           legenda: content.legenda,
           hashtags: extractHashtags(content.legenda),
           provider: answer.provider,
-          model: answer.model
+          model: answer.model,
+          ...(carousel ? { slides } : {})
         }
       };
     } catch {
@@ -255,7 +265,7 @@ async function runReview(ctx: Context, task: TaskRow): Promise<{ output: ReviewO
   const draft = postTask && delivered.includes(postTask.estado) ? readPostDraft(postTask.output) : null;
   if (!postTask || !draft) throw new TaskError('Não há um post entregue para revisar.');
 
-  const post = parseReviewPost({ titulo: draft.titulo, legenda: draft.legenda, subtitulo: draft.subtitulo, eyebrow: draft.eyebrow, itens: draft.itens, cta: draft.cta, formato: draft.formatoId });
+  const post = parseReviewPost({ titulo: draft.titulo, legenda: draft.legenda, subtitulo: draft.subtitulo, eyebrow: draft.eyebrow, itens: draft.slides ? slideLines(draft.slides) : draft.itens, cta: draft.cta, formato: draft.formatoId });
   // O Revisor nunca lança por causa da IA: sem ela, só as regras automáticas rodam e o parecer diz isso
   const review = await reviewBrand(
     { brand: ctx.brand ?? DEFAULT_BRAND, post, provider: null, workspaceId: ctx.deps.workspaceId, brandConfigured: ctx.brand !== null, ...(ctx.deps.memoria ? { memoria: ctx.deps.memoria } : {}) },
