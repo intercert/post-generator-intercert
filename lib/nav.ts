@@ -26,6 +26,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Criar', keywords: ['marca', 'cores', 'logo', 'visual'] },
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Planejar', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
   { id: 'funil', href: '/funil', label: 'Funil', shortcut: 'f', group: 'Planejar', keywords: ['funil', 'jornada', 'vendas', 'leads', 'captar', 'etapas', 'atracao', 'conversao', 'estrategia'] },
+  { id: 'estrategia', href: '/estrategia', label: 'Estratégia', shortcut: 't', group: 'Planejar', keywords: ['comercial', 'vender', 'divulgar', 'oferta', 'vendas', 'anuncio', 'renovacao'] },
   { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Planejar', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
   { id: 'visao-geral', href: '/visao-geral', label: 'Visão geral', shortcut: 'v', group: 'Resultados', keywords: ['inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
   { id: 'posts', href: '/posts', label: 'Posts', shortcut: 'p', group: 'Resultados', keywords: ['insights', 'numeros', 'alcance', 'metricas', 'publicados', 'reels'] },

@@ -79,6 +79,13 @@ export const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M4 4.5h16l-6 7.2V19l-4 1.5v-8.8L4 4.5z" />
     </>
   ),
+  estrategia: icon(
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r=".9" />
+    </>
+  ),
   equipe: icon(
     <>
       <circle cx="12" cy="8" r="3.2" />

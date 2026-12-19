@@ -44,7 +44,7 @@ describe('NAV_ITEMS', () => {
   });
 
   it('segue a ordem dos grupos da navegação', () => {
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'pedidos', 'marca', 'calendario', 'funil', 'aprovacoes', 'visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'equipe', 'clientes', 'custos']);
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'pedidos', 'marca', 'calendario', 'funil', 'estrategia', 'aprovacoes', 'visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'equipe', 'clientes', 'custos']);
   });
 
   it('toda tela tem grupo, e os grupos vêm juntos e na ordem da navegação', () => {
