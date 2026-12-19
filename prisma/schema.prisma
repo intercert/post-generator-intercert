@@ -46,6 +46,7 @@ model Workspace {
   funnelPieces      FunnelPiece[]
   aiSpendLimit      AiSpendLimit?
   carouselSlides    CarouselSlide[]
+  salesStrategies   SalesStrategy[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -735,4 +736,20 @@ model CarouselSlide {
 
   @@unique([taskId, ordem])
   @@index([workspaceId, taskId])
+}
+
+/// Estratégia comercial: o pedido do dono e o plano em camadas, em JSON (contrato em lib/strategy/types.ts).
+model SalesStrategy {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  titulo      String    @db.VarChar(200)
+  briefing    Json
+  plano       Json
+  /// ia ou modelo
+  origem      String    @db.VarChar(10)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, createdAt])
 }
