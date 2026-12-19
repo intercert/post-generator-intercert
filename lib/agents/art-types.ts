@@ -74,6 +74,8 @@ export interface ArtCostEstimate {
 
 /** O que a tarefa `arte` de um carrossel guarda em `output.carrossel`. As imagens ficam na tabela `CarouselSlide`. */
 export interface CarouselProgress {
+  /** A tarefa `arte` dona dos slides (entra no endereço das imagens). */
+  id: string;
   /** Um título por slide, da capa à chamada final. */
   titulos: string[];
   /** As ordens (a partir de 1) com a imagem pronta. */
@@ -104,17 +106,17 @@ export function readCarouselProgress(output: unknown): CarouselProgress | null {
   if (!titulos.length) return null;
   const prontos = (Array.isArray(r.prontos) ? r.prontos : []).filter((n): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= titulos.length);
   const falhas = Object.fromEntries(Object.entries(asRecord(r.falhas)).map(([k, v]) => [k, asText(v)]));
-  return { titulos, prontos, falhas };
+  return { id: asText(r.id), titulos, prontos, falhas };
 }
 
 /** Os slides como a tela os mostra; nulo quando a tarefa não é de um carrossel. */
-export function carouselView(artTaskId: string, output: unknown): CarouselView | null {
+export function carouselView(output: unknown): CarouselView | null {
   const p = readCarouselProgress(output);
-  if (!p) return null;
+  if (!p?.id) return null;
   const slides = p.titulos.map((titulo, i) => {
     const ordem = i + 1;
     const pronto = p.prontos.includes(ordem);
-    return { ordem, titulo, imagem: pronto ? slideImageHref(artTaskId, ordem) : null, nota: pronto ? null : p.falhas[ordem] || null };
+    return { ordem, titulo, imagem: pronto ? slideImageHref(p.id, ordem) : null, nota: pronto ? null : p.falhas[ordem] || null };
   });
   return { total: slides.length, prontos: slides.filter((s) => s.imagem).length, slides };
 }

@@ -177,7 +177,7 @@ export function estimateArtCost(configured: { openai: boolean; gemini: boolean }
 /** A tarefa `arte` como a API a devolve: sem a imagem, só o endereço dela. */
 export function toArtView(row: TaskRow, now?: Date): ArtTaskView {
   const out = readArtOutput(row.output);
-  const carrossel = carouselView(row.id, row.output);
+  const carrossel = carouselView(row.output);
   // Um carrossel parado há muito tempo (servidor reiniciado) volta a oferecer os slides que faltam
   const stalled = !!carrossel && !!now && row.estado === 'em_andamento' && now.getTime() - row.updatedAt.getTime() > STALE_MS;
   return {
@@ -283,7 +283,7 @@ export async function generateArt(deps: ArtDeps, postTaskId: string, onlySlide?:
   };
 
   if (draft.slides) {
-    return generateCarousel({ deps, artId, post, postTaskId, draft, brand, briefing, choice, formatId: format.id, titulo, previous: existing?.output, onlySlide, now });
+    return generateCarousel({ deps, artId, postTaskId, draft, brand, briefing, choice, formatId: format.id, titulo, previous: existing?.output, onlySlide });
   }
 
   if (!choice) return fail(`Não achei um dia livre nos próximos ${SEARCH_DAYS} dias para este post. Libere um dia no Calendário e tente de novo.`);
@@ -359,7 +359,6 @@ export function slideDraft(draft: PostDraft, index: number): PostDraft {
 interface CarouselRun {
   deps: ArtDeps;
   artId: string;
-  post: TaskRow;
   postTaskId: string;
   draft: PostDraft;
   brand: Brand;
@@ -369,7 +368,6 @@ interface CarouselRun {
   titulo: string;
   previous: unknown;
   onlySlide?: number;
-  now: Date;
 }
 
 /**
@@ -377,12 +375,12 @@ interface CarouselRun {
  * faz pagar de novo pelas outras. Com todos prontos, a capa vai para o calendário e a tarefa espera o dono (AD-8).
  */
 async function generateCarousel(run: CarouselRun): Promise<ArtTaskView> {
-  const { deps, artId, post, postTaskId, draft, brand, briefing, choice, now } = run;
+  const { deps, artId, postTaskId, draft, brand, briefing, choice } = run;
   const { repo, workspaceId } = deps;
   const slides = draft.slides ?? [];
   const ready = new Set(await repo.readySlides(workspaceId, artId));
   const falhas: Record<string, string> = { ...readCarouselProgress(run.previous)?.falhas };
-  const progress = (): CarouselProgress => ({ titulos: slides.map((s) => plainTitle(s.titulo)), prontos: [...ready].sort((a, b) => a - b), falhas: Object.fromEntries(Object.entries(falhas).filter(([k]) => !ready.has(Number(k)))) });
+  const progress = (): CarouselProgress => ({ id: artId, titulos: slides.map((s) => plainTitle(s.titulo)), prontos: [...ready].sort((a, b) => a - b), falhas: Object.fromEntries(Object.entries(falhas).filter(([k]) => !ready.has(Number(k)))) });
   const save = (estado: TaskState, nota: string | null, extra: object = {}) => repo.finishArt(workspaceId, artId, { estado, nota, output: { ...extra, carrossel: progress() } });
   const view = async (): Promise<ArtTaskView> => {
     const row = await repo.findArtTask(workspaceId, postTaskId);

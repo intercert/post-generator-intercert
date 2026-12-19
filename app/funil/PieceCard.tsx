@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { FUNNEL_LIMITS, PIECE_KIND_LABEL, type FunnelPieceEdit, type FunnelPieceView, type FunnelState, type FunnelStageInfo } from '@/lib/agents/funnel-types';
 import { NO_DATA, dayLabel, draftOf, pieceActions, pieceInStageRange, textOrNoData, validatePieceEdit, type PieceDraft, type PieceErrors, type PieceField } from '@/lib/agents/funnel-view';
 import { EYEBROW, btn } from '@/app/_agencia/ui';
+import FunnelSlides from './FunnelSlides';
 import { ICON_CHECK, ICON_COPY, PIECE_ICONS } from './icons';
 import { CHIP, CHIP_TONE, DD, DOT, DT, FIELD, FIELD_ERROR, HINT, INPUT, LABEL } from './ui';
 
@@ -203,6 +204,8 @@ export default function PieceCard({
           )}
         </>
       )}
+
+      {!editing && piece.tipo === 'carrossel' && piece.requestId && <FunnelSlides requestId={piece.requestId} />}
 
       {actions.apoio && actions.temTexto && piece.texto && (
         <div className="flex flex-col gap-2 pt-2.5 border-t border-dashed border-line-strong">

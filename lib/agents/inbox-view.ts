@@ -4,6 +4,7 @@
 // O `output` de uma tarefa é JSON livre guardado pelo agente que a fez. Aqui ele é lido com tolerância: campo ausente ou
 // fora do formato vira vazio, nunca erro, porque o que está no banco pode ter vindo de uma versão mais antiga do agente.
 import { readSlides, slideLines } from '@/lib/agents/carousel';
+import type { CarouselView } from '@/lib/agents/art-types';
 import { presentArt } from '@/lib/agents/art-view';
 import { readFunnelTask } from '@/lib/agents/funnel-task';
 import { FUNNEL_STAGE_LABEL } from '@/lib/agents/funnel-types';
@@ -231,6 +232,8 @@ export interface InboxContent {
   justificativa: string | null;
   /** A miniatura de uma arte (endereço da rota de imagem do post); só a tarefa `arte` preenche. */
   imagem?: { src: string; alt: string };
+  /** Os slides de um carrossel; só a tarefa `arte` preenche. */
+  carrossel?: CarouselView;
 }
 
 /** O que o dono pode ajustar antes de aprovar; os valores são os de partida do formulário. */

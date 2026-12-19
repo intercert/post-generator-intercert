@@ -52,6 +52,12 @@ export function placementLabel(date: string, slot: Slot): string {
   return `${formatDay(date, true)} · ${slot}º post do dia`;
 }
 
+/** O aviso antes de gastar num carrossel: quantas imagens e o custo total. */
+export function carouselConfirmText(costText: string, images: number): string {
+  if (images === 0) return 'Todos os slides já estão prontos: falta só salvar o carrossel no calendário, sem custo de imagem.';
+  return `O Diretor de arte vai criar ${images} ${images === 1 ? 'imagem (um slide)' : 'imagens (uma por slide)'} pela identidade visual da empresa. Custo estimado: ${costText}. Com todos os slides prontos, o carrossel vai para o calendário como rascunho. Nada é publicado nem agendado.`;
+}
+
 /** O aviso antes de gastar: o que vai acontecer e quanto custa (estimativa). */
 export function confirmText(costText: string): string {
   return `O Diretor de arte vai criar a imagem pela identidade visual da empresa e salvar o post no calendário como rascunho, para você aprovar. Custo estimado: ${costText}. Nada é publicado nem agendado.`;
