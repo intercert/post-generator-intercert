@@ -17,8 +17,8 @@ export async function POST(req: Request) {
     handle(async () => {
       const pedido = parseResearchRequest(await jsonBody(req));
       const workspaceId = await currentWorkspaceId();
-      const { brand } = await loadResearchContext(workspaceId);
-      const report = await generateResearch({ request: pedido, brand, provider: researchProvider(), search: researchSearch, complete: completeText, workspaceId });
+      const { brand, ficha } = await loadResearchContext(workspaceId);
+      const report = await generateResearch({ request: pedido, brand, ficha, provider: researchProvider(), search: researchSearch, complete: completeText, workspaceId });
       return NextResponse.json({ pesquisa: await researchRepo().create(workspaceId, { pedido, report }) });
     })
   );

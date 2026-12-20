@@ -31,6 +31,8 @@ export interface GenerateVideoDeps {
   brand: Brand;
   /** O bloco da memória do cliente; vazio ou ausente: o prompt não muda. */
   memoria?: string;
+  /** `businessText` da Ficha do negócio: vai no prompt e vale como fonte na conferência. */
+  ficha?: string;
   /** `completeText` (que já confere o teto de gasto) ou um simulado. Sem ele, vale o modelo. */
   complete?: (args: CompleteArgs) => Promise<CompleteResult>;
   provider: ProviderId | null;
@@ -58,7 +60,7 @@ export async function generateVideoScript(deps: GenerateVideoDeps): Promise<Gene
       task: 'roteiro-video',
       provider: deps.provider,
       system: buildVideoSystem(),
-      user: buildVideoUser(brief, brand, deps.memoria),
+      user: buildVideoUser(brief, brand, deps.memoria, deps.ficha),
       json: true,
       maxTokens: 6000,
       workspaceId: deps.workspaceId
@@ -74,6 +76,6 @@ export async function generateVideoScript(deps: GenerateVideoDeps): Promise<Gene
   } catch {
     return fallback(NOTICE_AI_INVALID);
   }
-  const script = validateAiScript(parsed, brief, brand);
+  const script = validateAiScript(parsed, brief, brand, deps.ficha);
   return script ? finish(script, 'ia') : fallback(NOTICE_AI_INVALID);
 }

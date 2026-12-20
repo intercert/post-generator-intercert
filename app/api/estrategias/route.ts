@@ -17,8 +17,8 @@ export async function POST(req: Request) {
     handle(async () => {
       const brief = parseStrategyBrief(await jsonBody(req));
       const workspaceId = await currentWorkspaceId();
-      const { brand, memoria } = await loadStrategyContext(workspaceId);
-      const { plan, origem } = await generateStrategy({ brief, brand, memoria, complete: completeText, provider: strategyProvider(), workspaceId });
+      const { brand, memoria, ficha } = await loadStrategyContext(workspaceId);
+      const { plan, origem } = await generateStrategy({ brief, brand, memoria, ficha, complete: completeText, provider: strategyProvider(), workspaceId });
       return NextResponse.json({ estrategia: await strategyRepo().create(workspaceId, { briefing: brief, plan, origem }) });
     })
   );

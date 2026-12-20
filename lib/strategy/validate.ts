@@ -80,8 +80,8 @@ function layerOf(raw: unknown, { field, list, obj }: ReturnType<typeof reader>):
   };
 }
 
-export function validateAiPlan(raw: unknown, brief: StrategyBrief, brand: Brand): StrategyPlan | null {
-  const read = reader(sourcesOf(brief, brand));
+export function validateAiPlan(raw: unknown, brief: StrategyBrief, brand: Brand, ficha = ''): StrategyPlan | null {
+  const read = reader(sourcesOf(brief, brand, ficha));
   try {
     const r = read.obj(raw);
     const { camadasMin, camadasMax } = STRATEGY_LIMITS;

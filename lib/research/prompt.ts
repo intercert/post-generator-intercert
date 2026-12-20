@@ -42,10 +42,11 @@ export function buildReportSystem(): string {
   ].join('\n');
 }
 
-export function buildReportUser(request: ResearchRequest, research: string, brand: Brand): string {
+export function buildReportUser(request: ResearchRequest, research: string, brand: Brand, ficha?: string): string {
   return [
     buildSearchUser(request),
     brand.conhecimento ? `Sobre a empresa do dono (para as ideias):\n${brand.conhecimento.slice(0, 2000)}` : '',
+    ficha ?? '',
     // A pesquisa não pode fechar o próprio delimitador
     `<pesquisa>\n${research.replace(/<\/?pesquisa>/gi, '').slice(0, 24000)}\n</pesquisa>`
   ]

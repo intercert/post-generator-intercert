@@ -4,6 +4,7 @@
 import type { Prisma } from '@/generated/prisma/client';
 import { IS_CONFIGURED } from '@/lib/ai-clients';
 import { DEFAULT_BRAND, type Brand } from '@/lib/brand';
+import { loadBusinessText } from '@/lib/business/load';
 import { brandFromRow } from '@/lib/db-mappers';
 import { getPrisma } from '@/lib/prisma';
 import { needsApproval } from '@/lib/agents/autonomy';
@@ -49,10 +50,10 @@ export function prismaFunnelTaskRepo(): FunnelTaskRepo {
   };
 }
 
-/** A marca da empresa (a padrão, se ela ainda não salvou uma) e o bloco da memória do cliente (vazio se não houver; nunca lança). */
-export async function loadFunnelContext(workspaceId: string): Promise<{ brand: Brand; memoria: string }> {
+/** A marca da empresa (a padrão, se ela ainda não salvou uma) e o bloco da memória do cliente (vazio se não houver; nunca lança). `ficha` é o texto da Ficha do negócio, também vazio se não houver. */
+export async function loadFunnelContext(workspaceId: string): Promise<{ brand: Brand; memoria: string; ficha: string }> {
   const row = await getPrisma().brand.findUnique({ where: { workspaceId } });
-  return { brand: row ? brandFromRow(row) : DEFAULT_BRAND, memoria: await loadMemoryBlock(workspaceId) };
+  return { brand: row ? brandFromRow(row) : DEFAULT_BRAND, memoria: await loadMemoryBlock(workspaceId), ficha: await loadBusinessText(workspaceId) };
 }
 
 /** A IA de texto a usar (a mais barata configurada); nula quando nenhuma está (então vale o modelo padrão). */

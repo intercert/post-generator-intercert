@@ -21,8 +21,8 @@ interface FieldOptions {
   optional?: boolean;
 }
 
-export function validateAiScript(raw: unknown, brief: VideoBrief, brand: Brand): VideoScript | null {
-  const sources = sourcesOf({ intencao: brief.pedido }, brand);
+export function validateAiScript(raw: unknown, brief: VideoBrief, brand: Brand, ficha = ''): VideoScript | null {
+  const sources = sourcesOf({ intencao: brief.pedido }, brand, ficha);
   const field = (value: unknown, o: FieldOptions = {}): string => {
     if (typeof value !== 'string') return no();
     const t = o.multiline ? value.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').trim() : oneLine(value);

@@ -364,7 +364,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido neste formato:
 }`;
 }
 
-export function buildFunnelUser(brief: FunnelBrief, brand: Brand, memoria?: string): string {
+export function buildFunnelUser(brief: FunnelBrief, brand: Brand, memoria?: string, ficha?: string): string {
   const line = (label: string, value: string | undefined) => (value && value.trim() ? `\n- ${label}: ${oneLine(value)}` : '');
   const ranges = stageRanges(brief.duracaoDias);
   const posts = targetInstagramPosts(brief, GOAL_MODEL[brief.tipo].apoio.length);
@@ -382,11 +382,11 @@ ${FUNNEL_STAGES.map((e, i) => `- ${e} (${FUNNEL_STAGE_LABEL[e]}): dia ${ranges[i
 
 LIMITES: no máximo ${MAX_FUNNEL_PIECES} peças no total; todos os dias entre 1 e ${brief.duracaoDias}.`;
   // A memória do cliente vai ao fim, como dado; sem ela a mensagem fica como era
-  return memoria?.trim() ? `${prompt}\n\n${memoria}` : prompt;
+  return [prompt, memoria, ficha].filter((part) => part?.trim()).join('\n\n');
 }
 
-export function buildFunnelPrompts(brief: FunnelBrief, brand: Brand, memoria?: string): FunnelPrompts {
-  return { system: buildFunnelSystem(), user: buildFunnelUser(brief, brand, memoria) };
+export function buildFunnelPrompts(brief: FunnelBrief, brand: Brand, memoria?: string, ficha?: string): FunnelPrompts {
+  return { system: buildFunnelSystem(), user: buildFunnelUser(brief, brand, memoria, ficha) };
 }
 
 // ---------------------------------------------------------------- validar o plano da IA
@@ -475,6 +475,8 @@ export interface GenerateFunnelDeps {
   brand: Brand;
   /** O bloco da memória do cliente (`memoryBlock`); vazio ou ausente: o prompt não muda. */
   memoria?: string;
+  /** `businessText` da Ficha do negócio; vazio ou ausente: o prompt não muda. */
+  ficha?: string;
   /** `completeText` (lib/ai/complete.ts, que já confere o teto diário de gasto) ou um simulado nos testes. Sem ele, vale o modelo. */
   complete?: (args: CompleteArgs) => Promise<CompleteResult>;
   provider: ProviderId | null;
@@ -496,7 +498,7 @@ export async function generateFunnel(deps: GenerateFunnelDeps): Promise<Generate
   const fallback = (aviso: string): GeneratedFunnel => ({ plan: { ...planDeterministic(deps.brief), avisos: [aviso] }, ia: { usada: false, provider: null, model: null } });
   if (!deps.complete || !deps.provider) return fallback(NOTICE_NO_AI);
 
-  const { system, user } = buildFunnelPrompts(deps.brief, deps.brand, deps.memoria);
+  const { system, user } = buildFunnelPrompts(deps.brief, deps.brand, deps.memoria, deps.ficha);
   let answer: CompleteResult;
   try {
     answer = await deps.complete({ task: 'funil-marketing', provider: deps.provider, system, user, json: true, maxTokens: 6000, workspaceId: deps.workspaceId });
