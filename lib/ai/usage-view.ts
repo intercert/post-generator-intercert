@@ -1,5 +1,6 @@
 // Agregação do uso de IA para a tela Custos e para `GET /api/ia/uso`: funções puras sobre as linhas de `AiUsage`.
 // Sem banco, sem Next e sem importar o cliente das IAs (a tela também usa os tipos daqui).
+import { getUsdRate } from '@/lib/money/rate';
 import { dayKeySaoPaulo, startOfDaySaoPaulo } from '@/lib/ai/budget';
 
 export const USAGE_PERIODS = ['7d', '30d', '90d'] as const;
@@ -180,9 +181,12 @@ export function summarizeUsage(rows: readonly UsageRow[], opts: { period: UsageP
   };
 }
 
-/** US$ para a tela: "US$ 0,0123"; custo minúsculo mostra mais casas; null vira "Sem dado". */
+/** Custo (guardado em US$) para a tela, em reais quando há cotação; custo minúsculo mostra mais casas; null vira "Sem dado". */
 export function formatUsd(value: number | null): string {
   if (value === null) return 'Sem dado';
-  const digits = value === 0 ? 2 : value < 0.01 ? 5 : value < 1 ? 4 : 2;
-  return `US$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+  const rate = getUsdRate();
+  const shown = rate ? value * rate.valor : value;
+  const digits = shown === 0 ? 2 : shown < 0.01 ? 5 : shown < 1 ? 4 : 2;
+  const symbol = rate ? 'R$' : 'US$';
+  return symbol + ' ' + shown.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }

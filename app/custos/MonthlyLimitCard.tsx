@@ -1,5 +1,6 @@
 'use client';
 
+import { useUsdRate } from '@/lib/money/use-rate';
 import { useState, type FormEvent } from 'react';
 import { useAccountData } from '@/app/_conta/use-account-data';
 import { BTN_PRIMARY_SM, CONFIRM, ERROR_BOX, INPUT, LABEL, PN_CARD_HEAD, PN_NOTE } from '@/app/_painel/estilos';
@@ -33,6 +34,7 @@ const asField = (value: number | null): string => (value === null ? '' : String(
 
 function LimitForm({ initial }: { initial: MonthlyStatus }) {
   const [status, setStatus] = useState(initial);
+  const rate = useUsdRate();
   const [limit, setLimit] = useState(asField(initial.limitUsd));
   const [pct, setPct] = useState(String(initial.alertPct));
   const [saving, setSaving] = useState(false);
@@ -78,6 +80,7 @@ function LimitForm({ initial }: { initial: MonthlyStatus }) {
           <label className="flex flex-col gap-1.5">
             <span className={LABEL}>Limite em US$ por mês</span>
             <input className={INPUT} inputMode="decimal" placeholder="Sem limite" value={limit} onChange={(e) => setLimit(e.target.value)} />
+            {rate && Number(limit.replace(',', '.')) > 0 && <span className={PN_NOTE}>Cerca de {formatUsd(Number(limit.replace(',', '.')))} por mês</span>}
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={LABEL}>Avisar a partir de (%)</span>

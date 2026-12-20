@@ -1,5 +1,7 @@
 'use client';
 
+import { useUsdRate } from '@/lib/money/use-rate';
+import RateNote from '@/lib/money/RateNote';
 import { useState } from 'react';
 import { PN_BAR, PN_BAR_START, PN_CARD_HEAD, PN_EMPTY, PN_EMPTY_H2, PN_EMPTY_P, PN_GRID, PN_KPI, PN_NOTE, PN_NUM, PN_PAGE, PN_TAB, PN_TABS, SPAN_12, SPAN_3, SPAN_6 } from '@/app/_painel/estilos';
 import { ErrorState, LoadingGrid } from '@/app/_conta/AccountStates';
@@ -20,6 +22,7 @@ const TD = 'border-b border-line px-3 py-2.5 text-right font-mono whitespace-now
 
 /** Custos de IA: quanto cada tarefa e cada provedor gastou (estimado), o gasto de hoje e o teto diário. */
 export default function CostsView() {
+  useUsdRate();
   const [period, setPeriod] = useState<UsagePeriod>('30d');
   const { state, reload } = useAccountData<UsageSummary>(`/api/ia/uso?periodo=${period}`);
 
@@ -76,6 +79,7 @@ export default function CostsView() {
       {bar}
       <MonthlyLimitCard />
       <Summary u={u} />
+      <RateNote />
       <section className={PN_GRID} aria-label="Indicadores de custo">
         <Card className={`${SPAN_3} ${PN_KPI}`} label="Custo estimado no período">
           <Eyebrow>Custo no período</Eyebrow>

@@ -1,5 +1,7 @@
 'use client';
 
+import { useUsdRate } from '@/lib/money/use-rate';
+import RateNote from '@/lib/money/RateNote';
 import { useState } from 'react';
 import { useAccountData } from '@/app/_conta/use-account-data';
 import {
@@ -46,6 +48,7 @@ const BADGE =
 
 /** A sala da agência: cada agente com o que fez, quanto custou e quanto o dono o aprova ou recusa. */
 export default function TeamView() {
+  useUsdRate();
   const [period, setPeriod] = useState<UsagePeriod>('30d');
   const [openId, setOpenId] = useState<string | null>(null);
   const { state, reload } = useAccountData<TeamData>(`/api/agentes/equipe?periodo=${period}`);
@@ -101,6 +104,7 @@ export default function TeamView() {
     <main className={`${PN_PAGE}${openId ? ` ${PN_WITH_DRAWER}` : ''}`}>
       {bar}
       {worked ? <Summary team={team} /> : <Sentence>Os agentes ainda não trabalharam</Sentence>}
+      {worked && <RateNote />}
       {worked ? <Totals team={team} now={now} /> : <Empty />}
       <section className={CARD_GRID} aria-label="Os agentes">
         {team.agents.map((agent) => (

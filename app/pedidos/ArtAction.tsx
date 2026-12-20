@@ -1,5 +1,7 @@
 'use client';
 
+import { useUsdRate } from '@/lib/money/use-rate';
+import { usdTextToBrl } from '@/lib/money/rate';
 import './pedidos.css';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -71,7 +73,8 @@ export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, 
   const carrossel = arte?.carrossel;
   const missing = only ? 1 : slides - (carrossel?.prontos ?? 0);
   const failedSlides = carrossel?.slides.filter((s) => !s.imagem) ?? [];
-  const cost = estimativa?.texto ?? 'sem estimativa de preço';
+  const rate = useUsdRate();
+  const cost = usdTextToBrl(estimativa?.texto ?? 'sem estimativa de preço', rate);
   const step = artStepAt(seconds);
 
   if (phase === 'carregando') return <div className={BOX}><p className={HINT}>Conferindo se a arte deste post já foi pedida…</p></div>;

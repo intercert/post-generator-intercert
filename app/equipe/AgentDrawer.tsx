@@ -1,5 +1,6 @@
 'use client';
 
+import { useUsdRate } from '@/lib/money/use-rate';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { useAccountData } from '@/app/_conta/use-account-data';
@@ -41,6 +42,7 @@ function DayChart({ days }: { days: readonly UsageDay[] }) {
 
 /** Gaveta com o detalhe de um agente. Somente leitura: a autonomia se muda em Aprovações. */
 export default function AgentDrawer({ id, period, onClose }: { id: string; period: UsagePeriod; onClose: () => void }) {
+  useUsdRate();
   const { state, reload } = useAccountData<AgentDetail>(`/api/agentes/equipe/${id}?periodo=${period}`);
   const closeRef = useRef<HTMLButtonElement>(null);
 
