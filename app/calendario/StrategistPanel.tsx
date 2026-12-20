@@ -2,7 +2,6 @@
 
 // Sugestões do Estrategista no Calendário. O agente só SUGERE (AD-8): cada cartão é decidido pelo dono (Aprovar, Editar e
 // aprovar ou Recusar), e aprovar cria só um rascunho no calendário, que leva ao Criar post como as outras entradas.
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import Modal from '@/components/Modal';
 import { COUNT_DEFAULT, COUNT_MAX, COUNT_MIN, PROPOSAL_LIMITS, SUGGESTION_FORMATS, SUGGESTION_FORMAT_LABELS, normalizeFormat } from '@/lib/agents/suggestion-format';
@@ -12,6 +11,7 @@ import { calendarStore } from '@/lib/use-calendar';
 import { BTN_SMALL, CARD, ERROR, EYEBROW, FIELDS, HINT, INPUT, INPUT_DATE, INPUT_SMALL, LABEL, MODAL_BTN, MODAL_BTN_PRIMARY, NOTICE_OK, btn } from '@/app/_conta/estilos';
 import { cn } from '@/lib/utils';
 import { decideSuggestion, fetchSuggestions, requestPlan } from './strategist-client';
+import GenerateLink from './GenerateLink';
 
 const STEPS = ['Lendo a marca e o calendário', 'Olhando o que funcionou nos seus posts', 'Montando a pauta com a IA (pode levar um minuto)', 'Conferindo datas e dias livres'];
 /** Passa para a etapa seguinte a cada tantos segundos enquanto espera; a última só termina com a resposta. */
@@ -364,9 +364,9 @@ export default function StrategistPanel({ year, month, entries }: Props) {
                   )}
                   {s.status === 'aprovada' && (
                     <div className={STRAT_ACTIONS}>
-                      <Link className={btn('primary', BTN_SMALL)} href={`/?data=${s.date}&pos=${s.slot}&auto=1`}>
+                      <GenerateLink className={btn('primary', BTN_SMALL)} date={s.date} slot={parseSlot(s.slot) ?? 1}>
                         Gerar post
-                      </Link>
+                      </GenerateLink>
                     </div>
                   )}
                 </li>
