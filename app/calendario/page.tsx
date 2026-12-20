@@ -1,8 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ACTIONS,
   ACTION_BTN,
@@ -56,8 +55,12 @@ import {
 } from '@/lib/calendar';
 import { getFormat } from '@/lib/formats';
 import { LAYOUT_LABELS } from '@/lib/brand';
-import { deletePost, useSavedPosts, type PostView } from '@/lib/post-store';
+import PublishBlock from '@/app/_home/PublishBlock';
+import { apiJson, jsonRequest } from '@/lib/api-client';
+import { deletePostWarning, removeEntryWarning } from '@/lib/calendar-warnings';
+import { postsStore, usePostsStatus, useSavedPosts, type PostView } from '@/lib/post-store';
 import {
+  calendarStore,
   importEntries,
   removeEntry,
   saveEntry,
@@ -68,6 +71,8 @@ import {
 } from '@/lib/use-calendar';
 import { describeMonthSummary, summarizeMonth } from '@/lib/month-summary';
 import { useToday } from '@/lib/use-today';
+import GenerateLink, { confirmRegenerate } from './GenerateLink';
+import { lookupSchedule } from './publicacao-client';
 import PublicationRequest from './PublicationRequest';
 import StrategistPanel from './StrategistPanel';
 
@@ -127,6 +132,11 @@ const statusMark = (status: EntryStatus) => (status === 'pendente' ? '' : status
 
 const ordinal = (slot: Slot) => `${slot}º`;
 
+/** Rola até a mensagem de erro quando ela aparece (função fixa: não rola de novo a cada tecla). */
+const showNode = (el: HTMLElement | null) => {
+  el?.scrollIntoView({ block: 'nearest' });
+};
+
 interface Editing {
   /** Entrada existente (null = dia novo). */
   entry: CalendarEntry | null;
@@ -147,8 +157,9 @@ function EntryDialog({
   entriesOn: (date: string) => CalendarEntry[];
   hasPost: boolean;
   onViewPost: (entry: CalendarEntry) => void;
-  onSave: (entry: CalendarEntry, previous: EntryRef | undefined, generate: boolean) => void | Promise<void>;
-  onDelete: (entry: CalendarEntry) => void;
+  /** Devolvem a mensagem de erro, para a janela mostrar. */
+  onSave: (entry: CalendarEntry, previous: EntryRef | undefined, generate: boolean) => Promise<string | void>;
+  onDelete: (entry: CalendarEntry) => Promise<string | void>;
   onClose: () => void;
 }) {
   const { entry } = editing;
@@ -183,9 +194,10 @@ function EntryDialog({
       return;
     }
     setSaving(true);
-    void Promise.resolve(
-      onSave({ date, slot, ocasioes: lines, objetivo, detalhes, status }, entry ? { date: entry.date, slot: entry.slot } : undefined, generate)
-    ).finally(() => setSaving(false));
+    setError(null);
+    void onSave({ date, slot, ocasioes: lines, objetivo, detalhes, status }, entry ? { date: entry.date, slot: entry.slot } : undefined, generate)
+      .then((message) => message && setError(message))
+      .finally(() => setSaving(false));
   }
 
   function submit(e: React.FormEvent) {
@@ -209,8 +221,13 @@ function EntryDialog({
             <button
               type="button"
               className={btn('danger', MODAL_BTN)}
+              disabled={saving}
               onClick={() => {
-                if (window.confirm(`Remover o post de ${formatDay(entry.date)} do calendário?`)) onDelete(entry);
+                setSaving(true);
+                setError(null);
+                void onDelete(entry)
+                  .then((message) => message && setError(message))
+                  .finally(() => setSaving(false));
               }}
             >
               Remover
@@ -233,7 +250,7 @@ function EntryDialog({
     >
       <div className={FIELDS}>
         {error && (
-          <p role="alert" className={ERROR}>
+          <p role="alert" className={ERROR} ref={showNode}>
             {error}
           </p>
         )}
@@ -255,6 +272,7 @@ function EntryDialog({
 
         <fieldset className="min-w-0">
           <legend className={LABEL}>Situação</legend>
+          <p className={FIELD_HINT}>Só marca o dia no calendário: não publica nem agenda nada.</p>
           <div className="flex flex-wrap gap-2 mt-2">
             {ENTRY_STATUSES.map((s) => (
               <label key={s} className={PICK}>
@@ -468,7 +486,43 @@ function ViewPostDialog({
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const format = getFormat(post.formatId);
+  const publishRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (publishing) publishRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [publishing]);
+
+  // Agendar e cancelar mudam a situação no servidor: ao fechar, o calendário é lido de novo
+  useEffect(() => {
+    if (!publishing) return;
+    return () => void calendarStore.refresh();
+  }, [publishing]);
+
+  async function deleteSaved() {
+    setDeleting(true);
+    setError(null);
+    const schedule = await lookupSchedule(post.date, post.slot, entry?.status);
+    if (!window.confirm(deletePostWarning(schedule))) {
+      setDeleting(false);
+      return;
+    }
+    try {
+      await apiJson(`/api/posts/${post.date}?slot=${post.slot}`, jsonRequest('DELETE'));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível apagar o post.');
+      setDeleting(false);
+      return;
+    }
+    await calendarStore.refresh();
+    const current = calendarStore.getSnapshot().data.find((e) => e.date === post.date && e.slot === post.slot);
+    // Sem a arte, o dia volta a "A fazer"
+    if (current && (current.status === 'gerado' || (schedule && current.status === 'agendado'))) await setEntryStatus(current, 'pendente');
+    onClose();
+    await postsStore.refresh();
+  }
 
   async function copy() {
     try {
@@ -487,54 +541,30 @@ function ViewPostDialog({
       onClose={onClose}
       footer={
         <>
-          <button
-            type="button"
-            className={btn('danger', MODAL_BTN)}
-            onClick={() => {
-              if (!window.confirm('Apagar o post salvo deste dia? O dia continua no calendário.')) return;
-              void deletePost(post.date, post.slot);
-              if (entry?.status === 'gerado') setEntryStatus(entry, 'pendente');
-              onClose();
-            }}
-          >
+          <button type="button" className={btn('danger', MODAL_BTN)} disabled={deleting} onClick={() => void deleteSaved()}>
             Apagar post
           </button>
           <span className="flex-1" />
-          <Link className={btn('quiet', MODAL_BTN)} href={`/?data=${post.date}&pos=${post.slot}&auto=1`}>
+          <GenerateLink className={btn('quiet', MODAL_BTN)} date={post.date} slot={post.slot} status={entry?.status}>
             Gerar de novo
-          </Link>
-          {entry && needsWork(entry.status) && (
-            <button
-              type="button"
-              className={btn('quiet', MODAL_BTN)}
-              onClick={() => {
-                setEntryStatus(entry, 'agendado');
-                onClose();
-              }}
-            >
-              Marcar como agendado
-            </button>
-          )}
-          {entry && entry.status !== 'postado' && (
-            <button
-              type="button"
-              className={btn('primary', MODAL_BTN_PRIMARY)}
-              onClick={() => {
-                setEntryStatus(entry, 'postado');
-                onClose();
-              }}
-            >
-              Marcar como postado
-            </button>
-          )}
-          {(!entry || entry.status === 'postado') && (
+          </GenerateLink>
+          {publishing ? (
             <button type="button" className={btn('quiet', MODAL_BTN)} onClick={onClose}>
               Fechar
+            </button>
+          ) : (
+            <button type="button" className={btn('primary', MODAL_BTN_PRIMARY)} onClick={() => setPublishing(true)}>
+              Publicar ou agendar
             </button>
           )}
         </>
       }
     >
+      {error && (
+        <p role="alert" className={ERROR} ref={showNode}>
+          {error}
+        </p>
+      )}
       <div className="grid gap-5 min-[700px]:grid-cols-[minmax(0,300px)_minmax(0,1fr)] min-[700px]:items-start">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="w-full max-h-[60vh] border border-line rounded-[10px] object-contain bg-accent-wash" src={post.imageUrl} alt={`Arte do post: ${post.titulo}`} />
@@ -570,8 +600,28 @@ function ViewPostDialog({
               Baixar PNG
             </a>
           </div>
+          {entry && entry.status !== 'postado' && (
+            <div className="pt-3 border-t border-line">
+              <p className="text-[0.875rem] text-muted">Já cuidou disso por fora? Os botões abaixo só marcam o calendário, não publicam nada.</p>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {needsWork(entry.status) && (
+                  <button type="button" className={btn('quiet', BTN_SMALL, TOUCH)} onClick={() => void setEntryStatus(entry, 'agendado')}>
+                    Só marcar como agendado
+                  </button>
+                )}
+                <button type="button" className={btn('quiet', BTN_SMALL, TOUCH)} onClick={() => void setEntryStatus(entry, 'postado')}>
+                  Só marcar como postado
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
+      {publishing && (
+        <div className="mt-5" ref={publishRef}>
+          <PublishBlock key={entryKey(post.date, post.slot)} date={post.date} slot={post.slot} formatId={post.formatId} caption={post.legenda} />
+        </div>
+      )}
     </Modal>
   );
 }
@@ -647,9 +697,9 @@ function EntryCard({
               Ver post
             </button>
           )}
-          <Link className={btn(post ? 'quiet' : 'primary', BTN_SMALL, TOUCH)} href={`/?data=${entry.date}&pos=${entry.slot}&auto=1`}>
+          <GenerateLink className={btn(post ? 'quiet' : 'primary', BTN_SMALL, TOUCH)} date={entry.date} slot={entry.slot} status={entry.status}>
             {post ? 'Gerar de novo' : 'Gerar post'}
-          </Link>
+          </GenerateLink>
           <button type="button" className={btn('quiet', BTN_SMALL, TOUCH)} onClick={() => onEdit(entry)}>
             Editar
           </button>
@@ -659,6 +709,7 @@ function EntryCard({
               {ofDay > 1 ? `, ${ordinal(entry.slot)} do dia` : ''}
             </span>
             <select
+              title="Só marca o calendário: não publica nem agenda"
               className={cn(INPUT, INPUT_SMALL, TOUCH)}
               value={entry.status}
               onChange={(e) => setEntryStatus(entry, e.target.value as EntryStatus)}
@@ -681,6 +732,7 @@ export default function CalendarPage() {
   const entries = useCalendar();
   const { status: calendarStatus } = useCalendarStatus();
   const posts = useSavedPosts();
+  const { status: postsStatus } = usePostsStatus();
   const today = useToday();
 
   const [view, setView] = useState<{ year: number; month: number } | null>(null);
@@ -700,7 +752,8 @@ export default function CalendarPage() {
   const byKey = useMemo(() => new Map(entries.map((e) => [entryKey(e.date, e.slot), e])), [entries]);
   const existingKeys = useMemo(() => new Set(byKey.keys()), [byKey]);
 
-  if (!today || calendarStatus === 'loading') {
+  // Sem a lista de posts, "Gerar post" substituiria um salvo sem perguntar
+  if (!today || calendarStatus === 'loading' || postsStatus === 'loading') {
     return (
       <main className={SHELL}>
         <header className="mb-[clamp(24px,4vw,40px)]">
@@ -747,11 +800,16 @@ export default function CalendarPage() {
   }
 
   async function handleSave(entry: CalendarEntry, previous: EntryRef | undefined, generate: boolean) {
-    const error = await saveEntry(entry, previous);
-    if (error) {
-      setFailure(error);
-      return;
+    if (previous) {
+      const before = byKey.get(entryKey(previous.date, previous.slot));
+      // O agendamento fica preso ao dia: mudar a data o deixaria solto, sem como cancelar pela tela
+      if ((previous.date !== entry.date || previous.slot !== entry.slot) && (await lookupSchedule(previous.date, previous.slot, before?.status))) {
+        return 'Este post está agendado. Antes de mudar a data, cancele o agendamento em "Ver post gerado", em "Publicar ou agendar".';
+      }
+      if (generate && posts[entryKey(previous.date, previous.slot)] && !(await confirmRegenerate(previous.date, previous.slot, before?.status))) return;
     }
+    const error = await saveEntry(entry, previous);
+    if (error) return error;
     setFailure(null);
     setEditing(null);
     const p = parseISO(entry.date);
@@ -761,10 +819,15 @@ export default function CalendarPage() {
   }
 
   async function handleDelete(entry: CalendarEntry) {
-    setEditing(null);
+    const schedule = await lookupSchedule(entry.date, entry.slot, entry.status);
+    if (!window.confirm(removeEntryWarning(formatDay(entry.date), schedule))) return;
     const error = await removeEntry(entry);
-    if (error) setFailure(error);
-    else flash(`Post de ${formatDay(entry.date)} removido.`);
+    if (error) return error;
+    setFailure(null);
+    setEditing(null);
+    flash(`Post de ${formatDay(entry.date)} removido.`);
+    // A arte sai junto no servidor; a lista de posts da tela precisa saber
+    await postsStore.refresh();
   }
 
   async function handleImport(list: CalendarEntry[]) {
@@ -942,9 +1005,14 @@ export default function CalendarPage() {
             </p>
             {next.objetivo && next.ocasioes.length > 0 && <p className="mt-0.5 opacity-85">{next.objetivo}</p>}
           </div>
-          <Link className={btn('onBrand', 'min-h-11 border-0 bg-[#0a0a0b] text-[#f4f4f6] hover:bg-[#0a0a0b]')} href={`/?data=${next.date}&pos=${next.slot}&auto=1`}>
-            Gerar post
-          </Link>
+          <GenerateLink
+            className={btn('onBrand', 'min-h-11 border-0 bg-[#0a0a0b] text-[#f4f4f6] hover:bg-[#0a0a0b]')}
+            date={next.date}
+            slot={next.slot}
+            status={next.status}
+          >
+            {posts[entryKey(next.date, next.slot)] ? 'Gerar de novo' : 'Gerar post'}
+          </GenerateLink>
         </section>
       )}
 
