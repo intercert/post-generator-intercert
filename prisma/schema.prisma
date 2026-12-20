@@ -51,6 +51,9 @@ model Workspace {
   videoScripts      VideoScript[]
   marketResearches  MarketResearch[]
   businessProfile   BusinessProfile?
+  trafficPlans      SavedTrafficPlan[]
+  campaigns         SavedCampaign[]
+  strategyArts      StrategyArt[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -755,6 +758,7 @@ model SalesStrategy {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   pipelines   Pipeline[]
+  arts        StrategyArt[]
 
   @@index([workspaceId, createdAt])
 }
@@ -819,4 +823,57 @@ model Pipeline {
 
   @@index([workspaceId, updatedAt])
   @@index([estrategiaId])
+}
+
+/// Plano de tráfego pago guardado: o pedido do dono e o que a IA devolveu (lib/saved/traffic-repo.ts).
+model SavedTrafficPlan {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  titulo      String    @db.VarChar(200)
+  briefing    Json
+  resultado   Json
+  createdAt   DateTime  @default(now())
+
+  @@index([workspaceId, createdAt])
+}
+
+/// Campanha completa: o pedido e os ids dos resultados de cada etapa, que continuam salvos nas próprias tabelas.
+model SavedCampaign {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  pedido       String    @db.VarChar(500)
+  comPesquisa  Boolean
+  pesquisaId   String?   @db.VarChar(40)
+  estrategiaId String?   @db.VarChar(40)
+  roteiroId    String?   @db.VarChar(40)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([workspaceId, createdAt])
+}
+
+/// Versão de arte e legenda de uma camada da estratégia. Sai junto quando a estratégia é excluída.
+model StrategyArt {
+  id           String        @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  estrategiaId String
+  estrategia   SalesStrategy @relation(fields: [estrategiaId], references: [id], onDelete: Cascade)
+  /// Posição da camada no funil, a partir de 1
+  camada       Int
+  /// 0, 1 ou 2 (versões A, B e C)
+  versao       Int
+  escolhida    Boolean       @default(false)
+  titulo       String        @db.VarChar(255)
+  legenda      String        @db.Text
+  aviso        String        @db.Text
+  fileName     String        @db.VarChar(120)
+  mime         String        @db.VarChar(40)
+  imagem       Bytes         @db.LongBlob
+  createdAt    DateTime      @default(now())
+
+  @@unique([estrategiaId, camada, versao])
+  @@index([workspaceId, estrategiaId])
 }

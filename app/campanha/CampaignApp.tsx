@@ -1,15 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import SavedList from '@/app/_agencia/SavedList';
 import { CARD, CHIP, FIELD, FIELD_INPUT, HINT, PAGE, btn } from '@/app/_agencia/ui';
 import { TOUCH } from '@/app/estrategia/touch';
 import LayerArt from '@/app/estrategia/LayerArt';
 import PlaceInCalendar from '@/app/estrategia/PlaceInCalendar';
 import { funnelHref, layerDay, scriptDay, trafficHref } from '@/lib/handoff/planning';
 import { isRunning, parseCampaignRequest, REQUEST_LIMIT, type StepId, type StepState } from '@/lib/campaign/sequence';
+import { deleteCampaignRecord, listCampaigns } from '@/lib/saved/client';
+import type { CampaignRecord } from '@/lib/saved/types';
 import type { StrategyView } from '@/lib/strategy/types';
-import { retryStep, startCampaign, useCampaign } from './campaign-store';
+import { forgetCampaign, openCampaign, retryStep, startCampaign, useCampaign, useSaveState } from './campaign-store';
 
 const H2 = 'font-display text-[1.25rem] font-semibold';
 const WARN = `${CHIP} self-start bg-warn-wash text-warn-text`;
@@ -111,6 +114,32 @@ export default function CampaignApp() {
   const [research, setResearch] = useState(false);
   const [invalid, setInvalid] = useState<string | null>(null);
   const busy = campaign !== null && isRunning(campaign);
+  const save = useSaveState();
+  const [list, setList] = useState<CampaignRecord[]>([]);
+  const [listError, setListError] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    listCampaigns().then(
+      (r) => {
+        if (!active) return;
+        setList(r.campanhas);
+        setUnavailable(!r.disponivel);
+        setListError(null);
+      },
+      (err: Error) => active && setListError(err.message)
+    );
+    return () => {
+      active = false;
+    };
+  }, [save.revisao]);
+
+  async function remove(id: string) {
+    await deleteCampaignRecord(id);
+    forgetCampaign(id);
+    setList((items) => items.filter((i) => i.id !== id));
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -165,12 +194,28 @@ export default function CampaignApp() {
         <p className={HINT}>Cada etapa usa IA e conta no teto de gasto. Cada clique cria resultados novos.</p>
       </form>
 
+      {unavailable && <p className={HINT}>As campanhas ainda não podem ser salvas neste servidor (falta atualizar o banco).</p>}
+      {listError && (
+        <p className="m-0 text-danger text-[0.875rem]" role="alert">
+          {listError}
+        </p>
+      )}
+      <SavedList
+        title="Campanhas salvas"
+        warning="o resumo será apagado. A pesquisa, a estratégia, o roteiro e as artes continuam nas telas deles."
+        items={list.map((c) => ({ id: c.id, titulo: c.pedido, createdAt: c.createdAt }))}
+        openId={campaign ? save.id : null}
+        disabled={busy}
+        onOpen={(id) => void openCampaign(id).catch((err: Error) => setListError(err.message))}
+        onDelete={remove}
+      />
+
       {campaign && (
         <section className="flex flex-col gap-4 min-w-0 [overflow-wrap:anywhere]" aria-label="Andamento da campanha">
           <p className="m-0 font-semibold">Pedido: {campaign.pedido}</p>
           <p className={HINT}>
-            Cada etapa pronta já fica salva na própria tela (Pesquisa, Estratégia e Roteiros). Este resumo não é salvo: some ao recarregar a página, assim
-            como as artes geradas.
+            Cada etapa pronta já fica salva na própria tela (Pesquisa, Estratégia e Roteiros).{' '}
+            {save.falhou ? 'Não foi possível salvar este resumo: ele some ao recarregar a página.' : 'Este resumo fica em Campanhas salvas.'}
           </p>
           <ol className="flex flex-col gap-4 m-0 p-0 list-none">
             {campaign.steps.pesquisa.status !== 'pulado' && (

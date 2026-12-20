@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import SavedList from '@/app/_agencia/SavedList';
 import CopyButton from '@/app/estrategia/CopyButton';
 import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/app/_agencia/ui';
 import { TOUCH } from '@/app/estrategia/touch';
 import { readPrefill } from '@/lib/handoff/planning';
 import { usePrefill } from '@/lib/handoff/use-prefill';
+import { deleteTrafficPlan, getTrafficPlan, listTrafficPlans } from '@/lib/saved/client';
+import type { TrafficListItem } from '@/lib/saved/types';
 import { parseTrafficBrief } from '@/lib/traffic/brief';
 import { DEFAULT_ASSUMPTIONS, estimate, estimateRows, parseNumber, type Assumptions } from '@/lib/traffic/calc';
 import { createTrafficPlan } from '@/lib/traffic/client';
@@ -55,6 +58,51 @@ export default function TrafficApp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [saved, setSaved] = useState<TrafficListItem[]>([]);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [unsaved, setUnsaved] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [opening, setOpening] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    listTrafficPlans().then(
+      (r) => active && setSaved(r.planos),
+      // Sem a lista a tela continua servindo para montar planos
+      () => {}
+    );
+    return () => {
+      active = false;
+    };
+  }, [revision]);
+
+  async function open(id: string) {
+    setError(null);
+    setOpening(true);
+    try {
+      const { brief, data, taxas } = await getTrafficPlan(id);
+      const typed = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2, useGrouping: false });
+      setForm({ anunciar: brief.anunciar, verba: typed(brief.verba), preco: typed(brief.preco), margem: brief.margem === undefined ? '' : typed(brief.margem), regiao: brief.regiao });
+      if (taxas) setRates(taxas);
+      setResult({ brief, data });
+      setOpenId(id);
+      setUnsaved(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível abrir o plano.');
+    } finally {
+      setOpening(false);
+    }
+  }
+
+  async function remove(id: string) {
+    await deleteTrafficPlan(id);
+    setSaved((items) => items.filter((i) => i.id !== id));
+    if (openId === id) {
+      setOpenId(null);
+      setResult(null);
+    }
+  }
+
   // Vindo da Estratégia, o que ela já sabe chega preenchido; o plano só sai com o clique
   usePrefill(
     (params) => readPrefill(params, { anunciar: TRAFFIC_LIMITS.anunciar, verba: 15, preco: 15 }),
@@ -73,7 +121,11 @@ export default function TrafficApp() {
     try {
       const brief = parseTrafficBrief(form);
       setBusy(true);
-      setResult({ brief, data: await createTrafficPlan(brief) });
+      const { id, ...data } = await createTrafficPlan(brief, rates);
+      setResult({ brief, data });
+      setOpenId(id ?? null);
+      setUnsaved(!id);
+      setRevision((n) => n + 1);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível montar o plano.');
     } finally {
@@ -155,6 +207,16 @@ export default function TrafficApp() {
         </section>
       </div>
 
+      <SavedList
+        title="Planos salvos"
+        warning="o plano será apagado de vez. Não dá para desfazer."
+        items={saved}
+        openId={openId}
+        disabled={busy || opening}
+        onOpen={(id) => void open(id)}
+        onDelete={remove}
+      />
+
       {plan && !busy && (
         <div className="flex flex-col gap-4" aria-live="polite">
           <div className="flex flex-wrap items-center gap-2">
@@ -164,6 +226,11 @@ export default function TrafficApp() {
               Baixar .txt
             </button>
           </div>
+          {unsaved && (
+            <p className={HINT} role="status">
+              Este plano não ficou salvo: copie ou baixe antes de sair.
+            </p>
+          )}
           <List title="Avisos" items={plan.avisos} />
           <section className={`${CARD} gap-2`}>
             <h3 className={H3}>Objetivo da campanha</h3>

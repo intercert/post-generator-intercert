@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import ConfirmDelete from '@/app/_agencia/ConfirmDelete';
 import { HINT, btn } from '@/app/_agencia/ui';
 import { PROVIDERS } from '@/app/_home/constants';
 import type { Provider } from '@/app/_home/types';
@@ -10,14 +11,14 @@ import type { StrategyLayer, StrategyView } from '@/lib/strategy/types';
 import { useBrand, useBrandStatus } from '@/lib/use-brand';
 import { useProviders } from '@/lib/use-providers';
 import { useSampleCounts } from '@/lib/use-samples';
-import { artKey, chooseVersion, generateVersions, useArtState } from './art-store';
+import { artKey, chooseVersion, generateVersions, loadArts, removeArts, useArtState } from './art-store';
 import CopyButton from './CopyButton';
 
 const SELECT = 'px-2.5 py-1.5 border border-line rounded-(--radius-control) bg-surface text-ink text-[0.875rem]';
 const LABEL = 'flex flex-col gap-1 text-muted text-[0.75rem] font-semibold';
 const CAPTION = 'max-h-48 m-0 p-2.5 overflow-auto rounded-(--radius-control) bg-surface text-[0.8125rem] leading-[1.5] whitespace-pre-wrap [overflow-wrap:anywhere]';
 
-/** Arte e legenda de uma camada, em 1 a 3 versões lado a lado. Nada é publicado nem salvo sozinho. */
+/** Arte e legenda de uma camada, em 1 a 3 versões lado a lado. O que fica pronto é salvo; nada é publicado. */
 export default function LayerArt({ estrategia, layer, position }: { estrategia: StrategyView; layer: StrategyLayer; position: number }) {
   const brand = useBrand();
   const { status: brandStatus, error: brandError } = useBrandStatus();
@@ -31,6 +32,12 @@ export default function LayerArt({ estrategia, layer, position }: { estrategia: 
   const format = getFormat(formatId) ?? getNetwork(DEFAULT_NETWORK).formats[0];
   const provider: Provider = available.openai ? 'openai' : (PROVIDERS.find((p) => available[p.id])?.id ?? 'openai');
   const running = state?.running ?? false;
+  const [confirming, setConfirming] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadArts(estrategia.id, position).catch((err: Error) => setLoadError(err.message));
+  }, [estrategia.id, position]);
 
   function generate() {
     // Como na tela de criar post: com posts de exemplo guardados, a arte com referências é o padrão
@@ -66,9 +73,14 @@ export default function LayerArt({ estrategia, layer, position }: { estrategia: 
         </button>
       </div>
       <p className={HINT}>
-        Cada versão tem custo (uma IA de texto e uma de imagem). Nada é publicado sozinho e as versões não ficam salvas: baixe a imagem antes de sair ou
-        recarregar a página.{state && !running ? ' Gerar de novo substitui as versões abaixo.' : ''}
+        Cada versão tem custo (uma IA de texto e uma de imagem). As artes prontas ficam salvas nesta camada; nada é publicado sozinho.
+        {state && !running ? ' Gerar de novo substitui as versões abaixo.' : ''}
       </p>
+      {loadError && (
+        <p className="m-0 text-danger text-[0.875rem]" role="alert">
+          Não foi possível ler as artes salvas: {loadError}
+        </p>
+      )}
       {brandError && (
         <p className="m-0 text-danger text-[0.875rem]" role="alert">
           Não foi possível ler a marca: {brandError}
@@ -90,7 +102,7 @@ export default function LayerArt({ estrategia, layer, position }: { estrategia: 
               data-chosen={state.chosen === i}
             >
               <h4 className="text-[0.875rem] font-semibold">
-                {versionLabel(i)}
+                {versionLabel((version.status === 'ok' ? version.value.versao : undefined) ?? i)}
                 {state.chosen === i ? ' · escolhida' : ''}
               </h4>
               {version.status === 'erro' ? (
@@ -119,6 +131,7 @@ export default function LayerArt({ estrategia, layer, position }: { estrategia: 
                     {version.value.legenda}
                   </p>
                   {version.value.aviso && <p className={HINT}>{version.value.aviso}</p>}
+                  {version.value.naoSalva && <p className={HINT}>Esta versão não ficou salva: baixe a imagem antes de sair.</p>}
                   <div className="flex flex-wrap gap-1.5">
                     <button type="button" className={btn(state.chosen === i ? 'quiet' : 'primary', 'sm')} aria-pressed={state.chosen === i} onClick={() => chooseVersion(key, i)}>
                       {state.chosen === i ? 'Escolhida' : 'Escolher esta'}
@@ -133,6 +146,21 @@ export default function LayerArt({ estrategia, layer, position }: { estrategia: 
             </li>
           ))}
         </ul>
+      )}
+      {!running && state && state.versions.some((v) => v.status === 'ok' && v.value.id) && (
+        <div>
+          <button type="button" className={btn('danger', 'sm')} onClick={() => setConfirming(true)}>
+            Excluir artes salvas
+          </button>
+        </div>
+      )}
+      {confirming && (
+        <ConfirmDelete
+          title="Excluir as artes?"
+          text="As versões salvas desta camada serão apagadas de vez. Não dá para desfazer."
+          onClose={() => setConfirming(false)}
+          onConfirm={() => removeArts(estrategia.id, position)}
+        />
       )}
     </div>
   );

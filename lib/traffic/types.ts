@@ -1,5 +1,6 @@
 // Contrato do Tráfego pago (rota /trafego). O app só calcula e planeja: nada é anunciado.
-//   POST /api/trafego  TrafficBrief → { plano: TrafficPlan, origem: 'ia' | 'modelo' }   (keep-alive, IA; nada é salvo)
+//   POST /api/trafego  TrafficBrief → { plano: TrafficPlan, origem: 'ia' | 'modelo', id? }   (keep-alive, IA; o plano fica salvo)
+//   GET /api/trafego/salvos, GET e DELETE /api/trafego/salvos/[id] (lib/saved/types.ts)
 
 export const TRAFFIC_LIMITS = { anunciar: 300, regiao: 120, texto: 600, itens: 8, valorMax: 10_000_000, anuncios: 3 } as const;
 
