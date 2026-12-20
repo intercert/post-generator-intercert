@@ -197,8 +197,8 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
           <textarea id="cl-notas" className={`${INPUT} min-h-24 resize-y`} rows={5} value={form.notas} maxLength={PROFILE_TEXT_LIMITS.notas} onChange={(e) => set('notas', e.target.value)} />
         </Field>
         {!isNew && !client.padrao ? (
-          <label className="flex items-start gap-2.5">
-            <input type="checkbox" className="mt-1" checked={form.ativo} onChange={(e) => set('ativo', e.target.checked)} />
+          <label className="flex items-start gap-2.5 min-h-11 py-1 cursor-pointer">
+            <input type="checkbox" className="mt-1 size-[18px] flex-none" checked={form.ativo} onChange={(e) => set('ativo', e.target.checked)} />
             <span>
               Cliente ativo
               <small className="[display:block] text-[0.8125rem] text-muted"> Inativo some do seletor, mas todos os dados dele ficam guardados.</small>

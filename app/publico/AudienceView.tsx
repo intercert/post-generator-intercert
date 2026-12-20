@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { CARD_HEAD, NOTE, PAGE } from '@/app/_conta/estilos';
 import CollectBar from '@/app/_conta/CollectBar';
 import { ErrorState, LoadingGrid, RefusedNote } from '@/app/_conta/AccountStates';
@@ -75,6 +76,7 @@ function DemoAudience() {
 
   return (
     <main className={PAGE}>
+      <PageHeader href="/publico" />
       <DemoNote />
 
       <section className="flex flex-col gap-3">
@@ -152,6 +154,7 @@ function RealAudience() {
   if (state.status === 'loading') {
     return (
       <main className={PAGE}>
+        <PageHeader href="/publico" />
         <LoadingGrid />
       </main>
     );
@@ -159,6 +162,7 @@ function RealAudience() {
   if (state.status === 'error') {
     return (
       <main className={PAGE}>
+        <PageHeader href="/publico" />
         <ErrorState message={state.message} onRetry={reload} />
       </main>
     );
@@ -168,6 +172,7 @@ function RealAudience() {
   if (!a.conta.conectada) {
     return (
       <main className={PAGE}>
+        <PageHeader href="/publico" />
         <NoDataState title="Conecte o Instagram para ver o público">Depois de conectar, o painel lê o público da conta toda semana.</NoDataState>
       </main>
     );
@@ -175,6 +180,7 @@ function RealAudience() {
   if (a.coletadoEm === null) {
     return (
       <main className={PAGE}>
+        <PageHeader href="/publico" />
         <RefusedNote estado={a.conta.estado} />
         <NoDataState title="Ainda não temos os dados do seu público">
           A Meta só entrega idade, cidade e horários de contas com 100 seguidores ou mais, e a leitura chega com a coleta da conta (toda semana, ou agora pelo botão abaixo).
@@ -191,6 +197,7 @@ function RealAudience() {
 
   return (
     <main className={PAGE}>
+      <PageHeader href="/publico" />
       <RefusedNote estado={a.conta.estado} />
       <CollectBar coletadoEm={a.coletadoEm} onDone={reload} />
 

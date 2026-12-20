@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useUsdRate } from '@/lib/money/use-rate';
 import RateNote from '@/lib/money/RateNote';
 import { useState } from 'react';
@@ -44,6 +45,7 @@ export default function CostsView() {
   if (state.status === 'loading') {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/custos" />
         {bar}
         <MonthlyLimitCard />
         <LoadingGrid />
@@ -53,6 +55,7 @@ export default function CostsView() {
   if (state.status === 'error') {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/custos" />
         <MonthlyLimitCard />
         <ErrorState message={state.message} onRetry={reload} />
       </main>
@@ -63,6 +66,7 @@ export default function CostsView() {
   if (u.totals.calls === 0) {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/custos" />
         {bar}
         <MonthlyLimitCard />
         <div className={PN_EMPTY}>
@@ -76,6 +80,7 @@ export default function CostsView() {
   const todayAlert = u.today.reached ? ' border-danger!' : '';
   return (
     <main className={PN_PAGE}>
+      <PageHeader href="/custos" />
       {bar}
       <MonthlyLimitCard />
       <Summary u={u} />

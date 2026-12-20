@@ -1,7 +1,8 @@
 'use client';
 
+import { confirmDialog } from '@/components/ConfirmDialog';
 import { useCallback, useEffect, useState } from 'react';
-import { BTN_PRIMARY, BTN_QUIET, BTN_QUIET_DANGER, CONFIRM, ERROR_BOX, INPUT, LABEL } from '@/app/_painel/estilos';
+import { BTN_PRIMARY, BTN_QUIET, CONFIRM, ERROR_BOX, INPUT, LABEL } from '@/app/_painel/estilos';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import { MEMORY_TYPES, MEMORY_TYPE_LABEL, TEXT_MAX, TEXT_MIN, type MemoryItemView, type MemoryOverview, type MemoryType } from '@/lib/agents/memory';
 
@@ -51,7 +52,7 @@ function Intro() {
   return (
     <p className={NOTE}>
       A memória é o que a agência sabe deste cliente: preferências, o que evitar, fatos e o tom. Os agentes que escrevem a leem antes de trabalhar. Você controla tudo: nada entra sem a sua
-      aprovação, e você pode editar, desligar ou remover qualquer item.
+      aprovação, e você pode editar, desligar ou excluir qualquer item.
     </p>
   );
 }
@@ -65,7 +66,6 @@ function ActiveMemory({ onChanged }: { onChanged: () => void }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const [editType, setEditType] = useState<MemoryType>('preferencia');
-  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [newType, setNewType] = useState<MemoryType>('preferencia');
   const [newText, setNewText] = useState('');
 
@@ -113,7 +113,6 @@ function ActiveMemory({ onChanged }: { onChanged: () => void }) {
     setEditing(item.id);
     setEditText(item.texto);
     setEditType(item.tipo);
-    setConfirmRemove(null);
     setSaved(null);
     setError(null);
   }
@@ -122,8 +121,12 @@ function ActiveMemory({ onChanged }: { onChanged: () => void }) {
     if (await run(item.id, 'Item salvo.', () => patch(item.id, { texto: editText, tipo: editType }))) setEditing(null);
   }
 
-  const remove = (item: MemoryItemView, done: string) =>
-    run(item.id, done, () => apiJson(`${BASE}/${encodeURIComponent(item.id)}/remover`, jsonRequest('POST'))).then(() => setConfirmRemove(null));
+  const drop = (id: string) => apiJson(`${BASE}/${encodeURIComponent(id)}/remover`, jsonRequest('POST'));
+
+  async function remove(item: MemoryItemView) {
+    if (!(await confirmDialog({ title: 'Excluir da memória?', text: `“${item.texto}” deixa de ser usado nos próximos textos.`, confirmLabel: 'Excluir', danger: true }))) return;
+    await run(item.id, 'Item excluído da memória.', () => drop(item.id));
+  }
 
   const feedback = (
     <>
@@ -185,7 +188,7 @@ function ActiveMemory({ onChanged }: { onChanged: () => void }) {
                   <button type="button" className={BTN_PRIMARY} disabled={busy === item.id} onClick={() => void run(item.id, 'Sugestão guardada.', () => patch(item.id, { guardar: true }))}>
                     Guardar
                   </button>
-                  <button type="button" className={BTN_QUIET} disabled={busy === item.id} onClick={() => void remove(item, 'Sugestão descartada.')}>
+                  <button type="button" className={BTN_QUIET} disabled={busy === item.id} onClick={() => void run(item.id, 'Sugestão descartada.', () => drop(item.id))}>
                     Descartar
                   </button>
                 </div>
@@ -251,20 +254,9 @@ function ActiveMemory({ onChanged }: { onChanged: () => void }) {
                         >
                           {item.ativo ? 'Desligar' : 'Ligar'}
                         </button>
-                        {confirmRemove === item.id ? (
-                          <>
-                            <button type="button" className={BTN_QUIET_DANGER} disabled={busy === item.id} onClick={() => void remove(item, 'Item removido da memória.')}>
-                              Remover mesmo
-                            </button>
-                            <button type="button" className={BTN_QUIET} onClick={() => setConfirmRemove(null)}>
-                              Não
-                            </button>
-                          </>
-                        ) : (
-                          <button type="button" className={BTN_QUIET} disabled={busy === item.id} onClick={() => setConfirmRemove(item.id)}>
-                            Remover
-                          </button>
-                        )}
+                        <button type="button" className={BTN_QUIET} disabled={busy === item.id} onClick={() => void remove(item)}>
+                          Excluir
+                        </button>
                       </div>
                     </>
                   )}

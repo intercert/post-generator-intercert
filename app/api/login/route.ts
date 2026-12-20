@@ -3,7 +3,8 @@ import { SESSION_COOKIE, SESSION_MAX_AGE, checkCredentials, createSessionToken }
 
 export async function POST(req: Request) {
   if (!process.env.LOGIN_EMAIL || !process.env.LOGIN_PASSWORD) {
-    return NextResponse.json({ error: 'Login não configurado: defina LOGIN_EMAIL e LOGIN_PASSWORD no .env.' }, { status: 500 });
+    console.error('Login não configurado: defina LOGIN_EMAIL e LOGIN_PASSWORD no .env.');
+    return NextResponse.json({ error: 'O acesso ainda não está configurado. Avise quem cuida do sistema.' }, { status: 500 });
   }
 
   const body = await req.json().catch(() => null);

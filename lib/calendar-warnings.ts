@@ -22,13 +22,13 @@ const when = ({ quando }: PendingSchedule) =>
   quando ? ` para ${new Date(quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : '';
 
 export function deletePostWarning(schedule: PendingSchedule | null): string {
-  const base = 'Apagar o post salvo deste dia? O dia continua no calendário.';
-  return schedule ? `Atenção: este post está agendado${when(schedule)}. Apagar também cancela o agendamento.\n\n${base}` : base;
+  const base = 'Excluir o post salvo deste dia? O dia continua no calendário.';
+  return schedule ? `Atenção: este post está agendado${when(schedule)}. Excluir também cancela o agendamento.\n\n${base}` : base;
 }
 
 export function removeEntryWarning(day: string, schedule: PendingSchedule | null): string {
-  const base = `Remover o post de ${day} do calendário? A arte salva também é apagada.`;
-  return schedule ? `Atenção: este post está agendado${when(schedule)}. Remover o dia também cancela o agendamento.\n\n${base}` : base;
+  const base = `Excluir o post de ${day} do calendário? A arte salva também é excluída.`;
+  return schedule ? `Atenção: este post está agendado${when(schedule)}. Excluir o dia também cancela o agendamento.\n\n${base}` : base;
 }
 
 export function regenerateWarning(schedule: PendingSchedule | null): string {

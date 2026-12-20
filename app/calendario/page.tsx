@@ -1,5 +1,7 @@
 'use client';
 
+import { confirmDialog } from '@/components/ConfirmDialog';
+import PageHeader from '@/components/PageHeader';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -9,7 +11,6 @@ import {
   CAL_TOOL,
   CAL_TOOL_QUIET,
   ERROR,
-  EYEBROW,
   FIELDS,
   FIELD_HINT,
   HINT,
@@ -17,8 +18,6 @@ import {
   INPUT_DATE,
   INPUT_SMALL,
   LABEL,
-  LEAD,
-  MASTHEAD_H1,
   MODAL_BTN,
   MODAL_BTN_PRIMARY,
   NOTICE_OK,
@@ -88,7 +87,7 @@ const COUNTER = 'text-[0.875rem] text-muted tabular-nums';
 const CALLOUT = 'mt-3 px-4 py-3 border-l-4 border-accent rounded-[4px] bg-accent-wash text-ink';
 // Calendário do mês: dias, números e etiquetas dos posts.
 const STEPPER_BTN =
-  'grid place-items-center h-7 w-7 border border-line rounded-[50%] bg-surface-high text-ink text-[1rem] leading-none cursor-pointer transition-[background-color] duration-120 hover:text-accent-text focus-visible:outline-offset-[-3px]! [@media(max-width:899px)]:h-11 [@media(max-width:899px)]:w-11';
+  'grid place-items-center h-10 w-10 border border-line rounded-[50%] bg-surface-high text-ink text-[1rem] leading-none cursor-pointer transition-[background-color] duration-120 hover:text-accent-text focus-visible:outline-offset-[-3px]! [@media(max-width:899px)]:h-11 [@media(max-width:899px)]:w-11';
 const CAL_DAY_BASE = 'relative flex flex-col items-stretch gap-1 min-h-[76px] px-2.5 py-2 border rounded-[14px] text-ink';
 const CAL_NUM =
   'relative z-[1] grid flex-none place-items-start font-mono text-[0.75rem] font-normal tabular-nums group-data-[today=true]/day:h-5 group-data-[today=true]/day:w-5 group-data-[today=true]/day:place-items-center group-data-[today=true]/day:rounded-[50%] group-data-[today=true]/day:bg-accent group-data-[today=true]/day:font-medium';
@@ -241,7 +240,7 @@ function EntryDialog({
                   .finally(() => setSaving(false));
               }}
             >
-              Remover
+              Excluir do calendário
             </button>
           )}
           <span className="flex-1" />
@@ -516,14 +515,14 @@ function ViewPostDialog({
     setDeleting(true);
     setError(null);
     const schedule = await lookupSchedule(post.date, post.slot, entry?.status);
-    if (!window.confirm(deletePostWarning(schedule))) {
+    if (!(await confirmDialog({ title: 'Excluir o post?', text: deletePostWarning(schedule), confirmLabel: 'Excluir', danger: true }))) {
       setDeleting(false);
       return;
     }
     try {
       await apiJson(`/api/posts/${post.date}?slot=${post.slot}`, jsonRequest('DELETE'));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível apagar o post.');
+      setError(e instanceof Error ? e.message : 'Não foi possível excluir o post.');
       setDeleting(false);
       return;
     }
@@ -553,7 +552,7 @@ function ViewPostDialog({
       footer={
         <>
           <button type="button" className={btn('danger', MODAL_BTN)} disabled={deleting} onClick={() => void deleteSaved()}>
-            Apagar post
+            Excluir post
           </button>
           <span className="flex-1" />
           <GenerateLink className={btn('quiet', MODAL_BTN)} date={post.date} slot={post.slot} status={entry?.status}>
@@ -781,12 +780,10 @@ export default function CalendarPage() {
   if (!today || calendarStatus === 'loading' || postsStatus === 'loading') {
     return (
       <main className={SHELL}>
-        <header className="mb-[clamp(24px,4vw,40px)]">
-          <h1 className={MASTHEAD_H1}>Calendário de posts</h1>
-          <p className={LEAD} role="status">
-            Carregando o calendário…
-          </p>
-        </header>
+        <PageHeader href="/calendario" className="mb-6" />
+        <p className="text-muted" role="status">
+          Carregando o calendário…
+        </p>
       </main>
     );
   }
@@ -846,12 +843,12 @@ export default function CalendarPage() {
 
   async function handleDelete(entry: CalendarEntry) {
     const schedule = await lookupSchedule(entry.date, entry.slot, entry.status);
-    if (!window.confirm(removeEntryWarning(formatDay(entry.date), schedule))) return;
+    if (!(await confirmDialog({ title: 'Excluir do calendário?', text: removeEntryWarning(formatDay(entry.date), schedule), confirmLabel: 'Excluir', danger: true }))) return;
     const error = await removeEntry(entry);
     if (error) return error;
     setFailure(null);
     setEditing(null);
-    flash(`Post de ${formatDay(entry.date)} removido.`);
+    flash(`Post de ${formatDay(entry.date)} excluído do calendário.`);
     // A arte sai junto no servidor; a lista de posts da tela precisa saber
     await postsStore.refresh();
   }
@@ -871,15 +868,8 @@ export default function CalendarPage() {
 
   return (
     <main className={SHELL}>
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div>
-          <p className={EYEBROW}>Planejamento</p>
-          <h1 className={MASTHEAD_H1}>Calendário de posts</h1>
-          <p className={LEAD}>
-          Planeje os dias com antecedência: datas comemorativas e o objetivo de cada post. No dia, é só abrir e gerar,
-          já com tudo preenchido e no padrão da marca.
-        </p>
-        </div>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <PageHeader href="/calendario" description="Planeje os dias com antecedência. No dia, é só abrir e gerar, já com tudo preenchido e no padrão da marca." />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <button type="button" className={btn('quiet', CAL_TOOL, CAL_TOOL_QUIET)} onClick={() => setImporting(true)}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 1.5h5l3 3V14a.5.5 0 0 1-.5.5h-7.5A.5.5 0 0 1 3.5 14V2a.5.5 0 0 1 .5-.5Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/><path d="M9 1.5V5h3.5M5.5 8h5M5.5 10.5h5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
@@ -894,7 +884,7 @@ export default function CalendarPage() {
             Adicionar post
           </button>
         </div>
-      </header>
+      </div>
 
       {notice && (
         <p className={NOTICE_OK} role="status">

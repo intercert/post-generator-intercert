@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import Link from 'next/link';
 import { useState } from 'react';
 import CollectBar from '@/app/_conta/CollectBar';
@@ -72,6 +73,7 @@ function DemoOverview() {
 
   return (
     <main className={PN_PAGE}>
+      <PageHeader href="/visao-geral" />
       <DemoNote />
 
       <section className={PN_BAR} aria-label="Período">
@@ -274,6 +276,7 @@ function RealOverview() {
   if (state.status === 'loading') {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/visao-geral" />
         {bar}
         <LoadingGrid />
       </main>
@@ -282,6 +285,7 @@ function RealOverview() {
   if (state.status === 'error') {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/visao-geral" />
         <ErrorState message={state.message} onRetry={reload} />
       </main>
     );
@@ -292,6 +296,7 @@ function RealOverview() {
   if (!o.conta.conectada) {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/visao-geral" />
         <NoDataState title="Conecte o Instagram para ver a conta">Depois de conectar, o painel coleta os números da conta todo dia.</NoDataState>
       </main>
     );
@@ -299,6 +304,7 @@ function RealOverview() {
   if (o.coletadoEm === null && !a?.hasPosts) {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/visao-geral" />
         <RefusedNote estado={o.conta.estado} />
         <NoDataState>A primeira coleta traz a lista de posts e os números da conta. Ela roda todo dia sozinha, ou agora, pelo botão abaixo.</NoDataState>
         <CollectBar coletadoEm={null} onDone={reload} />
@@ -314,6 +320,7 @@ function RealOverview() {
 
   return (
     <main className={PN_PAGE}>
+      <PageHeader href="/visao-geral" />
       <RefusedNote estado={o.conta.estado} />
       {bar}
       <span className={PN_NOTE}>

@@ -157,7 +157,7 @@ export default function LayerArt({ estrategia, layer, position }: { estrategia: 
       {confirming && (
         <ConfirmDelete
           title="Excluir as artes?"
-          text="As versões salvas desta camada serão apagadas de vez. Não dá para desfazer."
+          text="As versões salvas desta camada serão excluídas de vez. Não dá para desfazer."
           onClose={() => setConfirming(false)}
           onConfirm={() => removeArts(estrategia.id, position)}
         />

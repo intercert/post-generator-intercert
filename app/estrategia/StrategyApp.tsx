@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useState } from 'react';
 import Modal from '@/components/Modal';
 import { CARD, CHIP, EYEBROW, HINT, PAGE, btn } from '@/app/_agencia/ui';
@@ -120,7 +121,7 @@ function DeleteDialog({ item, onClose, onConfirm }: { item: StrategyListItem; on
         </>
       }
     >
-      <p className="[overflow-wrap:anywhere]">A estratégia “{item.titulo}” será apagada de vez. Não dá para desfazer.</p>
+      <p className="[overflow-wrap:anywhere]">A estratégia “{item.titulo}” será excluída de vez. Não dá para desfazer.</p>
       {error && (
         <p className="text-danger text-[0.875rem]" role="alert">
           {error}
@@ -141,18 +142,17 @@ export default function StrategyApp() {
 
   return (
     <main className={`${PAGE} ${TOUCH}`}>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          <span className={EYEBROW}>Planejar</span>
-          <h1 className="mt-1 mb-1.5 font-display text-[clamp(1.75rem,1.2rem_+_1.6vw,2.25rem)] font-semibold leading-[1.15]">Estratégia comercial</h1>
-          <p className="max-w-[46rem] text-muted text-[0.9375rem]">Diga o que quer vender ou divulgar e a IA monta um funil de vendas em camadas, com anúncio, mensagens e respostas prontas.</p>
-        </div>
-        {!showForm && s.list.status !== 'loading' && (
-          <button type="button" className={btn('primary')} onClick={() => s.open(null)}>
-            Nova estratégia
-          </button>
-        )}
-      </header>
+      <PageHeader
+        href="/estrategia"
+        description="Diga o que quer vender ou divulgar e a IA monta um funil de vendas em camadas, com anúncio, mensagens e respostas prontas."
+        actions={
+          !showForm && s.list.status !== 'loading' && (
+            <button type="button" className={btn('primary')} onClick={() => s.open(null)}>
+              Nova estratégia
+            </button>
+          )
+        }
+      />
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[1000px]:data-[alone=false]:grid-cols-[minmax(250px,3fr)_minmax(0,9fr)]" data-alone={itens.length === 0}>
         {itens.length > 0 && (

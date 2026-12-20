@@ -1,5 +1,6 @@
 'use client';
 
+import { confirmDialog } from '@/components/ConfirmDialog';
 import { useCallback, useEffect, useState } from 'react';
 import { apiJson, errorFrom, jsonRequest, readKeepAliveJson } from '@/lib/api-client';
 import type { Slot } from '@/lib/calendar';
@@ -101,13 +102,13 @@ export default function PublishBlock({ date, slot, formatId, caption }: { date: 
     }
   }
 
-  function publishNow() {
-    if (!window.confirm('Publicar este post agora no Instagram da empresa? Depois de publicado, só dá para apagar no próprio Instagram.')) return;
+  async function publishNow() {
+    if (!(await confirmDialog({ title: 'Publicar agora?', text: 'O post vai ao ar no Instagram da empresa. Depois de publicado, só dá para excluir no próprio Instagram.', confirmLabel: 'Publicar' }))) return;
     // O servidor marcou o item como postado; a tela do calendário precisa saber
     void send(() => fetch('/api/publications', jsonRequest('POST', { date, slot })), 'Não foi possível publicar agora.', () => calendarStore.refresh());
   }
 
-  function schedule() {
+  async function schedule() {
     const target = new Date(when);
     if (!when || Number.isNaN(target.getTime())) {
       setError('Escolha a data e a hora de publicação.');
@@ -117,7 +118,7 @@ export default function PublishBlock({ date, slot, formatId, caption }: { date: 
       setError(`O horário precisa ser pelo menos ${MIN_LEAD_MINUTES} minutos no futuro.`);
       return;
     }
-    if (!window.confirm(`Agendar este post para ${fmt(target.toISOString())}? O painel o publica sozinho nessa hora.`)) return;
+    if (!(await confirmDialog({ title: 'Agendar a publicação?', text: `Este post será agendado para ${fmt(target.toISOString())}. O painel o publica sozinho nessa hora.`, confirmLabel: 'Agendar' }))) return;
     // O servidor marcou o item como agendado; a tela do calendário precisa saber
     void send(() => fetch('/api/publications', jsonRequest('POST', { date, slot, agendarPara: target.toISOString() })), 'Não foi possível agendar.', () =>
       calendarStore.refresh()
@@ -125,7 +126,7 @@ export default function PublishBlock({ date, slot, formatId, caption }: { date: 
   }
 
   async function cancel() {
-    if (!publication || !window.confirm('Cancelar o agendamento? O post não será publicado.')) return;
+    if (!publication || !(await confirmDialog({ title: 'Cancelar o agendamento?', text: 'O post não será publicado.', confirmLabel: 'Cancelar agendamento', cancelLabel: 'Voltar', danger: true }))) return;
     setBusy(true);
     setError('');
     try {

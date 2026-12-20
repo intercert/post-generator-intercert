@@ -27,7 +27,8 @@ export const PROVIDER_LABELS: Record<ProviderId, string> = {
 export function providerOrder(chosen: ProviderId): ProviderId[] {
   const configured = PROVIDER_IDS.filter((p) => IS_CONFIGURED[p]);
   if (configured.length === 0) {
-    throw new ApiError('Nenhum modelo de IA configurado. Adicione ao menos uma chave de API no .env.local.', 503);
+    console.error('Nenhum modelo de IA configurado: defina ao menos uma chave de API no .env.local.');
+    throw new ApiError('A inteligência artificial ainda não está configurada. Avise quem cuida do sistema.', 503);
   }
   return [chosen, ...PROVIDER_IDS.filter((p) => p !== chosen)].filter((p) => IS_CONFIGURED[p]);
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import SavedList from '@/app/_agencia/SavedList';
@@ -118,6 +119,7 @@ export default function CampaignApp() {
   const [list, setList] = useState<CampaignRecord[]>([]);
   const [listError, setListError] = useState<string | null>(null);
   const [unavailable, setUnavailable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -133,7 +135,7 @@ export default function CampaignApp() {
     return () => {
       active = false;
     };
-  }, [save.revisao]);
+  }, [save.revisao, attempt]);
 
   async function remove(id: string) {
     await deleteCampaignRecord(id);
@@ -153,12 +155,7 @@ export default function CampaignApp() {
 
   return (
     <main className={`${PAGE} ${TOUCH}`}>
-      <header>
-        <h1 className="font-display text-[1.75rem] font-semibold">Campanha completa</h1>
-        <p className={HINT}>
-          Um pedido vira estratégia e roteiro de vídeo (e, se você marcar, pesquisa de mercado). Nada é publicado nem enviado: você revisa e aprova.
-        </p>
-      </header>
+      <PageHeader href="/campanha" description="Um pedido vira estratégia e roteiro de vídeo (e, se você marcar, pesquisa de mercado). Nada é publicado nem enviado: você revisa e aprova." />
 
       <form className={`${CARD} gap-3 max-w-[52rem]`} onSubmit={submit} noValidate>
         <div className={FIELD}>
@@ -177,7 +174,7 @@ export default function CampaignApp() {
             placeholder="Ex.: quero vender mais renovação este mês"
           />
         </div>
-        <label className="flex items-start gap-2.5 py-1.5 text-[0.875rem]">
+        <label className="flex items-start gap-2.5 min-h-11 py-1.5 text-[0.875rem] cursor-pointer">
           <input type="checkbox" className="size-5 flex-none accent-(--accent)" checked={research} onChange={(e) => setResearch(e.target.checked)} />
           <span>Incluir pesquisa de mercado (busca na web, tem custo extra e demora mais)</span>
         </label>
@@ -196,13 +193,16 @@ export default function CampaignApp() {
 
       {unavailable && <p className={HINT}>As campanhas ainda não podem ser salvas neste servidor (falta atualizar o banco).</p>}
       {listError && (
-        <p className="m-0 text-danger text-[0.875rem]" role="alert">
-          {listError}
-        </p>
+        <div className="flex flex-col items-start gap-2 text-danger text-[0.875rem]" role="alert">
+          <p className="m-0">{listError}</p>
+          <button type="button" className={btn('quiet', 'sm')} onClick={() => setAttempt((n) => n + 1)}>
+            Tentar de novo
+          </button>
+        </div>
       )}
       <SavedList
         title="Campanhas salvas"
-        warning="o resumo será apagado. A pesquisa, a estratégia, o roteiro e as artes continuam nas telas deles."
+        warning="o resumo será excluído. A pesquisa, a estratégia, o roteiro e as artes continuam nas telas deles."
         items={list.map((c) => ({ id: c.id, titulo: c.pedido, createdAt: c.createdAt }))}
         openId={campaign ? save.id : null}
         disabled={busy}

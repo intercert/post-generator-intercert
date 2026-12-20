@@ -1,5 +1,6 @@
 'use client';
 
+import ConfirmHost from '@/components/ConfirmDialog';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -88,6 +89,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <MobileNav />
+      <ConfirmHost />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );

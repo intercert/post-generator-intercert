@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useUsdRate } from '@/lib/money/use-rate';
 import RateNote from '@/lib/money/RateNote';
 import { useState } from 'react';
@@ -74,6 +75,7 @@ export default function TeamView() {
   if (state.status === 'loading') {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/equipe" />
         {bar}
         <section className={PN_GRID} aria-busy="true" aria-label="Carregando a equipe">
           <SkeletonCard className={SPAN_4} />
@@ -86,6 +88,7 @@ export default function TeamView() {
   if (state.status === 'error') {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/equipe" />
         {bar}
         <div className={PN_EMPTY} role="alert">
           <h2 className={PN_EMPTY_H2}>Não foi possível ler a equipe</h2>
@@ -105,6 +108,7 @@ export default function TeamView() {
   const now = new Date();
   return (
     <main className={`${PN_PAGE}${openId ? ` ${PN_WITH_DRAWER}` : ''}`}>
+      <PageHeader href="/equipe" />
       {bar}
       <div className={`${PN_TABS} self-start`} role="tablist" aria-label="Como ver a equipe">
         {(['escritorio', 'lista'] as const).map((v) => (

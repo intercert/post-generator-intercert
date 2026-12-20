@@ -291,10 +291,10 @@ describe('aprovar e publicar agora', () => {
       await refused({ acc: account({ estado: 'revogada' }) }, 400, 'revogada');
     });
     it('sem PUBLIC_BASE_URL ou sem HTTPS', async () => {
-      await refused({ env: { ...ENV, PUBLIC_BASE_URL: '' } }, 503, 'PUBLIC_BASE_URL');
-      await refused({ env: { ...ENV, PUBLIC_BASE_URL: 'http://localhost:3000' } }, 503, 'PUBLIC_BASE_URL');
+      await refused({ env: { ...ENV, PUBLIC_BASE_URL: '' } }, 503, 'endereço público');
+      await refused({ env: { ...ENV, PUBLIC_BASE_URL: 'http://localhost:3000' } }, 503, 'endereço público');
     });
-    it('E01-REQ-09: sem a chave de cifra', () => refused({ env: { PUBLIC_BASE_URL: ENV.PUBLIC_BASE_URL } }, 503, 'TOKEN_ENCRYPTION_KEY'));
+    it('E01-REQ-09: sem a chave de cifra', () => refused({ env: { PUBLIC_BASE_URL: ENV.PUBLIC_BASE_URL } }, 503, 'proteção do token'));
     it('sem post salvo no dia', () => refused({ m: memory({ post: null }) }, 404, 'ainda não tem post'));
     it('story não é publicado', () => refused({ m: memory({ post: post({ formatId: 'instagram-story' }) }) }, 400, 'feed'));
     it('R-22: post salvo com a foto padrão antiga não se publica', () =>

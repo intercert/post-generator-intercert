@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useState } from 'react';
 import { useAccountData } from '@/app/_conta/use-account-data';
 import {
@@ -68,6 +69,7 @@ export default function ClientsView() {
   if (state.status === 'loading') {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/clientes" />
         {bar}
         <section className={CARD_GRID} aria-busy="true" aria-label="Carregando os clientes">
           <SkeletonCard />
@@ -81,6 +83,7 @@ export default function ClientsView() {
   if (state.status === 'error') {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/clientes" />
         {bar}
         <div className={PN_EMPTY} role="alert">
           <h2 className={PN_EMPTY_H2}>Não foi possível ler os clientes</h2>
@@ -105,6 +108,7 @@ export default function ClientsView() {
   const inUse = clients.find((c) => c.id === activeId);
   return (
     <main className={`${PN_PAGE}${open ? ` ${PN_WITH_DRAWER}` : ''}`}>
+      <PageHeader href="/clientes" />
       {bar}
       {inUse ? <Sentence>Trabalhando com {inUse.nome}</Sentence> : null}
       {switchError ? (

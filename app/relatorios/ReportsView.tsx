@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import {
   PN_NOTE,
   PN_PAGE,
@@ -33,6 +34,7 @@ function DemoReports() {
 
   return (
     <main className={PN_PAGE}>
+      <PageHeader href="/relatorios" />
       <DemoNote />
 
       <Sentence>

@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { EMPTY_NOTE, ERROR, NOTICE_OK, NO_DATA, PAGE, btn } from '@/app/_conta/estilos';
 import { Hot, NoDataState, Sentence, SkeletonCard } from '@/components/painel/ui';
@@ -105,10 +106,14 @@ export default function RealPosts() {
   if (loadError) {
     return (
       <main className={PAGE}>
+        <PageHeader href="/posts" />
         {top}
-        <p role="alert" className={ERROR}>
-          {loadError}
-        </p>
+        <div role="alert" className={ERROR}>
+          <p>{loadError}</p>
+          <button type="button" className={btn('quiet', 'mt-2')} onClick={() => window.location.reload()}>
+            Tentar de novo
+          </button>
+        </div>
       </main>
     );
   }
@@ -116,8 +121,9 @@ export default function RealPosts() {
   if (posts === null) {
     return (
       <main className={PAGE} aria-busy="true">
+        <PageHeader href="/posts" />
         <Sentence>Seus posts</Sentence>
-        <p className={EMPTY_NOTE}>Carregando…</p>
+        <p className={EMPTY_NOTE} role="status">Carregando…</p>
         <SkeletonCard />
       </main>
     );
@@ -126,6 +132,7 @@ export default function RealPosts() {
   if (posts.length === 0) {
     return (
       <main className={PAGE}>
+        <PageHeader href="/posts" />
         {top}
         <NoDataState title="Ainda não coletamos os posts desta conta">
           O painel lista os posts e reels do Instagram a cada rodada de coleta. Conecte a conta e use “Atualizar agora” para trazer a primeira lista agora.

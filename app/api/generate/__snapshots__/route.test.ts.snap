@@ -699,7 +699,7 @@ Não escreva texto além do informado; sem erros de ortografia; sem logo diferen
 }
 `;
 
-exports[`G-05 imagem de fundo > R-22 sem imagem não há foto padrão: a rota responde o motivo e leva o texto > sem cota (429), responde o erro com o motivo da cota > erro 429 1`] = `"A imagem do post não foi gerada. Sem cota para gerar imagens nesta chave (o plano gratuito do Gemini não inclui imagens). Ative o faturamento no Gemini ou configure OPENAI_API_KEY."`;
+exports[`G-05 imagem de fundo > R-22 sem imagem não há foto padrão: a rota responde o motivo e leva o texto > sem cota (429), responde o erro com o motivo da cota > erro 429 1`] = `"A imagem do post não foi gerada. Sem cota para gerar imagens nesta chave (o plano gratuito do Gemini não inclui imagens). Avise quem cuida do sistema."`;
 
 exports[`G-05 imagem de fundo > usa o Gemini quando o DALL-E falha > pedido de imagem ao Gemini 1`] = `
 {

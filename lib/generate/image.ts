@@ -29,7 +29,7 @@ export function describeImageFailure(err: unknown): string {
     return 'Os créditos pré-pagos do Gemini acabaram. Adicione saldo em ai.studio/projects (projeto da sua chave) e tente de novo.';
   }
   if (status === 429) {
-    return 'Sem cota para gerar imagens nesta chave (o plano gratuito do Gemini não inclui imagens). Ative o faturamento no Gemini ou configure OPENAI_API_KEY.';
+    return 'Sem cota para gerar imagens nesta chave (o plano gratuito do Gemini não inclui imagens). Avise quem cuida do sistema.';
   }
   return 'A IA de imagem não respondeu.';
 }

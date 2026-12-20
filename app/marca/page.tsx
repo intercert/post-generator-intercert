@@ -1,5 +1,7 @@
 'use client';
 
+import { confirmDialog } from '@/components/ConfirmDialog';
+import PageHeader from '@/components/PageHeader';
 import { useEffect, useRef, useState } from 'react';
 import {
   ACTIONS,
@@ -8,13 +10,10 @@ import {
   CAL_TOOL_QUIET,
   CARD,
   ERROR,
-  EYEBROW,
   FACE,
   FACE_PILL,
   HINT,
-  LEAD,
   MASTHEAD,
-  MASTHEAD_H1,
   NOTICE_OK,
   PICK,
   PICK_INPUT,
@@ -441,7 +440,7 @@ export default function BrandPage() {
   }
 
   async function handleReset() {
-    if (!window.confirm('Voltar a identidade visual para o padrão? A identidade salva, inclusive a logo, será apagada.')) return;
+    if (!(await confirmDialog({ title: 'Restaurar o padrão?', text: 'A identidade salva, inclusive a logo, será excluída.', confirmLabel: 'Restaurar padrão', danger: true }))) return;
     const failure = await resetBrand();
     if (failure) setError(failure);
     else {
@@ -452,33 +451,27 @@ export default function BrandPage() {
 
   return (
     <main className={SHELL}>
-      <header className={`${MASTHEAD} flex flex-wrap items-end justify-between gap-x-6 gap-y-4`}>
-        <div>
-          <p className={EYEBROW}>Marca</p>
-          <h1 className={MASTHEAD_H1}>Identidade visual</h1>
-          <p className={LEAD}>
-            Envie posts que a empresa já publicou. A IA analisa o padrão (logo, cores, layout, estilo das imagens e tom do
-            texto) e passa a criar novos posts iguais, a partir só do tema.
-          </p>
-        </div>
-        {configured && !wantsUpload && (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={btn('quiet', CAL_TOOL, CAL_TOOL_QUIET)} onClick={() => setWantsUpload(true)}>
-              Analisar novos posts
-            </button>
-            <button type="button" className={btn('quiet', CAL_TOOL, CAL_TOOL_QUIET)} onClick={handleReset}>
-              Restaurar padrão
-            </button>
-            <button
-              type="button"
-              className={btn('primary', CAL_TOOL)}
-              onClick={() => setDraft({ brand: saved, notes: [], source: '', samples: [] })}
-            >
-              Editar identidade
-            </button>
-          </div>
-        )}
-      </header>
+      <PageHeader
+        href="/marca"
+        className={MASTHEAD}
+        description="Envie posts que a empresa já publicou e a IA aprende o padrão para criar os próximos."
+        actions={
+          configured &&
+          !wantsUpload && (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={btn('quiet', CAL_TOOL, CAL_TOOL_QUIET)} onClick={() => setWantsUpload(true)}>
+                Analisar novos posts
+              </button>
+              <button type="button" className={btn('quiet', CAL_TOOL, CAL_TOOL_QUIET)} onClick={handleReset}>
+                Restaurar padrão
+              </button>
+              <button type="button" className={btn('primary', CAL_TOOL)} onClick={() => setDraft({ brand: saved, notes: [], source: '', samples: [] })}>
+                Editar identidade
+              </button>
+            </div>
+          )
+        }
+      />
 
       <div className="mb-6">
         <ComeceAqui atual="marca" />

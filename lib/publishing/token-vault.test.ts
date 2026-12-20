@@ -47,11 +47,11 @@ describe('chave de cifra do ambiente', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(ApiError);
       expect((error as ApiError).status).toBe(503);
-      expect((error as ApiError).message).toContain('TOKEN_ENCRYPTION_KEY');
+      expect((error as ApiError).message).toContain('proteção do token');
     }
   });
 
   it('chave com tamanho errado: 503', () => {
-    expect(() => readEncryptionKey({ TOKEN_ENCRYPTION_KEY: Buffer.alloc(16).toString('base64') })).toThrow(/32 bytes/);
+    expect(() => readEncryptionKey({ TOKEN_ENCRYPTION_KEY: Buffer.alloc(16).toString('base64') })).toThrow(/proteção do token/);
   });
 });

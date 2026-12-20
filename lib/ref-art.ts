@@ -97,7 +97,10 @@ export async function generateArtWithReferences(opts: {
   refs: References;
   aspectRatio: string;
 }): Promise<{ dataUrl: string; model: string }> {
-  if (!gemini) throw new RefArtError('A arte com referências usa o Gemini, e a chave GEMINI_API_KEY não está configurada.');
+  if (!gemini) {
+    console.error('Arte com referências: falta GEMINI_API_KEY no servidor.');
+    throw new RefArtError('A arte com referências usa o Gemini, que ainda não está configurado. Avise quem cuida do sistema.');
+  }
   const client = gemini;
 
   const parts = [

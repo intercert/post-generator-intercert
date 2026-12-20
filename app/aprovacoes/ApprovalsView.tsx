@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useState } from 'react';
 import { Hot, Sentence } from '@/components/painel/ui';
 import type { InboxItem } from '@/lib/agents/inbox';
@@ -78,9 +79,10 @@ export default function ApprovalsView() {
 
   return (
     <main className={PAGE}>
+      <PageHeader href="/aprovacoes" />
       <Sentence>
         {data === null ? (
-          'Aprovações'
+          'Carregando…'
         ) : data.total === 0 ? (
           'Nada esperando você.'
         ) : (
@@ -243,7 +245,7 @@ export default function ApprovalsView() {
                 className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 min-w-0 px-5 py-4 overflow-hidden border border-line rounded-(--radius-card) bg-surface max-[641px]:grid-cols-[auto_minmax(0,1fr)]"
                 data-origin={item.origem}
               >
-                <label className="grid place-items-center size-8 cursor-pointer">
+                <label className="grid place-items-center size-11 cursor-pointer">
                   <input className="size-[18px] accent-accent" type="checkbox" checked={selected.includes(item.id)} onChange={() => toggle(item.id)} aria-label={`Selecionar “${item.titulo}”`} />
                 </label>
                 <div className="flex flex-col gap-1.5 min-w-0">

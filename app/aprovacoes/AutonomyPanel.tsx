@@ -19,7 +19,7 @@ export default function AutonomyPanel() {
 
   const data = saved ?? (state.status === 'ok' ? state.data : null);
 
-  async function change(agente: string, patch: { autonomia?: string; ativo?: boolean }) {
+  async function change(agente: string, patch: { autonomia?: string }) {
     setBusy(agente);
     setMessage(null);
     try {
@@ -78,10 +78,6 @@ export default function AutonomyPanel() {
                       </option>
                     ))}
                   </select>
-                </label>
-                <label className="flex items-center gap-2 text-[0.875rem]">
-                  <input className="size-[18px] accent-accent" type="checkbox" checked={a.ativo} disabled={!a.configuravel || busy === a.agente} onChange={(e) => void change(a.agente, { ativo: e.target.checked })} />
-                  <span>Trabalha sozinho quando algo acontece</span>
                 </label>
                 {message?.agent === a.agente && (
                   <p className={message.error ? ERROR : SOFT} role={message.error ? 'alert' : 'status'}>

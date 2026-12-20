@@ -1,8 +1,9 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useEffect, useState, type ReactNode } from 'react';
 import ComeceAqui, { ProximoPasso } from '@/components/ComeceAqui';
-import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/app/_agencia/ui';
+import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/app/_agencia/ui';
 import { TOUCH } from '@/app/estrategia/touch';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import { BUSINESS_LIMITS as L, EMPTY_BUSINESS, type BusinessProfile } from '@/lib/business/types';
@@ -105,11 +106,7 @@ export default function BusinessForm() {
 
   return (
     <div className={`${PAGE} ${TOUCH}`}>
-      <header className="flex flex-col gap-1">
-        <p className={EYEBROW}>Criar</p>
-        <h1 className="font-display text-[1.75rem] font-semibold">Ficha do negócio</h1>
-        <p className={HINT}>Preencha uma vez: os textos, roteiros, estratégias, funis e pesquisas passam a usar estes dados. Todos os campos são opcionais.</p>
-      </header>
+      <PageHeader href="/negocio" description="Preencha uma vez: textos, roteiros, estratégias, funis e pesquisas passam a usar estes dados. Todos os campos são opcionais." />
 
       <ComeceAqui atual="ficha" versao={savedCount} />
 

@@ -1,8 +1,9 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useState } from 'react';
 import Modal from '@/components/Modal';
-import { CARD, EYEBROW, HINT, PAGE, btn } from '@/app/_agencia/ui';
+import { CARD, HINT, PAGE, btn } from '@/app/_agencia/ui';
 import { TOUCH } from '@/app/estrategia/touch';
 import type { VideoListItem } from '@/lib/video/types';
 import { listLine, toListItem } from '@/lib/video/view';
@@ -68,7 +69,7 @@ function DeleteDialog({ item, onClose, onConfirm }: { item: VideoListItem; onClo
         </>
       }
     >
-      <p className="[overflow-wrap:anywhere]">O roteiro “{item.titulo}” será apagado de vez. Não dá para desfazer.</p>
+      <p className="[overflow-wrap:anywhere]">O roteiro “{item.titulo}” será excluído de vez. Não dá para desfazer.</p>
       {error && (
         <p className="text-danger text-[0.875rem]" role="alert">
           {error}
@@ -89,18 +90,17 @@ export default function ScriptApp() {
 
   return (
     <main className={`${PAGE} ${TOUCH}`}>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          <span className={EYEBROW}>Criar</span>
-          <h1 className="mt-1 mb-1.5 font-display text-[clamp(1.75rem,1.2rem_+_1.6vw,2.25rem)] font-semibold leading-[1.15]">Roteiro de vídeo</h1>
-          <p className="max-w-[46rem] text-muted text-[0.9375rem]">Diga em uma frase o vídeo que quer e a IA devolve o roteiro cena a cena, com legenda e o prompt para gerar o motion.</p>
-        </div>
-        {!showForm && s.list.status !== 'loading' && (
-          <button type="button" className={btn('primary')} onClick={() => s.open(null)}>
-            Novo roteiro
-          </button>
-        )}
-      </header>
+      <PageHeader
+        href="/roteiros"
+        description="Diga em uma frase o vídeo que quer e a IA devolve o roteiro cena a cena, com legenda e o prompt para gerar o motion."
+        actions={
+          !showForm && s.list.status !== 'loading' && (
+            <button type="button" className={btn('primary')} onClick={() => s.open(null)}>
+              Novo roteiro
+            </button>
+          )
+        }
+      />
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[1000px]:data-[alone=false]:grid-cols-[minmax(250px,3fr)_minmax(0,9fr)]" data-alone={itens.length === 0}>
         {itens.length > 0 && (

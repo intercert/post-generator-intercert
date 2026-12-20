@@ -1,8 +1,9 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import './funil.css';
 import { FUNNEL_STAGES, FUNNEL_STAGE_HINT, FUNNEL_STAGE_LABEL } from '@/lib/agents/funnel-types';
-import { EYEBROW, PAGE, btn } from '@/app/_agencia/ui';
+import { PAGE, btn } from '@/app/_agencia/ui';
 import BriefForm from './BriefForm';
 import FunnelBoard from './FunnelBoard';
 import FunnelList from './FunnelList';
@@ -32,19 +33,18 @@ export default function FunnelApp() {
 
   return (
     <main className={PAGE}>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          <span className={EYEBROW}>Agência</span>
-          <h1 className="mt-1 mb-1.5 font-display text-[clamp(1.75rem,1.2rem_+_1.6vw,2.25rem)] font-semibold leading-[1.15]">Funil</h1>
-          <p className="max-w-[46rem] text-muted text-[0.9375rem]">O Arquiteto de funil desenha a jornada do cliente, da descoberta à volta para comprar de novo, e sugere as peças de cada etapa. Você aprova, e só então as peças vão para a agência.</p>
-        </div>
-        {!first && f.list.status === 'ok' && (
-          <button type="button" className={btn('primary')} disabled={f.creating || showForm} onClick={() => f.select({ kind: 'novo' })}>
-            {ICON_PLUS}
-            Novo funil
-          </button>
-        )}
-      </header>
+      <PageHeader
+        href="/funil"
+        description="O Arquiteto de funil desenha a jornada do cliente e sugere as peças de cada etapa. Você aprova, e só então as peças vão para a agência."
+        actions={
+          !first && f.list.status === 'ok' && (
+            <button type="button" className={btn('primary')} disabled={f.creating || showForm} onClick={() => f.select({ kind: 'novo' })}>
+              {ICON_PLUS}
+              Novo funil
+            </button>
+          )
+        }
+      />
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[1000px]:data-[alone=false]:grid-cols-[minmax(250px,3fr)_minmax(0,9fr)]" data-alone={!hasSide}>
         {hasSide && (

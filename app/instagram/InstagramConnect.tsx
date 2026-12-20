@@ -1,5 +1,6 @@
 'use client';
 
+import { confirmDialog } from '@/components/ConfirmDialog';
 import { useEffect, useState } from 'react';
 import { ACTIONS, ACTION_BTN, CARD, ERROR, FIELDS, FIELD_HINT, HINT, INPUT, LABEL, NOTICE_OK, btn } from '@/app/_conta/estilos';
 import ComeceAqui from '@/components/ComeceAqui';
@@ -73,13 +74,13 @@ export default function InstagramConnect() {
   }
 
   async function disconnect() {
-    if (!window.confirm('Desconectar o Instagram? O token guardado será apagado.')) return;
+    if (!(await confirmDialog({ title: 'Desconectar o Instagram?', text: 'O token guardado será excluído.', confirmLabel: 'Desconectar', danger: true }))) return;
     setBusy(true);
     setError('');
     setNotice('');
     try {
       setAccount(await apiJson<AccountView>('/api/instagram/account', jsonRequest('DELETE')));
-      setNotice('Conta desconectada. O token foi apagado.');
+      setNotice('Conta desconectada. O token foi excluído.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível desconectar a conta.');
     } finally {

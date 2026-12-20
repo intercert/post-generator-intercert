@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
@@ -46,6 +47,7 @@ export default function RealReports() {
   if (!today) {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/relatorios" />
         <section className={PN_REPORT_GRID} aria-busy="true" aria-label="Carregando os relatórios">
           <SkeletonCard />
           <SkeletonCard />
@@ -58,6 +60,7 @@ export default function RealReports() {
   if (account && !account.conectada) {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/relatorios" />
         <NoDataState title="Conecte o Instagram para ver relatórios">Os relatórios saem dos números coletados da conta. Eles aparecem aqui quando a conta estiver conectada e a coleta rodar.</NoDataState>
       </main>
     );
@@ -131,8 +134,9 @@ export default function RealReports() {
 
   return (
     <main className={PN_PAGE}>
+      <PageHeader href="/relatorios" />
       <Sentence>
-        Abra o <Hot>relatório do mês</Hot> ou da <Underline>semana</Underline>, ou monte o de uma campanha.
+        Abra o <Hot>relatório do mês</Hot> ou da <Underline>semana</Underline>, ou monte o de um período.
       </Sentence>
       <p className={PN_NOTE}>Os relatórios são calculados agora, com os números que o painel já coletou. Dia sem dado da Meta aparece como “sem dado”, nunca como zero.</p>
 
@@ -145,9 +149,9 @@ export default function RealReports() {
       {group('Meses fechados', closedMonths(today, MONTHS))}
       {group('Últimas semanas', closedWeeks(today, WEEKS))}
 
-      <section className="flex flex-col gap-4" aria-label="Relatório de campanha">
+      <section className="flex flex-col gap-4" aria-label="Relatório por período">
         <div className={PN_SECTION_HEAD}>
-          <h2 className={PN_SECTION_H2}>Relatório de campanha</h2>
+          <h2 className={PN_SECTION_H2}>Relatório por período</h2>
         </div>
         <Card>
           <form className="flex flex-wrap items-end gap-x-4 gap-y-3" onSubmit={openCampaign}>

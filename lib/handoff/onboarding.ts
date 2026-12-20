@@ -7,7 +7,7 @@ export type StepKey = 'marca' | 'ficha' | 'instagram' | 'post';
 export type StepsDone = Record<StepKey, boolean | null>;
 
 export const ONBOARDING_STEPS: readonly { key: StepKey; titulo: string; href: string; dica: string }[] = [
-  { key: 'marca', titulo: 'Identidade visual', href: '/marca', dica: 'A IA aprende a cara da empresa.' },
+  { key: 'marca', titulo: 'Identidade', href: '/marca', dica: 'A IA aprende a cara da empresa.' },
   { key: 'ficha', titulo: 'Ficha do negócio', href: '/negocio', dica: 'Produtos, preços e atendimento.' },
   { key: 'instagram', titulo: 'Instagram', href: '/instagram', dica: 'Para publicar e medir.' },
   { key: 'post', titulo: 'Primeiro post', href: '/', dica: 'Crie e salve um post num dia.' }

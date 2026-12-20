@@ -1,5 +1,6 @@
 'use client';
 
+import { confirmDialog } from '@/components/ConfirmDialog';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_FORMAT_ID, DEFAULT_NETWORK, NETWORK_LABELS, getFormat, getNetwork, type NetworkId, type PostFormat } from '@/lib/formats';
@@ -278,7 +279,7 @@ export default function GeneratorPage() {
       // No dia do link, preencher o item planejado é o esperado; só a arte já salva pede confirmação
       const saved = now.postKeys.includes(entryKey(chosen.date, chosen.slot));
       const question = fromLink ? (saved ? regenerateWarning(null) : null) : replaceWarning(now, chosen);
-      if (question && !confirmed && !window.confirm(question)) return null;
+      if (question && !confirmed && !(await confirmDialog({ title: 'Substituir o post salvo?', text: question, confirmLabel: 'Gerar e substituir', danger: true }))) return null;
     }
 
     const sameTheme = planned !== undefined && topic.trim() === entryTopic(planned);
@@ -329,12 +330,12 @@ export default function GeneratorPage() {
   }
 
   /** "Salvar de novo": no dia que está na escolha agora, confirmando se ele tiver outra coisa. */
-  function retrySave() {
+  async function retrySave() {
     let job = jobRef.current;
     if (!job) return;
     if (picked && isValidDate(picked.date) && entryKey(picked.date, picked.slot) !== entryKey(job.target.date, job.target.slot)) {
       const question = replaceWarning(occupancy, picked);
-      if (question && !window.confirm(question)) return;
+      if (question && !(await confirmDialog({ title: 'Substituir o que está neste dia?', text: question, confirmLabel: 'Substituir', danger: true }))) return;
       job = { ...job, target: picked, wasFree: question === null, keepEntry: false };
     }
     setError(null);
@@ -482,8 +483,8 @@ export default function GeneratorPage() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 items-start min-[1180px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[1180px]:gap-6">
         <form className={cn(CP_CARD, 'flex flex-col gap-6')} onSubmit={handleSubmit} noValidate>
           <header>
-            <p className={cn(CP_MONO_LABEL, 'text-accent-text')}>Estúdio com IA</p>
-            <h1 className="mt-1 text-[1.75rem] font-semibold tracking-[-0.02em] leading-[1.2]">Criar novo post</h1>
+            <p className={cn(CP_MONO_LABEL, 'text-accent-text')}>Produzir</p>
+            <h1 className="mt-1 text-[1.75rem] font-semibold tracking-[-0.02em] leading-[1.2]">Criar post</h1>
           </header>
 
           {linkedEntry && <DayCard entry={linkedEntry} otherEntry={otherEntry} topic={topic} onTopic={setTopic} />}

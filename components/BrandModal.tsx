@@ -288,7 +288,7 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
             const current = list.find((l) => l.tipo === tipo);
             return (
               <div key={tipo} className="flex flex-col gap-2.5 px-3.5 py-3 border-[1.5px] border-line rounded-xl data-[on=true]:border-accent-text data-[on=true]:bg-accent-wash" data-on={!!current}>
-                <label className="flex items-start gap-3 cursor-pointer">
+                <label className="flex items-start gap-3 min-h-11 cursor-pointer">
                   <input className="mt-[5px] size-[18px]" type="checkbox" checked={!!current} onChange={(e) => toggleLayout(field, tipo, e.target.checked)} />
                   <span>
                     <strong className="block">{LAYOUT_LABELS[tipo]}</strong>

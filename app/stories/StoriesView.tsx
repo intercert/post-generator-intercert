@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import {
   PN_ART_ROW,
   PN_ART_STORY,
@@ -38,6 +39,7 @@ export default function StoriesView() {
 
   return (
     <main className={PN_PAGE}>
+      <PageHeader href="/stories" />
       <DemoNote />
 
       <Sentence>

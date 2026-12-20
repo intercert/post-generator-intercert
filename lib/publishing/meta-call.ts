@@ -9,7 +9,7 @@ const REJECT_MESSAGE: Record<number, string> = {
   10: 'A Meta recusou o acesso: falta permissão para esta conta.',
   200: 'A Meta recusou o acesso: falta permissão para esta conta.',
   9007: 'A Meta ainda está processando a imagem. Tente de novo em instantes.',
-  9004: 'A Meta não conseguiu baixar a imagem do endereço enviado. Confira se PUBLIC_BASE_URL aponta para um endereço público.'
+  9004: 'A Meta não conseguiu baixar a imagem do endereço enviado. Avise quem cuida do sistema: o endereço público do painel pode estar errado.'
 };
 /** Recusas que não passam por tentar métrica por métrica: token inválido ou sem permissão (190, 10, 200, 102). */
 export const ACCESS_CODES: readonly number[] = [190, 10, 200, 102];

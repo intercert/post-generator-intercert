@@ -157,7 +157,7 @@ export default function OfficeView({ agents, selected, onOpen }: { agents: Agent
             <NextStepBlock step={approved.passo} onArtDone={reload} />
           </div>
         )}
-        {state.status === 'loading' && <p className="text-[0.875rem] text-muted">Carregando…</p>}
+        {state.status === 'loading' && <p role="status" className="text-[0.875rem] text-muted">Carregando…</p>}
         {state.status === 'error' && (
           <div role="alert" className="flex flex-col items-start gap-2 text-[0.875rem] text-danger">
             <p>{state.message}</p>

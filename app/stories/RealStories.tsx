@@ -1,5 +1,7 @@
 'use client';
 
+import { BTN_QUIET } from '@/app/_painel/estilos';
+import PageHeader from '@/components/PageHeader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BTN_PRIMARY,
@@ -118,9 +120,12 @@ export default function RealStories() {
         </p>
       )}
       {loadError && (
-        <p role="alert" className={ERROR_BOX}>
-          {loadError}
-        </p>
+        <div role="alert" className={ERROR_BOX}>
+          <p>{loadError}</p>
+          <button type="button" className={BTN_QUIET} onClick={() => window.location.reload()}>
+            Tentar de novo
+          </button>
+        </div>
       )}
     </div>
   );
@@ -128,6 +133,7 @@ export default function RealStories() {
   if (stories === null) {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/stories" />
         <div className={HEAD}>
           <Sentence>Seus stories</Sentence>
           {button}
@@ -147,6 +153,7 @@ export default function RealStories() {
   if (stories.length === 0) {
     return (
       <main className={PN_PAGE}>
+        <PageHeader href="/stories" />
         <div className={HEAD}>
           <Sentence>Nenhum story coletado ainda.</Sentence>
           {button}
@@ -162,6 +169,7 @@ export default function RealStories() {
 
   return (
     <main className={PN_PAGE}>
+      <PageHeader href="/stories" />
       <div className={HEAD}>
         <Sentence>
           {summary.reachAverage === null ? (

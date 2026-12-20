@@ -106,7 +106,7 @@ describe('/api/instagram/account', () => {
     try {
       const res = await put({ token: TOKEN, igUserId: ID });
       expect(res.status).toBe(503);
-      expect(await res.text()).toContain('TOKEN_ENCRYPTION_KEY');
+      expect(await res.text()).toContain('proteção do token');
       expect(fetchMock).not.toHaveBeenCalled();
       expect(h.rows).toHaveLength(0);
     } finally {

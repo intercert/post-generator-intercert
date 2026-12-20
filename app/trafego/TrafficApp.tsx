@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useEffect, useState, type FormEvent } from 'react';
 import SavedList from '@/app/_agencia/SavedList';
 import CopyButton from '@/app/estrategia/CopyButton';
@@ -63,13 +64,18 @@ export default function TrafficApp() {
   const [unsaved, setUnsaved] = useState(false);
   const [revision, setRevision] = useState(0);
   const [opening, setOpening] = useState(false);
+  const [listFailed, setListFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
     listTrafficPlans().then(
-      (r) => active && setSaved(r.planos),
+      (r) => {
+        if (!active) return;
+        setSaved(r.planos);
+        setListFailed(false);
+      },
       // Sem a lista a tela continua servindo para montar planos
-      () => {}
+      () => active && setListFailed(true)
     );
     return () => {
       active = false;
@@ -148,11 +154,7 @@ export default function TrafficApp() {
 
   return (
     <main className={`${PAGE} ${TOUCH}`}>
-      <header>
-        <span className={EYEBROW}>Planejar</span>
-        <h1 className="mt-1 mb-1.5 font-display text-[clamp(1.75rem,1.2rem_+_1.6vw,2.25rem)] font-semibold leading-[1.15]">Tráfego pago</h1>
-        <p className="max-w-[46rem] text-muted text-[0.9375rem]">Faça as contas e receba o plano da campanha. Nada é anunciado por aqui: quem publica é você, no Gerenciador de Anúncios.</p>
-      </header>
+      <PageHeader href="/trafego" description="Faça as contas e receba o plano do anúncio. Nada é anunciado por aqui: quem publica é você, no Gerenciador de Anúncios." />
 
       <div className="grid gap-4 items-start lg:grid-cols-2">
         <form className={`${CARD} gap-4`} onSubmit={(e) => void submit(e)} noValidate aria-busy={busy}>
@@ -207,9 +209,17 @@ export default function TrafficApp() {
         </section>
       </div>
 
+      {listFailed && (
+        <div className="flex flex-col items-start gap-2 text-danger text-[0.875rem]" role="alert">
+          <p>Não foi possível ler os planos salvos.</p>
+          <button type="button" className={btn('quiet', 'sm')} onClick={() => setRevision((n) => n + 1)}>
+            Tentar de novo
+          </button>
+        </div>
+      )}
       <SavedList
         title="Planos salvos"
-        warning="o plano será apagado de vez. Não dá para desfazer."
+        warning="o plano será excluído de vez. Não dá para desfazer."
         items={saved}
         openId={openId}
         disabled={busy || opening}
@@ -220,7 +230,7 @@ export default function TrafficApp() {
       {plan && !busy && (
         <div className="flex flex-col gap-4" aria-live="polite">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className={`${H2} mr-auto`}>Plano da campanha</h2>
+            <h2 className={`${H2} mr-auto`}>Plano do anúncio</h2>
             <CopyButton text={fullText()} label="o plano inteiro" />
             <button type="button" className={btn('quiet', 'sm')} onClick={download}>
               Baixar .txt

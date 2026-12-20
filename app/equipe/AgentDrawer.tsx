@@ -171,7 +171,7 @@ export default function AgentDrawer({ id, period, onClose }: { id: string; perio
         <h3 className={H3}>Autonomia</h3>
         <p className="mb-1 font-semibold">{AUTONOMY_LABEL[a.autonomia]}</p>
         <p className={SUB}>
-          {a.rodaSozinho ? 'Roda sozinho quando cabe.' : 'Só roda quando você pede.'} Posts e pautas sempre esperam a sua decisão.
+          Posts e pautas sempre esperam a sua decisão.
         </p>
         <p className={SUB}>
           Última atividade: {formatLastActivity(a.lastActivityAt, now)}. Para mudar o nível, use{' '}

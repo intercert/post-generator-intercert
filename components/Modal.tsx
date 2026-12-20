@@ -27,9 +27,18 @@ const MODAL_FOOT_LEGACY = cn(
 export default function Modal({ title, description, onClose, onSubmit, footer, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
+  // Guardado uma vez só: depois de aberta, o foco já está dentro da janela
+  const openerRef = useRef<Element | null>(null);
+
   useEffect(() => {
     const dialog = ref.current;
+    openerRef.current ??= document.activeElement;
+    const opener = openerRef.current;
     if (dialog && !dialog.open) dialog.showModal();
+    // Ao fechar, o foco volta para quem abriu a janela
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
   }, []);
 
   // Só fecha pelo fundo se o clique começou nele; selecionar texto e soltar fora não deve fechar.

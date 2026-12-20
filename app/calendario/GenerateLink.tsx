@@ -1,6 +1,7 @@
 'use client';
 
 // "Gerar post" do Calendário: quando o dia já tem um post salvo, gerar de novo o substitui e por isso pede confirmação.
+import { confirmDialog } from '@/components/ConfirmDialog';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -10,7 +11,7 @@ import { usePostsStatus, useSavedPosts } from '@/lib/post-store';
 import { lookupSchedule } from './publicacao-client';
 
 export async function confirmRegenerate(date: string, slot: Slot, status?: EntryStatus): Promise<boolean> {
-  return window.confirm(regenerateWarning(await lookupSchedule(date, slot, status)));
+  return confirmDialog({ title: 'Gerar de novo?', text: regenerateWarning(await lookupSchedule(date, slot, status)), confirmLabel: 'Gerar de novo', danger: true });
 }
 
 export default function GenerateLink({

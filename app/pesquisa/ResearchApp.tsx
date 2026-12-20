@@ -1,8 +1,9 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import { useState } from 'react';
 import Modal from '@/components/Modal';
-import { CARD, EYEBROW, HINT, PAGE, btn } from '@/app/_agencia/ui';
+import { CARD, HINT, PAGE, btn } from '@/app/_agencia/ui';
 import { TOUCH } from '@/app/estrategia/touch';
 import type { ResearchListItem } from '@/lib/research/types';
 import { listLine, toListItem } from '@/lib/research/view';
@@ -68,7 +69,7 @@ function DeleteDialog({ item, onClose, onConfirm }: { item: ResearchListItem; on
         </>
       }
     >
-      <p className="[overflow-wrap:anywhere]">A pesquisa “{item.titulo}” será apagada de vez. Não dá para desfazer.</p>
+      <p className="[overflow-wrap:anywhere]">A pesquisa “{item.titulo}” será excluída de vez. Não dá para desfazer.</p>
       {error && (
         <p className="text-danger text-[0.875rem]" role="alert">
           {error}
@@ -89,18 +90,17 @@ export default function ResearchApp() {
 
   return (
     <main className={`${PAGE} ${TOUCH}`}>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          <span className={EYEBROW}>Planejar</span>
-          <h1 className="mt-1 mb-1.5 font-display text-[clamp(1.75rem,1.2rem_+_1.6vw,2.25rem)] font-semibold leading-[1.15]">Pesquisa de mercado</h1>
-          <p className="max-w-[46rem] text-muted text-[0.9375rem]">Diga o que quer saber e a IA pesquisa na web: mercado, concorrentes, oportunidades e ideias, com as fontes.</p>
-        </div>
-        {!showForm && s.list.status !== 'loading' && (
-          <button type="button" className={btn('primary')} onClick={() => s.open(null)}>
-            Nova pesquisa
-          </button>
-        )}
-      </header>
+      <PageHeader
+        href="/pesquisa"
+        description="Diga o que quer saber e a IA pesquisa na web: mercado, concorrentes, oportunidades e ideias, com as fontes."
+        actions={
+          !showForm && s.list.status !== 'loading' && (
+            <button type="button" className={btn('primary')} onClick={() => s.open(null)}>
+              Nova pesquisa
+            </button>
+          )
+        }
+      />
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[1000px]:data-[alone=false]:grid-cols-[minmax(250px,3fr)_minmax(0,9fr)]" data-alone={itens.length === 0}>
         {itens.length > 0 && (

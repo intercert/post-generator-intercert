@@ -105,7 +105,7 @@ export function SkeletonCard({ className = '' }: { className?: string }) {
 
 /** Frase de abertura de cada tela: o que importa em uma linha, com trechos em destaque. */
 export function Sentence({ children }: { children: ReactNode }) {
-  return <h1 className="max-w-[56rem] font-display text-[length:clamp(1.75rem,1rem_+_2.4vw,2.5rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-balance [.st-head>&]:flex-1">{children}</h1>;
+  return <h2 className="max-w-[56rem] font-display text-[length:clamp(1.75rem,1rem_+_2.4vw,2.5rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-balance [.st-head>&]:flex-1">{children}</h2>;
 }
 
 export function Hot({ children }: { children: ReactNode }) {

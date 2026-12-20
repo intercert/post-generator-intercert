@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { OCCASIONS } from './constants';
 import { cn } from '@/lib/utils';
 import { CP_CHIP, CP_FIELD, CP_INPUT, CP_LABEL, CP_SUGGEST, CP_SUGGEST_LABEL, CP_TEXTAREA } from './styles';
@@ -19,6 +20,7 @@ export default function TopicBlock({
   /** Ctrl ou ⌘ + Enter gera o post sem sair do campo. */
   onSubmit: () => void;
 }) {
+  const [allDates, setAllDates] = useState(false);
   return (
     <div className={CP_FIELD}>
       <label className={CP_LABEL} htmlFor="topic">
@@ -43,11 +45,20 @@ export default function TopicBlock({
       {!fromCalendar && (
         <div className={CP_SUGGEST} role="group" aria-label="Sugestões de datas comemorativas">
           <span className={CP_SUGGEST_LABEL}>Sugestões</span>
-          {OCCASIONS.map((name) => (
-            <button key={name} type="button" className={CP_CHIP} aria-pressed={topic === name} onClick={() => onTopic(name)}>
+          {OCCASIONS.map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              className={cn(CP_CHIP, !allDates && i >= 4 && topic !== name && 'max-[639px]:hidden')}
+              aria-pressed={topic === name}
+              onClick={() => onTopic(name)}
+            >
               {name}
             </button>
           ))}
+          <button type="button" className={cn(CP_CHIP, 'min-[640px]:hidden')} aria-expanded={allDates} onClick={() => setAllDates((v) => !v)}>
+            {allDates ? 'Menos datas' : 'Mais datas'}
+          </button>
         </div>
       )}
     </div>

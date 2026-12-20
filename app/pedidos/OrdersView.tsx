@@ -1,11 +1,12 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import './pedidos.css';
 import Link from 'next/link';
 import BriefingForm from './BriefingForm';
 import RequestCard from './RequestCard';
 import Stages from './Stages';
-import { EYEBROW, PAGE, btn } from '@/app/_agencia/ui';
+import { PAGE, btn } from '@/app/_agencia/ui';
 import { BANNER, CARD, SKELETON_BAR } from './ui';
 import { useOrders } from './use-orders';
 
@@ -16,16 +17,15 @@ export default function OrdersView() {
 
   return (
     <main className={PAGE}>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          <span className={EYEBROW}>Agência</span>
-          <h1 className="mt-1 mb-1.5 font-display text-[clamp(1.75rem,1.2rem_+_1.6vw,2.25rem)] font-semibold leading-[1.15]">Pedidos</h1>
-          <p className="max-w-[44rem] text-muted text-[0.9375rem]">Conte o que você precisa. O coordenador divide o pedido em tarefas, os agentes escrevem e conferem, e tudo espera a sua decisão antes de ir para o ar.</p>
-        </div>
-        <Link className={btn('quiet', 'sm')} href="/aprovacoes">
-          Ver em Aprovações
-        </Link>
-      </header>
+      <PageHeader
+        href="/pedidos"
+        description="Conte o que você precisa. Os agentes escrevem e conferem, e tudo espera a sua decisão antes de ir para o ar."
+        actions={
+          <Link className={btn('quiet', 'sm')} href="/aprovacoes">
+            Ver em Aprovações
+          </Link>
+        }
+      />
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[1000px]:grid-cols-[minmax(340px,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-4 min-w-0 min-[1000px]:sticky min-[1000px]:top-3">

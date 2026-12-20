@@ -96,8 +96,9 @@ const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(reso
 export function publicBaseUrl(env: Env = process.env): string {
   const raw = env.PUBLIC_BASE_URL?.trim().replace(/\/+$/, '');
   if (!raw || !/^https:\/\/[^\s/]+/.test(raw)) {
+    console.error('Publicação: defina PUBLIC_BASE_URL no servidor com o endereço HTTPS que a Meta alcança e reinicie o app.');
     throw new ApiError(
-      'O endereço público do painel não está configurado. Defina PUBLIC_BASE_URL no servidor com o endereço HTTPS que a Meta alcança (por exemplo https://painel.suaempresa.com.br) e reinicie o app.',
+      'O endereço público do painel não está configurado, então o Instagram não alcança a imagem. Avise quem cuida do sistema.',
       503
     );
   }

@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/PageHeader';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CARD_HEAD, EMPTY_NOTE, NO_DATA, PAGE, PN_EYEBROW, btn } from '@/app/_conta/estilos';
@@ -308,6 +309,7 @@ export default function PostsPanel({
   return (
     <>
       <main className={cn(PAGE, selected && 'min-[1100px]:w-[calc(100%-380px)] min-[1100px]:ml-0')}>
+        <PageHeader href="/posts" />
         {top}
         {headline}
 

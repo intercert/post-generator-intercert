@@ -152,7 +152,7 @@ describe('rotas do dono', () => {
     delete process.env.PUBLIC_BASE_URL;
     const { res, json } = await newLink();
     expect(res.status).toBe(503);
-    expect(json.error).toMatch(/PUBLIC_BASE_URL/);
+    expect(json.error).toMatch(/endereço público/);
     expect(json.error).toMatch(/cliente/);
     expect(h.state.approvals).toHaveLength(0);
   });
