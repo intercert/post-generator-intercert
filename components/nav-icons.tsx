@@ -80,6 +80,13 @@ export const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M4 4.5h16l-6 7.2V19l-4 1.5v-8.8L4 4.5z" />
     </>
   ),
+  pipelines: icon(
+    <>
+      <rect x="3" y="4" width="7" height="6" rx="1.5" />
+      <rect x="14" y="14" width="7" height="6" rx="1.5" />
+      <path d="M10 7h4a3.5 3.5 0 0 1 3.5 3.5V14M14.8 11.5l2.7 2.7 2.7-2.7" />
+    </>
+  ),
   trafego: icon(
     <>
       <path d="M4 10v4h3l8 5V5l-8 5H4z" />

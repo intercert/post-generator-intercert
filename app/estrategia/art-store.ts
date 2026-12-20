@@ -48,7 +48,7 @@ export function chooseVersion(key: string, index: number) {
   if (state) set(key, { ...state, chosen: index });
 }
 
-async function generateOne(request: ReturnType<typeof layerArtRequest>, settings: ArtSettings, index: number): Promise<ArtVersion> {
+export async function generateOne(request: ReturnType<typeof layerArtRequest>, settings: ArtSettings, index: number): Promise<ArtVersion> {
   let text: PostResponse = null;
   try {
     const { data, blob } = await requestPost({ ...request, ...settings, entry: undefined }, new AbortController().signal, (d) => {

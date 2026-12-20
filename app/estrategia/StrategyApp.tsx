@@ -8,6 +8,7 @@ import type { StrategyListItem, StrategyView } from '@/lib/strategy/types';
 import { listLine, selectedIndex, toListItem } from '@/lib/strategy/view';
 import BriefForm from './BriefForm';
 import LayerDetail from './LayerDetail';
+import PipelineButton from './PipelineButton';
 import StrategyFunnel from './StrategyFunnel';
 import { useStrategies } from './use-strategies';
 
@@ -50,9 +51,12 @@ function Board({ estrategia, onDelete }: { estrategia: StrategyView; onDelete: (
             <h2 className={H2}>{estrategia.titulo}</h2>
             <p className="mt-1 text-[0.9375rem]">{estrategia.resumo}</p>
           </div>
-          <button type="button" className={btn('danger', 'sm')} onClick={onDelete}>
-            Excluir
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <PipelineButton estrategiaId={estrategia.id} />
+            <button type="button" className={btn('danger', 'sm')} onClick={onDelete}>
+              Excluir
+            </button>
+          </div>
         </div>
         {estrategia.origem === 'modelo' && <span className={`${CHIP} self-start bg-warn-wash text-warn-text`}>Plano padrão: a IA falhou</span>}
         <div className="px-4 py-3 border border-accent rounded-(--radius-control) bg-accent-wash">
