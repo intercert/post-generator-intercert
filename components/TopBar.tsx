@@ -12,11 +12,12 @@ import { useBrand } from '@/lib/use-brand';
 /**
  * Barra superior. O `z-20` mantém os menus dela (conta e clientes) acima do conteúdo da página.
  * Na impressão do relatório (`.rp-doc`) ela some.
+ * Com a gaveta de detalhe (`[data-drawer]`, 380 px à direita a partir de 1100 px) aberta, a barra encolhe para os botões não ficarem embaixo dela.
  */
 const HEADER =
-  'relative z-20 flex items-center gap-4 max-w-[1360px] mx-auto pt-5 pb-4 px-[clamp(16px,3vw,32px)] [@media(max-width:899px)]:gap-2.5 print:[body:has(.rp-doc)_&]:hidden!';
+  'relative z-20 flex items-center gap-4 max-w-[1360px] mx-auto pt-5 pb-4 px-[clamp(16px,3vw,32px)] [@media(max-width:899px)]:gap-2.5 print:[body:has(.rp-doc)_&]:hidden! min-[1100px]:[body:has([data-drawer])_&]:ml-0 min-[1100px]:[body:has([data-drawer])_&]:mr-[380px]';
 const BRAND =
-  'flex items-center gap-3 min-w-0 px-3 py-2 rounded-full text-ink no-underline [transition:background-color_120ms_ease-out] hover:bg-surface-high';
+  'flex items-center gap-3 min-w-0 px-3 py-2 rounded-full text-ink no-underline [transition:background-color_120ms_ease-out] hover:bg-surface-high [@media(max-width:899px)]:flex-none [@media(max-width:899px)]:px-1';
 /** Campo que abre a paleta: no celular vira só o ícone (44 px). */
 const COMMAND_FIELD =
   'flex flex-auto items-center gap-2.5 max-w-[448px] min-h-10 mx-auto pl-3.5 pr-2.5 border border-line rounded-full bg-surface-high text-muted text-[0.875rem] cursor-pointer [transition:border-color_120ms,color_120ms] hover:border-accent-text hover:text-ink [@media(max-width:899px)]:flex-none [@media(max-width:899px)]:justify-center [@media(max-width:899px)]:w-11 [@media(max-width:899px)]:min-h-11 [@media(max-width:899px)]:ml-auto [@media(max-width:899px)]:mr-0 [@media(max-width:899px)]:p-0';
@@ -55,11 +56,11 @@ export default function TopBar({ onOpenPalette }: { onOpenPalette: () => void })
 
   return (
     <header className={HEADER}>
-      <div className="flex flex-none items-center gap-1 min-w-0">
+      <div className="flex items-center gap-1 min-w-0">
         <Link href="/" className={BRAND} aria-label={`${brand.nome}: criar post`}>
           {brand.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="block max-w-[150px] max-h-[30px] object-contain" src={brand.logo} alt={brand.nome} />
+            <img className="block max-w-[150px] max-h-[30px] object-contain [@media(max-width:640px)]:max-w-[64px]" src={brand.logo} alt={brand.nome} />
           ) : (
             <span className="grid flex-none place-items-center size-8 rounded-lg bg-brand text-on-brand font-display font-bold" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">

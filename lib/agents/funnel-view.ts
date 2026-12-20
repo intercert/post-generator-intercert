@@ -226,6 +226,11 @@ export interface SendBatch {
   motivo: string | null;
 }
 
+/** O que acontece com as peças que passaram do limite de um envio, concordando em número. */
+export function leftoverNote(restantes: number): string {
+  return restantes === 1 ? 'a outra fica para o próximo' : `as outras ${restantes} ficam para o próximo`;
+}
+
 /** O envio à agência de todas as peças que faltam (ou só as de uma etapa). */
 export function sendBatch(funnel: Pick<FunnelView, 'estado' | 'pecas'>, etapa?: FunnelStage): SendBatch {
   const doEscopo = (funnel.pecas ?? []).filter((p) => isInstagramPiece(p.tipo) && (etapa ? p.etapa === etapa : true));

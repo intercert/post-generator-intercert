@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { FUNNEL_GOAL_LABEL, FUNNEL_PACE_LABEL, MAX_SEND_PIECES, type FunnelPieceEdit, type FunnelStage, type FunnelView } from '@/lib/agents/funnel-types';
-import { NO_DATA, countPieces, countsLine, formatCreated, funnelActions, funnelStatus, groupByStage, nextStep, plural, sendBatch, textOrNoData } from '@/lib/agents/funnel-view';
+import { NO_DATA, countPieces, countsLine, formatCreated, funnelActions, funnelStatus, groupByStage, leftoverNote, nextStep, plural, sendBatch, textOrNoData } from '@/lib/agents/funnel-view';
 import { EYEBROW, btn } from '@/app/_agencia/ui';
 import FunnelGraphic from './FunnelGraphic';
 import StageBand from './StageBand';
@@ -135,7 +135,7 @@ export default function FunnelBoard({
             </button>
           )}
           {funil.estado === 'aprovado' && all.motivo && <span className={HINT}>{all.motivo}</span>}
-          {funil.estado === 'aprovado' && all.limitado && <span className={HINT}>Cada envio leva até {MAX_SEND_PIECES} peças; as outras {all.total - all.ids.length} ficam para o próximo.</span>}
+          {funil.estado === 'aprovado' && all.limitado && <span className={HINT}>Cada envio leva até {MAX_SEND_PIECES} peças; {leftoverNote(all.total - all.ids.length)}.</span>}
           {actions.arquivar && !confirming && (
             <button type="button" className={`${btn('quiet')} ml-auto`} disabled={busy || archiving} onClick={() => setConfirming(true)}>
               Arquivar

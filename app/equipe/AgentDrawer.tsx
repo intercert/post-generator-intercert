@@ -66,7 +66,7 @@ export default function AgentDrawer({ id, period, onClose }: { id: string; perio
 
   if (state.status !== 'ok') {
     return (
-      <aside className={PN_DRAWER} role="dialog" aria-label="Detalhe do agente">
+      <aside data-drawer className={PN_DRAWER} role="dialog" aria-label="Detalhe do agente">
         {head('Agente')}
         {state.status === 'loading' ? (
           <p className={SUB} aria-busy="true">
@@ -88,7 +88,7 @@ export default function AgentDrawer({ id, period, onClose }: { id: string; perio
   const a = d.agent;
   const now = new Date();
   return (
-    <aside className={PN_DRAWER} role="dialog" aria-label={`Detalhe: ${a.nome}`}>
+    <aside data-drawer className={PN_DRAWER} role="dialog" aria-label={`Detalhe: ${a.nome}`}>
       {head(a.nome)}
       <p className="text-[0.9375rem] text-ink">{a.descricao}</p>
 

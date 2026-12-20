@@ -123,7 +123,7 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
 
   if (load.status === 'loading') {
     return (
-      <aside className={PN_DRAWER} role="dialog" aria-label="Ficha do cliente">
+      <aside data-drawer className={PN_DRAWER} role="dialog" aria-label="Ficha do cliente">
         {head}
         <p className={SUB} aria-busy="true">
           Carregando a ficha…
@@ -133,7 +133,7 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
   }
   if (load.status === 'error') {
     return (
-      <aside className={PN_DRAWER} role="dialog" aria-label="Ficha do cliente">
+      <aside data-drawer className={PN_DRAWER} role="dialog" aria-label="Ficha do cliente">
         {head}
         <div role="alert" className="flex flex-col items-start gap-2">
           <p>{load.message}</p>
@@ -149,7 +149,7 @@ export default function ClientDrawer({ mode, id, inUse = false, onClose, onChang
   const isNew = !targetId;
   const currentInUse = createdId ? false : inUse;
   return (
-    <aside className={PN_DRAWER} role="dialog" aria-label={isNew ? 'Novo cliente' : `Ficha: ${client.nome}`}>
+    <aside data-drawer className={PN_DRAWER} role="dialog" aria-label={isNew ? 'Novo cliente' : `Ficha: ${client.nome}`}>
       {head}
       {!isNew ? (
         <p className={SUB}>

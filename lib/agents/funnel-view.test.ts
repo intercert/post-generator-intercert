@@ -17,6 +17,7 @@ import {
   nextStep,
   pieceActions,
   pieceInStageRange,
+  leftoverNote,
   sendBatch,
   textOrNoData,
   validateBrief,
@@ -201,6 +202,13 @@ describe('pieceActions', () => {
 
   it('estado ausente não libera nada', () => {
     expect(pieceActions(undefined, feed)).toMatchObject({ editar: false, enviar: false, escrever: false, motivo: NO_DATA });
+  });
+});
+
+describe('leftoverNote', () => {
+  it('concorda no singular e no plural', () => {
+    expect(leftoverNote(1)).toBe('a outra fica para o próximo');
+    expect(leftoverNote(2)).toBe('as outras 2 ficam para o próximo');
   });
 });
 
