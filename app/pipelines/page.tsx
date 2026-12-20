@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import PipelinesApp from './PipelinesApp';
+import PipelinesApp from '@/screens/Pipelines';
 
 export const metadata = { title: 'Pipelines' };
 

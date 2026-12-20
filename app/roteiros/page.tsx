@@ -1,4 +1,4 @@
-import ScriptApp from './ScriptApp';
+import ScriptApp from '@/screens/Roteiros';
 
 export const metadata = { title: 'Roteiros' };
 

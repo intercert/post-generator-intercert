@@ -1,4 +1,4 @@
-import TrafficApp from './TrafficApp';
+import TrafficApp from '@/screens/Trafego';
 
 export const metadata = { title: 'Tráfego pago' };
 

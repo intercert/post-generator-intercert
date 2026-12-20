@@ -1,4 +1,4 @@
-import FunnelApp from './FunnelApp';
+import FunnelApp from '@/screens/Funil';
 
 export const metadata = { title: 'Funil' };
 

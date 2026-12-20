@@ -1,4 +1,4 @@
-import CampaignApp from './CampaignApp';
+import CampaignApp from '@/screens/Campanha';
 
 export const metadata = { title: 'Campanha completa' };
 

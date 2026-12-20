@@ -1,4 +1,4 @@
-import ResearchApp from './ResearchApp';
+import ResearchApp from '@/screens/Pesquisa';
 
 export const metadata = { title: 'Pesquisa' };
 

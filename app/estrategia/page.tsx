@@ -1,4 +1,4 @@
-import StrategyApp from './StrategyApp';
+import StrategyApp from '@/screens/Estrategia';
 
 export const metadata = { title: 'Estratégia' };
 
