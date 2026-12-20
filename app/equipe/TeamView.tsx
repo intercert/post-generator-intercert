@@ -36,6 +36,7 @@ import type { AgentCard, TeamView as TeamData } from '@/lib/agents/team-view';
 import { USAGE_PERIODS, type UsagePeriod } from '@/lib/ai/usage-view';
 import { formatInt } from '@/lib/format-number';
 import AgentDrawer from './AgentDrawer';
+import OfficeView from './OfficeView';
 
 export const PERIOD_LABELS: Record<UsagePeriod, string> = { '7d': '7 dias', '30d': '30 dias', '90d': '90 dias' };
 
@@ -51,6 +52,8 @@ export default function TeamView() {
   useUsdRate();
   const [period, setPeriod] = useState<UsagePeriod>('30d');
   const [openId, setOpenId] = useState<string | null>(null);
+  // Sem escolha: o escritório em tela larga e a lista no celular, onde o desenho fica pequeno demais
+  const [view, setView] = useState<'escritorio' | 'lista' | null>(null);
   const { state, reload } = useAccountData<TeamData>(`/api/agentes/equipe?periodo=${period}`);
 
   const bar = (
@@ -103,6 +106,20 @@ export default function TeamView() {
   return (
     <main className={`${PN_PAGE}${openId ? ` ${PN_WITH_DRAWER}` : ''}`}>
       {bar}
+      <div className={`${PN_TABS} self-start`} role="tablist" aria-label="Como ver a equipe">
+        {(['escritorio', 'lista'] as const).map((v) => (
+          <button key={v} type="button" role="tab" className={PN_TAB} aria-selected={(view ?? 'escritorio') === v} onClick={() => setView(v)}>
+            {v === 'escritorio' ? 'Escritório' : 'Lista'}
+          </button>
+        ))}
+      </div>
+      {view !== 'lista' && (
+        <div className={view === null ? 'max-[699px]:hidden' : undefined}>
+          <OfficeView agents={team.agents} selected={openId} onOpen={setOpenId} />
+        </div>
+      )}
+      {view !== 'escritorio' && (
+        <div className={`flex flex-col gap-4${view === null ? ' min-[700px]:hidden' : ''}`}>
       {worked ? <Summary team={team} /> : <Sentence>Os agentes ainda não trabalharam</Sentence>}
       {worked && <RateNote />}
       {worked ? <Totals team={team} now={now} /> : <Empty />}
@@ -111,6 +128,8 @@ export default function TeamView() {
           <AgentCardView key={agent.id} agent={agent} now={now} selected={agent.id === openId} onOpen={() => setOpenId(agent.id)} />
         ))}
       </section>
+        </div>
+      )}
       {openId ? <AgentDrawer key={`${openId}-${period}`} id={openId} period={period} onClose={() => setOpenId(null)} /> : null}
     </main>
   );
