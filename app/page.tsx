@@ -27,6 +27,7 @@ import BrandReview from './_home/BrandReview';
 import CaptionPane from './_home/CaptionPane';
 import FormatPicker from './_home/FormatPicker';
 import MoreOptions from './_home/MoreOptions';
+import ComeceAqui from '@/components/ComeceAqui';
 import PendingStrip from './_home/PendingStrip';
 import ProviderPicker from './_home/ProviderPicker';
 import PublishBlock from './_home/PublishBlock';
@@ -475,6 +476,7 @@ export default function GeneratorPage() {
         </p>
       )}
 
+      {!dataParam && <ComeceAqui ocultarQuandoCompleto />}
       {!dataParam && pending.length > 0 && <PendingStrip pending={pending} today={today} />}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 items-start min-[1180px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[1180px]:gap-6">
