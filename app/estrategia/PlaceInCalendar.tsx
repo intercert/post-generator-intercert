@@ -76,7 +76,7 @@ export default function PlaceInCalendar({
     return (
       <p className="flex flex-wrap items-center gap-2 m-0 text-[0.875rem]" role="status">
         Colocado em {formatDay(created.date, true)}.
-        <Link className="text-accent-text underline" href="/calendario">
+        <Link className="text-accent-text underline" href={`/calendario?data=${created.date}`}>
           Abrir o Calendário
         </Link>
       </p>
