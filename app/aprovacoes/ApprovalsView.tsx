@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { Hot, Sentence } from '@/components/painel/ui';
 import type { InboxItem } from '@/lib/agents/inbox';
+import { clientReplies } from '@/lib/agents/client-approval-view';
+import { stepOfResult, type NextStep } from '@/lib/agents/next-step';
+import NextStepBlock from './NextStepBlock';
 import { whenLabel } from '@/lib/agents/inbox-view';
 import ArtThumb from './ArtThumb';
 import { ClientBadge } from './ClientLink';
@@ -28,7 +31,10 @@ export default function ApprovalsView() {
   const [batching, setBatching] = useState(false);
   const [batchNote, setBatchNote] = useState<{ text: string; error: boolean } | null>(null);
 
+  const [nextSteps, setNextSteps] = useState<Array<{ id: string; titulo: string; step: NextStep }>>([]);
+
   const items = data?.itens ?? [];
+  const replies = clientReplies(items);
   const chosen = items.filter((i) => selected.includes(i.id));
   const kinds = new Set(chosen.map((i) => i.tipo));
   const sameKind = kinds.size <= 1;
@@ -42,6 +48,7 @@ export default function ApprovalsView() {
   async function runBatch(acao: 'aprovar' | 'recusar') {
     setBatching(true);
     setBatchNote(null);
+    setNextSteps([]);
     try {
       const r: BatchResponse = await decideMany(acao, chosen.map((i) => i.id));
       const verb = acao === 'aprovar' ? (r.decididos === 1 ? 'aprovado' : 'aprovados') : r.decididos === 1 ? 'recusado' : 'recusados';
@@ -51,6 +58,12 @@ export default function ApprovalsView() {
         error: failed.length > 0
       });
       setSelected([]);
+      setNextSteps(
+        r.resultados.flatMap((x) => {
+          const step = x.ok && x.estado === 'aprovada' ? stepOfResult(x) : null;
+          return step ? [{ id: x.id, titulo: chosen.find((i) => i.id === x.id)?.titulo ?? '', step }] : [];
+        })
+      );
     } catch (e) {
       setBatchNote({ text: e instanceof Error ? e.message : 'Não foi possível decidir os itens.', error: true });
     } finally {
@@ -118,6 +131,38 @@ export default function ApprovalsView() {
         <p role={batchNote.error ? 'alert' : 'status'} className={batchNote.error ? ERROR : OK}>
           {batchNote.text}
         </p>
+      )}
+
+      {nextSteps.length > 0 && (
+        <section className="flex flex-col gap-3 p-4 border border-line rounded-(--radius-card) bg-surface" aria-label="Próximos passos">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-[1.0625rem] font-semibold">Próximos passos</h2>
+            <button type="button" className={btn('quiet', 'sm')} onClick={() => setNextSteps([])}>
+              Dispensar
+            </button>
+          </div>
+          <ul className="flex flex-col gap-3 m-0 p-0 list-none">
+            {nextSteps.map((n) => (
+              <li key={n.id} className="flex flex-col items-start gap-2 pt-3 border-t border-line">
+                <strong className="[overflow-wrap:anywhere]">{n.titulo}</strong>
+                <NextStepBlock step={n.step} onArtDone={reload} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {replies.length > 0 && (
+        <section className="flex flex-col items-start gap-2 p-4 border border-warn rounded-(--radius-card) bg-warn-wash" aria-label="Respostas do cliente">
+          <h2 className="font-display text-[1.0625rem] font-semibold">
+            {replies.length === 1 ? 'O cliente respondeu 1 item' : `O cliente respondeu ${replies.length} itens`}: falta a sua decisão.
+          </h2>
+          {replies.map((item) => (
+            <button key={item.id} type="button" className={`${btn('quiet', 'sm')} text-left [overflow-wrap:anywhere]`} onClick={() => setOpen(item)}>
+              {item.cliente?.estado === 'ajustes' ? 'Pediu ajustes' : 'Aprovou'}: {item.titulo}
+            </button>
+          ))}
+        </section>
       )}
 
       {error ? (

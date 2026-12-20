@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { SUGGESTION_FORMATS, SUGGESTION_FORMAT_LABELS } from '@/lib/agents/suggestion-format';
 import type { DecisionResult } from '@/lib/agents/decide';
@@ -9,6 +8,8 @@ import { whenLabel } from '@/lib/agents/inbox-view';
 import Slides from '@/app/_agencia/Slides';
 import ArtThumb from './ArtThumb';
 import ClientLink from './ClientLink';
+import NextStepBlock from './NextStepBlock';
+import { stepOfResult } from '@/lib/agents/next-step';
 import { decideItem, type DecisionBody } from './inbox-client';
 import { quandoFromLocalInput } from '@/lib/agents/publication-plan';
 import PublicationPlan, { editedQuando } from './PublicationPlan';
@@ -65,6 +66,7 @@ export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClo
 
   const set = (key: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setValues((v) => ({ ...v, [key]: e.target.value }));
   const { conteudo } = item;
+  const next = outcome?.estado === 'aprovada' ? stepOfResult(outcome) : null;
   // Plano de publicação: o horário do campo, quando o dono o mudou (e é válido)
   const planOriginal = item.editavel?.tipo === 'publicacao' ? item.editavel.valores.quando : '';
   const planEdit = item.editavel?.tipo === 'publicacao' ? editedQuando(planOriginal, values.quando ?? '') : null;
@@ -96,15 +98,11 @@ export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClo
               {outcome.estado === 'aprovada'
                 ? item.tipo === 'publicacao'
                   ? 'A publicação ficou agendada. O painel publica na hora marcada, e você acompanha no Calendário.'
-                  : 'Nada foi publicado nem agendado: isso continua com você.'
+                  : 'Nada foi publicado nem agendado.'
                 : 'O agente não vai usar este item.'}
             </p>
-            {outcome.estado === 'aprovada' && item.origem === 'sugestao' && <p>O rascunho entrou no calendário.</p>}
-            {outcome.estado === 'aprovada' && outcome.href && (
-              <Link className={btn('primary', 'sm')} href={outcome.href}>
-                Abrir no Criar post
-              </Link>
-            )}
+            {next?.tipo === 'link' && item.tipo !== 'publicacao' && conteudo.carrossel && <Slides carrossel={conteudo.carrossel} />}
+            {next && <NextStepBlock step={next} onArtDone={onDecided} />}
           </div>
         ) : (
           <>

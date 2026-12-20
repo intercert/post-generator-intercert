@@ -40,6 +40,12 @@ export function clientBadge(status: ClientLinkStatus | null | undefined, comment
   }
 }
 
+/** Os itens que o cliente já respondeu, com quem pediu ajustes primeiro. Só para avisar o dono. */
+export function clientReplies<T extends Pick<InboxItem, 'cliente'>>(items: readonly T[]): T[] {
+  const rank = (i: T) => (i.cliente?.estado === 'ajustes' ? 0 : i.cliente?.estado === 'aprovado' ? 1 : null);
+  return items.filter((i) => rank(i) !== null).sort((a, b) => rank(a)! - rank(b)!);
+}
+
 /** "Vale até 24/12." para o link ativo. */
 export const validityLabel = (expiraEm: string): string => `Vale até ${day(expiraEm)}.`;
 

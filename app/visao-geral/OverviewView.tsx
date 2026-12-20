@@ -53,6 +53,7 @@ import { longLabel, type MetricBlock, type OverviewResponse } from '@/lib/accoun
 import { formatCompact, formatDelta, formatInt } from '@/lib/format-number';
 import { MOCK_POSTS, overviewFor, PERIODS, POST_KIND_LABELS, topPostsByReach, type PeriodId } from '@/lib/mock/painel';
 import { useDemoMode } from '@/lib/use-demo';
+import { followUpOrderHref, variationHref } from '@/lib/publishing/next-post';
 import AnalystCard from './AnalystCard';
 
 /** Visão geral da conta: dados de exemplo quando o modo está ligado; senão, os números reais da Meta. */
@@ -552,6 +553,14 @@ function RealOverview() {
                   <strong className={PN_TILE_FOOT_STRONG}>
                     {formatCompact(post.value)} <small>{post.metric}</small>
                   </strong>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
+                  <Link className={PN_LINK} href={variationHref({ kind: post.kind, date: post.date, legenda: post.title })}>
+                    Criar variação
+                  </Link>
+                  <Link className={PN_LINK} href={followUpOrderHref({ kind: post.kind, date: post.date, legenda: post.title })}>
+                    Pedir continuação
+                  </Link>
                 </div>
               </Card>
             ))}

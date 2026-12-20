@@ -8,6 +8,7 @@ import { Eyebrow } from '@/components/painel/ui';
 import type { PeriodId } from '@/lib/account-view';
 import { askAgencyHref, type AnalysisResponse, type AnalysisView, type Fact } from '@/lib/agents/analyst-types';
 import { SUGGESTION_FORMAT_LABELS } from '@/lib/agents/suggestion-format';
+import { createFromActionHref } from '@/lib/publishing/next-post';
 import { analysisUrl, requestAnalysis } from './analyst-client';
 import './analista.css';
 
@@ -135,13 +136,18 @@ function Result({ analise, outdated }: { analise: AnalysisView; outdated: boolea
                   </h4>
                   <p className={ITEM_P}>{a.objetivo}</p>
                 </div>
-                <Link className={`${BTN_PRIMARY_SM} max-[640px]:w-full max-[640px]:justify-center`} href={askAgencyHref(a)}>
-                  Pedir à agência
-                </Link>
+                <div className="flex flex-wrap items-center gap-2 max-[640px]:w-full">
+                  <Link className={`${BTN_PRIMARY_SM} max-[640px]:w-full max-[640px]:justify-center`} href={askAgencyHref(a)}>
+                    Pedir à agência
+                  </Link>
+                  <Link className={`${BTN_QUIET_SM} max-[640px]:w-full max-[640px]:justify-center`} href={createFromActionHref(a)}>
+                    Criar post
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>
-          <p className={NOTE}>O botão só abre a tela de Pedidos com o objetivo preenchido: você confere e confirma lá. O Analista não pede nada sozinho.</p>
+          <p className={NOTE}>Os botões só abrem Pedidos ou o Criar post com o texto preenchido: você confere e confirma lá. O Analista não pede nada sozinho.</p>
         </section>
       )}
 

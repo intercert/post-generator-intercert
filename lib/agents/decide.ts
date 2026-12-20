@@ -9,6 +9,7 @@
 import { ApiError } from '@/lib/api-error';
 import { isTaskKind, parseItemId, type InboxOrigin, type InboxRef, type TaskRow } from '@/lib/agents/inbox';
 import { presentTask } from '@/lib/agents/inbox-view';
+import { nextStepOfTask, type NextStep } from '@/lib/agents/next-step';
 import { proposeLesson } from '@/lib/agents/lessons';
 import type { FunnelRepo } from '@/lib/agents/funnel-repo';
 import { readFunnelId } from '@/lib/agents/funnel-task';
@@ -67,7 +68,11 @@ export interface DecisionResult {
   estado: 'aprovada' | 'recusada';
   /** 'Abrir no Criar post', quando aprovar deixou algo para abrir lá. */
   href: string | null;
+  /** O próximo passo que o `href` não diz sozinho (gerar a arte, publicar, ver o agendamento). */
+  proximo?: NextStep;
 }
+
+const withNext = (result: DecisionResult, proximo: NextStep | null): DecisionResult => (proximo ? { ...result, proximo } : result);
 
 /** Edição do texto de um post antes de aprovar. */
 export interface PostEdit {
@@ -146,7 +151,7 @@ async function approvePublication(deps: DecideDeps, workspaceId: string, row: Ta
     await deps.publicacao.desfazer(workspaceId, scheduled.id).catch(() => undefined);
     throw new ApiError('Esta tarefa acabou de ser decidida por outra pessoa. O agendamento foi desfeito.', 409);
   }
-  return { id: `tarefa:${id}`, origem: 'tarefa', estado: 'aprovada', href: null };
+  return withNext({ id: `tarefa:${id}`, origem: 'tarefa', estado: 'aprovada', href: null }, nextStepOfTask('publicacao', id, row.output));
 }
 
 function refOf(id: unknown): InboxRef {
@@ -236,7 +241,8 @@ async function decideTask(deps: DecideDeps, workspaceId: string, id: string, act
   if (action === 'recusar' && (row.kind === 'post' || row.kind === 'arte')) await learnFromRefusal(deps, workspaceId, saved.nota ?? parseMotivo(arg.motivo));
 
   const href = action === 'aprovar' && isTaskKind(saved.kind) && saved.kind === 'post' ? presentTask('post', saved.titulo, saved.output).href : null;
-  return { id: `tarefa:${id}`, origem: 'tarefa', estado: saved.estado === 'aprovada' ? 'aprovada' : 'recusada', href };
+  const result: DecisionResult = { id: `tarefa:${id}`, origem: 'tarefa', estado: saved.estado === 'aprovada' ? 'aprovada' : 'recusada', href };
+  return withNext(result, action === 'aprovar' ? nextStepOfTask(saved.kind, id, saved.output) : null);
 }
 
 /** Aprovar uma sugestão cria só o rascunho no calendário; o endereço leva ao dia, onde o dono gera o post. */
@@ -270,6 +276,7 @@ export interface BatchResult {
   ok: boolean;
   estado?: 'aprovada' | 'recusada';
   href?: string | null;
+  proximo?: NextStep;
   erro?: string;
   status?: number;
 }
@@ -323,7 +330,7 @@ export async function decideBatch(deps: DecideDeps, workspaceId: string, request
     }
     try {
       const r = request.acao === 'aprovar' ? await aprovar(deps, workspaceId, id) : await recusar(deps, workspaceId, id, request.motivo);
-      results.push({ id, ok: true, estado: r.estado, href: r.href });
+      results.push({ id, ok: true, estado: r.estado, href: r.href, ...(r.proximo ? { proximo: r.proximo } : {}) });
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       results.push({ id, ok: false, erro: error.message, status: error.status });

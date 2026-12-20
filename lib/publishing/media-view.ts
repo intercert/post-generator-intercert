@@ -59,6 +59,8 @@ export interface PostCard {
   id: string;
   kind: PostKind;
   title: string;
+  /** A legenda inteira; o exemplo não tem. */
+  legenda?: string;
   /** "12/12/2026". */
   date: string;
   /** "19h". */
@@ -146,6 +148,7 @@ export function cardOfMedia(post: MediaPostView, index = 0): PostCard {
     id: post.id,
     kind: POST_KIND_OF_TIPO[post.tipo],
     title: titleOf(post.legenda, post.tipo),
+    legenda: post.legenda,
     date,
     hour,
     sortAt: new Date(post.publishedAt).getTime(),
