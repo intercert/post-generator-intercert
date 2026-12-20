@@ -1,6 +1,8 @@
 'use client';
 
-import { DemoNote, Hot, Sentence } from '@/components/painel/ui';
+import DemoNote from '@/components/ui/DemoNote';
+import Hot from '@/components/ui/Hot';
+import Sentence from '@/components/ui/Sentence';
 import { publishedCards, reachShareOf } from '@/lib/publishing/media-view';
 import { DEMO_CARDS } from './mock-cards';
 import PostsPanel from './PostsPanel';

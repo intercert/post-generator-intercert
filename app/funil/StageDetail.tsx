@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { PIECE_KIND_LABEL, type FunnelPieceView, type FunnelStage, type FunnelView } from '@/lib/agents/funnel-types';
 import { pieceSituation, situationLabel, stageDetail, type CalendarDay, type CalendarWeek } from '@/lib/agents/funnel-detail';
 import { NO_DATA, plural, textOrNoData } from '@/lib/agents/funnel-view';
-import { EYEBROW, btn } from '@/app/_agencia/ui';
+import { EYEBROW, btn } from '@/styles/agencia';
 import { PIECE_ICONS } from './icons';
 import { CHIP, CHIP_TONE, DD, DT, HINT } from './ui';
 

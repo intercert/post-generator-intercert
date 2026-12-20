@@ -1,20 +1,21 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import { useState } from 'react';
-import { Hot, Sentence } from '@/components/painel/ui';
+import Hot from '@/components/ui/Hot';
+import Sentence from '@/components/ui/Sentence';
 import type { InboxItem } from '@/lib/agents/inbox';
 import { clientReplies } from '@/lib/agents/client-approval-view';
 import { stepOfResult, type NextStep } from '@/lib/agents/next-step';
-import NextStepBlock from './NextStepBlock';
+import NextStepBlock from '@/components/ui/NextStepBlock';
 import { whenLabel } from '@/lib/agents/inbox-view';
 import ArtThumb from './ArtThumb';
 import { ClientBadge } from './ClientLink';
 import AutonomyPanel from './AutonomyPanel';
-import { decideMany, type BatchResponse, type InboxFilterState } from './inbox-client';
+import { decideMany, type BatchResponse, type InboxFilterState } from '@/lib/agents/inbox-client';
 import ItemDrawer from './ItemDrawer';
-import { FORM_INPUT, FORM_LABEL, PAGE, btn } from '@/app/_agencia/ui';
-import { EMPTY, EMPTY_ACTIONS, EMPTY_TEXT, EMPTY_TITLE, ERROR, FIELD, KICKER, OK, PN_CARD, SKELETON, SOFT } from './ui';
+import { FORM_INPUT, FORM_LABEL, PAGE, btn } from '@/styles/agencia';
+import { EMPTY, EMPTY_ACTIONS, EMPTY_TEXT, EMPTY_TITLE, ERROR, FIELD, KICKER, OK, PN_CARD, SKELETON, SOFT } from '@/styles/aprovacoes';
 import { useInbox } from './use-inbox';
 
 /** Pílula do agente e do tipo no cartão. */

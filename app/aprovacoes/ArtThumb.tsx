@@ -1,4 +1,4 @@
-import { ART_THUMB, ART_THUMB_LG } from '@/app/_agencia/ui';
+import { ART_THUMB, ART_THUMB_LG } from '@/styles/agencia';
 
 /** A miniatura de uma arte na caixa de Aprovações, pela rota de imagem que já existe (a imagem nunca vem no JSON). */
 export default function ArtThumb({ imagem, large = false }: { imagem: { src: string; alt: string }; large?: boolean }) {

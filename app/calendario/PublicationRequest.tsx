@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { PlanBlock, PlanView } from '@/lib/agents/publication-manager';
 import type { Slot } from '@/lib/calendar';
-import { BTN_SMALL, ERROR, btn } from '@/app/_conta/estilos';
+import { BTN_SMALL, ERROR, btn } from '@/styles/conta';
 import { fetchPlan, requestPlan } from './publicacao-client';
 
 // Os parágrafos desta janela não têm margem (a caixa já espaça com o gap).

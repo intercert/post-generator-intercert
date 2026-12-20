@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BTN_PRIMARY_FULL } from '@/components/styles';
+import { BTN_PRIMARY_FULL } from '@/styles/geral';
 
 export const metadata = { title: 'Página não encontrada' };
 

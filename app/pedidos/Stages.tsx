@@ -1,6 +1,6 @@
 import type { RequestDetail } from '@/lib/agents/order-types';
 import type { Work } from './use-orders';
-import { CARD } from './ui';
+import { CARD } from '@/styles/pedidos';
 
 type StageState = 'feito' | 'agora' | 'espera';
 

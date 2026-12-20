@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useAccountData } from '@/app/_conta/use-account-data';
-import { BTN_PRIMARY_SM, BTN_QUIET_SM, PN_CARD_BASE } from '@/app/_painel/estilos';
-import { Eyebrow } from '@/components/painel/ui';
+import { useAccountData } from '@/hooks/use-account-data';
+import { BTN_PRIMARY_SM, BTN_QUIET_SM, PN_CARD_BASE } from '@/styles/painel';
+import Eyebrow from '@/components/ui/Eyebrow';
 import type { PeriodId } from '@/lib/account-view';
 import { askAgencyHref, type AnalysisResponse, type AnalysisView, type Fact } from '@/lib/agents/analyst-types';
 import { SUGGESTION_FORMAT_LABELS } from '@/lib/agents/suggestion-format';
 import { createFromActionHref } from '@/lib/publishing/next-post';
-import { analysisUrl, requestAnalysis } from './analyst-client';
+import { analysisUrl, requestAnalysis } from '@/lib/agents/analyst-client';
 import './analista.css';
 
 const STEPS = ['Lendo os números da conta…', 'Comparando com o período anterior…', 'Escrevendo a explicação…'] as const;

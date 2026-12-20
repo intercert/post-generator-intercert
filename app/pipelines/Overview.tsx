@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CARD, EYEBROW, HINT, btn } from '@/app/_agencia/ui';
+import { CARD, EYEBROW, HINT, btn } from '@/styles/agencia';
 import type { PipelineView } from '@/lib/pipeline/types';
 import { analyze, patchPipeline } from './store';
 import { ErrorLine, useAction } from './ui';

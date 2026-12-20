@@ -46,7 +46,7 @@ import {
   MODAL_TITLE,
   TEXTAREA,
   TEXTAREA_SHORT
-} from '@/components/styles';
+} from '@/styles/geral';
 import type { BrandModalProps, FieldProps, LayoutField, LogoPickerProps, SelectProps, TextKey } from './types';
 
 const COLOR_LABELS: Record<ColorKey, { label: string; hint: string }> = {

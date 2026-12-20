@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { FUNNEL_LIMITS, PIECE_KIND_LABEL, type FunnelPieceEdit, type FunnelPieceView, type FunnelState, type FunnelStageInfo } from '@/lib/agents/funnel-types';
 import { NO_DATA, dayLabel, draftOf, pieceActions, pieceInStageRange, textOrNoData, validatePieceEdit, type PieceDraft, type PieceErrors, type PieceField } from '@/lib/agents/funnel-view';
-import { EYEBROW, btn } from '@/app/_agencia/ui';
+import { EYEBROW, btn } from '@/styles/agencia';
 import FunnelSlides from './FunnelSlides';
 import { ICON_CHECK, ICON_COPY, PIECE_ICONS } from './icons';
 import PieceWork, { PieceSituationChip } from './PieceWork';

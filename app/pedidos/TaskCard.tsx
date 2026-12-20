@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { KIND_LABELS, VERDICT_HEADLINES, VERDICT_LABELS, countsLine, orderPoints } from '@/app/_home/review-view';
+import { KIND_LABELS, VERDICT_HEADLINES, VERDICT_LABELS, countsLine, orderPoints } from '@/lib/review-view';
 import { slideLabel } from '@/lib/agents/carousel';
 import { agentInfo, isAgentId } from '@/lib/agents/roster';
 import { BRIEFING_FORMAT_LABEL } from '@/lib/agents/order-types';
 import { createPostHref, plainTitle, readPostDraft, readReviewOutput } from '@/lib/agents/order-output';
 import { TASK_STATE_LABEL, type TaskView } from '@/lib/agents/task-types';
-import { EYEBROW, btn } from '@/app/_agencia/ui';
-import ArtAction from './ArtAction';
-import { ACTIONS, CHIP, DOT, HINT, NOTE, NOTE_FAILED, taskTone, verdictTone } from './ui';
+import { EYEBROW, btn } from '@/styles/agencia';
+import ArtAction from '@/components/ui/ArtAction';
+import { ACTIONS, CHIP, DOT, HINT, NOTE, NOTE_FAILED, taskTone, verdictTone } from '@/styles/pedidos';
 
 const MAX_POINTS = 5;
 

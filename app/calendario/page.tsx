@@ -1,7 +1,7 @@
 'use client';
 
-import { confirmDialog } from '@/components/ConfirmDialog';
-import PageHeader from '@/components/PageHeader';
+import { confirmDialog } from '@/components/ui/ConfirmDialog';
+import PageHeader from '@/components/ui/PageHeader';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -28,8 +28,8 @@ import {
   Q,
   SHELL,
   btn
-} from '@/app/_conta/estilos';
-import Modal from '@/components/Modal';
+} from '@/styles/conta';
+import Modal from '@/components/ui/Modal';
 import { cn } from '@/lib/utils';
 import {
   ENTRY_LIMITS,
@@ -54,7 +54,7 @@ import {
 } from '@/lib/calendar';
 import { getFormat } from '@/lib/formats';
 import { LAYOUT_LABELS } from '@/lib/brand';
-import PublishBlock from '@/app/_home/PublishBlock';
+import PublishBlock from '@/components/ui/PublishBlock';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import { deletePostWarning, removeEntryWarning } from '@/lib/calendar-warnings';
 import { postsStore, usePostsStatus, useSavedPosts, type PostView } from '@/lib/post-store';
@@ -67,10 +67,10 @@ import {
   useCalendar,
   useCalendarStatus,
   type EntryRef
-} from '@/lib/use-calendar';
+} from '@/hooks/use-calendar';
 import { describeMonthSummary, summarizeMonth } from '@/lib/month-summary';
-import { useQueryParam } from '@/lib/use-query-param';
-import { useToday } from '@/lib/use-today';
+import { useQueryParam } from '@/hooks/use-query-param';
+import { useToday } from '@/hooks/use-today';
 import GenerateLink, { confirmRegenerate } from './GenerateLink';
 import { lookupSchedule } from './publicacao-client';
 import PublicationRequest from './PublicationRequest';

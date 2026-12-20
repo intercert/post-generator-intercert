@@ -1,10 +1,11 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import { useEffect, useState, type ReactNode } from 'react';
-import ComeceAqui, { ProximoPasso } from '@/components/ComeceAqui';
-import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/app/_agencia/ui';
-import { TOUCH } from '@/app/estrategia/touch';
+import ComeceAqui from '@/components/ui/ComeceAqui';
+import ProximoPasso from '@/components/ui/ProximoPasso';
+import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/styles/agencia';
+import { TOUCH } from '@/styles/touch';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import { BUSINESS_LIMITS as L, EMPTY_BUSINESS, type BusinessProfile } from '@/lib/business/types';
 

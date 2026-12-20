@@ -12,8 +12,8 @@ import {
   type StrategyGraphicLayout
 } from '@/lib/strategy/graphic';
 import type { StrategyView } from '@/lib/strategy/types';
-import { useTheme } from '@/lib/use-theme';
-import { btn, FOCUS_RING, HINT } from '@/app/_agencia/ui';
+import { useTheme } from '@/hooks/use-theme';
+import { btn, FOCUS_RING, HINT } from '@/styles/agencia';
 
 /** Abaixo desta largura o desenho largo encolhe demais; usa o desenho de celular. */
 const NARROW_BELOW = 820;

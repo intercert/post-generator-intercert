@@ -3,7 +3,7 @@
 export type Tone = 'espera' | 'ok' | 'neutro' | 'erro' | 'info';
 
 // Cartão, pílula, dica e os campos do formulário são os mesmos das outras telas da agência.
-export { CARD, CHIP, FIELD, FIELD_INPUT as INPUT, HINT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PILL } from '@/app/_agencia/ui';
+export { CARD, CHIP, FIELD, FIELD_INPUT as INPUT, HINT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PILL } from '@/styles/agencia';
 
 export const H2 = 'font-display text-[1.25rem] font-semibold';
 

@@ -1,10 +1,10 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import { useState } from 'react';
-import Modal from '@/components/Modal';
-import { CARD, HINT, PAGE, btn } from '@/app/_agencia/ui';
-import { TOUCH } from '@/app/estrategia/touch';
+import Modal from '@/components/ui/Modal';
+import { CARD, HINT, PAGE, btn } from '@/styles/agencia';
+import { TOUCH } from '@/styles/touch';
 import type { ResearchListItem } from '@/lib/research/types';
 import { listLine, toListItem } from '@/lib/research/view';
 import ResearchForm from './ResearchForm';

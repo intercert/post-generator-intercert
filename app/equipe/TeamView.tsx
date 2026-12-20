@@ -1,10 +1,10 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
-import { useUsdRate } from '@/lib/money/use-rate';
-import RateNote from '@/lib/money/RateNote';
+import PageHeader from '@/components/ui/PageHeader';
+import { useUsdRate } from '@/hooks/use-rate';
+import RateNote from '@/components/ui/RateNote';
 import { useState } from 'react';
-import { useAccountData } from '@/app/_conta/use-account-data';
+import { useAccountData } from '@/hooks/use-account-data';
 import {
   BTN_PRIMARY,
   BTN_QUIET_OPEN,
@@ -29,8 +29,13 @@ import {
   PN_WITH_DRAWER,
   SPAN_3,
   SPAN_4
-} from '@/app/_painel/estilos';
-import { Card, Eyebrow, Hot, Sentence, SkeletonCard, Underline } from '@/components/painel/ui';
+} from '@/styles/painel';
+import Card from '@/components/ui/Card';
+import Eyebrow from '@/components/ui/Eyebrow';
+import Hot from '@/components/ui/Hot';
+import Sentence from '@/components/ui/Sentence';
+import SkeletonCard from '@/components/ui/SkeletonCard';
+import Underline from '@/components/ui/Underline';
 import { agentInfo } from '@/lib/agents/roster';
 import { formatLastActivity, formatMicroUsd, formatRefusal, plural } from '@/lib/agents/team-format';
 import type { AgentCard, TeamView as TeamData } from '@/lib/agents/team-view';

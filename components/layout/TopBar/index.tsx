@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ClientSwitcher from '@/components/layout/ClientSwitcher';
 import ConnectionPill from '@/components/layout/ConnectionPill';
-import ThemeToggle from '@/components/ThemeToggle';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 import { ICON_LOGOUT, ICON_SPARKLE } from '@/components/ui/NavIcons';
 import { logout } from '@/lib/session';
-import { useBrand } from '@/lib/use-brand';
+import { useBrand } from '@/hooks/use-brand';
 import type { TopBarProps } from './types';
 
 /**

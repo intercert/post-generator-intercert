@@ -1,6 +1,6 @@
-import { PROVIDERS } from './constants';
+import { PROVIDERS } from '@/lib/generate/screen-constants';
 import Segmented from './Segmented';
-import type { Provider } from './types';
+import type { Provider } from '@/lib/generate/screen-types';
 
 /** Ordem de leitura do desenho. `PROVIDERS` guarda a ordem de preferência do servidor e não muda. */
 const DISPLAY_ORDER: readonly Provider[] = ['claude', 'openai', 'gemini'];

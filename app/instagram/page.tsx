@@ -1,5 +1,5 @@
-import PageHeader from '@/components/PageHeader';
-import { MASTHEAD, SHELL } from '@/app/_conta/estilos';
+import PageHeader from '@/components/ui/PageHeader';
+import { MASTHEAD, SHELL } from '@/styles/conta';
 import InstagramConnect from './InstagramConnect';
 
 export const metadata = { title: 'Instagram' };

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createResearch, deleteResearch, getResearch, listResearches } from '@/lib/research/client';
 import type { ResearchListItem, ResearchRequest, ResearchView } from '@/lib/research/types';
 import { toListItem } from '@/lib/research/view';
-import { useQueryParam } from '@/lib/use-query-param';
+import { useQueryParam } from '@/hooks/use-query-param';
 
 export type ListState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ok'; itens: ResearchListItem[] };
 

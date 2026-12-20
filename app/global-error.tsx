@@ -2,7 +2,7 @@
 
 import './globals.css';
 import { useEffect } from 'react';
-import { BTN_PRIMARY_FULL } from '@/components/styles';
+import { BTN_PRIMARY_FULL } from '@/styles/geral';
 
 /** Falha no layout raiz (o app/error.tsx não a alcança): esta página substitui tudo, com o próprio <html>. */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {

@@ -1,17 +1,27 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
-import { CARD_HEAD, NOTE, PAGE } from '@/app/_conta/estilos';
-import CollectBar from '@/app/_conta/CollectBar';
-import { ErrorState, LoadingGrid, RefusedNote } from '@/app/_conta/AccountStates';
-import { useAccountData } from '@/app/_conta/use-account-data';
-import { Heatmap, StackBar } from '@/components/painel/charts';
-import { Card, DemoNote, Eyebrow, Hot, InsightChip, NoDataState, Sentence, Underline } from '@/components/painel/ui';
+import PageHeader from '@/components/ui/PageHeader';
+import { CARD_HEAD, NOTE, PAGE } from '@/styles/conta';
+import CollectBar from '@/components/ui/CollectBar';
+import ErrorState from '@/components/ui/ErrorState';
+import LoadingGrid from '@/components/ui/LoadingGrid';
+import RefusedNote from '@/components/ui/RefusedNote';
+import { useAccountData } from '@/hooks/use-account-data';
+import Heatmap from '@/components/ui/Heatmap';
+import StackBar from '@/components/ui/StackBar';
+import Card from '@/components/ui/Card';
+import DemoNote from '@/components/ui/DemoNote';
+import Eyebrow from '@/components/ui/Eyebrow';
+import Hot from '@/components/ui/Hot';
+import InsightChip from '@/components/ui/InsightChip';
+import NoDataState from '@/components/ui/NoDataState';
+import Sentence from '@/components/ui/Sentence';
+import Underline from '@/components/ui/Underline';
 import { ICON_GLOBE } from '@/components/ui/NavIcons';
 import type { AudienceResponse } from '@/lib/account-view';
 import { formatInt, formatPercent } from '@/lib/format-number';
 import { AGE_BANDS, ageSummary, CITIES, HEATMAP, HEATMAP_DAYS, HEATMAP_HOURS, heatmapPeak } from '@/lib/mock/painel';
-import { useDemoMode } from '@/lib/use-demo';
+import { useDemoMode } from '@/hooks/use-demo';
 
 const FOLLOWERS = 4612;
 

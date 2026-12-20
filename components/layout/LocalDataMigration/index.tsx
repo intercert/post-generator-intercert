@@ -12,11 +12,11 @@ import {
 import { postsStore } from '@/lib/post-store';
 import { useRemote } from '@/lib/remote-store';
 import { DEFAULT_WORKSPACE_SLUG } from '@/lib/clients';
-import { brandStore } from '@/lib/use-brand';
-import { useClients } from '@/lib/use-clients';
-import { calendarStore } from '@/lib/use-calendar';
+import { brandStore } from '@/hooks/use-brand';
+import { useClients } from '@/hooks/use-clients';
+import { calendarStore } from '@/hooks/use-calendar';
 import { cn } from '@/lib/utils';
-import { BTN_PRIMARY_SM, BTN_QUIET_SM } from '@/components/styles';
+import { BTN_PRIMARY_SM, BTN_QUIET_SM } from '@/styles/geral';
 
 /**
  * Se o banco está vazio mas este navegador guarda dados das versões anteriores (identidade, calendário,

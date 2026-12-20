@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FUNNEL_GRAPHIC_COLORS, FUNNEL_GRAPHIC_COLORS_LIGHT, funnelFileName, funnelGraphicGeometry, funnelSvg, type FunnelGraphicLayout } from '@/lib/agents/funnel-graphic';
 import type { FunnelStage, FunnelView } from '@/lib/agents/funnel-types';
 import { groupByStage } from '@/lib/agents/funnel-view';
-import { useTheme } from '@/lib/use-theme';
-import { btn, FOCUS_RING, HINT } from '@/app/_agencia/ui';
+import { useTheme } from '@/hooks/use-theme';
+import { btn, FOCUS_RING, HINT } from '@/styles/agencia';
 
 /** Abaixo desta largura o desenho largo encolhe demais; usa o desenho de celular. */
 const NARROW_BELOW = 760;

@@ -1,13 +1,13 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import SavedList from '@/app/_agencia/SavedList';
-import { CARD, CHIP, FIELD, FIELD_INPUT, HINT, PAGE, btn } from '@/app/_agencia/ui';
-import { TOUCH } from '@/app/estrategia/touch';
-import LayerArt from '@/app/estrategia/LayerArt';
-import PlaceInCalendar from '@/app/estrategia/PlaceInCalendar';
+import SavedList from '@/components/ui/SavedList';
+import { CARD, CHIP, FIELD, FIELD_INPUT, HINT, PAGE, btn } from '@/styles/agencia';
+import { TOUCH } from '@/styles/touch';
+import LayerArt from '@/components/ui/LayerArt';
+import PlaceInCalendar from '@/components/ui/PlaceInCalendar';
 import { funnelHref, layerDay, scriptDay, trafficHref } from '@/lib/handoff/planning';
 import { isRunning, parseCampaignRequest, REQUEST_LIMIT, type StepId, type StepState } from '@/lib/campaign/sequence';
 import { deleteCampaignRecord, listCampaigns } from '@/lib/saved/client';

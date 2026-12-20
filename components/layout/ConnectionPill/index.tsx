@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { refreshAccountView, useAccountView } from '@/lib/use-account-view';
+import { refreshAccountView, useAccountView } from '@/hooks/use-account-view';
 import type { AccountView } from '@/lib/publishing/types';
 import { cn } from '@/lib/utils';
 import type { Tone } from './types';

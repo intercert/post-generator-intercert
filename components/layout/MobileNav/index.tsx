@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { GROUP_ICONS, NAV_ICONS } from '@/components/ui/NavIcons';
-import NavBadgeMark from '@/components/NavBadgeMark';
+import NavBadgeMark from '@/components/ui/NavBadgeMark';
 import { navItemLabel, useNavBadges } from '@/lib/use-nav-badges';
 import { isActivePath, MOBILE_MAIN_IDS, NAV_GROUPS, NAV_ITEMS, type NavItem } from '@/lib/nav';
 import { navBadge } from '@/lib/nav-badges';

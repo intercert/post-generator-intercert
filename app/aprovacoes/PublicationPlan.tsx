@@ -3,8 +3,8 @@
 // O plano do Gerente de publicação na gaveta de Aprovações: o dono confere o horário e, se quiser, muda a data e a hora
 // antes de aprovar. Aprovar (o clique dele, no rodapé da gaveta) é o que agenda, pelo fluxo existente de publicar (AD-8).
 import { formatQuando, quandoFromLocalInput } from '@/lib/agents/publication-plan';
-import { FORM_INPUT, FORM_LABEL, btn } from '@/app/_agencia/ui';
-import { BLOCK, BLOCK_ERROR, BLOCK_SOFT, BLOCK_TITLE, FIELD } from './ui';
+import { FORM_INPUT, FORM_LABEL, btn } from '@/styles/agencia';
+import { BLOCK, BLOCK_ERROR, BLOCK_SOFT, BLOCK_TITLE, FIELD } from '@/styles/aprovacoes';
 
 interface Props {
   /** O horário do plano, no formato do campo de data e hora (`2026-12-18T12:00`). */

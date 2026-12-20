@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { useAccountData } from '@/app/_conta/use-account-data';
-import { decideItem, type InboxResponse } from '@/app/aprovacoes/inbox-client';
-import NextStepBlock from '@/app/aprovacoes/NextStepBlock';
-import { BTN_PRIMARY, BTN_QUIET } from '@/app/_painel/estilos';
+import { useAccountData } from '@/hooks/use-account-data';
+import { decideItem, type InboxResponse } from '@/lib/agents/inbox-client';
+import NextStepBlock from '@/components/ui/NextStepBlock';
+import { BTN_PRIMARY, BTN_QUIET } from '@/styles/painel';
 import { stepOfResult, type NextStep } from '@/lib/agents/next-step';
 import { deskOf, type Desk } from '@/lib/agents/office';
 import type { AgentId } from '@/lib/agents/roster';

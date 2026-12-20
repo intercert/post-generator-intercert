@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FunnelBrief, FunnelListItem, FunnelPieceEdit, FunnelStage, FunnelView } from '@/lib/agents/funnel-types';
 import { plural, sendBatch } from '@/lib/agents/funnel-view';
-import { useQueryParam } from '@/lib/use-query-param';
+import { useQueryParam } from '@/hooks/use-query-param';
 import { archiveFunnel, createFunnel, getFunnel, listFunnels, sendPieces, updateFunnel, writePieceText } from './funnel-client';
 import { onFunnelChanged } from './piece-work-store';
 

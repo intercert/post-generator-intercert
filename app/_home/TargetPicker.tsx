@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { SLOTS, entryKey, formatDay, isValidDate, type Slot } from '@/lib/calendar';
 import { entryLabel, isOccupied, slotForDate, type DayTarget, type Occupancy } from '@/lib/post-day';
 import { cn } from '@/lib/utils';
-import { CP_CHIP, CP_DAY, CP_DAY_HEAD, CP_HINT, CP_INPUT, CP_SUGGEST } from './styles';
+import { CP_CHIP, CP_DAY, CP_DAY_HEAD, CP_HINT, CP_INPUT, CP_SUGGEST } from '@/styles/criar-post';
 
 /** "Para quando é este post?": o dia já vem com o próximo livre, e o dono pode trocar o dia e a posição. */
 export default function TargetPicker({

@@ -2,7 +2,9 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import ArtAction, { ArtPanel, type ArtPanelProps } from '@/app/pedidos/ArtAction';
+import ArtAction from '@/components/ui/ArtAction';
+import ArtPanel from '@/components/ui/ArtPanel';
+import type { ArtPanelProps } from '@/components/ui/ArtPanel/types';
 import TaskCard from '@/app/pedidos/TaskCard';
 import ArtThumb from '@/app/aprovacoes/ArtThumb';
 import type { ArtTaskView } from '@/lib/agents/art-types';

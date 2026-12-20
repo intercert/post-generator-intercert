@@ -1,7 +1,7 @@
 'use client';
 
-import { confirmDialog } from '@/components/ConfirmDialog';
-import PageHeader from '@/components/PageHeader';
+import { confirmDialog } from '@/components/ui/ConfirmDialog';
+import PageHeader from '@/components/ui/PageHeader';
 import { useEffect, useRef, useState } from 'react';
 import {
   ACTIONS,
@@ -21,9 +21,9 @@ import {
   Q,
   SHELL,
   btn
-} from '@/app/_conta/estilos';
+} from '@/styles/conta';
 import BrandModal from '@/components/layout/BrandModal';
-import ComeceAqui from '@/components/ComeceAqui';
+import ComeceAqui from '@/components/ui/ComeceAqui';
 import {
   FORMAT_KIND_LABELS,
   HIGHLIGHT_LABELS,
@@ -38,11 +38,11 @@ import {
 } from '@/lib/brand';
 import { cropToPng, dominantColors, fileToJpeg, thumbnailJpeg, type LogoBox } from '@/lib/image-tools';
 import { isPdf, renderPdfPages } from '@/lib/pdf-tools';
-import { resetBrand, saveBrand, useBrand, useBrandConfigured, useBrandStatus } from '@/lib/use-brand';
+import { resetBrand, saveBrand, useBrand, useBrandConfigured, useBrandStatus } from '@/hooks/use-brand';
 import { errorFrom, readKeepAliveJson } from '@/lib/api-client';
-import { useProviders } from '@/lib/use-providers';
+import { useProviders } from '@/hooks/use-providers';
 import { MAX_SAMPLES_PER_KIND, SAMPLE_KINDS, SAMPLE_KIND_LABELS, SAMPLE_MAX_SIDE, type SampleInput } from '@/lib/samples';
-import { clearSampleCounts, saveSamples, useSampleCounts } from '@/lib/use-samples';
+import { clearSampleCounts, saveSamples, useSampleCounts } from '@/hooks/use-samples';
 
 type Provider = 'claude' | 'openai' | 'gemini';
 

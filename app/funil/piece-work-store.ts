@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import { MAX_WORK_PIECES, type PieceWork } from '@/lib/agents/funnel-art';
-import { runOrder } from '@/app/pedidos/orders-client';
+import { runOrder } from '@/lib/agents/orders-client';
 import { sendPieces } from './funnel-client';
 
 export interface PieceEntry {

@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { CARD, CHIP, HINT, btn } from '@/app/_agencia/ui';
+import { CARD, CHIP, HINT, btn } from '@/styles/agencia';
 import type { Competitor, ResearchPoint, ResearchSource, ResearchView } from '@/lib/research/types';
 import { ideaPostHref } from '@/lib/research/view';
-import PlaceInCalendar from '@/app/estrategia/PlaceInCalendar';
+import PlaceInCalendar from '@/components/ui/PlaceInCalendar';
 import { ideaDay, scriptFromResearchHref, strategyFromResearchHref } from '@/lib/handoff/planning';
 
 const H2 = 'font-display text-[1.25rem] font-semibold';

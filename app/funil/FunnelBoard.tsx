@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { FUNNEL_GOAL_LABEL, FUNNEL_PACE_LABEL, MAX_SEND_PIECES, type FunnelPieceEdit, type FunnelStage, type FunnelView } from '@/lib/agents/funnel-types';
 import { NO_DATA, countPieces, countsLine, formatCreated, funnelActions, funnelStatus, groupByStage, leftoverNote, nextStep, plural, sendBatch, textOrNoData } from '@/lib/agents/funnel-view';
-import { EYEBROW, btn } from '@/app/_agencia/ui';
+import { EYEBROW, btn } from '@/styles/agencia';
 import FunnelGraphic from './FunnelGraphic';
 import StageBand from './StageBand';
 import StageDetail from './StageDetail';

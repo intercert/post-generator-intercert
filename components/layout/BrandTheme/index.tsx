@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { useBrand, useBrandConfigured, useBrandStatus } from '@/lib/use-brand';
+import { useBrand, useBrandConfigured, useBrandStatus } from '@/hooks/use-brand';
 
 const THEME_CACHE_KEY = 'post-generator:theme:v1';
 

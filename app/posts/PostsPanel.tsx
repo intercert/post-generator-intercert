@@ -1,10 +1,10 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { CARD_HEAD, EMPTY_NOTE, NO_DATA, PAGE, PN_EYEBROW, btn } from '@/app/_conta/estilos';
-import { LineChart } from '@/components/painel/charts';
+import { CARD_HEAD, EMPTY_NOTE, NO_DATA, PAGE, PN_EYEBROW, btn } from '@/styles/conta';
+import LineChart from '@/components/ui/LineChart';
 import { formatCompact, formatInt } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import {

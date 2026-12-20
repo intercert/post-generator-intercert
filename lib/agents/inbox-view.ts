@@ -9,7 +9,7 @@ import { presentArt } from '@/lib/agents/art-view';
 import { readFunnelTask } from '@/lib/agents/funnel-task';
 import { FUNNEL_STAGE_LABEL } from '@/lib/agents/funnel-types';
 import { presentPublication } from '@/lib/agents/publication-view';
-import { KIND_LABELS, SEVERITY_LABELS, VERDICT_HEADLINES, VERDICT_LABELS, countsLine, orderPoints } from '@/app/_home/review-view';
+import { KIND_LABELS, SEVERITY_LABELS, VERDICT_HEADLINES, VERDICT_LABELS, countsLine, orderPoints } from '@/lib/review-view';
 import { POINT_KINDS, REVIEW_VERDICTS, SEVERITIES, type BrandReview, type ReviewPoint, type ReviewVerdict, type Severity } from '@/lib/agents/brand-review-types';
 import { SUGGESTION_FORMAT_LABELS, normalizeFormat } from '@/lib/agents/suggestion-format';
 import type { SuggestionView } from '@/lib/agents/suggestions';

@@ -1,8 +1,8 @@
 'use client';
 
-import { confirmDialog } from '@/components/ConfirmDialog';
+import { confirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCallback, useEffect, useState } from 'react';
-import { BTN_PRIMARY, BTN_QUIET, CONFIRM, ERROR_BOX, INPUT, LABEL } from '@/app/_painel/estilos';
+import { BTN_PRIMARY, BTN_QUIET, CONFIRM, ERROR_BOX, INPUT, LABEL } from '@/styles/painel';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import { MEMORY_TYPES, MEMORY_TYPE_LABEL, TEXT_MAX, TEXT_MIN, type MemoryItemView, type MemoryOverview, type MemoryType } from '@/lib/agents/memory';
 

@@ -1,7 +1,7 @@
 'use client';
 
-import { BTN_QUIET } from '@/app/_painel/estilos';
-import PageHeader from '@/components/PageHeader';
+import { BTN_QUIET } from '@/styles/painel';
+import PageHeader from '@/components/ui/PageHeader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BTN_PRIMARY,
@@ -24,8 +24,14 @@ import {
   PN_STORY_STAT,
   PN_STORY_STATS,
   SPAN_3
-} from '@/app/_painel/estilos';
-import { Card, Eyebrow, Hot, NoDataState, Sentence, SkeletonCard, Underline } from '@/components/painel/ui';
+} from '@/styles/painel';
+import Card from '@/components/ui/Card';
+import Eyebrow from '@/components/ui/Eyebrow';
+import Hot from '@/components/ui/Hot';
+import NoDataState from '@/components/ui/NoDataState';
+import Sentence from '@/components/ui/Sentence';
+import SkeletonCard from '@/components/ui/SkeletonCard';
+import Underline from '@/components/ui/Underline';
 import { apiJson, errorFrom, readKeepAliveJson } from '@/lib/api-client';
 import { formatInt, formatPercent } from '@/lib/format-number';
 import { countOrNoData } from '@/lib/publishing/insights-view';

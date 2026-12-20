@@ -1,10 +1,11 @@
 'use client';
 
-import { useUsdRate } from '@/lib/money/use-rate';
+import { useUsdRate } from '@/hooks/use-rate';
 import { useState, type FormEvent } from 'react';
-import { useAccountData } from '@/app/_conta/use-account-data';
-import { BTN_PRIMARY_SM, CONFIRM, ERROR_BOX, INPUT, LABEL, PN_CARD_HEAD, PN_NOTE } from '@/app/_painel/estilos';
-import { Card, Eyebrow } from '@/components/painel/ui';
+import { useAccountData } from '@/hooks/use-account-data';
+import { BTN_PRIMARY_SM, CONFIRM, ERROR_BOX, INPUT, LABEL, PN_CARD_HEAD, PN_NOTE } from '@/styles/painel';
+import Card from '@/components/ui/Card';
+import Eyebrow from '@/components/ui/Eyebrow';
 import type { MonthlyStatus } from '@/lib/ai/budget';
 import { formatUsd } from '@/lib/ai/usage-view';
 import { apiJson, jsonRequest } from '@/lib/api-client';

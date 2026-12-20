@@ -1,6 +1,6 @@
 import { MONTH_NAMES, STATUS_LABELS, entryKey, formatDay, parseISO, type CalendarEntry, type EntryStatus } from '@/lib/calendar';
 import { cn } from '@/lib/utils';
-import { BTN_PRIMARY_SM, BTN_QUIET_SM } from '@/components/styles';
+import { BTN_PRIMARY_SM, BTN_QUIET_SM } from '@/styles/geral';
 
 const ITEM =
   'flex items-center gap-3 px-3.5 py-3 border-[1.5px] border-line rounded-(--radius-card) bg-surface group/item data-[when=today]:border-accent data-[when=today]:bg-accent-wash data-[when=late]:border-[color-mix(in_srgb,var(--danger)_45%,var(--line))] [@media(max-width:519px)]:nth-[n+3]:hidden';

@@ -1,6 +1,6 @@
 'use client';
 
-import { useDemoMode } from '@/lib/use-demo';
+import { useDemoMode } from '@/hooks/use-demo';
 import DemoPosts from './DemoPosts';
 import RealPosts from './RealPosts';
 

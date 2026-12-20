@@ -2,7 +2,7 @@ import { NETWORKS, type NetworkId } from '@/lib/formats';
 import type { ArtMode } from '@/lib/samples';
 import ArtModePicker from './ArtModePicker';
 import Segmented from './Segmented';
-import { CP_FIELD, CP_INPUT, CP_LABEL, CP_MORE, CP_MORE_BODY, CP_MORE_HINT, CP_MORE_SUMMARY, CP_OPTIONAL } from './styles';
+import { CP_FIELD, CP_INPUT, CP_LABEL, CP_MORE, CP_MORE_BODY, CP_MORE_HINT, CP_MORE_SUMMARY, CP_OPTIONAL } from '@/styles/criar-post';
 
 /** "Mais opções": o que quase nunca muda (objetivo, rede social e modo da arte). Abre e fecha sem sair da tela. */
 export default function MoreOptions({

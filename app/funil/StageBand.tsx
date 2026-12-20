@@ -2,7 +2,7 @@
 
 import type { FunnelPieceEdit, FunnelState } from '@/lib/agents/funnel-types';
 import { countsLine, type SendBatch, type StageGroup } from '@/lib/agents/funnel-view';
-import { EYEBROW, btn } from '@/app/_agencia/ui';
+import { EYEBROW, btn } from '@/styles/agencia';
 import PieceCard from './PieceCard';
 import { DD, DT, HINT } from './ui';
 

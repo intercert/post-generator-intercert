@@ -22,13 +22,13 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 - Token recusado: `lib/publishing/account-health.ts`. O código 190 da Meta marca a conta `vencida` ou `revogada` (só para o mesmo token gravado) em publicar, agendar e insights, por `guardProvider`; os outros erros da Meta não mexem no estado. "Conferir agora" é `POST /api/instagram/account/verificar`. Quem usa o token da conta para falar com a Meta deve passar o provedor por `guardProvider`.
 - Helpers das rotas em `lib/`: `ai-clients.ts` (provedores, retry, fallback), `db.ts` (workspace, erros do banco), `keepalive.ts`, `formats.ts`, `brand.ts`.
 - Pipelines: `lib/pipeline/` (contrato em `types.ts`), `app/api/pipelines/` e a tela `app/pipelines/`; nascem de uma estratégia salva. Manual com imagens em `docs/manual-do-usuario.pdf`.
-- Tela de gerar post: `app/page.tsx` guarda o estado e os efeitos; os blocos de tela e o pedido à API (`generate-request.ts`) ficam em `app/_home/` (pasta privada, não vira rota).
+- Tela de gerar post: `app/page.tsx` guarda o estado e os efeitos; os blocos de tela ficam em `app/_home/` (pasta privada, não vira rota) e o pedido à API em `lib/generate/screen-request.ts`. Organização das pastas (`components/`, `styles/`, `hooks/`): `docs/arquitetura.md`.
 - Spec original, só como contexto histórico: `docs/spec-original.md`.
 
 ## Running and verifying
 
 - Verifique com `npm test`, `npm run typecheck` e `npm run lint`; os três terminam com código 0 hoje, inclusive num clone limpo (o `typecheck` roda `next typegen` antes do `tsc`, porque `LayoutProps` e outros tipos de rota vivem em `.next/types`, que não vai para o git). O GitHub Actions roda os mesmos três a cada `push` (`.github/workflows/ci.yml`, sem segredos e só com leitura); a primeira rodada (15/12) falhou no `typecheck` por falta desses tipos; corrigido, falta ver a rodada verde.
-- Os testes (Vitest) cobrem funções puras de `lib/`, o pedido da tela (`app/_home/generate-request.test.ts`), a rota `/api/generate` com as IAs simuladas (`app/api/generate/route.test.ts`, com snapshots dos prompts), a conta do Instagram (`lib/publishing/`, `app/api/instagram/`) e o login do `proxy.ts`; as demais rotas e as telas não têm teste. Teste novo não pode exigir banco, rede nem chave de API.
+- Os testes (Vitest) cobrem funções puras de `lib/`, o pedido da tela (`lib/generate/screen-request.test.ts`), a rota `/api/generate` com as IAs simuladas (`app/api/generate/route.test.ts`, com snapshots dos prompts), a conta do Instagram (`lib/publishing/`, `app/api/instagram/`) e o login do `proxy.ts`; as demais rotas e as telas não têm teste. Teste novo não pode exigir banco, rede nem chave de API.
 - Mudou `prisma/schema.prisma`? Crie a migração com `npx prisma migrate dev --name <descricao>`; `npm run db:migrate` só aplica as existentes.
 - `generated/prisma` vem do `postinstall` e fica fora do git; se faltar, rode `npx prisma generate`.
 
@@ -41,7 +41,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 ## Known pitfalls
 
 - `/api/generate`, `/api/analyze`, `POST /api/publications` e os jobs respondem 200 na hora e mandam espaços até terminar (`withKeepAlive`, por causa do 504 do proxy). Erros vão no corpo como `{ error }`: leia o corpo, não o status. Na tela, leia essas respostas com `readKeepAliveJson` (e `errorFrom` para as demais) de `lib/api-client.ts`; para as outras rotas use `apiJson`.
-- Não existe foto padrão. Se nenhuma IA de imagem entrega a imagem, `/api/generate` responde `{ error, imageError: true, texto }` (o texto já escrito vai junto, sem a marca); a tela lê isso como `ImageFailedError` em `app/_home/generate-request.ts`, mostra `ImageFailureBlock` e não salva nada. Posts antigos gravados com `PLACEHOLDER_IMAGE_PROVIDER` (`lib/publishing/constants.ts`) são recusados na publicação.
+- Não existe foto padrão. Se nenhuma IA de imagem entrega a imagem, `/api/generate` responde `{ error, imageError: true, texto }` (o texto já escrito vai junto, sem a marca); a tela lê isso como `ImageFailedError` em `lib/generate/screen-request.ts`, mostra `ImageFailureBlock` e não salva nada. Posts antigos gravados com `PLACEHOLDER_IMAGE_PROVIDER` (`lib/publishing/constants.ts`) são recusados na publicação.
 - `mariadb` em `package.json` é exato e tem de ser a versão que `@prisma/adapter-mariadb` pede (veja `npm view @prisma/adapter-mariadb dependencies`); ao subir um, suba o outro, senão o `node_modules` fica com duas cópias do driver. O `npm audit` ainda lista `prisma`, `@prisma/config` e `effect` (CLI de desenvolvimento); a correção só vem com o Prisma 8, hoje em RC.
 - `allowPublicKeyRetrieval` em `lib/prisma.ts` é de propósito (MySQL 8 com `caching_sha2`); não remova.
 

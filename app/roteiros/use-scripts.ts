@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useQueryParam } from '@/lib/use-query-param';
+import { useQueryParam } from '@/hooks/use-query-param';
 import { createScript, deleteScript, getScript, listScripts } from '@/lib/video/client';
 import type { VideoBrief, VideoListItem, VideoView } from '@/lib/video/types';
 import { toListItem } from '@/lib/video/view';

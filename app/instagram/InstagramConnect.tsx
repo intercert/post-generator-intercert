@@ -1,9 +1,9 @@
 'use client';
 
-import { confirmDialog } from '@/components/ConfirmDialog';
+import { confirmDialog } from '@/components/ui/ConfirmDialog';
 import { useEffect, useState } from 'react';
-import { ACTIONS, ACTION_BTN, CARD, ERROR, FIELDS, FIELD_HINT, HINT, INPUT, LABEL, NOTICE_OK, btn } from '@/app/_conta/estilos';
-import ComeceAqui from '@/components/ComeceAqui';
+import { ACTIONS, ACTION_BTN, CARD, ERROR, FIELDS, FIELD_HINT, HINT, INPUT, LABEL, NOTICE_OK, btn } from '@/styles/conta';
+import ComeceAqui from '@/components/ui/ComeceAqui';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import type { AccountView, InstagramEstado } from '@/lib/publishing/types';
 

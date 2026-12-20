@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { useAccountData } from '@/app/_conta/use-account-data';
+import { useAccountData } from '@/hooks/use-account-data';
 import type { AutonomyResponse } from '@/lib/agents/autonomy-settings';
-import { FORM_INPUT, FORM_LABEL, btn } from '@/app/_agencia/ui';
-import { saveAutonomy } from './inbox-client';
-import { ERROR, FIELD, PN_CARD, SOFT } from './ui';
+import { FORM_INPUT, FORM_LABEL, btn } from '@/styles/agencia';
+import { saveAutonomy } from '@/lib/agents/inbox-client';
+import { ERROR, FIELD, PN_CARD, SOFT } from '@/styles/aprovacoes';
 
 /**
  * "Autonomia dos agentes": quanto o dono quer ser consultado, por agente. A regra fixa (AD-8) aparece como texto, não como

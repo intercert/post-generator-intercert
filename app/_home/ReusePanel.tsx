@@ -1,8 +1,8 @@
 import type { Brand } from '@/lib/brand';
 import CopyBlock from './CopyBlock';
-import type { GeneratedPost } from './types';
+import type { GeneratedPost } from '@/lib/generate/screen-types';
 import { cn } from '@/lib/utils';
-import { CP_BTN_GHOST_SM, CP_CARD, CP_HINT, CP_MORE, CP_MORE_BODY, CP_MORE_SUMMARY, CP_REUSE, CP_REUSE_BODY, CP_REUSE_SUMMARY, CP_SUB, CP_TITLE } from './styles';
+import { CP_BTN_GHOST_SM, CP_CARD, CP_HINT, CP_MORE, CP_MORE_BODY, CP_MORE_SUMMARY, CP_REUSE, CP_REUSE_BODY, CP_REUSE_SUMMARY, CP_SUB, CP_TITLE } from '@/styles/criar-post';
 
 /** Prompts e JSON para gerar a arte pronta em outra IA. Fica recolhido: abre com um toque, sem sair da tela. */
 export default function ReusePanel({ current, brand }: { current: GeneratedPost; brand: Brand }) {

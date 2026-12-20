@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import {
   PN_ART_ROW,
   PN_ART_STORY,
@@ -20,12 +20,17 @@ import {
   PN_STORY_STAT,
   PN_STORY_STATS,
   SPAN_3
-} from '@/app/_painel/estilos';
-import { Retention } from '@/components/painel/charts';
-import { Card, DemoNote, Eyebrow, Hot, Sentence, Underline } from '@/components/painel/ui';
+} from '@/styles/painel';
+import Retention from '@/components/ui/Retention';
+import Card from '@/components/ui/Card';
+import DemoNote from '@/components/ui/DemoNote';
+import Eyebrow from '@/components/ui/Eyebrow';
+import Hot from '@/components/ui/Hot';
+import Sentence from '@/components/ui/Sentence';
+import Underline from '@/components/ui/Underline';
 import { formatInt } from '@/lib/format-number';
 import { MOCK_STORIES, storiesSummary } from '@/lib/mock/painel';
-import { useDemoMode } from '@/lib/use-demo';
+import { useDemoMode } from '@/hooks/use-demo';
 import RealStories from './RealStories';
 
 /** Stories dos últimos 30 dias. Ligado, o exemplo (resumo e retenção por quadro); desligado, os stories reais. */

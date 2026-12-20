@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import type { ArtMode } from '@/lib/samples';
-import { ART_MODE_OPTIONS } from './constants';
+import { ART_MODE_OPTIONS } from '@/lib/generate/screen-constants';
 import Segmented from './Segmented';
-import { CP_FIELD, CP_HINT } from './styles';
+import { CP_FIELD, CP_HINT } from '@/styles/criar-post';
 
 /** Como criar a arte: por IA com referências (só com posts de exemplo guardados) ou por template. */
 export default function ArtModePicker({
