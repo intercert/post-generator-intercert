@@ -104,6 +104,12 @@ export const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M10 9l5 3-5 3V9z" />
     </>
   ),
+  campanha: icon(
+    <>
+      <path d="M4 10v4h3l8 4V6l-8 4H4z" />
+      <path d="M18 9.5a4 4 0 010 5" />
+    </>
+  ),
   pesquisa: icon(
     <>
       <circle cx="11" cy="11" r="6.5" />
