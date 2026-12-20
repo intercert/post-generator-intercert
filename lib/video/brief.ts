@@ -1,6 +1,7 @@
 // O pedido do dono, validado, e o que dá para ler da própria frase. Erros: ApiError 400 em português.
 import { ApiError } from '@/lib/api-error';
 import { oneLine } from '@/lib/strategy/text';
+import { VIDEO_STYLE_IDS } from '@/lib/video/styles';
 import { VIDEO_DURATIONS, VIDEO_FORMATS, VIDEO_LIMITS, VIDEO_RATIOS, type VideoBrief, type VideoDuration, type VideoFormat, type VideoRatio } from '@/lib/video/types';
 
 const oneOf = <T>(list: readonly T[], value: unknown): T | undefined => list.find((x) => x === value);
@@ -22,6 +23,8 @@ export function parseVideoBrief(raw: unknown): VideoBrief {
   const formato = option(r.formato, VIDEO_FORMATS, 'Formato de vídeo desconhecido.');
   const duracao = option(r.duracao, VIDEO_DURATIONS, `A duração pode ser de ${VIDEO_DURATIONS.join(', ')} segundos.`);
   const proporcao = option(r.proporcao, VIDEO_RATIOS, `A proporção pode ser ${VIDEO_RATIOS.join(', ')}.`);
+  const estilo = option(r.estilo, VIDEO_STYLE_IDS, 'Estilo de vídeo desconhecido.');
+  if (estilo) brief.estilo = estilo;
   if (formato) brief.formato = formato;
   if (duracao) brief.duracao = duracao;
   if (proporcao) brief.proporcao = proporcao;

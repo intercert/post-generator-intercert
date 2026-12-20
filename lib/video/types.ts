@@ -11,6 +11,8 @@
 //   GET    /api/roteiros/[id]       → { roteiro: VideoView }
 //   DELETE /api/roteiros/[id]       → { ok: true }
 
+import type { VideoStyle } from './styles';
+
 export const VIDEO_FORMATS = ['motion', 'reels', 'tela'] as const;
 export type VideoFormat = (typeof VIDEO_FORMATS)[number];
 export const VIDEO_FORMAT_LABELS: Record<VideoFormat, string> = { motion: 'Motion', reels: 'Reels com pessoa falando', tela: 'Tela gravada' };
@@ -27,6 +29,8 @@ export interface VideoBrief {
   formato?: VideoFormat;
   duracao?: VideoDuration;
   proporcao?: VideoRatio;
+  /** Sem ele, a IA indica o melhor para a necessidade. */
+  estilo?: VideoStyle;
 }
 
 export const VIDEO_LIMITS = { pedido: 600, cenasMin: 2, cenasMax: 12, itens: 6, hashtags: 10, textoTela: 120, curto: 300, cena: 500, legenda: 1500 } as const;
@@ -43,6 +47,8 @@ export interface VideoScene {
   /** Vazio quando a cena não tem narração. */
   narracao: string;
   som: string;
+  /** Descrição pronta para colar num gerador de imagem ou vídeo; roteiros antigos não têm. */
+  prompt?: string;
 }
 
 export interface VideoScript {
@@ -52,6 +58,10 @@ export interface VideoScript {
   formato: VideoFormat;
   duracao: VideoDuration;
   proporcao: VideoRatio;
+  /** Roteiros antigos não têm estilo. */
+  estilo?: VideoStyle;
+  /** Por que este estilo atende o pedido. */
+  estiloPorque?: string;
   gancho: string;
   cenas: VideoScene[];
   trilha: string;

@@ -1,5 +1,6 @@
 // Repositório dos roteiros: a interface, a versão sobre o Prisma (servidor) e a de memória (testes). Toda consulta e
 // gravação leva `workspaceId` (INV-3).
+import { isVideoStyle } from '@/lib/video/styles';
 import { clip } from '@/lib/strategy/text';
 import { VIDEO_DURATIONS, VIDEO_FORMATS, VIDEO_RATIOS, type VideoBrief, type VideoListItem, type VideoScript, type VideoView } from '@/lib/video/types';
 
@@ -33,6 +34,7 @@ export function readScript(value: unknown): VideoScript {
     formato: pick(VIDEO_FORMATS, r.formato) ?? 'motion',
     duracao: pick(VIDEO_DURATIONS, r.duracao) ?? 30,
     proporcao: pick(VIDEO_RATIOS, r.proporcao) ?? '9:16',
+    ...(isVideoStyle(r.estilo) ? { estilo: r.estilo, estiloPorque: str(r.estiloPorque) } : {}),
     gancho: str(r.gancho),
     cenas: objects(r.cenas).map((c) => ({
       inicio: num(c.inicio),
@@ -41,7 +43,8 @@ export function readScript(value: unknown): VideoScript {
       animacao: str(c.animacao),
       textoTela: str(c.textoTela),
       narracao: str(c.narracao),
-      som: str(c.som)
+      som: str(c.som),
+      ...(str(c.prompt) ? { prompt: str(c.prompt) } : {})
     })),
     trilha: str(r.trilha),
     chamadaFinal: str(r.chamadaFinal),
@@ -58,7 +61,7 @@ export function readVideoBrief(value: unknown): VideoBrief {
   const formato = pick(VIDEO_FORMATS, r.formato);
   const duracao = pick(VIDEO_DURATIONS, r.duracao);
   const proporcao = pick(VIDEO_RATIOS, r.proporcao);
-  return { pedido: str(r.pedido), ...(formato ? { formato } : {}), ...(duracao ? { duracao } : {}), ...(proporcao ? { proporcao } : {}) };
+  return { pedido: str(r.pedido), ...(isVideoStyle(r.estilo) ? { estilo: r.estilo } : {}), ...(formato ? { formato } : {}), ...(duracao ? { duracao } : {}), ...(proporcao ? { proporcao } : {}) };
 }
 
 interface Row {

@@ -1,5 +1,6 @@
 // Lógica de tela do Roteiro de vídeo: exemplos e textos para copiar e baixar. Funções puras, sem tela nem rede.
 import { formatDate } from '@/lib/strategy/view';
+import { VIDEO_STYLES } from './styles';
 import { VIDEO_FORMAT_LABELS, type VideoListItem, type VideoScene, type VideoView } from './types';
 
 export const EXAMPLES: readonly { label: string; texto: string }[] = [
@@ -28,7 +29,8 @@ export function scriptToText(s: VideoView): string {
         `Animação: ${c.animacao}`,
         c.textoTela && `Texto na tela: ${c.textoTela}`,
         c.narracao && `Narração: ${c.narracao}`,
-        c.som && `Som: ${c.som}`
+        c.som && `Som: ${c.som}`,
+        c.prompt && `Prompt visual: ${c.prompt}`
       ].filter(Boolean).join('\n')
     )
     .join('\n\n');
@@ -36,6 +38,7 @@ export function scriptToText(s: VideoView): string {
     s.titulo,
     scriptMeta(s),
     `COMO ENTENDI O PEDIDO\n${s.entendimento}`,
+    s.estilo ? `ESTILO\n${VIDEO_STYLES[s.estilo].nome}. ${s.estiloPorque ?? ''}\nComo produzir: ${VIDEO_STYLES[s.estilo].producao}` : '',
     `GANCHO\n${s.gancho}`,
     scenes,
     `TRILHA\n${s.trilha}`,

@@ -4,6 +4,7 @@ import { inventsData, inventsDiscount, sourcesOf } from '@/lib/strategy/guard';
 import { oneLine } from '@/lib/strategy/text';
 import { settingsOf } from '@/lib/video/brief';
 import { buildMotionPrompt } from '@/lib/video/motion-prompt';
+import { VIDEO_STYLE_IDS } from '@/lib/video/styles';
 import { VIDEO_DURATIONS, VIDEO_FORMATS, VIDEO_LIMITS, VIDEO_RATIOS, type VideoBrief, type VideoScene, type VideoScript } from '@/lib/video/types';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -49,7 +50,8 @@ export function validateAiScript(raw: unknown, brief: VideoBrief, brand: Brand, 
       animacao: field(v.animacao),
       textoTela: field(v.textoTela, { max: VIDEO_LIMITS.textoTela, publicText: true, optional: true }),
       narracao: field(v.narracao, { publicText: true, optional: true }),
-      som: field(v.som, { optional: true })
+      som: field(v.som, { optional: true }),
+      ...(typeof v.prompt === 'string' && v.prompt.trim() ? { prompt: field(v.prompt) } : {})
     };
   };
 
@@ -81,6 +83,8 @@ export function validateAiScript(raw: unknown, brief: VideoBrief, brand: Brand, 
       formato: oneOf(VIDEO_FORMATS, raw.formato, wanted.formato),
       duracao,
       proporcao: oneOf(VIDEO_RATIOS, raw.proporcao, wanted.proporcao),
+      estilo: oneOf(VIDEO_STYLE_IDS, raw.estilo, brief.estilo),
+      estiloPorque: field(raw.estiloPorque, { max: curto }),
       gancho: field(raw.gancho, { max: curto, publicText: true }),
       cenas,
       trilha: field(raw.trilha, { max: curto }),

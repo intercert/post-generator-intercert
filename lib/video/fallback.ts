@@ -4,6 +4,7 @@ import type { Brand } from '@/lib/brand';
 import { clip } from '@/lib/strategy/text';
 import { settingsOf } from '@/lib/video/brief';
 import { buildMotionPrompt } from '@/lib/video/motion-prompt';
+import { recommendStyle, VIDEO_STYLES } from '@/lib/video/styles';
 import { VIDEO_FORMAT_LABELS, type VideoBrief, type VideoDuration, type VideoFormat, type VideoScene, type VideoScript } from '@/lib/video/types';
 
 type Step = Pick<VideoScene, 'visual' | 'animacao' | 'textoTela' | 'narracao' | 'som'> & { ate: number };
@@ -16,7 +17,8 @@ const VISUAL: Record<VideoFormat, (what: string) => string> = {
 
 export function scriptDeterministic(brief: VideoBrief, brand: Brand): VideoScript {
   const s = settingsOf(brief);
-  const formato = s.formato ?? 'motion';
+  const estilo = brief.estilo ?? recommendStyle(brief.pedido);
+  const formato = s.formato ?? (estilo === 'demo' ? 'tela' : 'motion');
   const duracao: VideoDuration = s.duracao ?? 30;
   const proporcao = s.proporcao ?? '9:16';
 
@@ -60,7 +62,7 @@ export function scriptDeterministic(brief: VideoBrief, brand: Brand): VideoScrip
         : [abertura(4), solucao(14), passos(28), atendimento(38), oferta(50), final(60)];
   let inicio = 0;
   const cenas = steps.map(({ ate, ...rest }) => {
-    const cena = { inicio, fim: ate, ...rest };
+    const cena = { inicio, fim: ate, ...rest, prompt: `${VIDEO_STYLES[estilo].visual}. Nesta cena: ${rest.visual} Sem letras na imagem.` };
     inicio = ate;
     return cena;
   });
@@ -71,6 +73,8 @@ export function scriptDeterministic(brief: VideoBrief, brand: Brand): VideoScrip
     formato,
     duracao,
     proporcao,
+    estilo,
+    estiloPorque: brief.estilo ? 'É o estilo que você escolheu.' : `Indicado para ${VIDEO_STYLES[estilo].quando}.`,
     gancho,
     cenas,
     trilha: 'Instrumental leve e animado, sem letra e com licença de uso.',

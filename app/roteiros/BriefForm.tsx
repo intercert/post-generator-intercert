@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PILL, btn } from '@/app/_agencia/ui';
 import { VIDEO_DURATIONS, VIDEO_FORMATS, VIDEO_FORMAT_LABELS, VIDEO_LIMITS, VIDEO_RATIOS, type VideoBrief } from '@/lib/video/types';
+import { VIDEO_STYLES, VIDEO_STYLE_IDS } from '@/lib/video/styles';
 import { EXAMPLES } from '@/lib/video/view';
 
 /** Opções em pílula; a primeira ("A IA decide") manda o campo vazio. */
@@ -115,6 +116,8 @@ export default function BriefForm({
           </div>
         </div>
 
+        <Choice legend="Estilo" name="estilo" value={brief.estilo} onChange={(estilo) => set({ estilo })} options={VIDEO_STYLE_IDS.map((id) => ({ value: id, label: VIDEO_STYLES[id].nome }))} />
+        <p className={HINT}>{brief.estilo ? `Bom para ${VIDEO_STYLES[brief.estilo].quando}.` : 'Sem escolher, a IA indica o melhor estilo para o seu pedido e explica o motivo.'}</p>
         <Choice legend="Formato" name="formato" value={brief.formato} onChange={(formato) => set({ formato })} options={VIDEO_FORMATS.map((f) => ({ value: f, label: VIDEO_FORMAT_LABELS[f] }))} />
         <Choice legend="Duração" name="duracao" value={brief.duracao} onChange={(duracao) => set({ duracao })} options={VIDEO_DURATIONS.map((d) => ({ value: d, label: `${d}s` }))} />
         <Choice legend="Proporção" name="proporcao" value={brief.proporcao} onChange={(proporcao) => set({ proporcao })} options={VIDEO_RATIOS.map((r) => ({ value: r, label: r }))} />

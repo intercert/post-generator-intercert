@@ -135,3 +135,19 @@ describe('repositório e texto', () => {
     expect(fileName('Renovação do certificado!')).toBe('roteiro-renovacao-do-certificado.txt');
   });
 });
+
+describe('estilos', () => {
+  it('a escolha do dono vale e a IA não pode trocar', () => {
+    const brief = { ...PEDIDO, estilo: 'historia' as const };
+    const script = scriptDeterministic(brief, brand);
+    expect(script.estilo).toBe('historia');
+    expect(validateAiScript(script, brief, brand)).not.toBeNull();
+    expect(validateAiScript({ ...script, estilo: 'demo' }, brief, brand)).toBeNull();
+  });
+
+  it('sem escolha, as regras indicam um pelo pedido e o estilo é guardado', () => {
+    const script = scriptDeterministic({ pedido: 'mostrar como pedir o certificado pelo site' }, brand);
+    expect(script.estilo).toBe('demo');
+    expect(readScript(script)).toMatchObject({ estilo: 'demo', cenas: [{ prompt: expect.any(String) }, {}, {}, {}, {}] });
+  });
+});

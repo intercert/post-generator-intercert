@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { CARD, CHIP, EYEBROW, HINT, btn } from '@/app/_agencia/ui';
 import CopyButton from '@/app/estrategia/CopyButton';
 import type { VideoView } from '@/lib/video/types';
+import { VIDEO_STYLES } from '@/lib/video/styles';
 import { fileName, sceneTime, scriptMeta, scriptToText } from '@/lib/video/view';
 
 const H2 = 'font-display text-[1.25rem] font-semibold';
@@ -46,6 +47,13 @@ export default function ScriptBoard({ roteiro, onDelete }: { roteiro: VideoView;
           <span className={EYEBROW}>Como entendi o pedido</span>
           <p className="mt-1 text-[0.9375rem]">{roteiro.entendimento}</p>
         </div>
+        {roteiro.estilo && (
+          <div>
+            <span className={EYEBROW}>Estilo: {VIDEO_STYLES[roteiro.estilo].nome}</span>
+            <p className="mt-1 text-[0.9375rem]">{roteiro.estiloPorque}</p>
+            <p className={HINT}>{VIDEO_STYLES[roteiro.estilo].producao}</p>
+          </div>
+        )}
         <div className="px-4 py-3 border border-accent rounded-(--radius-control) bg-accent-wash">
           <span className={EYEBROW}>Gancho</span>
           <p className="mt-1 text-[1.0625rem] font-semibold">{roteiro.gancho}</p>
@@ -94,6 +102,12 @@ export default function ScriptBoard({ roteiro, onDelete }: { roteiro: VideoView;
                 <Fact label="Narração">{c.narracao}</Fact>
                 <Fact label="Som">{c.som}</Fact>
               </dl>
+              {c.prompt && (
+                <div className="flex flex-col items-start gap-2 mt-2">
+                  <p className={HINT}>Prompt visual: {c.prompt}</p>
+                  <CopyButton text={c.prompt} label="o prompt da cena" />
+                </div>
+              )}
             </li>
           ))}
         </ol>

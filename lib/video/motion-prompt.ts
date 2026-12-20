@@ -1,6 +1,7 @@
 // O "prompt para gerar o motion": montado pelo app a partir das cenas já conferidas (não vem da IA), para o dono colar
 // no Claude e receber a animação em HTML/SVG.
 import type { Brand } from '@/lib/brand';
+import { VIDEO_STYLES } from '@/lib/video/styles';
 import { VIDEO_FORMAT_LABELS, type VideoRatio, type VideoScript } from '@/lib/video/types';
 
 export const RESOLUTIONS: Record<VideoRatio, string> = { '9:16': '1080x1920', '1:1': '1080x1080', '16:9': '1920x1080' };
@@ -19,7 +20,7 @@ ${overlay}
 
 FORMATO: proporção ${script.proporcao} (${RESOLUTIONS[script.proporcao]}), duração total de ${script.duracao} segundos, ajustando-se ao tamanho da janela sem distorcer.
 MARCA: ${brand.nome}. Cores: principal ${brand.corPrimaria}, destaque ${brand.corDestaque}, fundo ${brand.corFundo}, texto ${brand.corTexto}.
-TÍTULO DO VÍDEO: ${script.titulo}
+TÍTULO DO VÍDEO: ${script.titulo}${script.estilo ? `\nESTILO: ${VIDEO_STYLES[script.estilo].nome}: ${VIDEO_STYLES[script.estilo].visual}.` : ''}
 
 CENAS (respeite os tempos):
 
