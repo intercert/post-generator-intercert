@@ -1,4 +1,4 @@
-import OrdersView from './OrdersView';
+import OrdersView from '@/screens/Pedidos';
 
 export const metadata = { title: 'Pedidos' };
 

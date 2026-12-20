@@ -1,4 +1,4 @@
-import ApprovalsView from './ApprovalsView';
+import ApprovalsView from '@/screens/Aprovacoes';
 
 export const metadata = { title: 'Aprovações' };
 

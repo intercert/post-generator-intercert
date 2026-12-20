@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import ArtAction from '@/components/ui/ArtAction';
 import ArtPanel from '@/components/ui/ArtPanel';
 import type { ArtPanelProps } from '@/components/ui/ArtPanel/types';
-import TaskCard from '@/app/pedidos/TaskCard';
-import ArtThumb from '@/app/aprovacoes/ArtThumb';
+import TaskCard from '@/screens/Pedidos/_components/TaskCard';
+import ArtThumb from '@/screens/Aprovacoes/_components/ArtThumb';
 import type { ArtTaskView } from '@/lib/agents/art-types';
 import type { TaskView } from '@/lib/agents/task-types';
 

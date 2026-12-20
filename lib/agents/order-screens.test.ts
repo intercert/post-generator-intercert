@@ -2,10 +2,10 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import BriefingForm from '@/app/pedidos/BriefingForm';
-import RequestCard from '@/app/pedidos/RequestCard';
-import Stages from '@/app/pedidos/Stages';
-import TaskCard from '@/app/pedidos/TaskCard';
+import BriefingForm from '@/screens/Pedidos/_components/BriefingForm';
+import RequestCard from '@/screens/Pedidos/_components/RequestCard';
+import Stages from '@/screens/Pedidos/_components/Stages';
+import TaskCard from '@/screens/Pedidos/_components/TaskCard';
 import type { RequestDetail } from './order-types';
 import { summarizeTasks } from './request-view';
 import type { TaskView } from './task-types';
