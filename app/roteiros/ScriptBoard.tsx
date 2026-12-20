@@ -76,7 +76,7 @@ export default function ScriptBoard({ roteiro, onDelete }: { roteiro: VideoView;
         {/* Cada faixa tem a largura proporcional à duração da cena */}
         <div className="flex gap-0.5 h-7" aria-hidden="true">
           {roteiro.cenas.map((c, i) => (
-            <span key={i} className="grid place-items-center min-w-0 basis-0 rounded-[6px] border border-accent bg-accent-wash font-mono text-[0.6875rem]" style={{ flexGrow: c.fim - c.inicio }}>
+            <span key={i} className="grid place-items-center min-w-0 basis-0 rounded-[6px] border border-accent bg-accent-wash font-mono text-[0.75rem]" style={{ flexGrow: c.fim - c.inicio }}>
               {i + 1}
             </span>
           ))}

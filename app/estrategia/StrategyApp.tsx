@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Modal from '@/components/Modal';
 import { CARD, CHIP, EYEBROW, HINT, PAGE, btn } from '@/app/_agencia/ui';
+import { TOUCH } from '@/app/estrategia/touch';
 import type { StrategyListItem, StrategyView } from '@/lib/strategy/types';
 import { listLine, selectedIndex, toListItem } from '@/lib/strategy/view';
 import BriefForm from './BriefForm';
@@ -45,7 +46,7 @@ function Board({ estrategia, onDelete }: { estrategia: StrategyView; onDelete: (
     <div className="flex flex-col gap-4 min-w-0 [overflow-wrap:anywhere]">
       <section className={`${CARD} gap-3`} aria-label="Resumo da estratégia">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1 basis-60">
             <h2 className={H2}>{estrategia.titulo}</h2>
             <p className="mt-1 text-[0.9375rem]">{estrategia.resumo}</p>
           </div>
@@ -135,7 +136,7 @@ export default function StrategyApp() {
   const { estrategia } = s;
 
   return (
-    <main className={PAGE}>
+    <main className={`${PAGE} ${TOUCH}`}>
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <span className={EYEBROW}>Planejar</span>

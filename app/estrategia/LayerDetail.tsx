@@ -7,7 +7,7 @@ import CopyButton from './CopyButton';
 import LayerArt from './LayerArt';
 
 const H3 = 'text-[1rem] font-semibold';
-const DT = 'text-muted text-[0.6875rem] font-semibold tracking-[0.06em] uppercase';
+const DT = 'text-muted text-[0.75rem] font-semibold tracking-[0.06em] uppercase';
 const DD = 'm-0 mt-0.5 text-[0.9375rem]';
 const BOX = 'flex flex-col gap-2 min-w-0 p-3.5 border border-line rounded-(--radius-control) bg-surface-high';
 const TEXT = 'text-[0.875rem] whitespace-pre-wrap [overflow-wrap:anywhere]';

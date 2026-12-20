@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Modal from '@/components/Modal';
 import { CARD, EYEBROW, HINT, PAGE, btn } from '@/app/_agencia/ui';
+import { TOUCH } from '@/app/estrategia/touch';
 import type { ResearchListItem } from '@/lib/research/types';
 import { listLine, toListItem } from '@/lib/research/view';
 import ResearchForm from './ResearchForm';
@@ -87,7 +88,7 @@ export default function ResearchApp() {
   const { pesquisa } = s;
 
   return (
-    <main className={PAGE}>
+    <main className={`${PAGE} ${TOUCH}`}>
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <span className={EYEBROW}>Planejar</span>
