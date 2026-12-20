@@ -3,7 +3,8 @@
 ## Pastas
 
 ```text
-app/<rota>/page.tsx          só a rota: metadata e a tela. O endereço não muda.
+app/(private)/<rota>/page.tsx  telas com login: só a rota (metadata e a tela)
+app/(public)/<rota>/page.tsx   telas sem login (login, aprovar)
 screens/<Tela>/
   index.tsx                  a tela
   types.ts                   tipos da tela (só quando houver)
@@ -24,6 +25,7 @@ lib/ e app/api/                   regras e API: não mudam
 - Cada componente na própria pasta, com `index.tsx` e a tipagem (props e tipos dele) em `types.ts`. Sem nada para tipar, não crie `types.ts` vazio. O `index.tsx` tem o componente de verdade, não só um re-export.
 - Componente usado por mais de uma tela vai para `components/ui` (ou `layout`). Uma tela não importa de dentro da pasta de outra.
 - Importe pela pasta: `@/components/ui/Modal`, `@/screens/Calendario`. Tipos: `./types`.
+- Os grupos `(public)` e `(private)` só organizam: não entram no endereço e não protegem nada (isso é o `proxy.ts`).
 - A mudança é só de organização: nada de mudar comportamento, texto ou visual.
 - Mova com `git mv`, para o histórico acompanhar. Comentários em português com acentos.
 - Teste fica ao lado do que testa; ao mover, ajuste o `include` do `vitest.config`.

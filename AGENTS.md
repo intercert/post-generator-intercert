@@ -23,7 +23,7 @@ Gerador de posts institucionais: IA de texto e imagem, calendário de datas e ma
 - Helpers das rotas em `lib/`: `ai-clients.ts` (provedores, retry, fallback), `db.ts` (workspace, erros do banco), `keepalive.ts`, `formats.ts`, `brand.ts`.
 - Pipelines: `lib/pipeline/` (contrato em `types.ts`), `app/api/pipelines/` e a tela `screens/Pipelines/`; nascem de uma estratégia salva. Manual com imagens em `docs/manual-do-usuario.pdf`.
 - Tela de gerar post: `screens/CriarPost/index.tsx` guarda o estado e os efeitos; os blocos de tela ficam em `screens/CriarPost/_components/` e o pedido à API em `lib/generate/screen-request.ts`. 
-- Organização: `app/<rota>/page.tsx` é só a rota; a tela fica em `screens/<Tela>/` e os componentes em `components/layout`, `components/ui` ou no `_components` da tela, cada um em pasta PascalCase com `index.tsx` e `types.ts`. Regras em `docs/arquitetura.md`.
+- Organização: `app/(private)/<rota>/page.tsx` (ou `app/(public)/`, para o que abre sem login: `login` e `aprovar`) é só a rota; o grupo não entra no endereço e quem protege continua sendo o `proxy.ts`. O `page.tsx` é só a rota; a tela fica em `screens/<Tela>/` e os componentes em `components/layout`, `components/ui` ou no `_components` da tela, cada um em pasta PascalCase com `index.tsx` e `types.ts`. Regras em `docs/arquitetura.md`.
 - Spec original, só como contexto histórico: `docs/spec-original.md`.
 
 ## Running and verifying
