@@ -47,9 +47,13 @@ function PostDraftBlock({ task, objetivo }: { task: TaskView; objetivo: string }
         <p className={HINT}>O Diretor de arte faz uma arte para cada slide, depois que você aprova o texto.</p>
       ) : (
         <>
-          <p className={HINT}>A arte é feita pelo Diretor de arte, pela identidade visual da empresa, depois que você aprova o texto. Se preferir, crie-a você mesmo no Criar post.</p>
+          <p className={HINT}>
+            {task.estado === 'aprovada'
+              ? 'Gere a arte abaixo com este texto. O Criar post é outro caminho: ele leva só o tema e escreve um texto novo.'
+              : 'A arte é feita pelo Diretor de arte, pela identidade visual da empresa, depois que você aprova o texto. O Criar post é outro caminho: ele leva só o tema e escreve um texto novo.'}
+          </p>
           <div className={ACTIONS}>
-            <Link className={btn('primary', 'sm')} href={createPostHref(draft, objetivo)}>
+            <Link className={btn('quiet', 'sm')} href={createPostHref(draft, objetivo)}>
               Abrir no Criar post
             </Link>
           </div>

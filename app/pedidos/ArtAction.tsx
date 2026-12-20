@@ -9,6 +9,7 @@ import Slides from '@/app/_agencia/Slides';
 import { ART_STEPS, artPhase, artStepAt, carouselConfirmText, confirmText, placementLabel, type ArtPhase } from '@/lib/agents/art-action-view';
 import { artImageHref, CALENDAR_HREF, carouselCostText, carouselView, postHref, readArtOutput, type ArtCostEstimate, type ArtTaskView } from '@/lib/agents/art-types';
 import { readPostDraft } from '@/lib/agents/order-output';
+import { PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
 import type { TaskView } from '@/lib/agents/task-types';
 import { ART_THUMB, btn } from '@/app/_agencia/ui';
 import { getArt, requestArt, type ArtInfo } from './art-client';
@@ -29,7 +30,8 @@ const STEP_STATE: Record<'feita' | 'atual' | 'falta', string> = {
 const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
 
 /** A arte pronta: miniatura (pela rota de imagem que já existe), título, dia no calendário e quem a fez. */
-function ArtReady({ arte }: { arte: NonNullable<ArtTaskView['arte']> }) {
+function ArtReady({ arte, publish = false }: { arte: NonNullable<ArtTaskView['arte']>; publish?: boolean }) {
+  const canPublish = publish && PUBLISHABLE_FORMATS.includes(arte.formatId);
   return (
     <div className="grid grid-cols-[96px_1fr] items-start gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -42,8 +44,8 @@ function ArtReady({ arte }: { arte: NonNullable<ArtTaskView['arte']> }) {
           <Link className={btn('quiet', 'sm')} href={CALENDAR_HREF}>
             Ver no calendário
           </Link>
-          <Link className={btn('quiet', 'sm')} href={postHref(arte.date, arte.slot)}>
-            Abrir o post
+          <Link className={btn(canPublish ? 'primary' : 'quiet', 'sm')} href={postHref(arte.date, arte.slot)}>
+            {canPublish ? 'Publicar ou agendar' : 'Abrir o post'}
           </Link>
         </div>
       </div>
@@ -66,10 +68,12 @@ export interface ArtPanelProps {
   onAsk: (slide?: number) => void;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Na própria tela de Aprovações: não há link para ela, só o aviso. */
+  inInbox?: boolean;
 }
 
 /** O bloco do Diretor de arte dentro do cartão de um post aprovado. Só desenha; quem tem o estado é `ArtAction`. */
-export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, slides = 0, only = null, onAsk, onConfirm, onCancel }: ArtPanelProps) {
+export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, slides = 0, only = null, onAsk, onConfirm, onCancel, inInbox = false }: ArtPanelProps) {
   const carrossel = arte?.carrossel;
   const missing = only ? 1 : slides - (carrossel?.prontos ?? 0);
   const failedSlides = carrossel?.slides.filter((s) => !s.imagem) ?? [];
@@ -163,23 +167,42 @@ export function ArtPanel({ phase, arte, estimativa, seconds, confirming, error, 
           {carrossel && <p className={NOTE}>O painel ainda não publica carrossel: baixe os slides e publique pelo aplicativo do Instagram.</p>}
           <p className={HINT}>O post já está no calendário como rascunho. Aprove a arte em Aprovações; publicar é outro passo, só seu.</p>
           {arte.nota && <p className={NOTE}>{arte.nota}</p>}
-          <div className={ACTIONS}>
-            <Link className={btn('quiet', 'sm')} href="/aprovacoes">
-              Ver em Aprovações
-            </Link>
-          </div>
+          {inInbox ? (
+            <p className={NOTE}>A arte já está na caixa de Aprovações, esperando você aprovar.</p>
+          ) : (
+            <div className={ACTIONS}>
+              <Link className={btn('quiet', 'sm')} href="/aprovacoes">
+                Ver em Aprovações
+              </Link>
+            </div>
+          )}
         </>
       )}
 
       {phase === 'aprovada' && arte?.arte && (
         <>
-          <ArtReady arte={arte.arte} />
+          <ArtReady arte={arte.arte} publish={!carrossel} />
           {carrossel && <Slides carrossel={carrossel} />}
-          <p className={HINT}>Arte aprovada. O post continua como rascunho no calendário; publicar é outro passo, só seu.</p>
+          <p className={HINT}>
+            {carrossel
+              ? 'Arte aprovada. O painel ainda não publica carrossel: baixe os slides e publique pelo aplicativo do Instagram.'
+              : 'Arte aprovada. O post está no calendário; publicar ou agendar é o próximo passo, só seu.'}
+          </p>
         </>
       )}
 
-      {phase === 'recusada' && <p className={HINT}>A arte foi recusada. Abra o post no Criar post para refazê-la.</p>}
+      {phase === 'recusada' && (
+        <>
+          <p className={HINT}>A arte foi recusada. Abra o post no Criar post para refazê-la.</p>
+          {arte?.arte && (
+            <div className={ACTIONS}>
+              <Link className={btn('quiet', 'sm')} href={postHref(arte.arte.date, arte.arte.slot)}>
+                Abrir o post para refazer
+              </Link>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -196,20 +219,19 @@ function Elapsed({ active, children }: { active: boolean; children: (seconds: nu
 }
 
 /** O Diretor de arte num post aprovado: botão com o custo, andamento e a arte pronta. */
-function PostArt({ task }: { task: TaskView }) {
+export function PostArt({ taskId, slides, onDone }: { taskId: string; slides: number; onDone?: () => void }) {
   const [info, setInfo] = useState<ArtInfo | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [working, setWorking] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [only, setOnly] = useState<number | null>(null);
-  const slides = readPostDraft(task.output)?.slides?.length ?? 0;
   const [error, setError] = useState<string | null>(null);
   /** Muda para reler o estado no servidor (depois de um erro e a cada volta da leitura de acompanhamento). */
   const [reads, setReads] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    getArt(task.id)
+    getArt(taskId)
       .then((next) => {
         if (!alive) return;
         setInfo(next);
@@ -223,7 +245,7 @@ function PostArt({ task }: { task: TaskView }) {
     return () => {
       alive = false;
     };
-  }, [task.id, reads]);
+  }, [taskId, reads]);
 
   const phase = artPhase({ loading: info === null && !loadFailed, failedToLoad: loadFailed && info === null, imageConfigured: info?.imagemConfigurada ?? false, working, arte: info?.arte ?? null });
   const generating = phase === 'gerando';
@@ -241,9 +263,10 @@ function PostArt({ task }: { task: TaskView }) {
     setError(null);
     setWorking(true);
     try {
-      const arte = await requestArt(task.id, only ?? undefined);
+      const arte = await requestArt(taskId, only ?? undefined);
       setInfo((prev) => (prev ? { ...prev, arte } : prev));
       if (slides) setReads((n) => n + 1);
+      onDone?.();
     } catch (e) {
       setError(messageOf(e, 'Não foi possível gerar a arte.'));
       setReads((n) => n + 1);
@@ -271,6 +294,7 @@ function PostArt({ task }: { task: TaskView }) {
           }}
           onConfirm={() => void generate()}
           onCancel={() => setConfirming(false)}
+          inInbox={Boolean(onDone)}
         />
       )}
     </Elapsed>
@@ -282,7 +306,7 @@ function PostArt({ task }: { task: TaskView }) {
  * num `post` que ainda espera o dono, só avisa; numa tarefa `arte`, a miniatura do que ela entregou.
  */
 export default function ArtAction({ task }: { task: TaskView }) {
-  if (task.kind === 'post' && task.estado === 'aprovada') return <PostArt task={task} />;
+  if (task.kind === 'post' && task.estado === 'aprovada') return <PostArt taskId={task.id} slides={readPostDraft(task.output)?.slides?.length ?? 0} />;
   if (task.kind === 'post' && task.estado === 'aguardando_aprovacao') {
     return <p className={HINT}>A arte sai depois que você aprovar este texto em Aprovações.</p>;
   }
@@ -292,7 +316,7 @@ export default function ArtAction({ task }: { task: TaskView }) {
     const carrossel = carouselView(task.output);
     return (
       <div className={BOX}>
-        <ArtReady arte={{ ...out, imagem: artImageHref(out.date, out.slot) }} />
+        <ArtReady arte={{ ...out, imagem: artImageHref(out.date, out.slot) }} publish={task.estado === 'aprovada' && !carrossel} />
         {carrossel && <Slides carrossel={carrossel} />}
       </div>
     );

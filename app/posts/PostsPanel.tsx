@@ -15,6 +15,7 @@ import {
   type PostFilter,
   type PostSort
 } from '@/lib/publishing/media-view';
+import { followUpOrderHref, variationHref } from '@/lib/publishing/next-post';
 
 const FILTERS: { id: PostFilter; label: string }[] = [
   { id: 'todos', label: 'Todos' },
@@ -136,9 +137,10 @@ function Stat({ label, children, tone }: { label: string; children: ReactNode; t
   );
 }
 
-function Drawer({ post, onClose }: { post: PostCard; onClose: () => void }) {
+function Drawer({ post, demo, onClose }: { post: PostCard; demo: boolean; onClose: () => void }) {
   const scheduled = post.status === 'agendado';
   const isReel = post.kind === 'reel';
+  const result = { kind: post.kind, date: post.date, legenda: post.legenda ?? post.title };
   return (
     // Gaveta fixa na direita (embaixo da tela abaixo de 1100px); no celular a barra de navegação fica por cima, então o fim ganha folga.
     <aside
@@ -253,9 +255,15 @@ function Drawer({ post, onClose }: { post: PostCard; onClose: () => void }) {
                 Abrir no Instagram
               </a>
             )}
-            <Link className={btn('primary', 'flex w-full justify-center')} href="/">
-              Criar variação {KIND_OF_VARIATION[post.kind]}
+            {/* Número e texto de exemplo nunca alimentam uma geração nem um pedido */}
+            <Link className={btn('primary', 'flex w-full justify-center')} href={demo ? '/' : variationHref(result)}>
+              {demo ? 'Criar um post' : `Criar variação ${KIND_OF_VARIATION[post.kind]}`}
             </Link>
+            {!demo && (
+              <Link className={btn('quiet', 'flex w-full justify-center')} href={followUpOrderHref(result)}>
+                Pedir continuação à agência
+              </Link>
+            )}
           </div>
         </>
       )}
@@ -272,12 +280,15 @@ export default function PostsPanel({
   posts,
   headline,
   top,
-  initialSelectedId = null
+  initialSelectedId = null,
+  demo = false
 }: {
   posts: readonly PostCard[];
   headline: ReactNode;
   top?: ReactNode;
   initialSelectedId?: string | null;
+  /** Modo de exemplo: os posts não são da empresa. */
+  demo?: boolean;
 }) {
   const [filter, setFilter] = useState<PostFilter>('todos');
   const [sort, setSort] = useState<PostSort>('alcance');
@@ -339,7 +350,7 @@ export default function PostsPanel({
           </div>
         )}
       </main>
-      {selected && <Drawer post={selected} onClose={() => setSelectedId(null)} />}
+      {selected && <Drawer post={selected} demo={demo} onClose={() => setSelectedId(null)} />}
     </>
   );
 }

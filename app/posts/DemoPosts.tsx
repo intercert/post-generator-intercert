@@ -11,6 +11,7 @@ export default function DemoPosts() {
   return (
     <PostsPanel
       posts={DEMO_CARDS}
+      demo
       initialSelectedId="p1"
       top={<DemoNote />}
       headline={
