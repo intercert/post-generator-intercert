@@ -22,6 +22,8 @@ function syncUrl(id: string | null) {
 export function useScripts() {
   const [list, setList] = useState<ListState>({ status: 'loading' });
   const urlId = useQueryParam('id');
+  // Pedido vindo de outra tela: abre o formulário em vez do mais novo
+  const prefill = useQueryParam('pedido');
   // `null` = o dono ainda não escolheu: vale o link (`?id=`), senão o mais novo, senão o formulário
   const [picked, setPicked] = useState<Selection | null>(null);
   const [loaded, setLoaded] = useState<VideoView | null>(null);
@@ -43,7 +45,7 @@ export function useScripts() {
     void reloadList();
   }, [reloadList]);
 
-  const openId = picked ? picked.id : urlId || (list.status === 'ok' ? (list.itens[0]?.id ?? null) : null);
+  const openId = picked ? picked.id : urlId || (!prefill && list.status === 'ok' ? (list.itens[0]?.id ?? null) : null);
 
   useEffect(() => {
     if (!openId) return;

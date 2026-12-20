@@ -1,10 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { FIELD, HINT, LABEL, btn } from '@/app/_agencia/ui';
 import CopyButton from '@/app/estrategia/CopyButton';
 import type { PipelineView } from '@/lib/pipeline/types';
+import { isDemoId } from '@/lib/pipeline-screen';
+import CalendarStep from './CalendarStep';
 import { patchPipeline } from './store';
 import { ApproveButton, ErrorLine, INPUT, StepCard, TEXTAREA, useAction } from './ui';
 
@@ -59,13 +60,8 @@ export function PostStep({ pipeline }: { pipeline: PipelineView }) {
           <span className={HINT}>legenda</span>
         </span>
       </div>
-      <p className={HINT}>
-        Nada é publicado daqui. Para agendar, use o{' '}
-        <Link className="text-accent-text underline" href="/calendario">
-          Calendário
-        </Link>
-        .
-      </p>
+      {/* A arte e os textos do exemplo são inventados: não vão para o calendário de verdade */}
+      {!isDemoId(pipeline.id) && <CalendarStep pipeline={pipeline} post={value} />}
       <ErrorLine>{error}</ErrorLine>
     </StepCard>
   );

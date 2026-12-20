@@ -5,6 +5,8 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { CARD, CHIP, FIELD, FIELD_INPUT, HINT, PAGE, btn } from '@/app/_agencia/ui';
 import { TOUCH } from '@/app/estrategia/touch';
 import LayerArt from '@/app/estrategia/LayerArt';
+import PlaceInCalendar from '@/app/estrategia/PlaceInCalendar';
+import { funnelHref, layerDay, scriptDay, trafficHref } from '@/lib/handoff/planning';
 import { isRunning, parseCampaignRequest, REQUEST_LIMIT, type StepId, type StepState } from '@/lib/campaign/sequence';
 import type { StrategyView } from '@/lib/strategy/types';
 import { retryStep, startCampaign, useCampaign } from './campaign-store';
@@ -55,6 +57,34 @@ function StepCard<T extends { id: string }>({ id, state, busy, children }: { id:
         </>
       )}
     </li>
+  );
+}
+
+/** Da estratégia pronta para a produção: cada camada vira um dia, e o funil e o anúncio saem preenchidos. */
+function Production({ estrategia }: { estrategia: StrategyView }) {
+  const ad = estrategia.camadas.find((layer) => layer.anuncio) ?? estrategia.camadas[0];
+  return (
+    <section className={`${CARD} gap-3`} aria-label="Levar para a produção">
+      <h2 className={H2}>Levar para a produção</h2>
+      <ul className="flex flex-col gap-2.5 m-0 p-0 list-none">
+        {estrategia.camadas.map((layer, i) => (
+          <li key={i} className="flex flex-col items-start gap-1.5">
+            <span className="text-[0.9375rem] font-semibold">{layer.nome}</span>
+            <PlaceInCalendar draft={layerDay(estrategia, layer)} />
+          </li>
+        ))}
+      </ul>
+      {ad && (
+        <div className="flex flex-wrap gap-2">
+          <Link className={btn('quiet', 'sm')} href={funnelHref(estrategia)}>
+            Montar funil
+          </Link>
+          <Link className={btn('quiet', 'sm')} href={trafficHref(estrategia, ad)}>
+            Planejar anúncio
+          </Link>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -167,10 +197,12 @@ export default function CampaignApp() {
                 <>
                   <p className="m-0 font-semibold">{roteiro.titulo}</p>
                   {roteiro.origem === 'modelo' && <span className={WARN}>Roteiro padrão: a IA falhou</span>}
+                  <PlaceInCalendar key={roteiro.id} draft={scriptDay(roteiro)} />
                 </>
               )}
             </StepCard>
           </ol>
+          {campaign.steps.estrategia.status === 'feito' && <Production key={campaign.steps.estrategia.value.id} estrategia={campaign.steps.estrategia.value} />}
           {campaign.steps.estrategia.status === 'feito' && <Ads estrategia={campaign.steps.estrategia.value} />}
         </section>
       )}

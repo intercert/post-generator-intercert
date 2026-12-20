@@ -3,8 +3,10 @@ import type { ReactNode } from 'react';
 import { CARD, EYEBROW, HINT, btn } from '@/app/_agencia/ui';
 import type { StrategyLayer, StrategyView } from '@/lib/strategy/types';
 import { LAYER_KIND_LABEL, layerPostHref } from '@/lib/strategy/view';
+import { funnelHref, intentOf, layerDay, scriptHref, trafficHref } from '@/lib/handoff/planning';
 import CopyButton from './CopyButton';
 import LayerArt from './LayerArt';
+import PlaceInCalendar from './PlaceInCalendar';
 
 const H3 = 'text-[1rem] font-semibold';
 const DT = 'text-muted text-[0.75rem] font-semibold tracking-[0.06em] uppercase';
@@ -42,7 +44,7 @@ export default function LayerDetail({ estrategia, layer, position }: { estrategi
           </span>
           <h2 className="mt-1 font-display text-[1.25rem] font-semibold [overflow-wrap:anywhere]">{layer.nome}</h2>
         </div>
-        <Link className={btn('primary', 'sm')} href={layerPostHref(estrategia, layer)}>
+        <Link className={btn('primary', 'sm')} href={layerPostHref({ briefing: { intencao: intentOf(estrategia.briefing.intencao) } }, layer)}>
           Criar post com este tema
         </Link>
       </header>
@@ -137,6 +139,22 @@ export default function LayerDetail({ estrategia, layer, position }: { estrategi
           <p className={HINT}>Peça só o necessário para atender a pessoa.</p>
         </Section>
       )}
+
+      <Section title="Próximo passo">
+        <div className="flex flex-wrap items-start gap-2">
+          <PlaceInCalendar draft={layerDay(estrategia, layer)} />
+          <Link className={btn('quiet', 'sm')} href={trafficHref(estrategia, layer)}>
+            Planejar anúncio
+          </Link>
+          <Link className={btn('quiet', 'sm')} href={scriptHref(estrategia, layer)}>
+            Fazer roteiro
+          </Link>
+          <Link className={btn('quiet', 'sm')} href={funnelHref(estrategia)}>
+            Montar funil
+          </Link>
+        </div>
+        <p className={HINT}>Cada botão leva os dados preenchidos; lá, você confere e decide se gera.</p>
+      </Section>
     </article>
   );
 }

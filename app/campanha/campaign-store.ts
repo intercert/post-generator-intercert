@@ -4,6 +4,7 @@
 // limpa o resumo (os resultados já estão salvos pelas rotas de cada etapa).
 import { useSyncExternalStore } from 'react';
 import { isRunning, newCampaign, runCampaign, runStep, type Campaign, type CampaignRunners, type StepId } from '@/lib/campaign/sequence';
+import { scriptRequest, strategyRequest } from '@/lib/handoff/planning';
 import { createResearch } from '@/lib/research/client';
 import type { ResearchView } from '@/lib/research/types';
 import { createStrategy } from '@/lib/strategy/client';
@@ -15,8 +16,9 @@ export type CampaignValues = { pesquisa: ResearchView; estrategia: StrategyView;
 
 const runners: CampaignRunners<CampaignValues> = {
   pesquisa: (pedido) => createResearch({ pergunta: pedido }),
-  estrategia: (pedido) => createStrategy({ intencao: pedido }),
-  roteiro: (pedido) => createScript({ pedido })
+  // A pesquisa feita (e cobrada) vai junto para a estratégia e o roteiro
+  estrategia: (pedido, { pesquisa }) => createStrategy({ intencao: pesquisa.status === 'feito' ? strategyRequest(pedido, pesquisa.value.resumo) : pedido }),
+  roteiro: (pedido, { pesquisa }) => createScript({ pedido: pesquisa.status === 'feito' ? scriptRequest(pedido, pesquisa.value.resumo) : pedido })
 };
 
 let campaign: Campaign<CampaignValues> | null = null;

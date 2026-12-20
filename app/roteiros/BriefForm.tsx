@@ -5,6 +5,8 @@ import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PIL
 import { VIDEO_DURATIONS, VIDEO_FORMATS, VIDEO_FORMAT_LABELS, VIDEO_LIMITS, VIDEO_RATIOS, type VideoBrief } from '@/lib/video/types';
 import { VIDEO_STYLES, VIDEO_STYLE_IDS } from '@/lib/video/styles';
 import { EXAMPLES } from '@/lib/video/view';
+import { readPrefill } from '@/lib/handoff/planning';
+import { usePrefill } from '@/lib/handoff/use-prefill';
 
 /** Opções em pílula; a primeira ("A IA decide") manda o campo vazio. */
 function Choice<T extends string | number>({
@@ -54,6 +56,12 @@ export default function BriefForm({
   const [invalid, setInvalid] = useState<string | null>(null);
   const errorBox = useRef<HTMLParagraphElement>(null);
   const message = invalid ?? error;
+
+  // Vindo de outra tela (?pedido=), o texto chega preenchido
+  usePrefill(
+    (params) => readPrefill(params, { pedido: VIDEO_LIMITS.pedido }),
+    ({ pedido }) => setBrief((b) => ({ ...b, pedido: pedido! }))
+  );
 
   // Falhou depois de uma espera longa: leva o olhar (e o leitor de tela) até a mensagem
   useEffect(() => {

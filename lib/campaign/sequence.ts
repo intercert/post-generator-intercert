@@ -19,7 +19,8 @@ export type StepState<T> =
 /** O que cada etapa devolve quando dá certo. */
 export type StepValues = Record<StepId, unknown>;
 export type CampaignSteps<V extends StepValues> = { [K in StepId]: StepState<V[K]> };
-export type CampaignRunners<V extends StepValues> = { [K in StepId]: (pedido: string) => Promise<V[K]> };
+/** Cada etapa recebe o pedido e o que as anteriores já entregaram. */
+export type CampaignRunners<V extends StepValues> = { [K in StepId]: (pedido: string, anteriores: CampaignSteps<V>) => Promise<V[K]> };
 
 export interface Campaign<V extends StepValues> {
   pedido: string;
@@ -62,7 +63,7 @@ export async function runStep<V extends StepValues>(
   const set = (state: StepState<V[StepId]>) => onChange({ ...current(), steps: { ...current().steps, [id]: state } });
   set({ status: 'rodando' });
   try {
-    set({ status: 'feito', value: await runners[id](current().pedido) });
+    set({ status: 'feito', value: await runners[id](current().pedido, current().steps) });
   } catch (error) {
     set({ status: 'erro', message: error instanceof Error && error.message ? error.message : 'Esta etapa não foi concluída.' });
   }

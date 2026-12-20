@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { FUNNEL_DAYS, FUNNEL_GOALS, FUNNEL_GOAL_LABEL, FUNNEL_LIMITS, FUNNEL_PACES, FUNNEL_PACE_LABEL, type FunnelBrief } from '@/lib/agents/funnel-types';
 import { DEFAULT_BRIEF_FORM, validateBrief, type BriefErrors, type BriefField, type BriefForm } from '@/lib/agents/funnel-view';
 import { EYEBROW, btn } from '@/app/_agencia/ui';
+import { readPrefill } from '@/lib/handoff/planning';
+import { usePrefill } from '@/lib/handoff/use-prefill';
 import { BANNER_TEXT, BANNER_TONE, CARD, DOT, FIELD, FIELD_ERROR, H2, HINT, INPUT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PILL } from './ui';
 
 /** Cada faixa do aviso de "montando o funil": pulsa, e a de baixo é mais estreita (a animação está em funil.css). */
@@ -37,6 +39,13 @@ export default function BriefFormView({
   const [form, setForm] = useState<BriefForm>(DEFAULT_BRIEF_FORM);
   const [errors, setErrors] = useState<BriefErrors>({});
   const errorBox = useRef<HTMLDivElement>(null);
+
+  // Vindo da Estratégia, o que ela já sabe chega preenchido
+  usePrefill(
+    (params) =>
+      readPrefill(params, { objetivo: FUNNEL_LIMITS.objetivo, oferta: FUNNEL_LIMITS.oferta, publico: FUNNEL_LIMITS.publico, observacoes: FUNNEL_LIMITS.observacoes }),
+    (values) => setForm((f) => ({ ...f, ...values }))
+  );
 
   // Falhou depois de uma espera longa: leva o olhar (e o leitor de tela) até a mensagem, no alto do cartão
   useEffect(() => {
