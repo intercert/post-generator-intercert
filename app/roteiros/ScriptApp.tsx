@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Modal from '@/components/Modal';
 import { CARD, EYEBROW, HINT, PAGE, btn } from '@/app/_agencia/ui';
+import { TOUCH } from '@/app/estrategia/touch';
 import type { VideoListItem } from '@/lib/video/types';
 import { listLine, toListItem } from '@/lib/video/view';
 import BriefForm from './BriefForm';
@@ -87,7 +88,7 @@ export default function ScriptApp() {
   const { roteiro } = s;
 
   return (
-    <main className={PAGE}>
+    <main className={`${PAGE} ${TOUCH}`}>
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <span className={EYEBROW}>Criar</span>

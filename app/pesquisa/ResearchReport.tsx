@@ -16,7 +16,7 @@ function Refs({ ns, fontes }: { ns: number[]; fontes: ResearchSource[] }) {
   return (
     <span className="text-[0.8125rem]">
       {found.map((f) => (
-        <a key={f.n} className={`${LINK} ml-1`} href={f.url} title={f.titulo} aria-label={`Fonte ${f.n}: ${f.titulo}`} {...EXTERNAL}>
+        <a key={f.n} className={`${LINK} inline-block min-w-7 -my-1.5 px-1 py-1.5 text-center`} href={f.url} title={f.titulo} aria-label={`Fonte ${f.n}: ${f.titulo}`} {...EXTERNAL}>
           [{f.n}]
         </a>
       ))}
@@ -69,7 +69,7 @@ function CompetitorCard({ c, fontes }: { c: Competitor; fontes: ResearchSource[]
       <dl className="flex flex-col gap-2 m-0 text-[0.875rem]">
         {facts.map(([term, value]) => (
           <div key={term}>
-            <dt className="text-muted text-[0.6875rem] font-semibold tracking-[0.06em] uppercase">{term}</dt>
+            <dt className="text-muted text-[0.75rem] font-semibold tracking-[0.06em] uppercase">{term}</dt>
             <dd className="m-0">{value || 'Sem informação'}</dd>
           </div>
         ))}
@@ -85,7 +85,7 @@ export default function ResearchReport({ pesquisa, onDelete }: { pesquisa: Resea
     <div className="flex flex-col gap-4 min-w-0 [overflow-wrap:anywhere]">
       <section className={`${CARD} gap-3`} aria-label="Resumo">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 className={`${H2} min-w-0`}>{pesquisa.titulo}</h2>
+          <h2 className={`${H2} min-w-0 flex-1 basis-60`}>{pesquisa.titulo}</h2>
           <button type="button" className={btn('danger', 'sm')} onClick={onDelete}>
             Excluir
           </button>

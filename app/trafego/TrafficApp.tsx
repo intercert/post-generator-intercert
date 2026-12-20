@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import CopyButton from '@/app/estrategia/CopyButton';
 import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/app/_agencia/ui';
+import { TOUCH } from '@/app/estrategia/touch';
 import { parseTrafficBrief } from '@/lib/traffic/brief';
 import { DEFAULT_ASSUMPTIONS, estimate, estimateRows, parseNumber, type Assumptions } from '@/lib/traffic/calc';
 import { createTrafficPlan } from '@/lib/traffic/client';
@@ -86,7 +87,7 @@ export default function TrafficApp() {
   const plan = result?.data.plano;
 
   return (
-    <main className={PAGE}>
+    <main className={`${PAGE} ${TOUCH}`}>
       <header>
         <span className={EYEBROW}>Planejar</span>
         <h1 className="mt-1 mb-1.5 font-display text-[clamp(1.75rem,1.2rem_+_1.6vw,2.25rem)] font-semibold leading-[1.15]">Tráfego pago</h1>

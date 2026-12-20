@@ -95,7 +95,7 @@ interface Frame {
 
 const FRAMES: Record<StrategyGraphicLayout, Frame> = {
   largo: { width: 1200, margin: 32, topWidth: 430, minWidth: 210, body: 96, pitch: 118, ringTop: 262, cardWidth: 336, cardHeight: 214, name: 18 },
-  estreito: { width: 600, margin: 20, topWidth: 540, minWidth: 260, body: 112, pitch: 136, ringTop: 290, cardWidth: 560, cardHeight: 272, name: 23 }
+  estreito: { width: 600, margin: 20, topWidth: 540, minWidth: 260, body: 112, pitch: 136, ringTop: 290, cardWidth: 560, cardHeight: 312, name: 23 }
 };
 
 const FOOTER = 138;
@@ -225,16 +225,16 @@ function cardSvg(layer: StrategyLayer, i: number, g: LayerGeometry, layout: Stra
   const { x, y, width, height } = g.card;
   const color = LAYER_COLORS[i];
   const big = layout === 'estreito';
-  const size = big ? 22 : 16;
-  const label = big ? 17 : 12;
+  const size = big ? 26 : 16;
+  const label = big ? 21 : 14;
   const line = Math.round(size * 1.3);
   const textX = x + 22;
   const max = width - 40;
   const style = { color: cores.texto, width: max, size };
   const eyebrow = { color: cores.textoSuave, width: max, size: label, bold: true };
 
-  const headY = y + (big ? 38 : 30);
-  const actionLabelY = headY + (big ? 36 : 28);
+  const headY = y + (big ? 42 : 30);
+  const actionLabelY = headY + (big ? 40 : 28);
   const actionY = actionLabelY + line;
   const metricLabelY = actionY + 3 * line + (big ? 10 : 6);
 

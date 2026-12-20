@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { CARD, CHIP, FIELD, FIELD_INPUT, HINT, PAGE, btn } from '@/app/_agencia/ui';
+import { TOUCH } from '@/app/estrategia/touch';
 import LayerArt from '@/app/estrategia/LayerArt';
 import { isRunning, parseCampaignRequest, REQUEST_LIMIT, type StepId, type StepState } from '@/lib/campaign/sequence';
 import type { StrategyView } from '@/lib/strategy/types';
@@ -92,7 +93,7 @@ export default function CampaignApp() {
   }
 
   return (
-    <main className={PAGE}>
+    <main className={`${PAGE} ${TOUCH}`}>
       <header>
         <h1 className="font-display text-[1.75rem] font-semibold">Campanha completa</h1>
         <p className={HINT}>
@@ -117,8 +118,8 @@ export default function CampaignApp() {
             placeholder="Ex.: quero vender mais renovação este mês"
           />
         </div>
-        <label className="flex items-start gap-2 text-[0.875rem]">
-          <input type="checkbox" className="mt-1" checked={research} onChange={(e) => setResearch(e.target.checked)} />
+        <label className="flex items-start gap-2.5 py-1.5 text-[0.875rem]">
+          <input type="checkbox" className="size-5 flex-none accent-(--accent)" checked={research} onChange={(e) => setResearch(e.target.checked)} />
           <span>Incluir pesquisa de mercado (busca na web, tem custo extra e demora mais)</span>
         </label>
         {invalid && (

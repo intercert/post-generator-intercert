@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/app/_agencia/ui';
+import { TOUCH } from '@/app/estrategia/touch';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import { BUSINESS_LIMITS as L, EMPTY_BUSINESS, type BusinessProfile } from '@/lib/business/types';
 
@@ -99,7 +100,7 @@ export default function BusinessForm() {
   );
 
   return (
-    <div className={PAGE}>
+    <div className={`${PAGE} ${TOUCH}`}>
       <header className="flex flex-col gap-1">
         <p className={EYEBROW}>Criar</p>
         <h1 className="font-display text-[1.75rem] font-semibold">Ficha do negócio</h1>
