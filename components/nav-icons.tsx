@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { NavGroup } from '@/lib/nav';
 
 // Ícones em SVG próprio (traço de 1,8), sem fonte de ícones nem CDN.
 
@@ -181,3 +182,22 @@ export const ICON_SUN = icon(
 export const ICON_MOON = icon(<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />, 18);
 
 export const ICON_LOGOUT = icon(<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9" />, 18);
+
+/** Um ícone por grupo: é o que aparece com o menu lateral recolhido. */
+export const GROUP_ICONS: Record<NavGroup, ReactNode> = {
+  Criar: icon(<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" />),
+  Planejar: icon(
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1" />
+    </>
+  ),
+  Resultados: icon(<path d="m3 17 6-6 4 4 8-8M15 7h6v6" />),
+  Agência: icon(
+    <>
+      <rect x="3" y="7" width="18" height="13" rx="3" />
+      <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12.5h18" />
+    </>
+  )
+};

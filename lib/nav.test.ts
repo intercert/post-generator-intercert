@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCommands, filterCommands, isActivePath, moveIndex, MOBILE_MAIN_IDS, NAV_GROUPS, NAV_ITEMS, normalizeText, screenForShortcut } from './nav';
+import { buildCommands, filterCommands, isActivePath, moveIndex, MOBILE_MAIN_IDS, NAV_GROUPS, NAV_ITEMS, normalizeText, screenForShortcut, groupForPath, groupItems } from './nav';
 import { parseThemeMode, toggledTheme } from './theme';
 
 describe('normalizeText', () => {
@@ -76,6 +76,24 @@ describe('NAV_ITEMS', () => {
 
   it('tem uma única ação principal, o Criar post', () => {
     expect(NAV_ITEMS.filter((i) => i.create).map((i) => i.id)).toEqual(['criar']);
+  });
+});
+
+describe('grupos do menu lateral', () => {
+  it('os grupos e a ação principal alcançam todas as telas, sem repetir', () => {
+    const ids = [...NAV_ITEMS.filter((i) => i.create), ...NAV_GROUPS.flatMap(groupItems)].map((i) => i.id);
+    expect(ids.sort()).toEqual(NAV_ITEMS.map((i) => i.id).sort());
+  });
+
+  it('cabe em 650 px: o maior grupo aberto tem no máximo 6 telas', () => {
+    expect(Math.max(...NAV_GROUPS.map((g) => groupItems(g).length))).toBeLessThanOrEqual(6);
+  });
+
+  it('abre o grupo da tela atual, e nenhum fora dos grupos', () => {
+    expect(groupForPath('/')).toBe('Criar');
+    expect(groupForPath('/posts/x')).toBe('Resultados');
+    expect(groupForPath('/custos')).toBe('Agência');
+    expect(groupForPath('/instagram')).toBeNull();
   });
 });
 

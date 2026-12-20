@@ -44,6 +44,16 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'custos', href: '/custos', label: 'Custos', shortcut: 'o', group: 'Agência', keywords: ['ia', 'gasto', 'preco', 'tokens', 'teto', 'orcamento', 'provedor', 'dolar'] }
 ];
 
+/** Telas que o grupo lista no menu lateral; a ação principal fica fora dos grupos, sempre à vista. */
+export function groupItems(group: NavGroup): NavItem[] {
+  return NAV_ITEMS.filter((item) => item.group === group && !item.create);
+}
+
+/** Grupo da tela aberta, o único que o menu lateral abre sozinho; null fora dos grupos. */
+export function groupForPath(pathname: string): NavGroup | null {
+  return NAV_ITEMS.find((item) => isActivePath(item.href, pathname))?.group ?? null;
+}
+
 /** A conexão do Instagram abre pela pílula da barra superior, não pela navegação. */
 export const CONNECTION_ITEM: NavItem = {
   id: 'instagram',
