@@ -3,7 +3,7 @@ import { ENTRY_STATUSES, isValidDate, type EntryStatus } from '@/lib/calendar';
 import { ApiError, jsonBody } from '@/lib/api-error';
 import { currentWorkspaceId, handle, slotOf } from '@/lib/db';
 import { getPrisma } from '@/lib/prisma';
-import { cancelSchedulesOfDay } from '@/lib/publishing/day-guard';
+import { cancelSchedulesOfDay, guardedStatus } from '@/lib/publishing/day-guard';
 
 type Context = { params: Promise<{ date: string }> };
 
@@ -23,10 +23,8 @@ export async function PATCH(req: Request, context: Context) {
       throw new ApiError('Situação inválida.', 400);
     }
     const workspaceId = await currentWorkspaceId();
-    const { count } = await getPrisma().calendarEntry.updateMany({
-      where: { workspaceId, date, slot },
-      data: { status: body.status as EntryStatus }
-    });
+    const status = await guardedStatus(getPrisma(), { workspaceId, date, slot }, body.status as EntryStatus);
+    const { count } = await getPrisma().calendarEntry.updateMany({ where: { workspaceId, date, slot }, data: { status } });
     if (count === 0) throw new ApiError('Post não encontrado no calendário.', 404);
     return NextResponse.json({ ok: true });
   });

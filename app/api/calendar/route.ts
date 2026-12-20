@@ -4,6 +4,7 @@ import { ApiError, jsonBody } from '@/lib/api-error';
 import { currentWorkspaceId, handle } from '@/lib/db';
 import { entryFromRow, entryToData } from '@/lib/db-mappers';
 import { getPrisma } from '@/lib/prisma';
+import { assertPostUnlocked, guardedStatus } from '@/lib/publishing/day-guard';
 
 // Calendário: até 2 posts planejados por data (posições 1 e 2).
 
@@ -33,6 +34,8 @@ export async function PUT(req: Request) {
 
     await prisma.$transaction(async (tx) => {
       if (previous && moved) {
+        // O agendamento ficaria preso ao dia antigo
+        await assertPostUnlocked(tx, { workspaceId, ...previous });
         const taken = await tx.calendarEntry.findUnique({
           where: { workspaceId_date_slot: { workspaceId, date: entry.date, slot: entry.slot } },
           select: { id: true }
@@ -45,6 +48,7 @@ export async function PUT(req: Request) {
         });
         await tx.calendarEntry.deleteMany({ where: { workspaceId, date: previous.date, slot: previous.slot } });
       }
+      data.status = await guardedStatus(tx, { workspaceId, date: entry.date, slot: entry.slot }, data.status);
       await tx.calendarEntry.upsert({
         where: { workspaceId_date_slot: { workspaceId, date: entry.date, slot: entry.slot } },
         create: { workspaceId, ...data },

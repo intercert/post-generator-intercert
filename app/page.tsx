@@ -387,7 +387,7 @@ export default function GeneratorPage() {
               copyState={copyState}
               onCaptionChange={setCaption}
               onCaptionBlur={() => {
-                if (entry) void updatePostCaption(entry.date, entry.slot, caption);
+                if (entry) updatePostCaption(entry.date, entry.slot, caption).catch((e: unknown) => setError(e instanceof Error ? e.message : 'Não foi possível salvar a legenda.'));
               }}
               onCopy={copyCaption}
             />

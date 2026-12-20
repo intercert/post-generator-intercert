@@ -8,6 +8,7 @@ export const ACTIVE_ESTADOS: Array<'agendada' | 'publicando'> = ['agendada', 'pu
 
 export const PUBLISHING_NOW = 'Este post está sendo publicado no Instagram agora. Espere terminar antes de apagar ou mudar.';
 export const SCHEDULED_LOCK = 'Este post está agendado e o agendamento usa uma cópia dele. Cancele o agendamento antes de gerar, salvar ou editar de novo.';
+export const SCHEDULED_MARK = 'Este post está agendado e o painel ainda vai publicá-lo. Cancele o agendamento antes de marcar como postado.';
 
 interface DayKey {
   workspaceId: string;
@@ -31,6 +32,17 @@ export interface ReleaseDb extends PublicationLookup {
 export async function assertPostUnlocked(db: PublicationLookup, { workspaceId, date, slot }: DayKey): Promise<void> {
   const active = await db.publication.findFirst({ where: { workspaceId, date, slot, estado: { in: ACTIVE_ESTADOS } }, select: { estado: true } });
   if (active) throw new ApiError(active.estado === 'publicando' ? PUBLISHING_NOW : SCHEDULED_LOCK, 409);
+}
+
+/**
+ * A situação que o calendário pode gravar. Com agendamento ativo o dia continua "agendado", e marcar como "postado"
+ * à mão é recusado (409): o painel ainda publicaria o post.
+ */
+export async function guardedStatus<S extends string>(db: PublicationLookup, { workspaceId, date, slot }: DayKey, status: S): Promise<S | 'agendado'> {
+  const active = await db.publication.findFirst({ where: { workspaceId, date, slot, estado: { in: ACTIVE_ESTADOS } }, select: { estado: true } });
+  if (!active) return status;
+  if (status === 'postado') throw new ApiError(active.estado === 'publicando' ? PUBLISHING_NOW : SCHEDULED_MARK, 409);
+  return 'agendado';
 }
 
 /**

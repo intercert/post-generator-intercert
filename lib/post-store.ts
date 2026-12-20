@@ -102,7 +102,9 @@ export async function updatePostCaption(date: string, slot: Slot, legenda: strin
   postsStore.set((all) => ({ ...all, [key]: { ...all[key], legenda } }));
   try {
     await apiJson(`/api/posts/${date}?slot=${slot}`, jsonRequest('PATCH', { legenda }));
-  } catch {
+  } catch (error) {
+    // Volta a mostrar o que está no servidor e deixa a tela avisar o motivo (ex.: post agendado)
     await postsStore.refresh();
+    throw error;
   }
 }

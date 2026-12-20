@@ -54,6 +54,7 @@ vi.mock('@/lib/prisma', () => ({ getPrisma: () => h.prisma }));
 
 import { DELETE as deleteDay } from '@/app/api/calendar/[date]/route';
 import { DELETE as deletePost, PATCH as patchPost, PUT as putPost } from '@/app/api/posts/[date]/route';
+import { guardedStatus, SCHEDULED_MARK } from '@/lib/publishing/day-guard';
 import { prismaPublicationRepo } from '@/lib/publishing/publication-repo';
 
 const DATE = '2026-12-22';
@@ -156,5 +157,16 @@ describe('situação do dia no calendário', () => {
     h.state.publication.push({ id: 'p2', ...KEY, estado: 'agendada', approvedAt: new Date() });
     await prismaPublicationRepo().markFailed('p1', 'erro');
     expect(status()).toBe('agendado');
+  });
+});
+
+describe('guardedStatus', () => {
+  const db = (estado: string | null) => ({ publication: { findFirst: async () => (estado ? { estado } : null) } });
+  const key = { workspaceId: 'w', date: '2026-12-20', slot: 1 };
+
+  it('sem agendamento vale o pedido; com agendamento o dia segue "agendado" e não vira "postado" à mão', async () => {
+    expect(await guardedStatus(db(null), key, 'postado')).toBe('postado');
+    expect(await guardedStatus(db('agendada'), key, 'pendente')).toBe('agendado');
+    await expect(guardedStatus(db('agendada'), key, 'postado')).rejects.toThrow(SCHEDULED_MARK);
   });
 });
