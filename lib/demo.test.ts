@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { parseDemoMode, serializeDemoMode } from './demo';
 
 describe('parseDemoMode', () => {
-  it('liga por padrão e desliga só com "off"', () => {
-    expect(parseDemoMode(null)).toBe(true);
-    expect(parseDemoMode(undefined)).toBe(true);
-    expect(parseDemoMode('on')).toBe(true);
-    expect(parseDemoMode('qualquer coisa')).toBe(true);
+  it('desliga por padrão e liga só com "on"', () => {
+    expect(parseDemoMode(null)).toBe(false);
+    expect(parseDemoMode(undefined)).toBe(false);
     expect(parseDemoMode('off')).toBe(false);
+    expect(parseDemoMode('qualquer coisa')).toBe(false);
+    expect(parseDemoMode('on')).toBe(true);
   });
 
   it('serializa e lê de volta', () => {

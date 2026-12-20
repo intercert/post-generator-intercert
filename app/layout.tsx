@@ -27,7 +27,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Gerador de Posts Institucionais",
+  title: "InterCert Studio",
   description: "Gera arte com layout travado e legenda profissional para redes sociais, no tamanho certo de cada formato.",
 };
 

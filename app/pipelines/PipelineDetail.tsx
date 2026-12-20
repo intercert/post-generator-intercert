@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CARD, HINT, btn } from '@/app/_agencia/ui';
+import { DemoBanner } from '@/components/painel/ui';
 import { healthOf, isDemoId } from '@/lib/pipeline-screen';
 import ImageStep from './ImageStep';
 import Overview from './Overview';
@@ -63,6 +64,11 @@ export default function PipelineDetail({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-4 min-w-0">
       {back}
+      {isDemoId(pipeline.id) && (
+        <DemoBanner>
+          <strong className="font-semibold">Dados de exemplo.</strong> Aprovar, editar e aplicar valem só na tela, sem gravar nem gastar.
+        </DemoBanner>
+      )}
       <section className={`${CARD} gap-3`} aria-label="Resumo do pipeline">
         <div className="flex flex-wrap items-center gap-1.5">
           <HealthChip health={healthOf(pipeline)} />
@@ -70,7 +76,6 @@ export default function PipelineDetail({ id }: { id: string }) {
         </div>
         <h2 className="font-display text-[1.5rem] font-semibold [overflow-wrap:anywhere]">{pipeline.titulo}</h2>
         <Steps aprovados={pipeline.aprovados} />
-        {isDemoId(pipeline.id) && <p className={HINT}>Dados de exemplo: aprovar, editar e aplicar valem só na tela, sem gravar nem gastar.</p>}
         {/* <a> e não <Link>: a Estratégia só lê o ?id= quando a tela carrega */}
         <a className={`${btn('quiet', 'sm')} self-start`} href={pipeline.estrategiaId ? `/estrategia?id=${encodeURIComponent(pipeline.estrategiaId)}` : '/estrategia'}>
           {pipeline.estrategiaId ? 'Ver a estratégia' : 'Ir para a Estratégia'}

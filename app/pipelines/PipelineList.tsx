@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { CARD, HINT, btn } from '@/app/_agencia/ui';
+import { DemoBanner } from '@/components/painel/ui';
 import type { PipelineView } from '@/lib/pipeline/types';
 import { healthOf, isDemoId } from '@/lib/pipeline-screen';
 import { useDemoMode } from '@/lib/use-demo';
@@ -38,7 +39,7 @@ function DemoCard({ id }: { id: string }) {
 const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4 m-0 p-0 list-none';
 const NOTE = 'flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 border border-dashed border-line-strong rounded-(--radius-control) bg-surface text-muted text-[0.8125rem]';
 
-/** "Pipelines ativos". Com os dados de exemplo ligados, ou sem resposta do servidor, mostra também três fictícios. */
+/** "Pipelines ativos". Com os dados de exemplo ligados, mostra também três fictícios. */
 export default function PipelineList() {
   const { demo, setDemo } = useDemoMode();
   const [list, setList] = useState<ListState>({ status: 'loading' });
@@ -52,7 +53,6 @@ export default function PipelineList() {
   useEffect(load, [load]);
 
   const real = list.status === 'ok' ? list.itens : [];
-  const showDemo = demo || list.status === 'error';
 
   return (
     <>
@@ -67,6 +67,11 @@ export default function PipelineList() {
           <button type="button" className={btn('quiet', 'sm')} onClick={load}>
             Tentar de novo
           </button>
+          {!demo && (
+            <button type="button" className={btn('quiet', 'sm')} onClick={() => setDemo(true)}>
+              Ver um exemplo
+            </button>
+          )}
         </div>
       )}
       {real.length > 0 && (
@@ -89,18 +94,11 @@ export default function PipelineList() {
           </div>
         </div>
       )}
-      {showDemo && (
+      {demo && (
         <section className="flex flex-col gap-3" aria-label="Dados de exemplo">
-          <div className={NOTE} role="note">
-            <span>
-              <strong className="text-ink">Dados de exemplo.</strong> Estes três pipelines são fictícios: o que você mudar neles fica só na tela.
-            </span>
-            {list.status !== 'error' && (
-              <button type="button" className={btn('quiet', 'sm')} onClick={() => setDemo(false)}>
-                Esconder os exemplos
-              </button>
-            )}
-          </div>
+          <DemoBanner actionLabel="Sair do exemplo" onAction={() => setDemo(false)}>
+            <strong className="font-semibold">Dados de exemplo.</strong> Estes três pipelines são fictícios: o que você mudar neles fica só na tela.
+          </DemoBanner>
           <ul className={GRID}>
             {DEMO_IDS.map((id) => (
               <DemoCard key={id} id={id} />

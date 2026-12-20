@@ -1,15 +1,15 @@
 // Telas e atalhos do painel: a navegação (lateral e do celular) e a paleta ⌘K leem a mesma lista. Funções puras, sem tela nem rede.
 
-export type NavGroup = 'Criar' | 'Planejar' | 'Resultados' | 'Agência';
+export type NavGroup = 'Começar' | 'Planejar' | 'Produzir' | 'Resultados' | 'Agência';
 
 /** Ordem dos grupos na navegação. */
-export const NAV_GROUPS: readonly NavGroup[] = ['Criar', 'Planejar', 'Resultados', 'Agência'];
+export const NAV_GROUPS: readonly NavGroup[] = ['Começar', 'Planejar', 'Produzir', 'Resultados', 'Agência'];
 
 export interface NavItem {
   id: string;
   href: string;
   label: string;
-  /** Grupo da tela na navegação; a conexão do Instagram não tem. */
+  /** Grupo da tela na navegação. */
   group?: NavGroup;
   /** Palavras extras que a paleta aceita na busca. */
   keywords: string[];
@@ -19,21 +19,23 @@ export interface NavItem {
   shortcut?: string;
 }
 
-/** Uma entrada por tela que existe. As telas novas entram aqui junto com a história que as cria. */
+/** Uma entrada por tela que existe, na ordem do fluxo. As telas novas entram aqui junto com a história que as cria. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { id: 'criar', href: '/', label: 'Criar post', shortcut: 'n', group: 'Criar', keywords: ['novo', 'gerar', 'publicar', 'inicio'], create: true },
-  { id: 'pedidos', href: '/pedidos', label: 'Pedidos', shortcut: 'e', group: 'Criar', keywords: ['briefing', 'pedir', 'agencia', 'agentes', 'tarefa', 'conversa'] },
-  { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Criar', keywords: ['marca', 'cores', 'logo', 'visual'] },
-  { id: 'roteiros', href: '/roteiros', label: 'Roteiros', shortcut: 'd', group: 'Criar', keywords: ['roteiro', 'video', 'motion', 'reels', 'animacao', 'cenas'] },
-  { id: 'negocio', href: '/negocio', label: 'Ficha do negócio', shortcut: 'h', group: 'Criar', keywords: ['negocio', 'produtos', 'precos', 'descontos', 'duvidas', 'objecoes', 'atendimento'] },
-  { id: 'campanha', href: '/campanha', label: 'Campanha completa', shortcut: 'k', group: 'Criar', keywords: ['campanha', 'completa', 'vender', 'pacote', 'lancamento'] },
-  { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Planejar', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
-  { id: 'funil', href: '/funil', label: 'Funil', shortcut: 'f', group: 'Planejar', keywords: ['funil', 'jornada', 'vendas', 'leads', 'captar', 'etapas', 'atracao', 'conversao', 'estrategia'] },
-  { id: 'estrategia', href: '/estrategia', label: 'Estratégia', shortcut: 't', group: 'Planejar', keywords: ['comercial', 'vender', 'divulgar', 'oferta', 'vendas', 'anuncio', 'renovacao'] },
-  { id: 'pipelines', href: '/pipelines', label: 'Pipelines', shortcut: 'b', group: 'Planejar', keywords: ['pipeline', 'passos', 'workflow', 'fluxo', 'acompanhar'] },
+  // Começar: o que se preenche uma vez
+  { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Começar', keywords: ['marca', 'cores', 'logo', 'visual'] },
+  { id: 'negocio', href: '/negocio', label: 'Ficha do negócio', shortcut: 'h', group: 'Começar', keywords: ['negocio', 'produtos', 'precos', 'descontos', 'duvidas', 'objecoes', 'atendimento'] },
+  { id: 'instagram', href: '/instagram', label: 'Instagram', group: 'Começar', keywords: ['conexao', 'conta', 'token', 'conectar', 'reconectar'] },
   { id: 'pesquisa', href: '/pesquisa', label: 'Pesquisa', shortcut: 'm', group: 'Planejar', keywords: ['mercado', 'concorrentes', 'concorrencia', 'fontes', 'tendencias'] },
+  { id: 'estrategia', href: '/estrategia', label: 'Estratégia', shortcut: 't', group: 'Planejar', keywords: ['comercial', 'vender', 'divulgar', 'oferta', 'vendas', 'anuncio', 'renovacao'] },
+  { id: 'funil', href: '/funil', label: 'Funil', shortcut: 'f', group: 'Planejar', keywords: ['funil', 'jornada', 'vendas', 'leads', 'captar', 'etapas', 'atracao', 'conversao', 'estrategia'] },
   { id: 'trafego', href: '/trafego', label: 'Tráfego pago', shortcut: 'j', group: 'Planejar', keywords: ['trafego', 'anuncios', 'verba', 'campanha', 'meta ads', 'impulsionar', 'calculadora'] },
-  { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Planejar', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
+  { id: 'campanha', href: '/campanha', label: 'Campanha completa', shortcut: 'k', group: 'Planejar', keywords: ['campanha', 'completa', 'vender', 'pacote', 'lancamento'] },
+  { id: 'pipelines', href: '/pipelines', label: 'Pipelines', shortcut: 'b', group: 'Planejar', keywords: ['pipeline', 'passos', 'workflow', 'fluxo', 'acompanhar'] },
+  { id: 'criar', href: '/', label: 'Criar post', shortcut: 'n', group: 'Produzir', keywords: ['novo', 'gerar', 'publicar', 'inicio'], create: true },
+  { id: 'pedidos', href: '/pedidos', label: 'Pedidos', shortcut: 'e', group: 'Produzir', keywords: ['briefing', 'pedir', 'agencia', 'agentes', 'tarefa', 'conversa'] },
+  { id: 'roteiros', href: '/roteiros', label: 'Roteiros', shortcut: 'd', group: 'Produzir', keywords: ['roteiro', 'video', 'motion', 'reels', 'animacao', 'cenas'] },
+  { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Produzir', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
+  { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Produzir', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
   { id: 'visao-geral', href: '/visao-geral', label: 'Visão geral', shortcut: 'v', group: 'Resultados', keywords: ['inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
   { id: 'posts', href: '/posts', label: 'Posts', shortcut: 'p', group: 'Resultados', keywords: ['insights', 'numeros', 'alcance', 'metricas', 'publicados', 'reels'] },
   { id: 'stories', href: '/stories', label: 'Stories', shortcut: 's', group: 'Resultados', keywords: ['story', 'enquete', 'retencao'] },
@@ -54,14 +56,6 @@ export function groupItems(group: NavGroup): NavItem[] {
 export function groupForPath(pathname: string): NavGroup | null {
   return NAV_ITEMS.find((item) => isActivePath(item.href, pathname))?.group ?? null;
 }
-
-/** A conexão do Instagram abre pela pílula da barra superior, não pela navegação. */
-export const CONNECTION_ITEM: NavItem = {
-  id: 'instagram',
-  href: '/instagram',
-  label: 'Conexão do Instagram',
-  keywords: ['conta', 'token', 'conectar', 'reconectar']
-};
 
 /** As telas que ficam sempre à mão na barra de baixo do celular; as outras ficam em "Mais". */
 export const MOBILE_MAIN_IDS: readonly string[] = ['criar', 'calendario', 'aprovacoes', 'posts'];
@@ -85,7 +79,7 @@ export interface Command {
 }
 
 export function buildCommands(): Command[] {
-  const screens: Command[] = [...NAV_ITEMS, CONNECTION_ITEM].map((item) => ({
+  const screens: Command[] = NAV_ITEMS.map((item) => ({
     id: item.id,
     label: item.label,
     group: 'Telas',

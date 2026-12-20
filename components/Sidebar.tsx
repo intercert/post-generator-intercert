@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId, useState } from 'react';
 import { GROUP_ICONS, NAV_ICONS } from '@/components/nav-icons';
-import { navItemLabel, usePendingCount } from '@/components/nav-items';
+import NavBadgeMark from '@/components/NavBadgeMark';
+import { navItemLabel, useNavBadges } from '@/components/nav-items';
 import { groupForPath, groupItems, isActivePath, NAV_GROUPS, NAV_ITEMS, type NavGroup, type NavItem } from '@/lib/nav';
+import { navBadge } from '@/lib/nav-badges';
 import { useNavPinned } from '@/lib/use-nav-pinned';
 import { cn } from '@/lib/utils';
 
@@ -39,7 +41,8 @@ const ICON_CHEVRON = (
   </svg>
 );
 
-const DOT = 'absolute top-1 left-[26px] size-2.5 border-2 border-surface-high rounded-full bg-danger';
+/** Onde o aviso fica: sobre o ícone, que é o que sobra com a barra estreita. */
+const MARK = 'top-0.5 left-[24px]';
 
 const ICON_PIN = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -49,7 +52,7 @@ const ICON_PIN = (
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const pending = usePendingCount();
+  const badges = useNavBadges();
   const { pinned, toggle } = useNavPinned();
   const panelId = useId();
   const current = groupForPath(pathname);
@@ -65,22 +68,25 @@ export default function Sidebar() {
   }
   const openGroup = choice === undefined ? current : choice;
 
-  const renderItem = (item: NavItem) => (
-    <li key={item.id}>
-      <Link
-        href={item.href}
-        className={item.create ? ITEM_CREATE : ITEM}
-        aria-current={isActivePath(item.href, pathname) ? 'page' : undefined}
-        aria-label={navItemLabel(item, pending)}
-      >
-        {NAV_ICONS[item.id]}
-        <span className={REVEAL} aria-hidden="true">
-          {item.label}
-        </span>
-        {item.id === 'calendario' && pending > 0 && <i className={DOT} aria-hidden="true" />}
-      </Link>
-    </li>
-  );
+  const renderItem = (item: NavItem) => {
+    const badge = navBadge(item.id, badges);
+    return (
+      <li key={item.id}>
+        <Link
+          href={item.href}
+          className={item.create ? ITEM_CREATE : ITEM}
+          aria-current={isActivePath(item.href, pathname) ? 'page' : undefined}
+          aria-label={navItemLabel(item, badges)}
+        >
+          {NAV_ICONS[item.id]}
+          <span className={REVEAL} aria-hidden="true">
+            {item.label}
+          </span>
+          {badge && <NavBadgeMark badge={badge} className={MARK} />}
+        </Link>
+      </li>
+    );
+  };
 
   return (
     <aside
@@ -96,7 +102,9 @@ export default function Sidebar() {
           {NAV_GROUPS.map((group, index) => {
             const items = groupItems(group);
             const open = openGroup === group;
-            const alert = pending > 0 && items.some((item) => item.id === 'calendario');
+            // Fechado, o grupo mostra o aviso do que está dentro (o contador antes do ponto)
+            const inside = items.map((item) => navBadge(item.id, badges)).filter((b) => b !== null);
+            const alert = inside.find((b) => b.text !== null) ?? inside[0];
             return (
               <li key={group}>
                 <button
@@ -106,7 +114,7 @@ export default function Sidebar() {
                   className={cn(ITEM, 'h-9 font-semibold text-ink', current === group && '[&_svg]:text-accent-text', current === group && !open && 'bg-surface-variant')}
                   aria-expanded={open}
                   aria-controls={`${panelId}-${index}`}
-                  aria-label={alert ? `${group}, com pendências no calendário` : group}
+                  aria-label={[group, ...inside.map((b) => b.label)].join(', ')}
                   onClick={(e) => {
                     // Na barra estreita o clique sempre abre o grupo; aberta, alterna.
                     const narrow = (e.currentTarget.closest('aside')?.offsetWidth ?? 0) < 100;
@@ -121,7 +129,7 @@ export default function Sidebar() {
                   <span className={cn(REVEAL, '[&_svg]:size-4 [transition:opacity_200ms_ease,rotate_200ms_ease]', open && 'rotate-180')} aria-hidden="true">
                     {ICON_CHEVRON}
                   </span>
-                  {alert && !open && <i className={DOT} aria-hidden="true" />}
+                  {alert && !open && <NavBadgeMark badge={alert} className={MARK} />}
                 </button>
                 <div id={`${panelId}-${index}`} className={cn(PANEL, open && PANEL_OPEN)}>
                   <ul className="flex flex-col gap-0.5 min-h-0 overflow-hidden" aria-labelledby={`${panelId}-botao-${index}`}>

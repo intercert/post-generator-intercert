@@ -192,7 +192,8 @@ export const ICON_LOGOUT = icon(<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3
 
 /** Um ícone por grupo: é o que aparece com o menu lateral recolhido. */
 export const GROUP_ICONS: Record<NavGroup, ReactNode> = {
-  Criar: icon(<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" />),
+  Começar: icon(<path d="M5 21V4M5 4h12l-2.5 4L17 12H5" />),
+  Produzir: icon(<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" />),
   Planejar: icon(
     <>
       <circle cx="12" cy="12" r="9" />

@@ -109,7 +109,7 @@ function ReportBody({ report }: { report: Report }) {
       <AnalystSummary inicio={periodo.inicio} fim={periodo.fim} />
 
       {report.semDados ? (
-        <NoDataState title={NO_DATA_TEXT}>
+        <NoDataState title={NO_DATA_TEXT} example={false}>
           {report.conta.conectada
             ? `Não há números coletados nem posts entre ${longLabel(periodo.inicio)} e ${longLabel(periodo.fim)}. Escolha outro período ou confira se a coleta da conta está ligada.`
             : 'A conta do Instagram não está conectada. Conecte a conta para o painel coletar os números.'}

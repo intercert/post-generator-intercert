@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { GROUP_ICONS, NAV_ICONS } from '@/components/nav-icons';
-import { navItemLabel, usePendingCount } from '@/components/nav-items';
+import NavBadgeMark from '@/components/NavBadgeMark';
+import { navItemLabel, useNavBadges } from '@/components/nav-items';
 import { isActivePath, MOBILE_MAIN_IDS, NAV_GROUPS, NAV_ITEMS, type NavItem } from '@/lib/nav';
+import { navBadge } from '@/lib/nav-badges';
 import { cn } from '@/lib/utils';
 
 /** Barra de baixo do celular (até 639 px): as 4 telas principais e "Mais", que abre as demais numa folha. */
@@ -32,7 +34,7 @@ const ICON_MORE = (
 
 export default function MobileNav() {
   const pathname = usePathname();
-  const pending = usePendingCount();
+  const badges = useNavBadges();
   const [open, setOpen] = useState(false);
   const sheetRef = useRef<HTMLDialogElement>(null);
   const restActive = REST.some((item) => isActivePath(item.href, pathname));
@@ -52,23 +54,24 @@ export default function MobileNav() {
   return (
     <>
       <nav className={BAR} aria-label="Principal">
-        {MAIN_ITEMS.map((item) => (
-          <Link
-            key={item.id}
-            href={item.href}
-            className={item.create ? TAB_CREATE : TAB_ITEM}
-            aria-current={isActivePath(item.href, pathname) ? 'page' : undefined}
-            aria-label={navItemLabel(item, pending)}
-          >
-            {NAV_ICONS[item.id]}
-            <span className="max-w-full truncate" aria-hidden="true">
-              {item.label}
-            </span>
-            {item.id === 'calendario' && pending > 0 && (
-              <i className="absolute top-0.5 left-[calc(50%_+_5px)] size-2.5 border-2 border-surface-high rounded-full bg-danger" aria-hidden="true" />
-            )}
-          </Link>
-        ))}
+        {MAIN_ITEMS.map((item) => {
+          const badge = navBadge(item.id, badges);
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              className={item.create ? TAB_CREATE : TAB_ITEM}
+              aria-current={isActivePath(item.href, pathname) ? 'page' : undefined}
+              aria-label={navItemLabel(item, badges)}
+            >
+              {NAV_ICONS[item.id]}
+              <span className="max-w-full truncate" aria-hidden="true">
+                {item.label}
+              </span>
+              {badge && <NavBadgeMark badge={badge} className="top-0.5 left-[calc(50%_+_5px)]" />}
+            </Link>
+          );
+        })}
         <button type="button" className={TAB_ITEM} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} data-active={restActive || undefined}>
           {ICON_MORE}
           <span>Mais</span>

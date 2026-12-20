@@ -141,7 +141,7 @@ export const PN_DRAWER_CHART = 'grid gap-2.5 rounded-[14px] border border-line b
 
 // ---------- Relatórios (lista de exemplo e lista real) ----------
 
-export const PN_REPORT_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(420px,1fr))] gap-4';
+export const PN_REPORT_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,420px),1fr))] gap-4';
 export const PN_REPORT_HEAD = 'flex items-start justify-between gap-3';
 export const PN_REPORT_H3 = 'mb-1 font-display text-[1.25rem] font-semibold tracking-[-0.02em]';
 export const PN_REPORT_STATS = 'grid grid-cols-3 gap-2';
