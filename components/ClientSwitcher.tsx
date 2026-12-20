@@ -7,7 +7,7 @@ import { clientsStore, switchClient, useClients } from '@/lib/use-clients';
 import { cn } from '@/lib/utils';
 
 const TRIGGER =
-  'flex items-center gap-2 min-w-0 max-w-[260px] px-3 py-2 rounded-full bg-transparent text-ink text-left cursor-pointer [transition:background-color_120ms_ease-out] hover:bg-surface-high aria-expanded:bg-surface-high [@media(max-width:640px)]:max-w-[150px]';
+  'flex items-center gap-2 w-full min-w-0 max-w-[260px] px-3 py-2 rounded-full bg-transparent text-ink text-left cursor-pointer [transition:background-color_120ms_ease-out] hover:bg-surface-high aria-expanded:bg-surface-high [@media(max-width:640px)]:max-w-[150px] [@media(max-width:640px)]:px-1.5 overflow-hidden';
 /** Linha do menu (botão, link ou o cliente em uso). */
 const ITEM =
   'flex items-center justify-between gap-3 w-full px-3 py-[9px] rounded-[10px] bg-transparent text-ink font-medium text-left no-underline cursor-pointer disabled:opacity-60 disabled:cursor-progress';
