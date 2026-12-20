@@ -21,7 +21,9 @@ describe('próximo passo depois de aprovar', () => {
 
   it('carrossel vai para o Calendário', () => {
     const output = { ...art, carrossel: { id: 't2', titulos: ['a', 'b'], prontos: [1, 2] } };
-    expect(nextStepOfTask('arte', 't2', output)).toMatchObject({ href: '/calendario' });
+    expect(nextStepOfTask('arte', 't2', output)).toMatchObject({ href: '/calendario?data=2027-01-12' });
+    expect(nextStepOfTask('publicacao', 't', { date: '2027-02-03', slot: 1, quando: '2027-02-03T12:00:00-03:00' })).toMatchObject({ href: '/calendario?data=2027-02-03' });
+    expect(nextStepOfTask('publicacao', 't', {})).toMatchObject({ href: '/calendario' });
   });
 
   it('sem nada a fazer não inventa passo', () => {

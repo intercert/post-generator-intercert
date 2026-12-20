@@ -60,10 +60,24 @@ export async function handle(run: () => Promise<Response>): Promise<Response> {
     if (error instanceof ApiError) return errorResponse(error, 'da API');
     console.error('Erro na API:', error);
     const dbProblem = await describeDbError(error);
-    if (dbProblem) return NextResponse.json({ error: dbProblem }, { status: 503 });
+    if (dbProblem) {
+      // O detalhe (endereço, usuário, variável que falta) é para quem cuida do servidor: vai só para o log
+      console.error('Banco de dados:', dbProblem);
+      return NextResponse.json({ error: ownerMessage(dbProblem) }, { status: 503 });
+    }
     return NextResponse.json({ error: 'Erro interno no servidor.' }, { status: 500 });
   }
 }
+
+/** O que o dono lê: sem nome de variável, endereço ou comando. */
+function ownerMessage(detail: string): string {
+  if (detail === MISSING_TABLES) return 'O sistema precisa terminar de ser atualizado. Avise quem cuida dele.';
+  if (detail.includes(SLOW_DB)) return 'O sistema está demorando para responder. Tente de novo em instantes.';
+  return 'Não foi possível acessar os seus dados agora. Tente de novo em alguns minutos; se continuar, avise quem cuida do sistema.';
+}
+
+const MISSING_TABLES = 'O banco está sem as tabelas ou colunas desta versão do app. Rode "npm run db:migrate" no servidor.';
+const SLOW_DB = 'aceitou a conexão agora, mas demorou demais para responder';
 
 /** Texto e códigos de um erro e de toda a cadeia de causas (o Prisma e o driver embrulham o erro original). */
 function errorTrail(error: unknown): { text: string; codes: string[] } {
@@ -89,7 +103,7 @@ function readTarget(): DbTarget | null {
   }
 }
 
-/** Traduz o erro de conexão em uma frase; null se não for um problema de conexão que a gente reconheça. */
+/** Traduz o erro de conexão em uma frase técnica (para o log); null se não for um problema de conexão que a gente reconheça. */
 function classifyDbError(error: unknown, db: DbTarget | null): string | null {
   const { text, codes } = errorTrail(error);
   const has = (...needles: string[]) => needles.some((n) => codes.includes(n) || text.includes(n));
@@ -105,7 +119,7 @@ function classifyDbError(error: unknown, db: DbTarget | null): string | null {
     return `O banco "${db?.database ?? ''}" não existe em ${where} ou o usuário "${db?.user ?? ''}" não tem acesso a ele.`;
   }
   if (has('ER_NO_SUCH_TABLE', 'ER_BAD_FIELD_ERROR', '1146', '1054', 'P2021', 'P2022')) {
-    return 'O banco está sem as tabelas ou colunas desta versão do app. Rode "npm run db:migrate" no servidor.';
+    return MISSING_TABLES;
   }
   if (has('ENOTFOUND', 'EAI_AGAIN', 'getaddrinfo')) {
     return `Não encontrei o endereço ${db?.host ?? 'do banco'}. Confira DB_HOST.`;
@@ -130,7 +144,7 @@ async function probeDb(db: DbTarget & { password: string }): Promise<string | nu
     const { createConnection } = await import('mariadb');
     const connection = await createConnection({ ...db, connectTimeout: 3000 });
     await connection.end();
-    message = `O banco em ${db.host}:${db.port} aceitou a conexão agora, mas demorou demais para responder. Tente de novo em instantes.`;
+    message = `O banco em ${db.host}:${db.port} ${SLOW_DB}.`;
   } catch (probeError) {
     message = classifyDbError(probeError, db);
   }
@@ -138,7 +152,7 @@ async function probeDb(db: DbTarget & { password: string }): Promise<string | nu
   return message;
 }
 
-/** Explica em português por que o banco não respondeu; null se o erro não parece ser do banco. */
+/** O motivo técnico de o banco não ter respondido (para o log); null se o erro não parece ser do banco. */
 async function describeDbError(error: unknown): Promise<string | null> {
   const { text } = errorTrail(error);
 

@@ -56,7 +56,7 @@ describe('ArtPanel', () => {
     expect(html).toContain('18 de dezembro de 2026');
     expect(html).toContain('Gemini (imagem)');
     expect(html).toContain('Ver no calendário');
-    expect(html).toContain('href="/calendario"');
+    expect(html).toContain('href="/calendario?data=2026-12-18"');
     expect(html).toContain('href="/aprovacoes"');
     expect(html).toContain('publicar é outro passo');
   });
