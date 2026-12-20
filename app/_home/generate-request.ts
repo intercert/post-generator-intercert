@@ -48,6 +48,8 @@ export interface PostRequest {
   objetivo: string;
   /** Dia do calendário que abriu a tela, se houver. */
   entry: CalendarEntry | undefined;
+  /** Detalhes do pedido quando ele não vem do calendário. */
+  detalhes?: string;
   provider: Provider;
   format: PostFormat;
   artMode: ArtMode;
@@ -59,7 +61,7 @@ export interface PostRequest {
  * `onArt` avisa a tela que o texto chegou (e o entrega) e a arte começou.
  */
 export async function requestPost(
-  { topic, objetivo, entry, provider, format, artMode, brand }: PostRequest,
+  { topic, objetivo, entry, detalhes, provider, format, artMode, brand }: PostRequest,
   signal: AbortSignal,
   onArt: (data: PostResponse) => void
 ): Promise<{ data: PostResponse; blob: Blob }> {
@@ -69,7 +71,7 @@ export async function requestPost(
     body: JSON.stringify({
       topic: topic.trim(),
       objetivo: objetivo.trim(),
-      detalhes: entry?.detalhes ?? '',
+      detalhes: detalhes ?? entry?.detalhes ?? '',
       dataPost: entry?.date,
       provider,
       formato: format.id,

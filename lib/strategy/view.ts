@@ -58,10 +58,12 @@ export function selectedIndex(selected: number | null, total: number): number | 
   return Math.min(Math.max(selected, 0), total - 1);
 }
 
+/** O tema de um post desta camada: o conteúdo do anúncio, ou o nome e o que fazer. */
+export const layerTheme = (layer: Pick<StrategyLayer, 'nome' | 'acao' | 'anuncio'>): string => layer.anuncio?.conteudo.trim() || `${layer.nome}: ${layer.acao}`;
+
 /** Criar post já com o tema da camada e, como direcionamento, a intenção do dono. */
 export function layerPostHref(estrategia: Pick<StrategyView, 'briefing'>, layer: Pick<StrategyLayer, 'nome' | 'acao' | 'anuncio'>): string {
-  const tema = layer.anuncio?.conteudo.trim() || `${layer.nome}: ${layer.acao}`;
-  return createPostHref({ tema, titulo: layer.nome }, estrategia.briefing.intencao);
+  return createPostHref({ tema: layerTheme(layer), titulo: layer.nome }, estrategia.briefing.intencao);
 }
 
 export function formatDate(iso: string): string {
