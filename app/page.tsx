@@ -8,16 +8,20 @@ import { useBrand, useBrandConfigured, useBrandStatus } from '@/lib/use-brand';
 import { useProviders } from '@/lib/use-providers';
 import { useSampleCounts } from '@/lib/use-samples';
 import type { ArtMode } from '@/lib/samples';
-import { entryKey, entryTopic, needsWork, parseISO, parseSlot, toISO } from '@/lib/calendar';
-import { setEntryStatus, useCalendar } from '@/lib/use-calendar';
-import { savePost, updatePostCaption, usePostDetail, useSavedPosts } from '@/lib/post-store';
+import { entryKey, entryTopic, formatDay, isValidDate, needsWork, parseISO, parseSlot, toISO } from '@/lib/calendar';
+import { pendingSchedule, regenerateWarning } from '@/lib/calendar-warnings';
+import { apiJson } from '@/lib/api-client';
+import { entryForPost, isOccupied, nextFreeDay, relocate, replaceWarning, scheduleBlockMessage, type DayTarget, type Occupancy } from '@/lib/post-day';
+import type { PublicationView } from '@/lib/publishing/types';
+import { calendarStore, saveEntry, setEntryStatus, useCalendar, useCalendarStatus } from '@/lib/use-calendar';
+import { postsStore, savePost, updatePostCaption, usePostDetail, usePostsStatus, useSavedPosts } from '@/lib/post-store';
 import { useQueryParam } from '@/lib/use-query-param';
 import { useToday } from '@/lib/use-today';
 import './criar-post.css';
 import { cn } from '@/lib/utils';
 import { PROVIDERS, STEP_MESSAGES } from './_home/constants';
 import DayCard from './_home/DayCard';
-import { ImageFailedError, requestPost, toGeneratedPost, toSavePayload } from './_home/generate-request';
+import { ImageFailedError, requestPost, toGeneratedPost, toSavePayload, type PostResponse } from './_home/generate-request';
 import ImageFailureBlock from './_home/ImageFailureBlock';
 import BrandReview from './_home/BrandReview';
 import CaptionPane from './_home/CaptionPane';
@@ -27,6 +31,7 @@ import PendingStrip from './_home/PendingStrip';
 import ProviderPicker from './_home/ProviderPicker';
 import PublishBlock from './_home/PublishBlock';
 import ReusePanel from './_home/ReusePanel';
+import TargetPicker from './_home/TargetPicker';
 import { applySuggestion, buildReviewPost, reviewExtraOf, type ReviewExtra } from './_home/review-view';
 import Stage from './_home/Stage';
 import TopicBlock from './_home/TopicBlock';
@@ -35,6 +40,7 @@ import type { ReviewPoint } from '@/lib/agents/brand-review-types';
 import type { CopyState, FailedPostText, GeneratedPost, Provider, Step } from './_home/types';
 import {
   CP_BTN_GENERATE,
+  CP_BTN_PRIMARY_FULL,
   CP_CARD,
   CP_ERROR,
   CP_GENERATE_NOTE,
@@ -51,6 +57,31 @@ const SPINNER =
   'size-[1em] border-2 border-current border-r-transparent rounded-full text-accent-text motion-safe:animate-[spin_0.8s_linear_infinite]';
 
 
+/** O que falta gravar de um post gerado: no banco, no dia e na posição escolhidos. */
+interface SaveJob {
+  data: PostResponse;
+  format: PostFormat;
+  blob: Blob;
+  target: DayTarget;
+  /** A posição estava livre quando a geração começou: se alguém a ocupou depois, o post vai para outro lugar. */
+  wasFree: boolean;
+  /** O item do calendário (se já existe) continua como está; senão ele recebe o tema deste post. */
+  keepEntry: boolean;
+  topic: string;
+  objetivo: string;
+}
+
+/** O que o banco tem agora (já carregado nos armazenamentos). */
+function currentOccupancy(): Occupancy {
+  return { entries: calendarStore.getSnapshot().data, postKeys: Object.keys(postsStore.getSnapshot().data) };
+}
+
+/** Busca calendário e posts de novo; false se algum dos dois não respondeu. */
+async function refreshDays(): Promise<boolean> {
+  await Promise.all([calendarStore.refresh(), postsStore.refresh()]);
+  return calendarStore.getSnapshot().status === 'ready' && postsStore.getSnapshot().status === 'ready';
+}
+
 /** Marca de tempo para nomear o arquivo baixado. */
 function timestamp(): number {
   return Date.now();
@@ -65,12 +96,18 @@ export default function GeneratorPage() {
   // Dia do calendário que abriu esta tela (?data=AAAA-MM-DD); tema e objetivo vêm dele até a pessoa editar
   // e a posição dele no dia (?pos=1 ou 2): cada data aceita até 2 posts
   const dataParam = useQueryParam('data');
-  const slot = parseSlot(useQueryParam('pos')) ?? 1;
+  const slotParam = parseSlot(useQueryParam('pos')) ?? 1;
+  const urlTarget: DayTarget | null = isValidDate(dataParam) ? { date: dataParam, slot: slotParam } : null;
   // Vindo de um pedido à agência (/pedidos), o texto que o Redator escreveu preenche o tema e o direcionamento
   const temaParam = useQueryParam('tema');
   const objetivoParam = useQueryParam('objetivo');
   const calendar = useCalendar();
-  const entry = dataParam ? calendar.find((e) => e.date === dataParam && e.slot === slot) : undefined;
+  const savedPosts = useSavedPosts();
+  const calendarStatus = useCalendarStatus().status;
+  const postsStatus = usePostsStatus().status;
+  const daysStatus =
+    calendarStatus === 'error' || postsStatus === 'error' ? 'error' : calendarStatus === 'ready' && postsStatus === 'ready' ? 'ready' : 'loading';
+  const occupancy: Occupancy = { entries: calendar, postKeys: Object.keys(savedPosts) };
   const today = useToday();
   // Posts que ainda pedem ação: os dos últimos 7 dias que ficaram para trás e os próximos
   const pending = (() => {
@@ -80,19 +117,30 @@ export default function GeneratorPage() {
     const since = toISO(weekAgo.getFullYear(), weekAgo.getMonth(), weekAgo.getDate());
     return calendar.filter((e) => needsWork(e.status) && e.date >= since).slice(0, 3);
   })();
+  // Todo post tem um dia: o do link, o que o dono escolheu aqui ou o próximo livre
+  const [picked, setPicked] = useState<DayTarget | null>(null);
+  const [pickCount, setPickCount] = useState(0);
+  const target = picked ?? urlTarget ?? (daysStatus === 'ready' ? nextFreeDay(occupancy, today) : null);
+  const targetKey = target ? entryKey(target.date, target.slot) : '';
+  const entry = target ? calendar.find((e) => e.date === target.date && e.slot === target.slot) : undefined;
+  // Só o dia que veio no link manda no tema e traz o post salvo; o dia sugerido ou trocado não mexe no que está escrito
+  const linkedEntry = picked === null && urlTarget ? entry : undefined;
   const otherEntry = entry ? calendar.find((e) => e.date === entry.date && e.slot !== entry.slot) : undefined;
+  // A escolha do dia aparece quando o link não traz um dia que existe no calendário
+  const choosing = linkedEntry === undefined && (urlTarget === null || picked !== null || daysStatus === 'ready');
   const [topicDraft, setTopic] = useState<string | null>(null);
   const [objetivoDraft, setObjetivo] = useState<string | null>(null);
-  const topic = topicDraft ?? (entry ? entryTopic(entry) || entry.objetivo : temaParam.slice(0, 300));
-  const objetivo = objetivoDraft ?? entry?.objetivo ?? objetivoParam.slice(0, 300);
+  // Sem tema no link, um dia já planejado que o dono escolheu empresta o dele
+  const topic =
+    topicDraft ?? (linkedEntry ? entryTopic(linkedEntry) || linkedEntry.objetivo : temaParam.slice(0, 300) || (entry ? entryTopic(entry) : ''));
+  const objetivo = objetivoDraft ?? linkedEntry?.objetivo ?? objetivoParam.slice(0, 300);
 
-  // Post já gerado para este dia: reaparece ao voltar à tela
-  const savedPosts = useSavedPosts();
-  const savedForDay = entry ? savedPosts[entryKey(entry.date, entry.slot)] : undefined;
-  const savedDetail = usePostDetail(entry?.date, entry?.slot, savedForDay?.savedAt);
+  // Post já gerado para o dia do link: reaparece ao voltar à tela
+  const savedForDay = targetKey ? savedPosts[targetKey] : undefined;
+  const savedDetail = usePostDetail(target?.date, target?.slot, savedForDay?.savedAt);
   const savedFormat = savedForDay ? getFormat(savedForDay.formatId) : undefined;
   const restored: GeneratedPost | null =
-    savedForDay && savedFormat
+    picked === null && urlTarget && savedForDay && savedFormat
       ? {
           titulo: savedForDay.titulo,
           usedProvider: savedForDay.usedProvider,
@@ -127,8 +175,15 @@ export default function GeneratorPage() {
   const [captionEdit, setCaption] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<CopyState>('idle');
 
+  // Gravação do post gerado: só depois dela dá para publicar ou agendar
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  const [savedKey, setSavedKey] = useState('');
+  const [notice, setNotice] = useState('');
+  const [checking, setChecking] = useState(false);
+  const busyRef = useRef(false);
+  const jobRef = useRef<SaveJob | null>(null);
   // Revisão de marca do post mostrado: o parecer é de um dia só; ao trocar de dia ele volta ao começo
-  const review = useBrandReview(`${entry?.date ?? ''}|${entry?.slot ?? ''}`);
+  const review = useBrandReview(String(pickCount));
   const reviewExtra = useRef<ReviewExtra | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const urlRef = useRef<string | null>(null);
@@ -153,6 +208,8 @@ export default function GeneratorPage() {
   const network = getNetwork(networkId);
   const selected = getFormat(formatId) ?? network.formats[0];
   const loading = step !== 'idle';
+  // O post na tela é o que está salvo neste dia (se a gravação falhou, o salvo é outro e não se publica nem se edita)
+  const persisted = Boolean(savedForDay) && (result ? saveState === 'saved' && savedKey === targetKey : restored !== null);
   const stepMessage =
     step === 'idle'
       ? ''
@@ -177,8 +234,114 @@ export default function GeneratorPage() {
     void generate();
   }
 
-  async function generate() {
-    if (loading) return;
+  function chooseTarget(next: DayTarget) {
+    setPicked(next);
+    setPickCount((n) => n + 1);
+    setError(null);
+    // O tema que está na tela continua ao trocar de dia
+    if (topic) setTopic(topic);
+    if (objetivo) setObjetivo(objetivo);
+  }
+
+  /**
+   * Antes de gastar IA: confere no banco o dia escolhido, bloqueia o agendado e pede confirmação para substituir.
+   * Devolve null se não é para gerar. `confirmed` é o "gerar" que o Calendário já confirmou (?auto=1).
+   */
+  async function prepare(confirmed: boolean): Promise<Pick<SaveJob, 'target' | 'wasFree' | 'keepEntry'> | null> {
+    if (!(await refreshDays())) {
+      setError('Não foi possível conferir o Calendário, e sem ele o post não seria salvo. Verifique a conexão e tente de novo.');
+      return null;
+    }
+    const now = currentOccupancy();
+    const chosen = picked ?? urlTarget ?? nextFreeDay(now, today);
+    if (!chosen || !isValidDate(chosen.date)) {
+      setError('Escolha o dia deste post.');
+      return null;
+    }
+    const planned = now.entries.find((e) => e.date === chosen.date && e.slot === chosen.slot);
+    const fromLink = picked === null && urlTarget !== null;
+    const taken = isOccupied(now, chosen);
+
+    if (taken) {
+      const publication = await apiJson<{ publication: PublicationView | null }>(`/api/publications?date=${chosen.date}&slot=${chosen.slot}`, {
+        cache: 'no-store'
+      }).then(
+        (data) => data.publication,
+        () => undefined
+      );
+      const schedule = pendingSchedule(publication, planned?.status);
+      if (schedule) {
+        setError(scheduleBlockMessage(chosen, schedule));
+        return null;
+      }
+      // No dia do link, preencher o item planejado é o esperado; só a arte já salva pede confirmação
+      const saved = now.postKeys.includes(entryKey(chosen.date, chosen.slot));
+      const question = fromLink ? (saved ? regenerateWarning(null) : null) : replaceWarning(now, chosen);
+      if (question && !confirmed && !window.confirm(question)) return null;
+    }
+
+    const sameTheme = planned !== undefined && topic.trim() === entryTopic(planned);
+    return { target: chosen, wasFree: !taken, keepEntry: fromLink || sameTheme };
+  }
+
+  /** Grava a arte no dia escolhido e deixa o item no Calendário. Se falhar, `jobRef` guarda tudo para tentar de novo. */
+  async function persist(job: SaveJob, legenda: string) {
+    jobRef.current = job;
+    setSaveState('saving');
+    setNotice('');
+    const fail = (message: string) => {
+      setSaveState('failed');
+      setError(`A arte foi gerada, mas ${message}`);
+    };
+
+    if (!(await refreshDays())) return fail('não foi possível falar com o Calendário para salvá-la.');
+    const now = currentOccupancy();
+    let place = job.target;
+    if (job.wasFree && isOccupied(now, place)) {
+      const free = relocate(now, place);
+      if (!free) return fail('não há dia livre no calendário para salvá-la. Escolha um dia.');
+      place = free;
+      // A escolha na tela acompanha, para "Salvar de novo" não voltar à posição ocupada
+      setPicked(free);
+      setNotice(
+        `O dia escolhido foi ocupado enquanto a arte era gerada. O post foi para o ${free.slot}º post de ${formatDay(free.date, true)}; nada foi substituído.`
+      );
+    }
+
+    const planned = now.entries.find((e) => e.date === place.date && e.slot === place.slot);
+    const keep = job.keepEntry && planned !== undefined;
+    const item = keep ? planned : entryForPost(place, job.topic, job.objetivo);
+    const failure = await savePost({ ...toSavePayload(job.data, job.format, item, job.blob), legenda });
+    if (failure) return fail(`não foi salva no banco: ${failure}`);
+    // A partir daqui a posição é deste post: tentar de novo não o muda de lugar
+    jobRef.current = { ...job, target: place, wasFree: false };
+
+    const entryFailure = keep ? (item.status === 'pendente' ? await setEntryStatus(item, 'gerado') : null) : await saveEntry(item);
+    if (entryFailure) return fail(`o Calendário não foi atualizado: ${entryFailure}`);
+
+    jobRef.current = null;
+    setSaveState('saved');
+    setSavedKey(entryKey(place.date, place.slot));
+    // A tela passa a ser a deste dia (e recarregar volta nele), sem perder o que está escrito
+    window.history.replaceState(null, '', `/?data=${place.date}&pos=${place.slot}`);
+    setPicked(null);
+  }
+
+  /** "Salvar de novo": no dia que está na escolha agora, confirmando se ele tiver outra coisa. */
+  function retrySave() {
+    let job = jobRef.current;
+    if (!job) return;
+    if (picked && isValidDate(picked.date) && entryKey(picked.date, picked.slot) !== entryKey(job.target.date, job.target.slot)) {
+      const question = replaceWarning(occupancy, picked);
+      if (question && !window.confirm(question)) return;
+      job = { ...job, target: picked, wasFree: question === null, keepEntry: false };
+    }
+    setError(null);
+    void persist(job, caption);
+  }
+
+  async function generate(confirmed = false) {
+    if (loading || busyRef.current || saveState === 'saving') return;
     if (!topic.trim()) {
       setError('Escolha uma data comemorativa ou escreva o tema do post.');
       document.getElementById('topic')?.focus();
@@ -191,6 +354,19 @@ export default function GeneratorPage() {
     const { signal } = controller;
 
     setError(null);
+    busyRef.current = true;
+    setChecking(true);
+    const plan = await prepare(confirmed);
+    busyRef.current = false;
+    setChecking(false);
+    if (!plan || signal.aborted) return;
+    // O dia fica travado no que foi conferido, mesmo que a sugestão mude durante a geração
+    setPicked(picked === null && urlTarget ? null : plan.target);
+    setTopic(topic);
+    setObjetivo(objetivo);
+    const planned = currentOccupancy().entries.find((e) => e.date === plan.target.date && e.slot === plan.target.slot);
+
+    setNotice('');
     review.reset();
     setGenerating(format);
     setStep('texto');
@@ -202,7 +378,16 @@ export default function GeneratorPage() {
 
     try {
       const { data, blob } = await requestPost(
-        { topic, objetivo, entry, provider: activeProvider, format, artMode, brand },
+        {
+          topic,
+          objetivo,
+          // Os detalhes do item só valem quando o post é daquele item
+          entry: planned && plan.keepEntry ? planned : entryForPost(plan.target, '', objetivo),
+          provider: activeProvider,
+          format,
+          artMode,
+          brand
+        },
         signal,
         (text) => {
           setStep('arte');
@@ -219,12 +404,7 @@ export default function GeneratorPage() {
       reviewExtra.current = reviewExtraOf(data);
       setCaption(data.legenda);
       setCopyState('idle');
-      if (entry) {
-        void savePost(toSavePayload(data, format, entry, blob)).then((failure) => {
-          if (failure) setError(`A arte foi gerada, mas não foi salva no banco: ${failure}`);
-        });
-      }
-      if (entry?.status === 'pendente') setEntryStatus(entry, 'gerado');
+      void persist({ data, format, blob, topic, objetivo, ...plan }, data.legenda);
     } catch (err) {
       if (signal.aborted) return;
       review.reset();
@@ -253,7 +433,8 @@ export default function GeneratorPage() {
     autoStarted.current = true;
     // Tira o auto da URL para que recarregar a página não gere de novo
     window.history.replaceState(null, '', `/?data=${entry.date}&pos=${entry.slot}`);
-    void generate();
+    // O Calendário já confirmou antes de mandar para cá; o agendamento ainda é conferido
+    void generate(true);
     // generate é recriada a cada renderização; aqui só importa o momento em que o dia carrega
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoParam, entry]);
@@ -285,9 +466,6 @@ export default function GeneratorPage() {
     }
   }
 
-  // Sem um dia do calendário o post não é salvo, então não há o que publicar daqui
-  const canPublish = Boolean(entry && savedForDay);
-
   return (
     <main className="flex flex-col gap-5 w-full max-w-[1360px] mx-auto pt-3 pb-6 px-[clamp(16px,3vw,32px)]">
       {brandStatus === 'ready' && !brandConfigured && (
@@ -306,11 +484,21 @@ export default function GeneratorPage() {
             <h1 className="mt-1 text-[1.75rem] font-semibold tracking-[-0.02em] leading-[1.2]">Criar novo post</h1>
           </header>
 
-          {entry && <DayCard entry={entry} otherEntry={otherEntry} topic={topic} onTopic={setTopic} />}
+          {linkedEntry && <DayCard entry={linkedEntry} otherEntry={otherEntry} topic={topic} onTopic={setTopic} />}
+          {choosing && (
+            <TargetPicker
+              target={target}
+              occupancy={occupancy}
+              today={today}
+              status={daysStatus}
+              disabled={loading || checking || saveState === 'saving'}
+              onChange={chooseTarget}
+            />
+          )}
 
           <TopicBlock
             topic={topic}
-            fromCalendar={entry !== undefined}
+            fromCalendar={linkedEntry !== undefined}
             hasError={Boolean(error)}
             onTopic={setTopic}
             onSubmit={() => void generate()}
@@ -344,9 +532,9 @@ export default function GeneratorPage() {
           )}
 
           <div className="flex flex-col gap-2">
-            <button type="submit" className={CP_BTN_GENERATE} aria-disabled={loading}>
+            <button type="submit" className={CP_BTN_GENERATE} aria-disabled={loading || checking}>
               {loading ? <span className={SPINNER} aria-hidden="true" /> : <span aria-hidden="true">{ICON_SPARKLE}</span>}
-              {loading ? 'Gerando…' : current ? 'Gerar de novo' : 'Gerar post'}
+              {loading ? 'Gerando…' : checking ? 'Conferindo o calendário…' : current ? 'Gerar de novo' : 'Gerar post'}
             </button>
             <p className={CP_GENERATE_NOTE}>
               {NETWORK_LABELS[selected.network]} · {selected.label} · {selected.width} × {selected.height}
@@ -387,7 +575,7 @@ export default function GeneratorPage() {
               copyState={copyState}
               onCaptionChange={setCaption}
               onCaptionBlur={() => {
-                if (entry) updatePostCaption(entry.date, entry.slot, caption).catch((e: unknown) => setError(e instanceof Error ? e.message : 'Não foi possível salvar a legenda.'));
+                if (persisted && target) updatePostCaption(target.date, target.slot, caption).catch((e: unknown) => setError(e instanceof Error ? e.message : 'Não foi possível salvar a legenda.'));
               }}
               onCopy={copyCaption}
             />
@@ -410,19 +598,33 @@ export default function GeneratorPage() {
 
           {failedText && !loading && <ImageFailureBlock texto={failedText} onRetry={() => void generate()} />}
 
-          {current && !loading && entry && savedForDay && (
-            <PublishBlock key={entryKey(entry.date, entry.slot)} date={entry.date} slot={entry.slot} formatId={savedForDay.formatId} caption={caption} />
+          {notice && (
+            <p role="status" className={CP_NOTE}>
+              {notice}
+            </p>
           )}
 
-          {current && !loading && !canPublish && (
+          {current && !loading && persisted && target && savedForDay && (
+            <PublishBlock key={targetKey} date={target.date} slot={target.slot} formatId={savedForDay.formatId} caption={caption} />
+          )}
+
+          {current && !loading && !persisted && (saveState === 'saving' || saveState === 'failed') && (
             <section className={cn(CP_CARD, CP_PUBLISH)} aria-labelledby="publicar-titulo">
               <h2 id="publicar-titulo" className={CP_TITLE}>
                 Publicar no Instagram
               </h2>
-              <p className={CP_HINT}>
-                Este post não está ligado a um dia do calendário, por isso não fica salvo e não dá para publicar ou agendar daqui. Baixe a
-                arte e copie a legenda, ou comece por um dia do <Link href="/calendario">Calendário</Link>.
-              </p>
+              {saveState === 'saving' ? (
+                <p className={CP_HINT} role="status">
+                  Salvando o post no Calendário…
+                </p>
+              ) : (
+                <>
+                  <p className={CP_HINT}>Este post ainda não está salvo, por isso não dá para publicar ou agendar. A arte continua na tela.</p>
+                  <button type="button" className={cn(CP_BTN_PRIMARY_FULL, 'self-start')} onClick={retrySave}>
+                    Salvar de novo
+                  </button>
+                </>
+              )}
             </section>
           )}
 
