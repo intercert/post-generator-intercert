@@ -10,11 +10,11 @@ import { logout } from '@/lib/session';
 import { useBrand } from '@/lib/use-brand';
 
 /**
- * Barra superior. `relative z-1` a mantém acima do brilho do fundo.
+ * Barra superior. O `z-20` mantém os menus dela (conta e clientes) acima do conteúdo da página.
  * Na impressão do relatório (`.rp-doc`) ela some.
  */
 const HEADER =
-  'relative z-1 flex items-center gap-4 max-w-[1360px] mx-auto pt-5 pb-4 px-[clamp(16px,3vw,32px)] [@media(max-width:899px)]:gap-2.5 print:[body:has(.rp-doc)_&]:hidden!';
+  'relative z-20 flex items-center gap-4 max-w-[1360px] mx-auto pt-5 pb-4 px-[clamp(16px,3vw,32px)] [@media(max-width:899px)]:gap-2.5 print:[body:has(.rp-doc)_&]:hidden!';
 const BRAND =
   'flex items-center gap-3 min-w-0 px-3 py-2 rounded-full text-ink no-underline [transition:background-color_120ms_ease-out] hover:bg-surface-high';
 /** Campo que abre a paleta: no celular vira só o ícone (44 px). */
