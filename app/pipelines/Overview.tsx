@@ -36,7 +36,7 @@ export default function Overview({ pipeline }: { pipeline: PipelineView }) {
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 min-[1000px]:grid-cols-2">
       <section className={`${CARD} gap-3`} aria-label="Números">
         <h2 className="font-display text-[1.0625rem] font-semibold">Números</h2>
-        <dl className="grid grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-2 m-0">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-2 m-0">
           {numbers.map(([term, value]) => (
             <div key={term} className="min-w-0 px-3 py-2 border border-line rounded-(--radius-control) bg-surface-high">
               <dt className="text-muted text-[0.75rem]">{term}</dt>
