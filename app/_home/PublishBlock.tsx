@@ -118,7 +118,10 @@ export default function PublishBlock({ date, slot, formatId, caption }: { date: 
       return;
     }
     if (!window.confirm(`Agendar este post para ${fmt(target.toISOString())}? O painel o publica sozinho nessa hora.`)) return;
-    void send(() => fetch('/api/publications', jsonRequest('POST', { date, slot, agendarPara: target.toISOString() })), 'Não foi possível agendar.');
+    // O servidor marcou o item como agendado; a tela do calendário precisa saber
+    void send(() => fetch('/api/publications', jsonRequest('POST', { date, slot, agendarPara: target.toISOString() })), 'Não foi possível agendar.', () =>
+      calendarStore.refresh()
+    );
   }
 
   async function cancel() {
@@ -128,6 +131,7 @@ export default function PublishBlock({ date, slot, formatId, caption }: { date: 
     try {
       const data = await apiJson<{ publication: PublicationView }>(`/api/publications/${publication.id}`, jsonRequest('DELETE'));
       setPublication(data.publication);
+      await calendarStore.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível cancelar o agendamento.');
       await fetchLatest().then((data) => setPublication(data.publication), () => undefined);
@@ -170,7 +174,8 @@ export default function PublishBlock({ date, slot, formatId, caption }: { date: 
       {scheduled && publication?.agendadaPara && (
         <p className={CP_NOTE_SCHED} role="status">
           Agendado para {fmt(publication.agendadaPara)}. O painel publica sozinho nessa hora, desde que o agendador do servidor esteja
-          ligado; pode atrasar até {MIN_LEAD_MINUTES} minutos.
+          ligado; pode atrasar até {MIN_LEAD_MINUTES} minutos. Vai ao ar a legenda e a arte do momento do agendamento: para mudar,
+          cancele o agendamento antes.
         </p>
       )}
       {error && (

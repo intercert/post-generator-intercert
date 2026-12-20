@@ -33,6 +33,11 @@ export const STUCK_GIVE_UP_MS = 60 * 60 * 1000;
 export const MAX_DUE_PER_RUN = 5;
 export const MAX_STUCK_PER_RUN = 10;
 
+/** O post mudou no meio do agendamento. */
+export const CHANGED_NOTE = 'O post deste dia mudou enquanto era agendado. Nada será publicado; confira o post e agende de novo.';
+/** Na hora de publicar o post já não está no dia agendado. */
+export const GONE_NOTE = 'O post deste dia foi apagado ou mudou de dia depois do agendamento. Nada foi publicado; agende de novo.';
+
 // ---------------------------------------------------------------- agendar e cancelar
 
 export interface ScheduleArgs extends Pick<Timing, 'now'> {
@@ -67,6 +72,12 @@ export async function schedulePost(args: ScheduleArgs): Promise<PublicationView>
   if (await repo.blocking(workspaceId, date, slot, id)) {
     if (await repo.claim(id, 'agendada')) await repo.markFailed(id, CONCURRENT_NOTE);
     throw new ApiError(CONCURRENT_NOTE, 409);
+  }
+  // O post pode ter sido apagado ou regravado enquanto a imagem era convertida
+  const current = await repo.postOfDay(workspaceId, date, slot);
+  if (!current || current.legenda !== post.legenda || !Buffer.from(current.image).equals(Buffer.from(post.image))) {
+    if (await repo.claim(id, 'agendada')) await repo.markFailed(id, CHANGED_NOTE);
+    throw new ApiError(CHANGED_NOTE, 409);
   }
   const view = await repo.latestOfDay(workspaceId, date, slot);
   if (!view) throw new ApiError('Não foi possível confirmar o agendamento. Tente de novo.', 500);
@@ -170,6 +181,9 @@ async function publishDue(args: JobArgs & { due: DuePublication; baseUrl: string
   if (now().getTime() - due.agendadaPara.getTime() > LATE_LIMIT_MS) {
     return failNow('Passou da hora marcada e o painel não publicou (o agendador do servidor pode ter ficado parado). Nada foi publicado; agende de novo.');
   }
+
+  // Sem o post no dia (apagado ou movido), a cópia guardada não vai ao ar
+  if (!(await repo.postOfDay(due.workspaceId, due.date, due.slot))) return failNow(GONE_NOTE);
 
   let token: string;
   let igUserId: string;

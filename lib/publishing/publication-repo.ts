@@ -1,5 +1,6 @@
 // Repositório das publicações sobre o Prisma. Só use no servidor.
 import { getPrisma } from '@/lib/prisma';
+import { ACTIVE_ESTADOS } from '@/lib/publishing/day-guard';
 import type { PublicationRepo } from '@/lib/publishing/publish';
 import type { PublicationEstado, PublicationView } from '@/lib/publishing/types';
 
@@ -27,8 +28,17 @@ function viewOf(row: ViewRow): PublicationView {
   };
 }
 
+const daySelect = { ...viewSelect, workspaceId: true, date: true, slot: true } as const;
+
 export function prismaPublicationRepo(): PublicationRepo {
   const prisma = getPrisma();
+
+  /** O dia deixa de estar "agendado" quando não sobra publicação ativa. Só mexe em `agendado`: `postado` nunca volta. */
+  async function unscheduleDay({ workspaceId, date, slot }: { workspaceId: string; date: string; slot: number }) {
+    const active = await prisma.publication.findFirst({ where: { workspaceId, date, slot, estado: { in: ACTIVE_ESTADOS } }, select: { id: true } });
+    if (!active) await prisma.calendarEntry.updateMany({ where: { workspaceId, date, slot, status: 'agendado' }, data: { status: 'gerado' } });
+  }
+
   return {
     async postOfDay(workspaceId, date, slot) {
       const row = await prisma.post.findUnique({
@@ -47,10 +57,18 @@ export function prismaPublicationRepo(): PublicationRepo {
     },
 
     async create(workspaceId, data) {
-      return prisma.publication.create({
+      const create = prisma.publication.create({
         data: { workspaceId, ...data, jpeg: new Uint8Array(data.jpeg), estado: data.agendadaPara ? 'agendada' : 'aprovada' },
         select: { id: true }
       });
+      if (!data.agendadaPara) return create;
+      // Agendar marca o dia no calendário, na mesma transação
+      const { date, slot } = data;
+      const [row] = await prisma.$transaction([
+        create,
+        prisma.calendarEntry.updateMany({ where: { workspaceId, date, slot, status: { in: ['pendente', 'gerado'] } }, data: { status: 'agendado' } })
+      ]);
+      return row;
     },
 
     async claim(id, from = 'aprovada') {
@@ -72,7 +90,9 @@ export function prismaPublicationRepo(): PublicationRepo {
     },
 
     async markFailed(id, motivo) {
-      return viewOf(await prisma.publication.update({ where: { id }, data: { estado: 'falhou', motivo: motivo.slice(0, 2000) }, select: viewSelect }));
+      const row = await prisma.publication.update({ where: { id }, data: { estado: 'falhou', motivo: motivo.slice(0, 2000) }, select: daySelect });
+      if (row.agendadaPara) await unscheduleDay(row);
+      return viewOf(row);
     },
 
     async latestOfDay(workspaceId, date, slot) {
@@ -105,7 +125,9 @@ export function prismaPublicationRepo(): PublicationRepo {
         data: { estado: 'aprovada', agendadaPara: null }
       });
       if (count !== 1) return null;
-      return viewOf(await prisma.publication.findUniqueOrThrow({ where: { id }, select: viewSelect }));
+      const row = await prisma.publication.findUniqueOrThrow({ where: { id }, select: daySelect });
+      await unscheduleDay(row);
+      return viewOf(row);
     },
 
     async jpegOf(id) {

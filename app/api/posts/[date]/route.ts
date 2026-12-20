@@ -5,6 +5,7 @@ import { ApiError, jsonBody } from '@/lib/api-error';
 import { currentWorkspaceId, handle, slotOf } from '@/lib/db';
 import { getPrisma } from '@/lib/prisma';
 import { postDetailSelect, toPostDetail } from '@/lib/post-rows';
+import { assertPostUnlocked, cancelSchedulesOfDay } from '@/lib/publishing/day-guard';
 
 type Context = { params: Promise<{ date: string }> };
 
@@ -72,6 +73,7 @@ export async function PUT(req: Request, context: Context) {
     if (!data.formatId) throw new ApiError('Informe o formato do post (formatId).', 400);
 
     const workspaceId = await currentWorkspaceId();
+    await assertPostUnlocked(getPrisma(), { workspaceId, date, slot });
     // Trocar a imagem de um carrossel o transforma num post comum; salvar a mesma capa de novo mantém o carrossel
     const current = await getPrisma().post.findUnique({
       where: { workspaceId_date_slot: { workspaceId, date, slot } },
@@ -97,21 +99,30 @@ export async function PATCH(req: Request, context: Context) {
     if (typeof body.legenda !== 'string') throw new ApiError('Envie a legenda em "legenda".', 400);
 
     const workspaceId = await currentWorkspaceId();
-    const { count } = await getPrisma().post.updateMany({
+    const legenda = body.legenda.slice(0, 5000);
+    const prisma = getPrisma();
+    await assertPostUnlocked(prisma, { workspaceId, date, slot });
+    const { count } = await prisma.post.updateMany({
       where: { workspaceId, date, slot },
-      data: { legenda: body.legenda.slice(0, 5000) }
+      data: { legenda }
     });
     if (count === 0) throw new ApiError('Este dia ainda não tem post salvo.', 404);
     return NextResponse.json({ ok: true });
   });
 }
 
+/** Apaga o post e cancela o agendamento dele; recusa (409) se ele está sendo publicado agora. */
 export async function DELETE(req: Request, context: Context) {
   return handle(async () => {
     const date = await dateOf(context);
     const slot = slotOf(req);
     const workspaceId = await currentWorkspaceId();
-    await getPrisma().post.deleteMany({ where: { workspaceId, date, slot } });
+    await getPrisma().$transaction(async (tx) => {
+      const canceled = await cancelSchedulesOfDay(tx, { workspaceId, date, slot });
+      await tx.post.deleteMany({ where: { workspaceId, date, slot } });
+      // Sem post o dia volta a "a fazer"
+      if (canceled) await tx.calendarEntry.updateMany({ where: { workspaceId, date, slot, status: 'agendado' }, data: { status: 'pendente' } });
+    });
     return NextResponse.json({ ok: true });
   });
 }

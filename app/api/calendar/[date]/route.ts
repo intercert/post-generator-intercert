@@ -3,6 +3,7 @@ import { ENTRY_STATUSES, isValidDate, type EntryStatus } from '@/lib/calendar';
 import { ApiError, jsonBody } from '@/lib/api-error';
 import { currentWorkspaceId, handle, slotOf } from '@/lib/db';
 import { getPrisma } from '@/lib/prisma';
+import { cancelSchedulesOfDay } from '@/lib/publishing/day-guard';
 
 type Context = { params: Promise<{ date: string }> };
 
@@ -31,17 +32,17 @@ export async function PATCH(req: Request, context: Context) {
   });
 }
 
-/** Remove um post do dia (posição em ?slot=) e a arte gerada dele. */
+/** Remove um post do dia (posição em ?slot=), a arte gerada e o agendamento dele (409 se está sendo publicado agora). */
 export async function DELETE(req: Request, context: Context) {
   return handle(async () => {
     const date = await dateOf(context);
     const slot = slotOf(req);
     const workspaceId = await currentWorkspaceId();
-    const prisma = getPrisma();
-    await prisma.$transaction([
-      prisma.post.deleteMany({ where: { workspaceId, date, slot } }),
-      prisma.calendarEntry.deleteMany({ where: { workspaceId, date, slot } })
-    ]);
+    await getPrisma().$transaction(async (tx) => {
+      await cancelSchedulesOfDay(tx, { workspaceId, date, slot });
+      await tx.post.deleteMany({ where: { workspaceId, date, slot } });
+      await tx.calendarEntry.deleteMany({ where: { workspaceId, date, slot } });
+    });
     return NextResponse.json({ ok: true });
   });
 }

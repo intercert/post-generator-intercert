@@ -185,7 +185,8 @@ describe('/api/publications', () => {
       expect(fetchMock).not.toHaveBeenCalled();
       expect(h.state.pubs[0]).toMatchObject({ estado: 'agendada' });
       expect(h.state.pubs[0].jpeg).toBeInstanceOf(Uint8Array);
-      expect(h.state.calendar).toHaveLength(0);
+      // Agendar só marca o dia como agendado, nunca como postado
+      expect(h.state.calendar).toMatchObject([{ data: { status: 'agendado' } }]);
     });
 
     it('horário ruim: o erro vai no corpo e nada é gravado', async () => {

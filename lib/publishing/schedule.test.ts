@@ -248,6 +248,16 @@ describe('agendar (E02-REQ-12)', () => {
     expect(m.rows).toHaveLength(0);
   });
 
+  it('post apagado enquanto a imagem era convertida: 409 e nada fica agendado', async () => {
+    const m = memory();
+    const original = m.repo.postOfDay;
+    let calls = 0;
+    m.repo.postOfDay = async (...args) => (++calls === 1 ? original(...args) : null);
+    const error = await failure(run(m, new Date(NOW.getTime() + HOUR).toISOString()));
+    expect(error.status).toBe(409);
+    expect(m.rows[0].estado).toBe('falhou');
+  });
+
   it('dois pedidos juntos: o segundo, ao se ver com outro, desiste', async () => {
     const m = memory();
     const original = m.repo.blocking;
@@ -414,6 +424,16 @@ describe('job de agendadas', () => {
     const p = provider();
     expect(await job(m, p)).toMatchObject({ falhas: 1 });
     expect(m.get(r.id).motivo).toContain('mudou depois do agendamento');
+    expect(p.criarConteiner).not.toHaveBeenCalled();
+  });
+
+  it('post apagado ou movido depois de agendar: falha sem falar com a Meta', async () => {
+    const m = memory();
+    const r = m.seed({});
+    m.repo.postOfDay = async () => null;
+    const p = provider();
+    expect(await job(m, p)).toMatchObject({ publicadas: 0, falhas: 1 });
+    expect(m.get(r.id).motivo).toContain('apagado ou mudou de dia');
     expect(p.criarConteiner).not.toHaveBeenCalled();
   });
 
