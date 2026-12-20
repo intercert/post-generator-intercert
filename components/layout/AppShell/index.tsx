@@ -3,15 +3,16 @@
 import ConfirmHost from '@/components/ConfirmDialog';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import CommandPalette from '@/components/CommandPalette';
+import { useEffect, useRef, useState } from 'react';
+import CommandPalette from '@/components/layout/CommandPalette';
 import ConnectionBanner from '@/components/ConnectionBanner';
 import DataBanner from '@/components/DataBanner';
-import LocalDataMigration from '@/components/LocalDataMigration';
-import MobileNav from '@/components/MobileNav';
-import Sidebar from '@/components/Sidebar';
-import TopBar from '@/components/TopBar';
+import LocalDataMigration from '@/components/layout/LocalDataMigration';
+import MobileNav from '@/components/layout/MobileNav';
+import Sidebar from '@/components/layout/Sidebar';
+import TopBar from '@/components/layout/TopBar';
 import { screenForShortcut } from '@/lib/nav';
+import type { AppShellProps } from './types';
 
 /**
  * A casca: o brilho da marca no fundo (::before fixo), a barra lateral e a coluna com a barra de cima e o conteúdo.
@@ -27,7 +28,7 @@ const SKIP =
 
 // A tela de login e a página pública de aprovação do cliente (/aprovar/<código>) ocupam a página inteira, sem barras, menu
 // nem chamadas à API: quem as abre não tem login e não vê nada do painel.
-export default function AppShell({ children }: { children: ReactNode }) {
+export default function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const isLogin = pathname === '/login' || pathname.startsWith('/aprovar/');
   const router = useRouter();

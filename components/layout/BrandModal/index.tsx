@@ -47,8 +47,7 @@ import {
   TEXTAREA,
   TEXTAREA_SHORT
 } from '@/components/styles';
-
-type TextKey = Exclude<keyof typeof TEXT_LIMITS, 'quando' | 'descricao'>;
+import type { BrandModalProps, FieldProps, LayoutField, LogoPickerProps, SelectProps, TextKey } from './types';
 
 const COLOR_LABELS: Record<ColorKey, { label: string; hint: string }> = {
   corPrimaria: { label: 'Cor principal', hint: 'Caixas escuras, fundos azuis.' },
@@ -62,16 +61,6 @@ const TWO = 'grid gap-4 min-[640px]:grid-cols-[1fr_1fr]';
 const LOGO_PREVIEW =
   'grid flex-none place-items-center w-40 h-24 p-2.5 border-[1.5px] border-line rounded-xl bg-white text-muted text-[0.875rem]';
 
-interface Props {
-  initial: Brand;
-  /** Pontos que a análise pediu para a pessoa conferir. */
-  notes?: string[];
-  /** Frase sobre a origem dos dados (ex.: "Analisado por Claude"). */
-  source?: string;
-  onSave: (brand: Brand) => void;
-  onCancel: () => void;
-}
-
 function Field({
   id,
   label,
@@ -81,16 +70,7 @@ function Field({
   multiline,
   placeholder,
   onChange
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  value: string;
-  max: number;
-  multiline?: boolean;
-  placeholder?: string;
-  onChange: (value: string) => void;
-}) {
+}: FieldProps) {
   return (
     <div>
       <div className={CAPTION_HEAD}>
@@ -133,13 +113,7 @@ function Select<T extends string>({
   value,
   options,
   onChange
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: readonly (readonly [T, string])[];
-  onChange: (value: T) => void;
-}) {
+}: SelectProps<T>) {
   return (
     <div>
       <label htmlFor={id} className={cn(LABEL, 'block mb-1.5')}>
@@ -162,13 +136,7 @@ function LogoPicker({
   value,
   dark,
   onChange
-}: {
-  title: string;
-  hint: string;
-  value: string;
-  dark?: boolean;
-  onChange: (png: string) => void;
-}) {
+}: LogoPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -220,7 +188,7 @@ function LogoPicker({
   );
 }
 
-export default function BrandModal({ initial, notes = [], source, onSave, onCancel }: Props) {
+export default function BrandModal({ initial, notes = [], source, onSave, onCancel }: BrandModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<Brand>(initial);
 
@@ -243,8 +211,6 @@ export default function BrandModal({ initial, notes = [], source, onSave, onCanc
       {...o}
     />
   );
-
-  type LayoutField = 'layouts' | 'layoutsStory';
 
   function toggleLayout(field: LayoutField, tipo: LayoutKind, on: boolean) {
     setDraft((d) => ({

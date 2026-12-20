@@ -7,7 +7,7 @@ import { ErrorState, LoadingGrid, RefusedNote } from '@/app/_conta/AccountStates
 import { useAccountData } from '@/app/_conta/use-account-data';
 import { Heatmap, StackBar } from '@/components/painel/charts';
 import { Card, DemoNote, Eyebrow, Hot, InsightChip, NoDataState, Sentence, Underline } from '@/components/painel/ui';
-import { ICON_GLOBE } from '@/components/nav-icons';
+import { ICON_GLOBE } from '@/components/ui/NavIcons';
 import type { AudienceResponse } from '@/lib/account-view';
 import { formatInt, formatPercent } from '@/lib/format-number';
 import { AGE_BANDS, ageSummary, CITIES, HEATMAP, HEATMAP_DAYS, HEATMAP_HOURS, heatmapPeak } from '@/lib/mock/painel';

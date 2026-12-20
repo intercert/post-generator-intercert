@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ICON_SPARKLE } from '@/components/nav-icons';
+import { ICON_SPARKLE } from '@/components/ui/NavIcons';
 import { useDemoMode } from '@/lib/use-demo';
 import { cn } from '@/lib/utils';
 import { BTN_PRIMARY_FULL, BTN_QUIET_FULL } from '@/components/styles';

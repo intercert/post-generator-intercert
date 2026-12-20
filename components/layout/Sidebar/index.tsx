@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId, useState } from 'react';
-import { GROUP_ICONS, NAV_ICONS } from '@/components/nav-icons';
+import { GROUP_ICONS, NAV_ICONS } from '@/components/ui/NavIcons';
 import NavBadgeMark from '@/components/NavBadgeMark';
-import { navItemLabel, useNavBadges } from '@/components/nav-items';
+import { navItemLabel, useNavBadges } from '@/lib/use-nav-badges';
 import { groupForPath, groupItems, isActivePath, NAV_GROUPS, NAV_ITEMS, type NavGroup, type NavItem } from '@/lib/nav';
 import { navBadge } from '@/lib/nav-badges';
 import { useNavPinned } from '@/lib/use-nav-pinned';

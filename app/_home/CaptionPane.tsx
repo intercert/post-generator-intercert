@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { LAYOUT_LABELS } from '@/lib/brand';
-import { ICON_SPARKLE } from '@/components/nav-icons';
+import { ICON_SPARKLE } from '@/components/ui/NavIcons';
 import { captionCounter, splitHashtags, writtenWithLine } from './caption-view';
 import type { CopyState, GeneratedPost } from './types';
 import { cn } from '@/lib/utils';

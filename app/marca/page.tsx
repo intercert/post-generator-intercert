@@ -22,7 +22,7 @@ import {
   SHELL,
   btn
 } from '@/app/_conta/estilos';
-import BrandModal from '@/components/BrandModal';
+import BrandModal from '@/components/layout/BrandModal';
 import ComeceAqui from '@/components/ComeceAqui';
 import {
   FORMAT_KIND_LABELS,

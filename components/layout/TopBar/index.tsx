@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import ClientSwitcher from '@/components/ClientSwitcher';
-import ConnectionPill from '@/components/ConnectionPill';
+import ClientSwitcher from '@/components/layout/ClientSwitcher';
+import ConnectionPill from '@/components/layout/ConnectionPill';
 import ThemeToggle from '@/components/ThemeToggle';
-import { ICON_LOGOUT, ICON_SPARKLE } from '@/components/nav-icons';
+import { ICON_LOGOUT, ICON_SPARKLE } from '@/components/ui/NavIcons';
 import { logout } from '@/lib/session';
 import { useBrand } from '@/lib/use-brand';
+import type { TopBarProps } from './types';
 
 /**
  * Barra superior. O `z-20` mantém os menus dela (conta e clientes) acima do conteúdo da página.
@@ -29,7 +30,7 @@ const MENU_ITEM =
 const noopSubscribe = () => () => {};
 
 /** Barra superior: empresa, campo de comando, conexão do Instagram, tema e avatar com a saída. */
-export default function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
+export default function TopBar({ onOpenPalette }: TopBarProps) {
   const brand = useBrand();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);

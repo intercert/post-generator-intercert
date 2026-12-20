@@ -1,7 +1,7 @@
 'use client';
 
 import { useTheme } from '@/lib/use-theme';
-import { ICON_MOON, ICON_SUN } from '@/components/nav-icons';
+import { ICON_MOON, ICON_SUN } from '@/components/ui/NavIcons';
 
 export default function ThemeToggle() {
   const { mode, toggle } = useTheme();

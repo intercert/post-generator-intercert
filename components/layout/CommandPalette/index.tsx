@@ -6,7 +6,8 @@ import { buildCommands, filterCommands, moveIndex, type Command } from '@/lib/na
 import { logout } from '@/lib/session';
 import { useDemoMode } from '@/lib/use-demo';
 import { useTheme } from '@/lib/use-theme';
-import { ICON_SPARKLE, NAV_ICONS } from '@/components/nav-icons';
+import { ICON_SPARKLE, NAV_ICONS } from '@/components/ui/NavIcons';
+import type { CommandPaletteProps } from './types';
 
 /**
  * A paleta é um <dialog> modal, centrado no topo. `relative z-1` é herança do CSS antigo da casca
@@ -24,7 +25,7 @@ const OPTION =
  * Paleta ⌘K: vai a uma tela ou aciona um atalho (trocar tema, sair), filtrando pelo que a pessoa digita.
  * Só navegação e atalhos; não chama IA. Aberta como <dialog> modal: o foco fica preso e Esc fecha.
  */
-export default function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const router = useRouter();
   const { toggle } = useTheme();
   const { demo, setDemo } = useDemoMode();

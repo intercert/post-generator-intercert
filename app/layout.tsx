@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { Bricolage_Grotesque, Geist_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import "./painel.css";
-import AppShell from "@/components/AppShell";
-import BrandTheme from "@/components/BrandTheme";
-import { THEME_SCRIPT } from "@/components/theme-script";
+import AppShell from "@/components/layout/AppShell";
+import BrandTheme from "@/components/layout/BrandTheme";
+import { THEME_SCRIPT } from "@/lib/theme-script";
 
 // As três fontes do sistema visual (DESIGN.md versão 2): títulos, texto e números.
 const bricolage = Bricolage_Grotesque({

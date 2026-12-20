@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { PieceKind } from '@/lib/agents/funnel-types';
 
-// Ícones em SVG próprio (traço de 1,8), um por tipo de peça, no mesmo estilo de components/nav-icons.tsx.
+// Ícones em SVG próprio (traço de 1,8), um por tipo de peça, no mesmo estilo de components/ui/NavIcons.
 
 function icon(children: ReactNode, size = 18) {
   return (

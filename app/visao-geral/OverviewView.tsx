@@ -49,7 +49,7 @@ import {
 } from '@/app/_painel/estilos';
 import { Heatmap, HourBars, LineChart, Sparkline, StackBar } from '@/components/painel/charts';
 import { Card, DemoNote, Eyebrow, Hot, InsightChip, NoDataState, Sentence, Underline } from '@/components/painel/ui';
-import { ICON_ARROW, ICON_CALENDAR_SMALL } from '@/components/nav-icons';
+import { ICON_ARROW, ICON_CALENDAR_SMALL } from '@/components/ui/NavIcons';
 import { longLabel, type MetricBlock, type OverviewResponse } from '@/lib/account-view';
 import { formatCompact, formatDelta, formatInt } from '@/lib/format-number';
 import { MOCK_POSTS, overviewFor, PERIODS, POST_KIND_LABELS, topPostsByReach, type PeriodId } from '@/lib/mock/painel';

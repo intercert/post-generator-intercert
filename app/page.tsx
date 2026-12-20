@@ -4,7 +4,7 @@ import { confirmDialog } from '@/components/ConfirmDialog';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_FORMAT_ID, DEFAULT_NETWORK, NETWORK_LABELS, getFormat, getNetwork, type NetworkId, type PostFormat } from '@/lib/formats';
-import { ICON_SPARKLE } from '@/components/nav-icons';
+import { ICON_SPARKLE } from '@/components/ui/NavIcons';
 import { useBrand, useBrandConfigured, useBrandStatus } from '@/lib/use-brand';
 import { useProviders } from '@/lib/use-providers';
 import { useSampleCounts } from '@/lib/use-samples';

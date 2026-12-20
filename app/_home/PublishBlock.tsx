@@ -7,7 +7,7 @@ import type { Slot } from '@/lib/calendar';
 import { updatePostCaption } from '@/lib/post-store';
 import { CAPTION_LIMIT, PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
 import type { PublicationView } from '@/lib/publishing/types';
-import { ICON_CALENDAR_SMALL } from '@/components/nav-icons';
+import { ICON_CALENDAR_SMALL } from '@/components/ui/NavIcons';
 import { calendarStore } from '@/lib/use-calendar';
 import { useAccountView } from '@/lib/use-account-view';
 import BestTimeHint from './BestTimeHint';

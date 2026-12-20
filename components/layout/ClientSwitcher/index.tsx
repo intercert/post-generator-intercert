@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ICON_UNFOLD } from '@/components/nav-icons';
+import { ICON_UNFOLD } from '@/components/ui/NavIcons';
 import { clientsStore, switchClient, useClients } from '@/lib/use-clients';
 import { cn } from '@/lib/utils';
+import type { ClientSwitcherProps } from './types';
 
 const TRIGGER =
   'flex items-center gap-2 w-full min-w-0 max-w-[260px] px-3 py-2 rounded-full bg-transparent text-ink text-left cursor-pointer [transition:background-color_120ms_ease-out] hover:bg-surface-high aria-expanded:bg-surface-high [@media(max-width:640px)]:max-w-[150px] [@media(max-width:640px)]:px-1.5 overflow-hidden';
@@ -19,7 +20,7 @@ const NOTE = 'px-3 py-2 text-muted text-[0.8125rem]';
  * Seletor do cliente ativo, na barra superior. Mostra o cliente de agora, lista os outros ativos e leva a /clientes.
  * Trocar recarrega a página: todos os dados da tela passam a ser do novo cliente.
  */
-export default function ClientSwitcher({ fallbackName }: { fallbackName: string }) {
+export default function ClientSwitcher({ fallbackName }: ClientSwitcherProps) {
   const { status, data } = useClients();
   const [open, setOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);

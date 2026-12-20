@@ -4,12 +4,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { useBrand, useBrandConfigured, useBrandStatus } from '@/lib/use-brand';
 
-declare global {
-  interface Window {
-    __applyBrandTheme?: (brand: { corPrimaria?: string; corDestaque?: string }) => void;
-  }
-}
-
 const THEME_CACHE_KEY = 'post-generator:theme:v1';
 
 /**

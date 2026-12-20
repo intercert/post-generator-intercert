@@ -6,8 +6,7 @@ import { useEffect } from 'react';
 import { refreshAccountView, useAccountView } from '@/lib/use-account-view';
 import type { AccountView } from '@/lib/publishing/types';
 import { cn } from '@/lib/utils';
-
-type Tone = 'ok' | 'warn' | 'bad' | 'idle';
+import type { Tone } from './types';
 
 /** Pílula: no celular (até 899 px) mostra só o ponto de cor, num alvo de toque de 44 px. */
 const PILL =
