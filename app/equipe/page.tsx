@@ -1,4 +1,4 @@
-import TeamView from './TeamView';
+import TeamView from '@/screens/Equipe';
 
 export const metadata = { title: 'Equipe' };
 

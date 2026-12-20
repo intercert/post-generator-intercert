@@ -1,4 +1,4 @@
-import BusinessForm from './BusinessForm';
+import BusinessForm from '@/screens/Negocio';
 
 export const metadata = { title: 'Ficha do negócio' };
 

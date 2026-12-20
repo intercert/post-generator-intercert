@@ -1,4 +1,4 @@
-import ClientsView from './ClientsView';
+import ClientsView from '@/screens/Clientes';
 
 export const metadata = { title: 'Clientes' };
 
