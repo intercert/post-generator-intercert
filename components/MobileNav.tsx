@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { NAV_ICONS } from '@/components/nav-icons';
+import { GROUP_ICONS, NAV_ICONS } from '@/components/nav-icons';
 import { navItemLabel, usePendingCount } from '@/components/nav-items';
 import { isActivePath, MOBILE_MAIN_IDS, NAV_GROUPS, NAV_ITEMS, type NavItem } from '@/lib/nav';
 import { cn } from '@/lib/utils';
@@ -86,7 +86,10 @@ export default function MobileNav() {
           if (items.length === 0) return null;
           return (
             <section key={group} className="mb-2">
-              <h2 className="px-3 py-1 text-muted font-mono text-[0.6875rem] font-semibold tracking-[0.08em] uppercase">{group}</h2>
+              <h2 className="flex items-center gap-2 px-3 py-1 text-ink text-[0.875rem] font-semibold [&_svg]:size-[18px] [&_svg]:text-accent-text">
+                {GROUP_ICONS[group]}
+                {group}
+              </h2>
               <ul className="grid grid-cols-2 gap-1">
                 {items.map((item) => (
                   <li key={item.id}>
