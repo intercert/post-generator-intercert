@@ -3,6 +3,8 @@
 import type { ReactNode } from 'react';
 import { CARD, CHIP, EYEBROW, HINT, btn } from '@/app/_agencia/ui';
 import CopyButton from '@/app/estrategia/CopyButton';
+import PlaceInCalendar from '@/app/estrategia/PlaceInCalendar';
+import { scriptDay } from '@/lib/handoff/planning';
 import type { VideoView } from '@/lib/video/types';
 import { VIDEO_STYLES } from '@/lib/video/styles';
 import { fileName, sceneTime, scriptMeta, scriptToText } from '@/lib/video/view';
@@ -76,6 +78,10 @@ export default function ScriptBoard({ roteiro, onDelete }: { roteiro: VideoView;
           <button type="button" className={btn('danger', 'sm')} onClick={onDelete}>
             Excluir
           </button>
+        </div>
+        <div className="flex flex-col items-start gap-1.5">
+          <span className={EYEBROW}>Próximo passo</span>
+          <PlaceInCalendar draft={scriptDay(roteiro)} />
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import ComeceAqui, { ProximoPasso } from '@/components/ComeceAqui';
 import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/app/_agencia/ui';
 import { TOUCH } from '@/app/estrategia/touch';
 import { apiJson, jsonRequest } from '@/lib/api-client';
@@ -58,6 +59,8 @@ export default function BusinessForm() {
   const [retry, setRetry] = useState(0);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  // Sobe a cada ficha salva, para o "Comece por aqui" ler de novo
+  const [savedCount, setSavedCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,6 +88,7 @@ export default function BusinessForm() {
     try {
       const data = await apiJson<{ ficha: BusinessProfile }>('/api/negocio', jsonRequest('PUT', { ficha }));
       setFicha(data.ficha);
+      setSavedCount((n) => n + 1);
       setNotice({ ok: true, text: 'Ficha salva. As próximas gerações já usam estas informações.' });
     } catch (e) {
       setNotice({ ok: false, text: messageOf(e, 'Não foi possível salvar a ficha.') });
@@ -106,6 +110,8 @@ export default function BusinessForm() {
         <h1 className="font-display text-[1.75rem] font-semibold">Ficha do negócio</h1>
         <p className={HINT}>Preencha uma vez: os textos, roteiros, estratégias, funis e pesquisas passam a usar estes dados. Todos os campos são opcionais.</p>
       </header>
+
+      <ComeceAqui atual="ficha" versao={savedCount} />
 
       {!ficha && loadError && (
         <div className={`${CARD} items-start gap-2`} role="alert">
@@ -208,6 +214,7 @@ export default function BusinessForm() {
                 {notice.text}
               </p>
             )}
+            {notice?.ok && <ProximoPasso atual="ficha" versao={savedCount} />}
           </div>
         </form>
       )}

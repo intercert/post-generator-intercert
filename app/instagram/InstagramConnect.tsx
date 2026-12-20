@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ACTIONS, ACTION_BTN, CARD, ERROR, FIELDS, FIELD_HINT, HINT, INPUT, LABEL, NOTICE_OK, btn } from '@/app/_conta/estilos';
+import ComeceAqui from '@/components/ComeceAqui';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import type { AccountView, InstagramEstado } from '@/lib/publishing/types';
 
@@ -90,6 +91,9 @@ export default function InstagramConnect() {
 
   return (
     <div className="grid items-start gap-4 max-w-[1000px] min-[1000px]:grid-cols-2 min-[1000px]:gap-6">
+      <div className="col-[1/-1]">
+        <ComeceAqui atual="instagram" versao={connected ? connected.estado : 'sem-conta'} />
+      </div>
       {account === null && !loadError && (
         <p className={`${HINT} col-[1/-1]`} role="status">
           Carregando a conta…

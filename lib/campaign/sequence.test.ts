@@ -50,3 +50,16 @@ describe('runCampaign', () => {
     expect(t.runners.roteiro).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('o que uma etapa passa para a outra', () => {
+  it('a estratégia e o roteiro recebem a pesquisa já feita', async () => {
+    const vistos: unknown[] = [];
+    const t = setup(true, {
+      estrategia: async (_, anteriores) => (vistos.push(anteriores.pesquisa), 'e'),
+      roteiro: async (_, anteriores) => (vistos.push(anteriores.pesquisa), 'r')
+    });
+    await runCampaign(t.runners, t.current, t.change);
+    const feita = { status: 'feito', value: 'pesquisa: vender mais' };
+    expect(vistos).toEqual([feita, feita]);
+  });
+});

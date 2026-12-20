@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, btn } from '@/app/_agencia/ui';
 import { STRATEGY_LIMITS, type StrategyBrief } from '@/lib/strategy/types';
+import { readPrefill } from '@/lib/handoff/planning';
+import { usePrefill } from '@/lib/handoff/use-prefill';
 import { briefFromForm, DETAIL_FIELDS, EMPTY_FORM, EXAMPLES, type BriefForm } from '@/lib/strategy/view';
 
 const BAR = 'h-2.5 rounded-[5px] bg-accent opacity-35 animate-pulse motion-reduce:animate-none';
@@ -25,6 +27,12 @@ export default function BriefFormView({
   const [invalid, setInvalid] = useState<string | null>(null);
   const errorBox = useRef<HTMLParagraphElement>(null);
   const message = invalid ?? error;
+
+  // Vindo da Pesquisa (?intencao=), o texto chega preenchido
+  usePrefill(
+    (params) => readPrefill(params, { intencao: STRATEGY_LIMITS.intencao }),
+    ({ intencao }) => setForm((f) => ({ ...f, intencao: intencao! }))
+  );
 
   // Falhou depois de uma espera longa: leva o olhar (e o leitor de tela) até a mensagem
   useEffect(() => {

@@ -33,6 +33,8 @@ function syncUrl(selection: Selection | null) {
 export function useFunnels() {
   const [list, setList] = useState<ListState>({ status: 'loading' });
   const urlId = useQueryParam('id');
+  // Briefing vindo da Estratégia: abre o formulário em vez do funil mais novo
+  const prefill = useQueryParam('objetivo');
   // `null` = o dono ainda não escolheu nada: vale o link (`?id=`), senão o funil mais novo, senão o formulário
   const [picked, setPicked] = useState<Selection | null>(null);
   const [loaded, setLoaded] = useState<{ id: string; funil: FunnelView } | null>(null);
@@ -61,9 +63,10 @@ export function useFunnels() {
   const selection: Selection | null = useMemo(() => {
     if (picked) return picked;
     if (urlId) return { kind: 'funil', id: urlId };
+    if (prefill) return { kind: 'novo' };
     if (list.status === 'ok') return list.funis.length > 0 ? { kind: 'funil', id: list.funis[0].id } : { kind: 'novo' };
     return null;
-  }, [picked, urlId, list]);
+  }, [picked, urlId, prefill, list]);
 
   const openId = selection?.kind === 'funil' ? selection.id : null;
 

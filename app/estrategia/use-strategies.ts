@@ -22,6 +22,8 @@ function syncUrl(id: string | null) {
 export function useStrategies() {
   const [list, setList] = useState<ListState>({ status: 'loading' });
   const urlId = useQueryParam('id');
+  // Intenção vinda de outra tela: abre o formulário em vez da mais nova
+  const prefill = useQueryParam('intencao');
   // `null` = o dono ainda não escolheu: vale o link (`?id=`), senão a mais nova, senão o formulário
   const [picked, setPicked] = useState<Selection | null>(null);
   const [loaded, setLoaded] = useState<StrategyView | null>(null);
@@ -43,7 +45,7 @@ export function useStrategies() {
     void reloadList();
   }, [reloadList]);
 
-  const openId = picked ? picked.id : urlId || (list.status === 'ok' ? (list.itens[0]?.id ?? null) : null);
+  const openId = picked ? picked.id : urlId || (!prefill && list.status === 'ok' ? (list.itens[0]?.id ?? null) : null);
 
   useEffect(() => {
     if (!openId) return;

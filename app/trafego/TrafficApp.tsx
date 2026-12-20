@@ -4,6 +4,8 @@ import { useState, type FormEvent } from 'react';
 import CopyButton from '@/app/estrategia/CopyButton';
 import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/app/_agencia/ui';
 import { TOUCH } from '@/app/estrategia/touch';
+import { readPrefill } from '@/lib/handoff/planning';
+import { usePrefill } from '@/lib/handoff/use-prefill';
 import { parseTrafficBrief } from '@/lib/traffic/brief';
 import { DEFAULT_ASSUMPTIONS, estimate, estimateRows, parseNumber, type Assumptions } from '@/lib/traffic/calc';
 import { createTrafficPlan } from '@/lib/traffic/client';
@@ -52,6 +54,12 @@ export default function TrafficApp() {
   const [result, setResult] = useState<{ brief: TrafficBrief; data: TrafficResult } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Vindo da Estratégia, o que ela já sabe chega preenchido; o plano só sai com o clique
+  usePrefill(
+    (params) => readPrefill(params, { anunciar: TRAFFIC_LIMITS.anunciar, verba: 15, preco: 15 }),
+    (values) => setForm((f) => ({ ...f, ...values }))
+  );
 
   // A calculadora usa o que está digitado agora, sem esperar o plano
   const assumptions: Assumptions = { cpc: parseNumber(rates.cpc) ?? 0, taxaContato: parseNumber(rates.taxaContato) ?? 0, taxaVenda: parseNumber(rates.taxaVenda) ?? 0 };

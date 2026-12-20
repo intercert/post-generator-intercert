@@ -24,6 +24,7 @@ import {
   btn
 } from '@/app/_conta/estilos';
 import BrandModal from '@/components/BrandModal';
+import ComeceAqui from '@/components/ComeceAqui';
 import {
   FORMAT_KIND_LABELS,
   HIGHLIGHT_LABELS,
@@ -478,6 +479,10 @@ export default function BrandPage() {
           </div>
         )}
       </header>
+
+      <div className="mb-6">
+        <ComeceAqui atual="marca" />
+      </div>
 
       {loadingBrand && (
         <p className={HINT} role="status">

@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { CARD, CHIP, HINT, btn } from '@/app/_agencia/ui';
 import type { Competitor, ResearchPoint, ResearchSource, ResearchView } from '@/lib/research/types';
 import { ideaPostHref } from '@/lib/research/view';
+import PlaceInCalendar from '@/app/estrategia/PlaceInCalendar';
+import { ideaDay, scriptFromResearchHref, strategyFromResearchHref } from '@/lib/handoff/planning';
 
 const H2 = 'font-display text-[1.25rem] font-semibold';
 const BOX = 'flex flex-col gap-2 min-w-0 p-3.5 border border-line rounded-(--radius-control) bg-surface-high';
@@ -141,13 +143,28 @@ export default function ResearchReport({ pesquisa, onDelete }: { pesquisa: Resea
               <span className={`${CHIP} self-start bg-accent-wash`}>{idea.tipo === 'acao' ? 'Ação' : 'Conteúdo'}</span>
               <h3 className="text-[0.9375rem] font-semibold">{idea.titulo}</h3>
               {idea.descricao && <p className="text-[0.875rem]">{idea.descricao}</p>}
-              <Link className={`${btn('quiet', 'sm')} self-start`} href={ideaPostHref(idea)}>
-                Criar post
-              </Link>
+              <div className="flex flex-wrap items-start gap-2">
+                <Link className={btn('quiet', 'sm')} href={ideaPostHref(idea)}>
+                  Criar post
+                </Link>
+                <PlaceInCalendar draft={ideaDay(idea)} />
+              </div>
             </div>
           ))}
         </Section>
       )}
+
+      <Section title="Próximo passo">
+        <div className="flex flex-wrap gap-2">
+          <Link className={btn('primary', 'sm')} href={strategyFromResearchHref(pesquisa.pedido.pergunta, pesquisa.resumo)}>
+            Montar estratégia com esta pesquisa
+          </Link>
+          <Link className={btn('quiet', 'sm')} href={scriptFromResearchHref(pesquisa.pedido.pergunta, pesquisa.resumo)}>
+            Fazer roteiro com esta pesquisa
+          </Link>
+        </div>
+        <p className={HINT}>O pedido e um resumo vão preenchidos, sem preços nem descontos de outras empresas. Você confere antes de gerar.</p>
+      </Section>
 
       <Section title="Fontes">
         <ol className="flex flex-col gap-1.5 m-0 p-0 list-none text-[0.875rem]">
