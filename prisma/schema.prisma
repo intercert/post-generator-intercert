@@ -49,6 +49,7 @@ model Workspace {
   salesStrategies   SalesStrategy[]
   videoScripts      VideoScript[]
   marketResearches  MarketResearch[]
+  businessProfile   BusinessProfile?
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -784,4 +785,12 @@ model MarketResearch {
   updatedAt   DateTime  @updatedAt
 
   @@index([workspaceId, createdAt])
+}
+
+/// Ficha do negócio de uma empresa (lib/business/types.ts), usada nos prompts das IAs.
+model BusinessProfile {
+  workspaceId String    @id
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  dados       Json
+  updatedAt   DateTime  @updatedAt
 }
