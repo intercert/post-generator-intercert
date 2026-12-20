@@ -17,8 +17,8 @@ export async function POST(req: Request) {
     handle(async () => {
       const brief = parseVideoBrief(await jsonBody(req));
       const workspaceId = await currentWorkspaceId();
-      const { brand, memoria } = await loadVideoContext(workspaceId);
-      const { script, origem } = await generateVideoScript({ brief, brand, memoria, complete: completeText, provider: videoProvider(), workspaceId });
+      const { brand, memoria, ficha } = await loadVideoContext(workspaceId);
+      const { script, origem } = await generateVideoScript({ brief, brand, memoria, ficha, complete: completeText, provider: videoProvider(), workspaceId });
       return NextResponse.json({ roteiro: await videoRepo().create(workspaceId, { briefing: brief, script, origem }) });
     })
   );

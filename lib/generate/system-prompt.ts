@@ -5,7 +5,7 @@ import { withMemory } from '@/lib/agents/memory';
 import { type PostRequest, type Variety } from '@/lib/generate/types';
 
 /** `Variety` com a memória do cliente a bordo: é por onde ela chega aos provedores sem mudar a assinatura deles. */
-export type VarietyWithMemory = Variety & { memoria?: string };
+export type VarietyWithMemory = Variety & { memoria?: string; ficha?: string };
 
 // System prompt com o perfil de estilo aprendido da marca + contexto da rede e do formato. `memoria` (opcional) é o bloco da
 // memória do cliente (`memoryBlock`): quando vem não vazio vai ao FIM do prompt; sem ele o texto não muda um byte.
@@ -88,7 +88,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido no seguinte formato:
   }
 }
 `;
-  return withMemory(prompt, memoria ?? variety.memoria);
+  return withMemory(withMemory(prompt, variety.ficha), memoria ?? variety.memoria);
 }
 
 export function userMessage(req: PostRequest): string {

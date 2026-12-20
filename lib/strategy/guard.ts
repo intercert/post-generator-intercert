@@ -1,6 +1,7 @@
 // Trava contra dado inventado: o plano da IA só pode citar preço, percentual, data, link, urgência e desconto que o dono
 // informou no pedido ou que estão nos fatos oficiais da marca. Na dúvida, recusa (quem chama cai no modelo padrão).
 import { DEFAULT_BRAND, type Brand } from '@/lib/brand';
+import { factsOfBusinessText } from '@/lib/business/text';
 import { BRIEF_FIELDS } from '@/lib/strategy/brief';
 import type { StrategyBrief } from '@/lib/strategy/types';
 
@@ -30,8 +31,8 @@ export interface Sources {
   hasDeadline: boolean;
 }
 
-export function sourcesOf(brief: StrategyBrief, brand: Brand): Sources {
-  const facts = [brief.intencao, ...BRIEF_FIELDS.map((k) => brief[k] ?? ''), brand.conhecimento];
+export function sourcesOf(brief: StrategyBrief, brand: Brand, ficha = ''): Sources {
+  const facts = [brief.intencao, ...BRIEF_FIELDS.map((k) => brief[k] ?? ''), brand.conhecimento, factsOfBusinessText(ficha)];
   if (brand.site !== DEFAULT_BRAND.site) facts.push(brand.site);
   const text = facts.join(' \n ');
   const bare = (value: string | undefined) => (value?.match(new RegExp(NUMBER, 'g')) ?? []).map(normNumber);

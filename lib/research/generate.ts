@@ -16,6 +16,8 @@ export const NOTICE_UNORGANIZED = 'Não foi possível separar o resultado em se�
 export interface GenerateResearchDeps {
   request: ResearchRequest;
   brand: Brand;
+  /** `businessText` da Ficha do negócio, para as ideias. */
+  ficha?: string;
   provider: ProviderId | null;
   search: (args: SearchArgs) => Promise<SearchAnswer & { provider: ProviderId }>;
   complete: (args: CompleteArgs) => Promise<CompleteResult>;
@@ -33,7 +35,7 @@ export async function generateResearch(deps: GenerateResearchDeps): Promise<Rese
       task: 'pesquisa-mercado',
       provider: found.provider,
       system: buildReportSystem(),
-      user: buildReportUser(request, found.text, brand),
+      user: buildReportUser(request, found.text, brand, deps.ficha),
       json: true,
       maxTokens: 8000,
       workspaceId

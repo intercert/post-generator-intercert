@@ -24,8 +24,8 @@ export async function POST(req: Request) {
       const provider = body.provider === undefined || body.provider === null || body.provider === '' ? pickFunnelProvider(IS_CONFIGURED) : parseProvider(body.provider, 'gemini');
 
       const workspaceId = await currentWorkspaceId();
-      const { brand, memoria } = await loadFunnelContext(workspaceId);
-      const generated = await generateFunnel({ brief, brand, ...(memoria ? { memoria } : {}), complete: provider ? completeText : undefined, provider, workspaceId });
+      const { brand, memoria, ficha } = await loadFunnelContext(workspaceId);
+      const generated = await generateFunnel({ brief, brand, ...(memoria ? { memoria } : {}), ...(ficha ? { ficha } : {}), complete: provider ? completeText : undefined, provider, workspaceId });
       const result = await requestFunnel({ repo: lazyFunnelRepo(), tasks: prismaFunnelTaskRepo() }, workspaceId, generated, brief);
       return NextResponse.json({ funil: result.funil, tarefaId: result.tarefaId, avisos: result.avisos });
     })
