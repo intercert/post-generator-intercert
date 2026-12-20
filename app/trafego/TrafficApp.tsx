@@ -1,0 +1,189 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import CopyButton from '@/app/estrategia/CopyButton';
+import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/app/_agencia/ui';
+import { parseTrafficBrief } from '@/lib/traffic/brief';
+import { DEFAULT_ASSUMPTIONS, estimate, estimateRows, parseNumber, type Assumptions } from '@/lib/traffic/calc';
+import { createTrafficPlan } from '@/lib/traffic/client';
+import { adText, planText } from '@/lib/traffic/text';
+import { TRAFFIC_LIMITS, type TrafficBrief, type TrafficResult } from '@/lib/traffic/types';
+
+const H2 = 'font-display text-[1.25rem] font-semibold';
+const H3 = 'text-[0.9375rem] font-semibold';
+
+const FIELDS = [
+  { key: 'anunciar', label: 'O que você quer anunciar?', placeholder: 'Ex.: certificado digital A1', max: TRAFFIC_LIMITS.anunciar },
+  { key: 'verba', label: 'Verba por mês (R$)', placeholder: '600', max: 15, decimal: true },
+  { key: 'preco', label: 'Preço de venda (R$)', placeholder: '150', max: 15, decimal: true },
+  { key: 'margem', label: 'Margem de lucro em % (opcional)', placeholder: '40', max: 6, decimal: true },
+  { key: 'regiao', label: 'Região', placeholder: 'Ex.: Campinas e região', max: TRAFFIC_LIMITS.regiao }
+] as const;
+
+const ASSUMPTION_FIELDS = [
+  { key: 'cpc', label: 'Custo por clique (R$)' },
+  { key: 'taxaContato', label: 'Cliques que viram contato (%)' },
+  { key: 'taxaVenda', label: 'Contatos que compram (%)' }
+] as const;
+
+function List({ title, items, ordered }: { title: string; items: string[]; ordered?: boolean }) {
+  if (!items.length) return null;
+  const Tag = ordered ? 'ol' : 'ul';
+  return (
+    <section className={`${CARD} gap-2`}>
+      <h3 className={H3}>{title}</h3>
+      <Tag className={`${ordered ? 'list-decimal' : 'list-disc'} pl-5 flex flex-col gap-1 text-[0.875rem]`}>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </Tag>
+    </section>
+  );
+}
+
+export default function TrafficApp() {
+  const [form, setForm] = useState({ anunciar: '', verba: '', preco: '', margem: '', regiao: '' });
+  const [rates, setRates] = useState(() => ({
+    cpc: DEFAULT_ASSUMPTIONS.cpc.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+    taxaContato: String(DEFAULT_ASSUMPTIONS.taxaContato),
+    taxaVenda: String(DEFAULT_ASSUMPTIONS.taxaVenda)
+  }));
+  const [result, setResult] = useState<{ brief: TrafficBrief; data: TrafficResult } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // A calculadora usa o que está digitado agora, sem esperar o plano
+  const assumptions: Assumptions = { cpc: parseNumber(rates.cpc) ?? 0, taxaContato: parseNumber(rates.taxaContato) ?? 0, taxaVenda: parseNumber(rates.taxaVenda) ?? 0 };
+  const margem = form.margem.trim() ? (parseNumber(form.margem) ?? 0) : undefined;
+  const numbers = estimate({ verba: parseNumber(form.verba) ?? 0, preco: parseNumber(form.preco) ?? 0, margem }, assumptions);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setError(null);
+    try {
+      const brief = parseTrafficBrief(form);
+      setBusy(true);
+      setResult({ brief, data: await createTrafficPlan(brief) });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível montar o plano.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const fullText = () => planText(result!.brief, result!.data.plano, numbers ? { estimate: numbers, assumptions } : null);
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([fullText()], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'plano-de-trafego.txt';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const plan = result?.data.plano;
+
+  return (
+    <main className={PAGE}>
+      <header>
+        <span className={EYEBROW}>Planejar</span>
+        <h1 className="mt-1 mb-1.5 font-display text-[clamp(1.75rem,1.2rem_+_1.6vw,2.25rem)] font-semibold leading-[1.15]">Tráfego pago</h1>
+        <p className="max-w-[46rem] text-muted text-[0.9375rem]">Faça as contas e receba o plano da campanha. Nada é anunciado por aqui: quem publica é você, no Gerenciador de Anúncios.</p>
+      </header>
+
+      <div className="grid gap-4 items-start lg:grid-cols-2">
+        <form className={`${CARD} gap-4`} onSubmit={(e) => void submit(e)} noValidate aria-busy={busy}>
+          {FIELDS.map((f) => (
+            <label key={f.key} className={FIELD}>
+              <span className={LABEL}>{f.label}</span>
+              <input
+                className={FIELD_INPUT}
+                inputMode={'decimal' in f ? 'decimal' : undefined}
+                maxLength={f.max}
+                placeholder={f.placeholder}
+                value={form[f.key]}
+                onChange={(e) => setForm((v) => ({ ...v, [f.key]: e.target.value }))}
+              />
+            </label>
+          ))}
+          {error && (
+            <p className="px-4 py-3 border border-danger rounded-(--radius-control) bg-danger-wash text-[0.875rem]" role="alert">
+              {error}
+            </p>
+          )}
+          <div>
+            <button type="submit" className={btn('primary')} disabled={busy}>
+              {busy ? 'Montando o plano…' : 'Montar plano'}
+            </button>
+          </div>
+        </form>
+
+        <section className={`${CARD} gap-4`} aria-label="Calculadora">
+          <h2 className={H2}>Calculadora</h2>
+          <p className={HINT}>As três taxas abaixo são suposições, não dados de mercado. Troque pelos seus números quando tiver.</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {ASSUMPTION_FIELDS.map((f) => (
+              <label key={f.key} className={FIELD}>
+                <span className={LABEL}>{f.label}</span>
+                <input className={FIELD_INPUT} inputMode="decimal" maxLength={8} value={rates[f.key]} onChange={(e) => setRates((v) => ({ ...v, [f.key]: e.target.value }))} />
+              </label>
+            ))}
+          </div>
+          {numbers ? (
+            <dl className="flex flex-col text-[0.875rem]">
+              {estimateRows(numbers, margem).map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 py-1.5 border-b border-line">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="font-semibold text-right">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className={HINT}>Preencha a verba e o preço (e confira as taxas) para ver as contas.</p>
+          )}
+        </section>
+      </div>
+
+      {plan && !busy && (
+        <div className="flex flex-col gap-4" aria-live="polite">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className={`${H2} mr-auto`}>Plano da campanha</h2>
+            <CopyButton text={fullText()} label="o plano inteiro" />
+            <button type="button" className={btn('quiet', 'sm')} onClick={download}>
+              Baixar .txt
+            </button>
+          </div>
+          <List title="Avisos" items={plan.avisos} />
+          <section className={`${CARD} gap-2`}>
+            <h3 className={H3}>Objetivo da campanha</h3>
+            <p className="text-[0.875rem]">{plan.objetivo}</p>
+          </section>
+          <List title="Públicos" items={plan.publicos.map((p) => `${p.nome}: ${p.descricao}`)} />
+          <div className="grid gap-4 lg:grid-cols-3">
+            {plan.anuncios.map((ad, i) => (
+              <section key={i} className={`${CARD} gap-2 text-[0.875rem]`}>
+                <span className={EYEBROW}>Variação {i + 1}</span>
+                <h3 className={H3}>{ad.titulo}</h3>
+                <p>{ad.texto}</p>
+                <p>
+                  <strong>Chamada:</strong> {ad.chamada}
+                </p>
+                <p className="text-muted">
+                  <strong>Ideia de arte:</strong> {ad.arte}
+                </p>
+                <div>
+                  <CopyButton text={adText(ad)} label={`a variação ${i + 1}`} />
+                </div>
+              </section>
+            ))}
+          </div>
+          <List title="Divisão da verba" items={plan.divisao.map((d) => `${d.percentual}% em ${d.item}: ${d.motivo}`)} />
+          <List title="O que acompanhar" items={plan.acompanhar} />
+          <List title="Passo a passo no Gerenciador de Anúncios da Meta" items={plan.passos} ordered />
+        </div>
+      )}
+    </main>
+  );
+}
