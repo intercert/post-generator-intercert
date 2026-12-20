@@ -1,12 +1,12 @@
-// Modo "dados de exemplo". Enquanto os números reais da conta não chegam da Meta (épicos 9, 10 e 14), as telas
-// novas mostram dados de mentira para o dono ver o desenho pronto. Ligado, vale em todas as telas que têm exemplo;
-// desligado, elas mostram o que há de verdade (ou o estado vazio). Só a escolha fica guardada.
+// Modo "dados de exemplo": números inventados para o dono ver o desenho das telas antes de ter os dele. Nasce desligado
+// (nada é inventado sem pedir): as telas mostram o que há de verdade, ou o estado vazio com "Ver um exemplo". Ligado,
+// vale em todas as telas que têm exemplo, com a faixa de aviso e sem exportação. Só a escolha fica guardada.
 
 export const DEMO_MODE_KEY = 'post-generator:demo-mode:v1';
 
-/** Ligado por padrão: só o valor "off" guardado desliga. */
+/** Desligado por padrão: só o valor "on" guardado liga. */
 export function parseDemoMode(raw: unknown): boolean {
-  return raw !== 'off';
+  return raw === 'on';
 }
 
 export function serializeDemoMode(on: boolean): 'on' | 'off' {

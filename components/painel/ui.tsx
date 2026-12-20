@@ -40,28 +40,36 @@ export function InsightChip({ children }: { children: ReactNode }) {
   );
 }
 
-/** Faixa que avisa que os números são de exemplo e deixa desligar. */
-export function DemoNote() {
-  const { setDemo } = useDemoMode();
+/**
+ * Faixa dos dados de exemplo: cor de alerta, borda cheia e presa no topo enquanto a tela rola, para nenhum número
+ * inventado passar por real (nem numa captura de tela). Sai também na impressão.
+ */
+export function DemoBanner({ children, actionLabel, onAction }: { children: ReactNode; actionLabel?: string; onAction?: () => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 border border-dashed border-line-strong rounded-[14px] bg-surface text-muted text-[0.8125rem] [@media(max-width:639px)]:grid [@media(max-width:639px)]:grid-cols-[auto_minmax(0,1fr)] [@media(max-width:639px)]:items-start [@media(max-width:639px)]:gap-x-2.5 [@media(max-width:639px)]:gap-y-1.5" role="note">
-      <span className="flex-none size-2 rounded-full bg-sched [@media(max-width:639px)]:mt-1.5" aria-hidden="true" />
-      <span>
-        <strong className="text-ink font-semibold">Dados de exemplo.</strong> Os números reais chegam quando a coleta da conta estiver ligada.
-      </span>
-      <button
-        type="button"
-        className="ml-auto p-0 bg-transparent text-accent-text font-medium cursor-pointer hover:underline [@media(max-width:639px)]:col-[2] [@media(max-width:639px)]:justify-self-start [@media(max-width:639px)]:min-h-11 [@media(max-width:639px)]:ml-0"
-        onClick={() => setDemo(false)}
-      >
-        Ver como fica sem exemplo
-      </button>
+    <div className="sticky top-2 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 border-2 border-warn rounded-[14px] bg-warn-wash text-ink text-[0.9375rem] shadow-(--shadow-float) print:static print:shadow-none" role="note">
+      <span className="rounded-full border border-warn px-3 py-1 text-warn-text font-mono text-[0.75rem] font-semibold tracking-[0.06em] uppercase">Exemplo</span>
+      <span className="flex-[1_1_16rem]">{children}</span>
+      {actionLabel && (
+        <button type="button" className={cn(BTN_QUIET_FULL, 'ml-auto [@media(max-width:639px)]:min-h-11 print:hidden!')} onClick={onAction}>
+          {actionLabel}
+        </button>
+      )}
     </div>
   );
 }
 
+/** A faixa das telas de números, com a saída do modo de exemplo. */
+export function DemoNote() {
+  const { setDemo } = useDemoMode();
+  return (
+    <DemoBanner actionLabel="Sair do exemplo" onAction={() => setDemo(false)}>
+      <strong className="font-semibold">Dados de exemplo.</strong> Estes números são inventados e não são da sua conta.
+    </DemoBanner>
+  );
+}
+
 /** Estado vazio de uma tela de números: sem exemplo e sem coleta ainda. */
-export function NoDataState({ title = 'Ainda não temos os números desta conta', children }: { title?: string; children?: ReactNode }) {
+export function NoDataState({ title = 'Ainda não temos os números desta conta', example = true, children }: { title?: string; example?: boolean; children?: ReactNode }) {
   const { setDemo } = useDemoMode();
   return (
     <div className="flex flex-col items-start gap-2.5 max-w-[600px] p-8 border border-line rounded-(--radius-card) bg-surface">
@@ -71,9 +79,11 @@ export function NoDataState({ title = 'Ainda não temos os números desta conta'
       <h2 className="font-display text-[1.375rem] font-semibold tracking-[-0.02em]">{title}</h2>
       <p className="text-muted text-[0.9375rem]">{children ?? 'A primeira leitura do Instagram libera os gráficos e as recomendações de horário. Ela chega com a coleta da conta.'}</p>
       <div className="flex flex-wrap gap-2 mt-2 in-[.rp-doc]:print:hidden!">
-        <button type="button" className={BTN_PRIMARY_FULL} onClick={() => setDemo(true)}>
-          Ver com dados de exemplo
-        </button>
+        {example && (
+          <button type="button" className={BTN_PRIMARY_FULL} onClick={() => setDemo(true)}>
+            Ver um exemplo
+          </button>
+        )}
         <Link className={BTN_QUIET_FULL} href="/instagram">
           Conferir a conexão
         </Link>

@@ -116,9 +116,12 @@ export default function ImageStep({ pipeline }: { pipeline: PipelineView }) {
             <>
               {/* eslint-disable-next-line @next/next/no-img-element -- data URL gerada no app */}
               <img className="w-full max-w-[320px] h-auto border border-line rounded-(--radius-control)" src={image} alt={`Arte de ${pipeline.titulo}`} />
-              <a className={btn('quiet', 'sm')} href={image} download={`pipeline-arte.${extensionOf(image)}`}>
-                Baixar imagem
-              </a>
+              {/* A arte do exemplo é inventada: sem exportação */}
+              {!demo && (
+                <a className={btn('quiet', 'sm')} href={image} download={`pipeline-arte.${extensionOf(image)}`}>
+                  Baixar imagem
+                </a>
+              )}
             </>
           ) : (
             <p className="grid place-items-center w-full max-w-[320px] aspect-[4/5] m-0 p-4 border border-dashed border-line-strong rounded-(--radius-control) text-muted text-center text-[0.875rem]">

@@ -44,7 +44,7 @@ describe('NAV_ITEMS', () => {
   });
 
   it('segue a ordem dos grupos da navegação', () => {
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'pedidos', 'marca', 'roteiros', 'negocio', 'campanha', 'calendario', 'funil', 'estrategia', 'pipelines', 'pesquisa', 'trafego', 'aprovacoes', 'visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'equipe', 'clientes', 'custos']);
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['marca', 'negocio', 'instagram', 'pesquisa', 'estrategia', 'funil', 'trafego', 'campanha', 'pipelines', 'criar', 'pedidos', 'roteiros', 'calendario', 'aprovacoes', 'visao-geral', 'posts', 'stories', 'publico', 'relatorios', 'equipe', 'clientes', 'custos']);
   });
 
   it('toda tela tem grupo, e os grupos vêm juntos e na ordem da navegação', () => {
@@ -90,10 +90,11 @@ describe('grupos do menu lateral', () => {
   });
 
   it('abre o grupo da tela atual, e nenhum fora dos grupos', () => {
-    expect(groupForPath('/')).toBe('Criar');
+    expect(groupForPath('/')).toBe('Produzir');
     expect(groupForPath('/posts/x')).toBe('Resultados');
     expect(groupForPath('/custos')).toBe('Agência');
-    expect(groupForPath('/instagram')).toBeNull();
+    expect(groupForPath('/instagram')).toBe('Começar');
+    expect(groupForPath('/login')).toBeNull();
   });
 });
 

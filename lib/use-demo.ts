@@ -3,7 +3,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { DEMO_MODE_KEY, parseDemoMode, serializeDemoMode } from './demo';
 
-// Lê e grava o modo de exemplo no navegador. No servidor vale o padrão (ligado), e a tela corrige na hidratação.
+// Lê e grava o modo de exemplo no navegador. No servidor vale o padrão (desligado), e a tela corrige na hidratação.
 
 const CHANGE_EVENT = 'post-generator:demo-change';
 
@@ -16,18 +16,22 @@ function subscribe(onChange: () => void) {
   };
 }
 
+/** A escolha em memória, para quando o armazenamento está bloqueado. */
+let fallback = false;
+
 function read(): boolean {
   try {
     return parseDemoMode(localStorage.getItem(DEMO_MODE_KEY));
   } catch {
-    return true;
+    return fallback;
   }
 }
 
 export function useDemoMode(): { demo: boolean; setDemo: (on: boolean) => void } {
-  const demo = useSyncExternalStore(subscribe, read, () => true);
+  const demo = useSyncExternalStore(subscribe, read, () => false);
 
   const setDemo = useCallback((on: boolean) => {
+    fallback = on;
     try {
       localStorage.setItem(DEMO_MODE_KEY, serializeDemoMode(on));
     } catch {

@@ -2,22 +2,13 @@
 
 import { useAccountData } from '@/app/_conta/use-account-data';
 import type { AudienceResponse } from '@/lib/account-view';
-import { heatmapPeak } from '@/lib/mock/painel';
-import { useDemoMode } from '@/lib/use-demo';
 import { suggestedTimeText } from './caption-view';
 
-/** "Melhor horário sugerido: quinta-feira às 19h". Vem do mesmo mapa de calor do Público: exemplo no modo de exemplo, leitura real fora dele. */
+/**
+ * "Melhor horário sugerido: quinta-feira às 19h", do mesmo mapa de calor do Público. Só a leitura real, mesmo no modo de
+ * exemplo: a dica aparece ao lado do botão de agendar, onde um horário inventado viraria decisão.
+ */
 export default function BestTimeHint() {
-  const { demo } = useDemoMode();
-  return demo ? <DemoHint /> : <RealHint />;
-}
-
-function DemoHint() {
-  const peak = heatmapPeak();
-  return <>Melhor horário sugerido: {suggestedTimeText(peak.day, peak.hour)}.</>;
-}
-
-function RealHint() {
   const { state } = useAccountData<AudienceResponse>('/api/conta/publico');
   if (state.status !== 'ok') return null;
   const peak = state.data.mapa?.peak;
