@@ -17,7 +17,7 @@ import {
   type MediaPostView,
   type MediaRefreshSummary
 } from '@/lib/publishing/media-view';
-import PostsPanel from './PostsPanel';
+import PostsPanel from '../PostsPanel';
 
 const WINDOW_DAYS = 30;
 

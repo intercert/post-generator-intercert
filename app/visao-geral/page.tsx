@@ -1,4 +1,4 @@
-import OverviewView from './OverviewView';
+import OverviewView from '@/screens/VisaoGeral';
 
 export const metadata = { title: 'Visão geral' };
 

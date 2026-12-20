@@ -21,19 +21,11 @@ import Hot from '@/components/ui/Hot';
 import Sentence from '@/components/ui/Sentence';
 import Underline from '@/components/ui/Underline';
 import { MOCK_REPORTS, type MockReport } from '@/lib/mock/painel';
-import { useDemoMode } from '@/hooks/use-demo';
-import RealReports from './RealReports';
 
 const STATUS_LABELS: Record<MockReport['status'], string> = { pronto: 'Pronto', gerando: 'Gerando', agendado: 'Agendado' };
 
-/** Relatórios da conta. Com o exemplo ligado, os relatórios de mentira; desligado, os calculados na hora dos números coletados. */
-export default function ReportsView() {
-  const { demo } = useDemoMode();
-  return demo ? <DemoReports /> : <RealReports />;
-}
-
 /** Os relatórios de exemplo: os prontos, o que está sendo gerado e o que sai sozinho em dia marcado. Sem exportação: os números são inventados. */
-function DemoReports() {
+export default function DemoReports() {
   const ready = MOCK_REPORTS.filter((r) => r.status === 'pronto').length;
   const scheduled = MOCK_REPORTS.find((r) => r.status === 'agendado');
 

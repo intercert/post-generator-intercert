@@ -1,4 +1,4 @@
-import StoriesView from './StoriesView';
+import StoriesView from '@/screens/Stories';
 
 export const metadata = { title: 'Stories' };
 

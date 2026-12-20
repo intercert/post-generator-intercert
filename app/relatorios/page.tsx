@@ -1,4 +1,4 @@
-import ReportsView from './ReportsView';
+import ReportsView from '@/screens/Relatorios';
 
 export const metadata = { title: 'Relatórios' };
 

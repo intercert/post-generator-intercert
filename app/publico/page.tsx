@@ -1,4 +1,4 @@
-import AudienceView from './AudienceView';
+import AudienceView from '@/screens/Publico';
 
 export const metadata = { title: 'Público' };
 

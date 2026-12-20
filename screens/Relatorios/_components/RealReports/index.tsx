@@ -26,7 +26,7 @@ import Underline from '@/components/ui/Underline';
 import { addDays, longLabel } from '@/lib/account-view';
 import { useAccountView } from '@/hooks/use-account-view';
 import { closedMonths, closedWeeks, REPORT_TYPE_LABELS, reportPagePath, resolvePeriod, saoPauloDayOf, type ReportOption } from '@/lib/reports';
-import { downloadReportCsv } from './download-csv';
+import { downloadReportCsv } from '../../download-csv';
 
 const MONTHS = 3;
 /** Campo de data do relatório de campanha. */

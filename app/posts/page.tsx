@@ -1,4 +1,4 @@
-import PostsScreen from './PostsScreen';
+import PostsScreen from '@/screens/Posts';
 
 export const metadata = { title: 'Posts' };
 

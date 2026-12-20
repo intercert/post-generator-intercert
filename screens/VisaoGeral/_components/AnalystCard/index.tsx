@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react';
 import { useAccountData } from '@/hooks/use-account-data';
 import { BTN_PRIMARY_SM, BTN_QUIET_SM, PN_CARD_BASE } from '@/styles/painel';
 import Eyebrow from '@/components/ui/Eyebrow';
-import type { PeriodId } from '@/lib/account-view';
-import { askAgencyHref, type AnalysisResponse, type AnalysisView, type Fact } from '@/lib/agents/analyst-types';
+import { askAgencyHref, type AnalysisResponse } from '@/lib/agents/analyst-types';
 import { SUGGESTION_FORMAT_LABELS } from '@/lib/agents/suggestion-format';
 import { createFromActionHref } from '@/lib/publishing/next-post';
 import { analysisUrl, requestAnalysis } from '@/lib/agents/analyst-client';
-import './analista.css';
+import '../../analista.css';
+import type { AnalystCardProps, FactRowProps, FactsProps, MissingNoteProps, ResultProps } from './types';
 
 const STEPS = ['Lendo os números da conta…', 'Comparando com o período anterior…', 'Escrevendo a explicação…'] as const;
 const STEP_MS = 4000;
@@ -18,15 +18,19 @@ const STEP_MS = 4000;
 /** Selo pequeno (Sem dado, Análise parcial, formato da sugestão). */
 const BADGE =
   'inline-flex items-center rounded-full border border-line-strong bg-surface-variant px-2.5 py-0.5 font-mono text-[0.6875rem] font-semibold tracking-[0.04em] whitespace-nowrap text-ink uppercase data-[kind=parcial]:border-[color-mix(in_srgb,var(--pop)_70%,var(--line-strong))] data-[kind=parcial]:bg-[color-mix(in_srgb,var(--pop)_22%,transparent)] data-[kind=semdado]:border-dashed data-[kind=semdado]:text-muted';
+
 const NOTE =
   'text-[0.8125rem] leading-[1.5] text-muted data-[kind=parcial]:rounded-md data-[kind=parcial]:border-l-[3px] data-[kind=parcial]:border-l-pop data-[kind=parcial]:bg-surface-variant data-[kind=parcial]:px-3 data-[kind=parcial]:py-2.5 data-[kind=parcial]:text-ink';
+
 const SECTION_TITLE = 'mb-2.5 text-[0.8125rem] font-semibold tracking-[0.06em] text-muted uppercase';
+
 /** Cada achado e cada pedido sugerido. */
 const ITEM = 'min-w-0 rounded-xl border border-line bg-surface-high px-4 py-3.5';
 const ITEM_TITLE = 'mb-1.5 flex flex-wrap items-center gap-2 text-[0.9375rem]';
 const ITEM_P = 'mt-1 text-[0.875rem] leading-[1.5] [overflow-wrap:anywhere]';
 const STEP =
   'relative pl-[22px] text-[0.9375rem] text-muted before:absolute before:top-[0.45em] before:left-0.5 before:size-[9px] before:rounded-full before:border-2 before:border-line-strong data-[state=done]:text-ink data-[state=done]:before:border-ok data-[state=done]:before:bg-ok data-[state=now]:font-semibold data-[state=now]:text-ink data-[state=now]:before:animate-[an-pulse_1.1s_ease-in-out_infinite] data-[state=now]:before:border-accent-text motion-reduce:data-[state=now]:before:animate-none';
+
 const SKELETON = '[display:block] h-3.5 rounded-md bg-surface-variant';
 const EMPTY_P = 'max-w-[60ch] leading-[1.5] text-muted';
 
@@ -47,7 +51,7 @@ function SemDado() {
   );
 }
 
-function FactRow({ fact }: { fact: Fact }) {
+function FactRow({ fact }: FactRowProps) {
   return (
     <li
       className="group grid grid-cols-[minmax(120px,200px)_1fr] gap-x-3.5 gap-y-1 border-t border-line py-2 text-[0.875rem] leading-[1.45] max-[640px]:grid-cols-[1fr]"
@@ -61,7 +65,7 @@ function FactRow({ fact }: { fact: Fact }) {
   );
 }
 
-function Facts({ fatos, open }: { fatos: readonly Fact[]; open: boolean }) {
+function Facts({ fatos, open }: FactsProps) {
   return (
     <details open={open}>
       <summary className="cursor-pointer text-[0.875rem] text-muted">Números usados nesta análise</summary>
@@ -77,7 +81,7 @@ function Facts({ fatos, open }: { fatos: readonly Fact[]; open: boolean }) {
 }
 
 /** O que a Meta não mandou (alcance, visualizações) e por quê, sem culpar o dono. */
-function MissingNote({ fatos }: { fatos: readonly Fact[] }) {
+function MissingNote({ fatos }: MissingNoteProps) {
   const missing = fatos.filter((f) => f.semDado && (f.id === 'alcance' || f.id === 'visualizacoes'));
   if (missing.length === 0) return null;
   return (
@@ -87,7 +91,7 @@ function MissingNote({ fatos }: { fatos: readonly Fact[] }) {
   );
 }
 
-function Result({ analise, outdated }: { analise: AnalysisView; outdated: boolean }) {
+function Result({ analise, outdated }: ResultProps) {
   return (
     <>
       {outdated && (
@@ -161,7 +165,7 @@ function Result({ analise, outdated }: { analise: AnalysisView; outdated: boolea
 }
 
 /** O cartão "O Analista" da Visão geral: explica o período, mostra o que achou e sugere os próximos pedidos. */
-export default function AnalystCard({ period }: { period: PeriodId }) {
+export default function AnalystCard({ period }: AnalystCardProps) {
   const { state, reload } = useAccountData<AnalysisResponse>(analysisUrl(period));
   const [step, setStep] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useAccountData } from '@/hooks/use-account-data';
-import AnalystSummary from '@/app/visao-geral/AnalystSummary';
+import AnalystSummary from '../AnalystSummary';
 import { BTN_PRIMARY, BTN_PRIMARY_SM, BTN_QUIET, BTN_QUIET_SM, PN_BIG, PN_DELTA, PN_EMPTY, PN_EMPTY_ACTIONS, PN_EMPTY_H2, PN_EMPTY_P, PN_LINK, PN_NOTE, PN_NUM, PN_PAGE } from '@/styles/painel';
 import LineChart from '@/components/ui/LineChart';
 import Card from '@/components/ui/Card';
@@ -14,9 +14,10 @@ import SkeletonCard from '@/components/ui/SkeletonCard';
 import { bucketSeries, longLabel, shortLabel } from '@/lib/account-view';
 import { formatDelta, formatInt } from '@/lib/format-number';
 import { collectedLabel } from '@/lib/publishing/media-view';
-import { NO_DATA_TEXT, REPORT_TYPE_LABELS, reportQuery, type Report, type ReportMetric, type ReportType } from '@/lib/reports';
-import { downloadReportCsv } from './download-csv';
-import './relatorios.css';
+import { NO_DATA_TEXT, REPORT_TYPE_LABELS, reportQuery, type Report } from '@/lib/reports';
+import { downloadReportCsv } from '../../download-csv';
+import '../../relatorios.css';
+import type { FollowersCardProps, MetricCardProps, ReportBodyProps, ReportDocumentProps } from './types';
 
 const NO_DATA = 'Sem dado';
 
@@ -41,7 +42,7 @@ function deltaOf(percent: number | null): { text: string; tone: 'up' | 'down' | 
   return { text: formatDelta(percent), tone: percent > 0 ? 'up' : percent < 0 ? 'down' : 'neutral' };
 }
 
-function MetricCard({ label, metric, days }: { label: string; metric: ReportMetric; days: number }) {
+function MetricCard({ label, metric, days }: MetricCardProps) {
   const delta = deltaOf(metric.variacaoPercent);
   return (
     <Card className="gap-2!" label={label}>
@@ -62,7 +63,7 @@ function MetricCard({ label, metric, days }: { label: string; metric: ReportMetr
   );
 }
 
-function FollowersCard({ report }: { report: Report }) {
+function FollowersCard({ report }: FollowersCardProps) {
   const f = report.seguidores;
   const delta = deltaOf(f.variacaoPercent);
   return (
@@ -90,7 +91,7 @@ function axisLabels(report: Report): string[] {
   return [0, 1, 2, 3, 4].map((i) => shortLabel(report.dias[Math.round((i * last) / 4)].dia));
 }
 
-function ReportBody({ report }: { report: Report }) {
+function ReportBody({ report }: ReportBodyProps) {
   const { periodo, anterior } = report;
   const series = bucketSeries(report.dias.map((d) => d.alcance), 30);
   const best = report.melhorPost;
@@ -265,7 +266,7 @@ function ReportBody({ report }: { report: Report }) {
 }
 
 /** A página do relatório: carrega o relatório calculado, e deixa imprimir, salvar em PDF ou baixar o CSV. */
-export default function ReportDocument({ tipo }: { tipo: ReportType }) {
+export default function ReportDocument({ tipo }: ReportDocumentProps) {
   const query = useSearchParams();
   const inicio = query.get('inicio') ?? '';
   const fim = query.get('fim') ?? '';

@@ -30,16 +30,9 @@ import Sentence from '@/components/ui/Sentence';
 import Underline from '@/components/ui/Underline';
 import { formatInt } from '@/lib/format-number';
 import { MOCK_STORIES, storiesSummary } from '@/lib/mock/painel';
-import { useDemoMode } from '@/hooks/use-demo';
-import RealStories from './RealStories';
 
-/** Stories dos últimos 30 dias. Ligado, o exemplo (resumo e retenção por quadro); desligado, os stories reais. */
-export default function StoriesView() {
-  const { demo } = useDemoMode();
-
-  // Desligado: os stories reais da conta (coletados pelo job de 3 em 3 horas)
-  if (!demo) return <RealStories />;
-
+/** Stories com os dados de exemplo: resumo e retenção por quadro. */
+export default function DemoStories() {
   const s = storiesSummary();
 
   return (

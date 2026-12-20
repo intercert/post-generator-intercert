@@ -10,7 +10,6 @@ import { useAccountData } from '@/hooks/use-account-data';
 import Heatmap from '@/components/ui/Heatmap';
 import StackBar from '@/components/ui/StackBar';
 import Card from '@/components/ui/Card';
-import DemoNote from '@/components/ui/DemoNote';
 import Eyebrow from '@/components/ui/Eyebrow';
 import Hot from '@/components/ui/Hot';
 import InsightChip from '@/components/ui/InsightChip';
@@ -20,145 +19,11 @@ import Underline from '@/components/ui/Underline';
 import { ICON_GLOBE } from '@/components/ui/NavIcons';
 import type { AudienceResponse } from '@/lib/account-view';
 import { formatInt, formatPercent } from '@/lib/format-number';
-import { AGE_BANDS, ageSummary, CITIES, HEATMAP, HEATMAP_DAYS, HEATMAP_HOURS, heatmapPeak } from '@/lib/mock/painel';
-import { useDemoMode } from '@/hooks/use-demo';
+import { HALF, FULL, CARD_TITLE, AGE_ROW, AGE_FIRST, AGE_LAST, CITY_ROW, CITY_SHARE, HBAR, HBAR_FILL } from '../../ui';
+import GenderKey from '../GenderKey';
+import HeatScale from '../HeatScale';
 
-const FOLLOWERS = 4612;
-
-// Cartão da grade de 12 colunas: ocupa a linha toda e, a partir de 1000px, 6 colunas (ou a linha toda, sem a metade).
-const HALF = 'col-span-12 min-[1000px]:col-span-6';
-const FULL = 'col-span-12';
-const CARD_TITLE = 'flex flex-wrap items-center gap-x-3 gap-y-2';
-
-// Linhas das barras: idade e cidade.
-const AGE_ROW =
-  'group grid grid-cols-[52px_minmax(0,1fr)_48px] items-center gap-3 font-mono text-[0.75rem]';
-const AGE_FIRST = 'text-muted group-data-[top=true]:text-ink';
-const AGE_LAST = 'text-right tabular-nums group-data-[top=true]:text-ok';
-const CITY_ROW =
-  'grid grid-cols-[minmax(96px,160px)_minmax(0,1fr)_56px] items-center gap-3 text-[0.875rem] data-[muted=true]:text-muted';
-const CITY_SHARE = 'text-right font-mono tabular-nums';
-const HBAR = 'group/bar h-2 overflow-hidden rounded-full bg-surface-variant';
-const HBAR_FILL = 'block h-full rounded-full bg-brand group-data-[muted=true]/bar:bg-line-strong';
-const KEY_DOT = 'inline-block h-2 w-2 rounded-full';
-const HEAT_CELL = 'inline-block h-4 w-4 rounded-[6px]';
-
-/** Legenda de cores de homens e mulheres. */
-function GenderKey({ menPct, womenPct }: { menPct: number; womenPct: number }) {
-  return (
-    <div className="flex flex-wrap gap-4 text-muted text-[0.75rem]">
-      <span className="inline-flex items-center gap-1.5">
-        <i className={`${KEY_DOT} bg-brand`} data-color="brand" /> Homens ({menPct}%)
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <i className={`${KEY_DOT} bg-(--pop-fill)`} data-color="pop" /> Mulheres ({womenPct}%)
-      </span>
-    </div>
-  );
-}
-
-/** Escala de cores do mapa de calor. */
-function HeatScale() {
-  return (
-    <div className="flex items-center gap-2 text-muted font-mono text-[0.75rem]" aria-hidden="true">
-      Menos
-      <i className={HEAT_CELL} style={{ background: 'var(--surface-variant)' }} />
-      <i className={HEAT_CELL} style={{ background: 'color-mix(in srgb, var(--brand) 40%, var(--surface-variant))' }} />
-      <i className={HEAT_CELL} style={{ background: 'var(--brand)' }} />
-      <i className={HEAT_CELL} style={{ background: 'var(--pop-fill)' }} />
-      Mais
-    </div>
-  );
-}
-
-/** Quem é o público: dados de exemplo quando o modo está ligado; senão, a leitura real da Meta. */
-export default function AudienceView() {
-  const { demo } = useDemoMode();
-  return demo ? <DemoAudience /> : <RealAudience />;
-}
-
-/** O público com os dados de exemplo: idade e gênero, cidades e país, e o mapa de calor de quando ele está online. */
-function DemoAudience() {
-  const age = ageSummary();
-  const peak = heatmapPeak();
-  const topBand = [...AGE_BANDS].sort((a, b) => b.men + b.women - (a.men + a.women))[0];
-  const topCity = CITIES[0];
-
-  return (
-    <main className={PAGE}>
-      <PageHeader href="/publico" />
-      <DemoNote />
-
-      <section className="flex flex-col gap-3">
-        <Eyebrow>
-          {formatInt(FOLLOWERS)} seguidores ativos · Brasil (98%)
-        </Eyebrow>
-        <Sentence>
-          Seu público tem entre <Hot>{age.range}</Hot> em {topCity.name.split(',')[0]}, e fica mais ativo <Underline>às quintas entre 19h e 21h</Underline>.
-        </Sentence>
-      </section>
-
-      <section className="grid grid-cols-12 items-stretch gap-4">
-        <Card className={HALF} label="Idade e gênero">
-          <div className={CARD_HEAD}>
-            <Eyebrow>Idade e gênero</Eyebrow>
-            <GenderKey menPct={age.menPct} womenPct={age.womenPct} />
-          </div>
-          <div className="flex flex-col gap-3">
-            {AGE_BANDS.map((b) => (
-              <div key={b.band} className={AGE_ROW} data-top={b.band === topBand.band}>
-                <span className={AGE_FIRST}>{b.band}</span>
-                <StackBar
-                  parts={[
-                    { value: b.men, color: 'brand' },
-                    { value: b.women, color: 'pop' }
-                  ]}
-                />
-                <span className={AGE_LAST}>{b.men + b.women}%</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card className={HALF} label="Principais cidades e país">
-          <div className={CARD_HEAD}>
-            <Eyebrow>Principais cidades e país</Eyebrow>
-            <InsightChip>
-              {ICON_GLOBE}
-              Brasil · {formatPercent(98.2)}
-            </InsightChip>
-          </div>
-          <div className="flex flex-col gap-3.5">
-            {CITIES.map((c, i) => (
-              <div key={c.name} className={CITY_ROW} data-muted={i === CITIES.length - 1}>
-                <span>{c.name}</span>
-                <div className={HBAR} data-muted={i === CITIES.length - 1}>
-                  <i className={HBAR_FILL} style={{ width: `${c.share}%` }} />
-                </div>
-                <span className={CITY_SHARE}>{formatPercent(c.share)}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card className={FULL} label="Mapa de calor semanal">
-          <div className={CARD_HEAD}>
-            <div className={CARD_TITLE}>
-              <Eyebrow>Mapa de calor semanal · Seguidores online</Eyebrow>
-              <InsightChip>Pico: {peak.day === 'Qui' ? 'Quinta' : peak.day} às {peak.hour} (1.420 pessoas)</InsightChip>
-            </div>
-            <HeatScale />
-          </div>
-          <Heatmap rows={HEATMAP_DAYS} columns={HEATMAP_HOURS} values={HEATMAP} highlightRow={peak.day} highlightColumns={['19h', '21h']} />
-        </Card>
-      </section>
-    </main>
-  );
-}
-
-// ---------------------------------------------------------------- números reais
-
-function RealAudience() {
+export default function RealAudience() {
   const { state, reload } = useAccountData<AudienceResponse>('/api/conta/publico');
 
   if (state.status === 'loading') {
