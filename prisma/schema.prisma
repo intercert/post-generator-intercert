@@ -47,6 +47,7 @@ model Workspace {
   aiSpendLimit      AiSpendLimit?
   carouselSlides    CarouselSlide[]
   salesStrategies   SalesStrategy[]
+  pipelines         Pipeline[]
   videoScripts      VideoScript[]
   marketResearches  MarketResearch[]
   businessProfile   BusinessProfile?
@@ -753,6 +754,7 @@ model SalesStrategy {
   origem      String    @db.VarChar(10)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  pipelines   Pipeline[]
 
   @@index([workspaceId, createdAt])
 }
@@ -793,4 +795,28 @@ model BusinessProfile {
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   dados       Json
   updatedAt   DateTime  @updatedAt
+}
+
+/// Pipeline: uma estratégia posta em prática, passo a passo (contrato em lib/pipeline/types.ts).
+model Pipeline {
+  id           String         @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  /// Estratégia de origem; fica vazio se ela for apagada (o pipeline continua)
+  estrategiaId String?
+  estrategia   SalesStrategy? @relation(fields: [estrategiaId], references: [id], onDelete: SetNull)
+  titulo       String         @db.VarChar(200)
+  /// Passos, aprovações e análise (lib/pipeline/data.ts)
+  dados        Json
+  /// Data URL da arte; separada para a lista não carregar a imagem
+  imagem       String?        @db.LongText
+  /// Publicação do Instagram escolhida pelo dono (sem chave estrangeira; conferida por empresa ao gravar)
+  publicacaoId String?        @db.VarChar(191)
+  /// Sobe a cada gravação, para uma não passar por cima da outra
+  versao       Int            @default(0)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([workspaceId, updatedAt])
+  @@index([estrategiaId])
 }
