@@ -1,9 +1,9 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import './funil.css';
 import { FUNNEL_STAGES, FUNNEL_STAGE_HINT, FUNNEL_STAGE_LABEL } from '@/lib/agents/funnel-types';
-import { PAGE, btn } from '@/app/_agencia/ui';
+import { PAGE, btn } from '@/styles/agencia';
 import BriefForm from './BriefForm';
 import FunnelBoard from './FunnelBoard';
 import FunnelList from './FunnelList';

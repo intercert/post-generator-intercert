@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { FUNNEL_DAYS, FUNNEL_GOALS, FUNNEL_GOAL_LABEL, FUNNEL_LIMITS, FUNNEL_PACES, FUNNEL_PACE_LABEL, type FunnelBrief } from '@/lib/agents/funnel-types';
 import { DEFAULT_BRIEF_FORM, validateBrief, type BriefErrors, type BriefField, type BriefForm } from '@/lib/agents/funnel-view';
-import { EYEBROW, btn } from '@/app/_agencia/ui';
+import { EYEBROW, btn } from '@/styles/agencia';
 import { readPrefill } from '@/lib/handoff/planning';
-import { usePrefill } from '@/lib/handoff/use-prefill';
+import { usePrefill } from '@/hooks/use-prefill';
 import { BANNER_TEXT, BANNER_TONE, CARD, DOT, FIELD, FIELD_ERROR, H2, HINT, INPUT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PILL } from './ui';
 
 /** Cada faixa do aviso de "montando o funil": pulsa, e a de baixo é mais estreita (a animação está em funil.css). */

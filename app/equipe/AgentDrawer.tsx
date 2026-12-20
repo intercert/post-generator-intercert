@@ -1,11 +1,11 @@
 'use client';
 
-import { useUsdRate } from '@/lib/money/use-rate';
+import { useUsdRate } from '@/hooks/use-rate';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import { useAccountData } from '@/app/_conta/use-account-data';
-import { BTN_QUIET, PN_DRAWER, PN_DRAWER_CHART, PN_DRAWER_CLOSE, PN_DRAWER_HEAD, PN_EYEBROW, PN_STAT, PN_STAT_B, PN_STAT_DD, PN_STAT_DT, PN_STAT_SMALL, PN_STATS } from '@/app/_painel/estilos';
-import { LineChart } from '@/components/painel/charts';
+import { useAccountData } from '@/hooks/use-account-data';
+import { BTN_QUIET, PN_DRAWER, PN_DRAWER_CHART, PN_DRAWER_CLOSE, PN_DRAWER_HEAD, PN_EYEBROW, PN_STAT, PN_STAT_B, PN_STAT_DD, PN_STAT_DT, PN_STAT_SMALL, PN_STATS } from '@/styles/painel';
+import LineChart from '@/components/ui/LineChart';
 import { formatLastActivity, formatMicroUsd, formatRefusal, formatWhen, plural } from '@/lib/agents/team-format';
 import { AUTONOMY_LABEL, TASK_STATE_LABEL } from '@/lib/agents/task-types';
 import type { AgentDetail } from '@/lib/agents/team-view';

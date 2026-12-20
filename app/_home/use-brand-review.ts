@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BrandReview, ReviewPost } from '@/lib/agents/brand-review-types';
-import { requestReview } from './review-request';
+import { requestReview } from '@/lib/review-request';
 
 export type ReviewState =
   | { status: 'idle' }

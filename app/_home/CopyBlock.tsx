@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { CopyState } from './types';
+import type { CopyState } from '@/lib/generate/screen-types';
 import { cn } from '@/lib/utils';
-import { BTN_OK, BTN_QUIET_SM, CAPTION_HEAD, INPUT, LABEL, TEXTAREA } from '@/components/styles';
+import { BTN_OK, BTN_QUIET_SM, CAPTION_HEAD, INPUT, LABEL, TEXTAREA } from '@/styles/geral';
 
 /** Fonte monoespaçada para prompts em JSON. */
 const MONO = 'font-[family-name:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[0.8125rem] leading-normal';

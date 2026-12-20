@@ -1,13 +1,13 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import { useEffect, useState, type FormEvent } from 'react';
-import SavedList from '@/app/_agencia/SavedList';
-import CopyButton from '@/app/estrategia/CopyButton';
-import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/app/_agencia/ui';
-import { TOUCH } from '@/app/estrategia/touch';
+import SavedList from '@/components/ui/SavedList';
+import CopyButton from '@/components/ui/CopyButton';
+import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/styles/agencia';
+import { TOUCH } from '@/styles/touch';
 import { readPrefill } from '@/lib/handoff/planning';
-import { usePrefill } from '@/lib/handoff/use-prefill';
+import { usePrefill } from '@/hooks/use-prefill';
 import { deleteTrafficPlan, getTrafficPlan, listTrafficPlans } from '@/lib/saved/client';
 import type { TrafficListItem } from '@/lib/saved/types';
 import { parseTrafficBrief } from '@/lib/traffic/brief';

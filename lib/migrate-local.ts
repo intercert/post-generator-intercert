@@ -6,8 +6,8 @@
 import { LAYOUT_KINDS, normalizeBrand, type Brand, type LayoutKind } from './brand';
 import { normalizeEntries, type CalendarEntry } from './calendar';
 import { savePost } from './post-store';
-import { saveBrand } from './use-brand';
-import { importEntries } from './use-calendar';
+import { saveBrand } from '@/hooks/use-brand';
+import { importEntries } from '@/hooks/use-calendar';
 
 const OLD_BRAND_KEY = 'post-generator:brand:v2';
 const OLD_CALENDAR_KEY = 'post-generator:calendar:v1';

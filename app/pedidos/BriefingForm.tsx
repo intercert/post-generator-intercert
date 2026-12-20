@@ -1,13 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { useQueryParam } from '@/lib/use-query-param';
+import { useQueryParam } from '@/hooks/use-query-param';
 import { BRIEFING_FORMATS, BRIEFING_FORMAT_LABEL, type BriefingFormat } from '@/lib/agents/order-types';
 import { BRIEFING_LIMITS } from '@/lib/agents/coordinator';
 import { BRIEFING_TEMPLATES, type BriefingTemplate } from '@/lib/agents/order-templates';
 import type { Briefing } from '@/lib/agents/task-types';
-import { EYEBROW, btn } from '@/app/_agencia/ui';
-import { ACTIONS, CARD, FIELD, HINT, INPUT, LABEL, RADIO, SEG, SEG_OPT, SEG_PILL } from './ui';
+import { EYEBROW, btn } from '@/styles/agencia';
+import { ACTIONS, CARD, FIELD, HINT, INPUT, LABEL, RADIO, SEG, SEG_OPT, SEG_PILL } from '@/styles/pedidos';
 
 interface Values {
   objetivo: string;

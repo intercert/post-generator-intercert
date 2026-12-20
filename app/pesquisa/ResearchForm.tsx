@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, btn } from '@/app/_agencia/ui';
+import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, btn } from '@/styles/agencia';
 import { parseResearchRequest } from '@/lib/research/request';
 import { RESEARCH_LIMITS, type ResearchRequest } from '@/lib/research/types';
 import { EXAMPLES } from '@/lib/research/view';

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RequestDetail, RequestView } from '@/lib/agents/order-types';
 import { progressLine } from '@/lib/agents/request-view';
 import type { Briefing } from '@/lib/agents/task-types';
-import { cancelOrder, createOrder, getOrder, listOrders, runOrder } from './orders-client';
+import { cancelOrder, createOrder, getOrder, listOrders, runOrder } from '@/lib/agents/orders-client';
 
 export type ListState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ok'; pedidos: RequestView[] };
 

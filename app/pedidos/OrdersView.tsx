@@ -1,13 +1,13 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
-import './pedidos.css';
+import PageHeader from '@/components/ui/PageHeader';
+import '@/styles/pedidos.css';
 import Link from 'next/link';
 import BriefingForm from './BriefingForm';
 import RequestCard from './RequestCard';
 import Stages from './Stages';
-import { PAGE, btn } from '@/app/_agencia/ui';
-import { BANNER, CARD, SKELETON_BAR } from './ui';
+import { PAGE, btn } from '@/styles/agencia';
+import { BANNER, CARD, SKELETON_BAR } from '@/styles/pedidos';
 import { useOrders } from './use-orders';
 
 /** Pedidos à agência: o briefing guiado, os pedidos com o andamento por agente e o rascunho de cada tarefa. */

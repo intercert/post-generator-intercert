@@ -5,16 +5,16 @@ import { SUGGESTION_FORMATS, SUGGESTION_FORMAT_LABELS } from '@/lib/agents/sugge
 import type { DecisionResult } from '@/lib/agents/decide';
 import type { InboxItem } from '@/lib/agents/inbox';
 import { whenLabel } from '@/lib/agents/inbox-view';
-import Slides from '@/app/_agencia/Slides';
+import Slides from '@/components/ui/Slides';
 import ArtThumb from './ArtThumb';
 import ClientLink from './ClientLink';
-import NextStepBlock from './NextStepBlock';
+import NextStepBlock from '@/components/ui/NextStepBlock';
 import { stepOfResult } from '@/lib/agents/next-step';
-import { decideItem, type DecisionBody } from './inbox-client';
+import { decideItem, type DecisionBody } from '@/lib/agents/inbox-client';
 import { quandoFromLocalInput } from '@/lib/agents/publication-plan';
 import PublicationPlan, { editedQuando } from './PublicationPlan';
-import { FORM_INPUT, FORM_LABEL, btn } from '@/app/_agencia/ui';
-import { ACTIONS, BLOCK, BLOCK_SOFT, BLOCK_TEXT, BLOCK_TITLE, ERROR, FIELD, KICKER, SOFT } from './ui';
+import { FORM_INPUT, FORM_LABEL, btn } from '@/styles/agencia';
+import { ACTIONS, BLOCK, BLOCK_SOFT, BLOCK_TEXT, BLOCK_TITLE, ERROR, FIELD, KICKER, SOFT } from '@/styles/aprovacoes';
 
 /** Formulário de edição ou de recusa na gaveta. */
 const FORM = 'flex flex-col gap-3 pt-4 border-t border-dashed border-line-strong';

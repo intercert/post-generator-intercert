@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { BTN_PRIMARY_FULL, BTN_QUIET_FULL } from '@/components/styles';
+import { BTN_PRIMARY_FULL, BTN_QUIET_FULL } from '@/styles/geral';
 
 /** Falha inesperada de uma tela: aviso em português, sem detalhe técnico (ele vai para o console). */
 export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {

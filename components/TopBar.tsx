@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ClientSwitcher from '@/components/ClientSwitcher';
 import ConnectionPill from '@/components/ConnectionPill';
-import ThemeToggle from '@/components/ThemeToggle';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 import { ICON_LOGOUT, ICON_SPARKLE } from '@/components/nav-icons';
 import { logout } from '@/lib/session';
-import { useBrand } from '@/lib/use-brand';
+import { useBrand } from '@/hooks/use-brand';
 
 /**
  * Barra superior. O `z-20` mantém os menus dela (conta e clientes) acima do conteúdo da página.

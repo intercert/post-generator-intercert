@@ -1,9 +1,9 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import { useSearchParams } from 'next/navigation';
-import { PAGE } from '@/app/_agencia/ui';
-import { TOUCH } from '@/app/estrategia/touch';
+import { PAGE } from '@/styles/agencia';
+import { TOUCH } from '@/styles/touch';
 import PipelineDetail from './PipelineDetail';
 import PipelineList from './PipelineList';
 

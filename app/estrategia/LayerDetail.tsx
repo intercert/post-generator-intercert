@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { CARD, EYEBROW, HINT, btn } from '@/app/_agencia/ui';
+import { CARD, EYEBROW, HINT, btn } from '@/styles/agencia';
 import type { StrategyLayer, StrategyView } from '@/lib/strategy/types';
 import { LAYER_KIND_LABEL, layerPostHref } from '@/lib/strategy/view';
 import { funnelHref, intentOf, layerDay, scriptHref, trafficHref } from '@/lib/handoff/planning';
-import CopyButton from './CopyButton';
-import LayerArt from './LayerArt';
-import PlaceInCalendar from './PlaceInCalendar';
+import CopyButton from '@/components/ui/CopyButton';
+import LayerArt from '@/components/ui/LayerArt';
+import PlaceInCalendar from '@/components/ui/PlaceInCalendar';
 
 const H3 = 'text-[1rem] font-semibold';
 const DT = 'text-muted text-[0.75rem] font-semibold tracking-[0.06em] uppercase';

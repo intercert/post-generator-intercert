@@ -1,8 +1,8 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import { useState } from 'react';
-import { useAccountData } from '@/app/_conta/use-account-data';
+import { useAccountData } from '@/hooks/use-account-data';
 import {
   BTN_PRIMARY,
   BTN_QUIET,
@@ -17,10 +17,13 @@ import {
   PN_NOTE,
   PN_PAGE,
   PN_WITH_DRAWER
-} from '@/app/_painel/estilos';
-import { Card, Eyebrow, Sentence, SkeletonCard } from '@/components/painel/ui';
+} from '@/styles/painel';
+import Card from '@/components/ui/Card';
+import Eyebrow from '@/components/ui/Eyebrow';
+import Sentence from '@/components/ui/Sentence';
+import SkeletonCard from '@/components/ui/SkeletonCard';
 import type { ClientCard } from '@/lib/clients';
-import { clientsStore, switchClient, type ClientsData } from '@/lib/use-clients';
+import { clientsStore, switchClient, type ClientsData } from '@/hooks/use-clients';
 import ClientDrawer from './ClientDrawer';
 
 /** `null` fecha a gaveta; "novo" abre o formulário de um cliente novo; um id abre a ficha dele. */

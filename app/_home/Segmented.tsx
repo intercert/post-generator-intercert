@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { CP_FIELD, CP_HINT, CP_LABEL, CP_SEG, CP_SEG_FACE, CP_SEG_INPUT, CP_SEG_NOTE, CP_SEG_OPT } from './styles';
+import { CP_FIELD, CP_HINT, CP_LABEL, CP_SEG, CP_SEG_FACE, CP_SEG_INPUT, CP_SEG_NOTE, CP_SEG_OPT } from '@/styles/criar-post';
 
 export interface SegmentedOption<T extends string> {
   value: T;

@@ -3,7 +3,7 @@
 // A geração da arte do passo 1: o mesmo caminho da Estratégia (art-store.ts), que respeita o teto de gasto no servidor.
 // O estado fica fora do componente para trocar de tela não jogar fora o que já foi pago.
 import { useSyncExternalStore } from 'react';
-import { generateOne, type ArtSettings } from '@/app/estrategia/art-store';
+import { generateOne, type ArtSettings } from '@/hooks/art-store';
 import { splitPrompt } from '@/lib/pipeline-screen';
 import { patchPipeline } from './store';
 

@@ -7,8 +7,8 @@ import type { InboxResponse } from '@/lib/agents/inbox';
 import { needsWork } from '@/lib/calendar';
 import type { NavItem } from '@/lib/nav';
 import { inboxBadge, NO_BADGES, navBadge, type NavBadges } from '@/lib/nav-badges';
-import { useCalendar } from '@/lib/use-calendar';
-import { useToday } from '@/lib/use-today';
+import { useCalendar } from '@/hooks/use-calendar';
+import { useToday } from '@/hooks/use-today';
 
 // O que a barra lateral e a barra do celular compartilham: os avisos de pendência e o nome acessível.
 

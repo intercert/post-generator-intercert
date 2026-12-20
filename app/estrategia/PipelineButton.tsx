@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { btn } from '@/app/_agencia/ui';
-import { createPipeline, listPipelines } from '@/app/pipelines/client';
+import { btn } from '@/styles/agencia';
+import { createPipeline, listPipelines } from '@/lib/pipeline/client';
 
 /** Leva a estratégia aberta para um pipeline; se ela já tem um, abre o que existe. */
 export default function PipelineButton({ estrategiaId }: { estrategiaId: string }) {

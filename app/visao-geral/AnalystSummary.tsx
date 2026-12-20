@@ -1,9 +1,9 @@
 'use client';
 
-import { useAccountData } from '@/app/_conta/use-account-data';
-import { Eyebrow } from '@/components/painel/ui';
+import { useAccountData } from '@/hooks/use-account-data';
+import Eyebrow from '@/components/ui/Eyebrow';
 import type { AnalysisResponse } from '@/lib/agents/analyst-types';
-import { analysisWindowUrl } from './analyst-client';
+import { analysisWindowUrl } from '@/lib/agents/analyst-client';
 
 /**
  * O "Resumo do Analista" no topo do relatório (também na impressão): só aparece quando há uma análise EXATAMENTE do período

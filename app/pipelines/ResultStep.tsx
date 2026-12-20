@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FIELD, HINT, LABEL, btn } from '@/app/_agencia/ui';
+import { FIELD, HINT, LABEL, btn } from '@/styles/agencia';
 import type { PipelineView } from '@/lib/pipeline/types';
 import { amountText, DEMO_PUBLICATIONS, isDemoId, parseAmount } from '@/lib/pipeline-screen';
 import type { InsightPostView } from '@/lib/publishing/insights-view';
-import { listPublications } from './client';
+import { listPublications } from '@/lib/pipeline/client';
 import { patchPipeline } from './store';
 import { ApproveButton, ErrorLine, INPUT, messageOf, StepCard, useAction } from './ui';
 

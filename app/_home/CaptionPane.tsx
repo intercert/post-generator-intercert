@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { LAYOUT_LABELS } from '@/lib/brand';
 import { ICON_SPARKLE } from '@/components/nav-icons';
-import { captionCounter, splitHashtags, writtenWithLine } from './caption-view';
-import type { CopyState, GeneratedPost } from './types';
+import { captionCounter, splitHashtags, writtenWithLine } from '@/lib/caption-view';
+import type { CopyState, GeneratedPost } from '@/lib/generate/screen-types';
 import { cn } from '@/lib/utils';
 import {
   CP_BTN_GHOST_OK_SM,
@@ -22,7 +22,7 @@ import {
   CP_SKEL,
   CP_SKEL_LINE,
   CP_WRITTEN
-} from './styles';
+} from '@/styles/criar-post';
 
 /**
  * A legenda gerada, ao lado da arte: texto com as hashtags em destaque (um toque o abre para editar), contador,

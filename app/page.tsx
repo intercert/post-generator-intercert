@@ -1,45 +1,45 @@
 'use client';
 
-import { confirmDialog } from '@/components/ConfirmDialog';
+import { confirmDialog } from '@/components/ui/ConfirmDialog';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_FORMAT_ID, DEFAULT_NETWORK, NETWORK_LABELS, getFormat, getNetwork, type NetworkId, type PostFormat } from '@/lib/formats';
 import { ICON_SPARKLE } from '@/components/nav-icons';
-import { useBrand, useBrandConfigured, useBrandStatus } from '@/lib/use-brand';
-import { useProviders } from '@/lib/use-providers';
-import { useSampleCounts } from '@/lib/use-samples';
+import { useBrand, useBrandConfigured, useBrandStatus } from '@/hooks/use-brand';
+import { useProviders } from '@/hooks/use-providers';
+import { useSampleCounts } from '@/hooks/use-samples';
 import type { ArtMode } from '@/lib/samples';
 import { entryKey, entryTopic, formatDay, isValidDate, needsWork, parseISO, parseSlot, toISO } from '@/lib/calendar';
 import { pendingSchedule, regenerateWarning } from '@/lib/calendar-warnings';
 import { apiJson } from '@/lib/api-client';
 import { entryForPost, isOccupied, nextFreeDay, relocate, replaceWarning, scheduleBlockMessage, type DayTarget, type Occupancy } from '@/lib/post-day';
 import type { PublicationView } from '@/lib/publishing/types';
-import { calendarStore, saveEntry, setEntryStatus, useCalendar, useCalendarStatus } from '@/lib/use-calendar';
+import { calendarStore, saveEntry, setEntryStatus, useCalendar, useCalendarStatus } from '@/hooks/use-calendar';
 import { postsStore, savePost, updatePostCaption, usePostDetail, usePostsStatus, useSavedPosts } from '@/lib/post-store';
-import { useQueryParam } from '@/lib/use-query-param';
-import { useToday } from '@/lib/use-today';
+import { useQueryParam } from '@/hooks/use-query-param';
+import { useToday } from '@/hooks/use-today';
 import './criar-post.css';
 import { cn } from '@/lib/utils';
-import { PROVIDERS, STEP_MESSAGES } from './_home/constants';
+import { PROVIDERS, STEP_MESSAGES } from '@/lib/generate/screen-constants';
 import DayCard from './_home/DayCard';
-import { ImageFailedError, requestPost, toGeneratedPost, toSavePayload, type PostResponse } from './_home/generate-request';
+import { ImageFailedError, requestPost, toGeneratedPost, toSavePayload, type PostResponse } from '@/lib/generate/screen-request';
 import ImageFailureBlock from './_home/ImageFailureBlock';
 import BrandReview from './_home/BrandReview';
 import CaptionPane from './_home/CaptionPane';
 import FormatPicker from './_home/FormatPicker';
 import MoreOptions from './_home/MoreOptions';
-import ComeceAqui from '@/components/ComeceAqui';
+import ComeceAqui from '@/components/ui/ComeceAqui';
 import PendingStrip from './_home/PendingStrip';
 import ProviderPicker from './_home/ProviderPicker';
-import PublishBlock from './_home/PublishBlock';
+import PublishBlock from '@/components/ui/PublishBlock';
 import ReusePanel from './_home/ReusePanel';
 import TargetPicker from './_home/TargetPicker';
-import { applySuggestion, buildReviewPost, reviewExtraOf, type ReviewExtra } from './_home/review-view';
+import { applySuggestion, buildReviewPost, reviewExtraOf, type ReviewExtra } from '@/lib/review-view';
 import Stage from './_home/Stage';
 import TopicBlock from './_home/TopicBlock';
 import { useBrandReview } from './_home/use-brand-review';
 import type { ReviewPoint } from '@/lib/agents/brand-review-types';
-import type { CopyState, FailedPostText, GeneratedPost, Provider, Step } from './_home/types';
+import type { CopyState, FailedPostText, GeneratedPost, Provider, Step } from '@/lib/generate/screen-types';
 import {
   CP_BTN_GENERATE,
   CP_BTN_PRIMARY_FULL,
@@ -52,7 +52,7 @@ import {
   CP_PREVIEW,
   CP_PUBLISH,
   CP_TITLE
-} from './_home/styles';
+} from '@/styles/criar-post';
 
 /** Indicador de espera do botão de gerar (gira só para quem não pediu menos movimento). */
 const SPINNER =

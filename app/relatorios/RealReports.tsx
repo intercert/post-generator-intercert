@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
@@ -15,10 +15,16 @@ import {
   PN_REPORT_HEAD,
   PN_SECTION_H2,
   PN_SECTION_HEAD
-} from '@/app/_painel/estilos';
-import { Card, Eyebrow, Hot, NoDataState, Sentence, SkeletonCard, Underline } from '@/components/painel/ui';
+} from '@/styles/painel';
+import Card from '@/components/ui/Card';
+import Eyebrow from '@/components/ui/Eyebrow';
+import Hot from '@/components/ui/Hot';
+import NoDataState from '@/components/ui/NoDataState';
+import Sentence from '@/components/ui/Sentence';
+import SkeletonCard from '@/components/ui/SkeletonCard';
+import Underline from '@/components/ui/Underline';
 import { addDays, longLabel } from '@/lib/account-view';
-import { useAccountView } from '@/lib/use-account-view';
+import { useAccountView } from '@/hooks/use-account-view';
 import { closedMonths, closedWeeks, REPORT_TYPE_LABELS, reportPagePath, resolvePeriod, saoPauloDayOf, type ReportOption } from '@/lib/reports';
 import { downloadReportCsv } from './download-csv';
 

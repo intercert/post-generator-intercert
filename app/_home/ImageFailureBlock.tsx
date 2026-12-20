@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { CopyState, FailedPostText } from './types';
+import type { CopyState, FailedPostText } from '@/lib/generate/screen-types';
 import { cn } from '@/lib/utils';
 import {
   CP_BTN_GHOST_FULL,
@@ -18,7 +18,7 @@ import {
   CP_ROW,
   CP_TEXTAREA,
   CP_TITLE
-} from './styles';
+} from '@/styles/criar-post';
 
 /** A imagem não saiu, mas o texto sim: mostra o texto para copiar e deixa tentar de novo. Nada foi salvo. */
 export default function ImageFailureBlock({

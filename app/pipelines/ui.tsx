@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState, type ReactNode } from 'react';
-import { CARD, CHIP, EYEBROW, FIELD_INPUT, btn } from '@/app/_agencia/ui';
+import { CARD, CHIP, EYEBROW, FIELD_INPUT, btn } from '@/styles/agencia';
 import { PIPELINE_STEPS, type PipelineHealth, type PipelineStepId, type PipelineView } from '@/lib/pipeline/types';
 import { HEALTH_LABEL, STEP_LABEL, stepStates, type StepState } from '@/lib/pipeline-screen';
 import { cn } from '@/lib/utils';

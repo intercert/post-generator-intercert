@@ -4,9 +4,9 @@ import { useRef, useState } from 'react';
 import type { ClientLinkStatus } from '@/lib/agents/client-approval';
 import type { InboxItem } from '@/lib/agents/inbox';
 import { answeredBy, canSendToClient, clientBadge, taskIdOf, validityLabel } from '@/lib/agents/client-approval-view';
-import { FORM_INPUT, FORM_LABEL, btn } from '@/app/_agencia/ui';
-import { cancelClientLink, createClientLink, fetchClientLink } from './inbox-client';
-import { ACTIONS, BLOCK, BLOCK_ERROR, BLOCK_SOFT, BLOCK_TITLE, BLOCK_TEXT, FIELD } from './ui';
+import { FORM_INPUT, FORM_LABEL, btn } from '@/styles/agencia';
+import { cancelClientLink, createClientLink, fetchClientLink } from '@/lib/agents/inbox-client';
+import { ACTIONS, BLOCK, BLOCK_ERROR, BLOCK_SOFT, BLOCK_TITLE, BLOCK_TEXT, FIELD } from '@/styles/aprovacoes';
 
 const BADGE_TONE: Record<string, string> = {
   ok: 'border-ok bg-ok-wash text-ok',

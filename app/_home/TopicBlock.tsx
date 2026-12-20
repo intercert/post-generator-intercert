@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { OCCASIONS } from './constants';
+import { OCCASIONS } from '@/lib/generate/screen-constants';
 import { cn } from '@/lib/utils';
-import { CP_CHIP, CP_FIELD, CP_INPUT, CP_LABEL, CP_SUGGEST, CP_SUGGEST_LABEL, CP_TEXTAREA } from './styles';
+import { CP_CHIP, CP_FIELD, CP_INPUT, CP_LABEL, CP_SUGGEST, CP_SUGGEST_LABEL, CP_TEXTAREA } from '@/styles/criar-post';
 
 /** O tema do post (campo grande, com as datas comemorativas como sugestões discretas logo abaixo). */
 export default function TopicBlock({

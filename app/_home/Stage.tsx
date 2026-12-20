@@ -1,5 +1,5 @@
 import { NETWORK_LABELS, type PostFormat } from '@/lib/formats';
-import type { GeneratedPost, Step } from './types';
+import type { GeneratedPost, Step } from '@/lib/generate/screen-types';
 import {
   CP_ART,
   CP_ART_COL,
@@ -12,7 +12,7 @@ import {
   CP_NOTE,
   CP_STEP,
   CP_STEPS
-} from './styles';
+} from '@/styles/criar-post';
 
 /** Faixas cobertas pela interface do app (Story e Status): listradas, com a borda tracejada. */
 const SAFE =

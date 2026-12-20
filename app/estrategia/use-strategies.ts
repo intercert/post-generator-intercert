@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useQueryParam } from '@/lib/use-query-param';
+import { useQueryParam } from '@/hooks/use-query-param';
 import { createStrategy, deleteStrategy, getStrategy, listStrategies } from '@/lib/strategy/client';
 import type { StrategyBrief, StrategyListItem, StrategyView } from '@/lib/strategy/types';
 import { toListItem } from '@/lib/strategy/view';

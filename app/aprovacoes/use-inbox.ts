@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiJson } from '@/lib/api-client';
 import type { InboxResponse } from '@/lib/agents/inbox';
-import { inboxUrl, type InboxFilterState } from './inbox-client';
+import { inboxUrl, type InboxFilterState } from '@/lib/agents/inbox-client';
 
 interface Result {
   url: string;

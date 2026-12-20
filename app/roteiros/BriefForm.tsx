@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PILL, btn } from '@/app/_agencia/ui';
+import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PILL, btn } from '@/styles/agencia';
 import { VIDEO_DURATIONS, VIDEO_FORMATS, VIDEO_FORMAT_LABELS, VIDEO_LIMITS, VIDEO_RATIOS, type VideoBrief } from '@/lib/video/types';
 import { VIDEO_STYLES, VIDEO_STYLE_IDS } from '@/lib/video/styles';
 import { EXAMPLES } from '@/lib/video/view';
 import { readPrefill } from '@/lib/handoff/planning';
-import { usePrefill } from '@/lib/handoff/use-prefill';
+import { usePrefill } from '@/hooks/use-prefill';
 
 /** Opções em pílula; a primeira ("A IA decide") manda o campo vazio. */
 function Choice<T extends string | number>({

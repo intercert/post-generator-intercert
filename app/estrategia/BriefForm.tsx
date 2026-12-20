@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, btn } from '@/app/_agencia/ui';
+import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, btn } from '@/styles/agencia';
 import { STRATEGY_LIMITS, type StrategyBrief } from '@/lib/strategy/types';
 import { readPrefill } from '@/lib/handoff/planning';
-import { usePrefill } from '@/lib/handoff/use-prefill';
+import { usePrefill } from '@/hooks/use-prefill';
 import { briefFromForm, DETAIL_FIELDS, EMPTY_FORM, EXAMPLES, type BriefForm } from '@/lib/strategy/view';
 
 const BAR = 'h-2.5 rounded-[5px] bg-accent opacity-35 animate-pulse motion-reduce:animate-none';

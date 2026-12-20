@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import type { PipelinePatch, PipelineView } from '@/lib/pipeline/types';
 import { applyPatch, demoPipelines, isDemoId } from '@/lib/pipeline-screen';
-import { analyzePipeline, getPipeline, updatePipeline } from './client';
+import { analyzePipeline, getPipeline, updatePipeline } from '@/lib/pipeline/client';
 
 const demos = demoPipelines();
 export const DEMO_IDS = demos.map((p) => p.id);

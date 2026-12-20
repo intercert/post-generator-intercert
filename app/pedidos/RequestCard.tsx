@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { BRIEFING_FORMAT_LABEL, type RequestDetail, type RequestView } from '@/lib/agents/order-types';
 import { REQUEST_STATE_LABEL } from '@/lib/agents/task-types';
-import { EYEBROW, btn } from '@/app/_agencia/ui';
+import { EYEBROW, btn } from '@/styles/agencia';
 import TaskCard from './TaskCard';
-import { ACTIONS, CARD, CHIP, DOT, HINT, requestTone } from './ui';
+import { ACTIONS, CARD, CHIP, DOT, HINT, requestTone } from '@/styles/pedidos';
 import type { Work } from './use-orders';
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });

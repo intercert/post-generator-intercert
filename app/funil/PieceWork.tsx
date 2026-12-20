@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { VERDICT_LABELS } from '@/app/_home/review-view';
+import { VERDICT_LABELS } from '@/lib/review-view';
 import { pieceSituation, type PieceWork as Work } from '@/lib/agents/funnel-art';
 import { plainTitle, readPostDraft } from '@/lib/agents/order-output';
-import { EYEBROW, btn } from '@/app/_agencia/ui';
-import ArtAction from '@/app/pedidos/ArtAction';
-import { verdictTone } from '@/app/pedidos/ui';
+import { EYEBROW, btn } from '@/styles/agencia';
+import ArtAction from '@/components/ui/ArtAction';
+import { verdictTone } from '@/styles/pedidos';
 import { approveText, runPieceOrder, sendOnePiece, usePieceEntry, usePieceWork } from './piece-work-store';
 import { CHIP, CHIP_TONE, DOT, FIELD_ERROR, HINT } from './ui';
 

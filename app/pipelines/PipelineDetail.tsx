@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CARD, HINT, btn } from '@/app/_agencia/ui';
-import { DemoBanner } from '@/components/painel/ui';
+import { CARD, HINT, btn } from '@/styles/agencia';
+import DemoBanner from '@/components/ui/DemoBanner';
 import { healthOf, isDemoId } from '@/lib/pipeline-screen';
 import ImageStep from './ImageStep';
 import Overview from './Overview';

@@ -1,8 +1,8 @@
 'use client';
 
 // Leva a arte e a legenda do pipeline para um dia do Calendário, onde se publica ou agenda.
-import { HINT } from '@/app/_agencia/ui';
-import PlaceInCalendar from '@/app/estrategia/PlaceInCalendar';
+import { HINT } from '@/styles/agencia';
+import PlaceInCalendar from '@/components/ui/PlaceInCalendar';
 import type { Slot } from '@/lib/calendar';
 import { DEFAULT_NETWORK, getNetwork } from '@/lib/formats';
 import { closestFormat, pipelineDay } from '@/lib/handoff/planning';

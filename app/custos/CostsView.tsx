@@ -1,14 +1,19 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
-import { useUsdRate } from '@/lib/money/use-rate';
-import RateNote from '@/lib/money/RateNote';
+import PageHeader from '@/components/ui/PageHeader';
+import { useUsdRate } from '@/hooks/use-rate';
+import RateNote from '@/components/ui/RateNote';
 import { useState } from 'react';
-import { PN_BAR, PN_BAR_START, PN_CARD_HEAD, PN_EMPTY, PN_EMPTY_H2, PN_EMPTY_P, PN_GRID, PN_KPI, PN_NOTE, PN_NUM, PN_PAGE, PN_TAB, PN_TABS, SPAN_12, SPAN_3, SPAN_6 } from '@/app/_painel/estilos';
-import { ErrorState, LoadingGrid } from '@/app/_conta/AccountStates';
-import { useAccountData } from '@/app/_conta/use-account-data';
-import { LineChart } from '@/components/painel/charts';
-import { Card, Eyebrow, Hot, Sentence, Underline } from '@/components/painel/ui';
+import { PN_BAR, PN_BAR_START, PN_CARD_HEAD, PN_EMPTY, PN_EMPTY_H2, PN_EMPTY_P, PN_GRID, PN_KPI, PN_NOTE, PN_NUM, PN_PAGE, PN_TAB, PN_TABS, SPAN_12, SPAN_3, SPAN_6 } from '@/styles/painel';
+import ErrorState from '@/components/ui/ErrorState';
+import LoadingGrid from '@/components/ui/LoadingGrid';
+import { useAccountData } from '@/hooks/use-account-data';
+import LineChart from '@/components/ui/LineChart';
+import Card from '@/components/ui/Card';
+import Eyebrow from '@/components/ui/Eyebrow';
+import Hot from '@/components/ui/Hot';
+import Sentence from '@/components/ui/Sentence';
+import Underline from '@/components/ui/Underline';
 import { formatInt, formatPercent } from '@/lib/format-number';
 import MonthlyLimitCard from './MonthlyLimitCard';
 import { formatUsd, USAGE_PERIODS, type UsageDay, type UsageGroup, type UsagePeriod, type UsageSummary } from '@/lib/ai/usage-view';

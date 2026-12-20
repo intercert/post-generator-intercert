@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { buildCommands, filterCommands, moveIndex, type Command } from '@/lib/nav';
 import { logout } from '@/lib/session';
-import { useDemoMode } from '@/lib/use-demo';
-import { useTheme } from '@/lib/use-theme';
+import { useDemoMode } from '@/hooks/use-demo';
+import { useTheme } from '@/hooks/use-theme';
 import { ICON_SPARKLE, NAV_ICONS } from '@/components/nav-icons';
 
 /**

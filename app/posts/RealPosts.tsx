@@ -1,9 +1,12 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { EMPTY_NOTE, ERROR, NOTICE_OK, NO_DATA, PAGE, btn } from '@/app/_conta/estilos';
-import { Hot, NoDataState, Sentence, SkeletonCard } from '@/components/painel/ui';
+import { EMPTY_NOTE, ERROR, NOTICE_OK, NO_DATA, PAGE, btn } from '@/styles/conta';
+import Hot from '@/components/ui/Hot';
+import NoDataState from '@/components/ui/NoDataState';
+import Sentence from '@/components/ui/Sentence';
+import SkeletonCard from '@/components/ui/SkeletonCard';
 import { apiJson, errorFrom, readKeepAliveJson } from '@/lib/api-client';
 import {
   cardOfMedia,

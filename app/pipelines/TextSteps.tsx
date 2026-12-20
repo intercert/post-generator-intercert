@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { FIELD, HINT, LABEL, btn } from '@/app/_agencia/ui';
-import CopyButton from '@/app/estrategia/CopyButton';
+import { FIELD, HINT, LABEL, btn } from '@/styles/agencia';
+import CopyButton from '@/components/ui/CopyButton';
 import type { PipelineView } from '@/lib/pipeline/types';
 import { isDemoId } from '@/lib/pipeline-screen';
 import CalendarStep from './CalendarStep';

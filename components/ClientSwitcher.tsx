@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ICON_UNFOLD } from '@/components/nav-icons';
-import { clientsStore, switchClient, useClients } from '@/lib/use-clients';
+import { clientsStore, switchClient, useClients } from '@/hooks/use-clients';
 import { cn } from '@/lib/utils';
 
 const TRIGGER =

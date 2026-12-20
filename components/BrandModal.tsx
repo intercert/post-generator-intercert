@@ -46,7 +46,7 @@ import {
   MODAL_TITLE,
   TEXTAREA,
   TEXTAREA_SHORT
-} from '@/components/styles';
+} from '@/styles/geral';
 
 type TextKey = Exclude<keyof typeof TEXT_LIMITS, 'quando' | 'descricao'>;
 

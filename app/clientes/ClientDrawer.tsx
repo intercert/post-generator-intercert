@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { BTN_PRIMARY, BTN_QUIET, CONFIRM, ERROR_BOX, INPUT, LABEL, PN_DRAWER, PN_DRAWER_CLOSE, PN_DRAWER_HEAD, PN_TAB, PN_TABS } from '@/app/_painel/estilos';
+import { BTN_PRIMARY, BTN_QUIET, CONFIRM, ERROR_BOX, INPUT, LABEL, PN_DRAWER, PN_DRAWER_CLOSE, PN_DRAWER_HEAD, PN_TAB, PN_TABS } from '@/styles/painel';
 import { apiJson, jsonRequest } from '@/lib/api-client';
 import { MAX_CLIENT_NAME, PROFILE_TEXT_LIMITS, type ClientDetail, type ClientFicha } from '@/lib/clients';
 import MemoryPanel from './MemoryPanel';

@@ -1,12 +1,12 @@
 'use client';
 
-import ConfirmHost from '@/components/ConfirmDialog';
+import ConfirmHost from '@/components/ui/ConfirmDialog';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import CommandPalette from '@/components/CommandPalette';
-import ConnectionBanner from '@/components/ConnectionBanner';
-import DataBanner from '@/components/DataBanner';
+import ConnectionBanner from '@/components/ui/ConnectionBanner';
+import DataBanner from '@/components/ui/DataBanner';
 import LocalDataMigration from '@/components/LocalDataMigration';
 import MobileNav from '@/components/MobileNav';
 import Sidebar from '@/components/Sidebar';

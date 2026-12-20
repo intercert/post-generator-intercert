@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { CARD, HINT, btn } from '@/app/_agencia/ui';
-import { DemoBanner } from '@/components/painel/ui';
+import { CARD, HINT, btn } from '@/styles/agencia';
+import DemoBanner from '@/components/ui/DemoBanner';
 import type { PipelineView } from '@/lib/pipeline/types';
 import { healthOf, isDemoId } from '@/lib/pipeline-screen';
-import { useDemoMode } from '@/lib/use-demo';
-import { listPipelines } from './client';
+import { useDemoMode } from '@/hooks/use-demo';
+import { listPipelines } from '@/lib/pipeline/client';
 import { DEMO_IDS, usePipeline } from './store';
 import { DemoChip, HealthChip, messageOf, Steps } from './ui';
 

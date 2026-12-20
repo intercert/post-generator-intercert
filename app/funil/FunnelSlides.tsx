@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import Slides from '@/app/_agencia/Slides';
+import Slides from '@/components/ui/Slides';
 import { apiJson } from '@/lib/api-client';
 import type { ArtTaskView } from '@/lib/agents/art-types';
 

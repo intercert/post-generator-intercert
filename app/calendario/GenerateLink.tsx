@@ -1,7 +1,7 @@
 'use client';
 
 // "Gerar post" do Calendário: quando o dia já tem um post salvo, gerar de novo o substitui e por isso pede confirmação.
-import { confirmDialog } from '@/components/ConfirmDialog';
+import { confirmDialog } from '@/components/ui/ConfirmDialog';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';

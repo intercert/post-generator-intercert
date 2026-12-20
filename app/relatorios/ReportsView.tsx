@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 import {
   PN_NOTE,
   PN_PAGE,
@@ -13,10 +13,15 @@ import {
   PN_STAT_DD,
   PN_STAT_DT,
   PN_STATUS
-} from '@/app/_painel/estilos';
-import { Card, DemoNote, Eyebrow, Hot, Sentence, Underline } from '@/components/painel/ui';
+} from '@/styles/painel';
+import Card from '@/components/ui/Card';
+import DemoNote from '@/components/ui/DemoNote';
+import Eyebrow from '@/components/ui/Eyebrow';
+import Hot from '@/components/ui/Hot';
+import Sentence from '@/components/ui/Sentence';
+import Underline from '@/components/ui/Underline';
 import { MOCK_REPORTS, type MockReport } from '@/lib/mock/painel';
-import { useDemoMode } from '@/lib/use-demo';
+import { useDemoMode } from '@/hooks/use-demo';
 import RealReports from './RealReports';
 
 const STATUS_LABELS: Record<MockReport['status'], string> = { pronto: 'Pronto', gerando: 'Gerando', agendado: 'Agendado' };

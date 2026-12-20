@@ -3,11 +3,14 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { useAccountData } from '@/app/_conta/use-account-data';
+import { useAccountData } from '@/hooks/use-account-data';
 import AnalystSummary from '@/app/visao-geral/AnalystSummary';
-import { BTN_PRIMARY, BTN_PRIMARY_SM, BTN_QUIET, BTN_QUIET_SM, PN_BIG, PN_DELTA, PN_EMPTY, PN_EMPTY_ACTIONS, PN_EMPTY_H2, PN_EMPTY_P, PN_LINK, PN_NOTE, PN_NUM, PN_PAGE } from '@/app/_painel/estilos';
-import { LineChart } from '@/components/painel/charts';
-import { Card, Eyebrow, NoDataState, SkeletonCard } from '@/components/painel/ui';
+import { BTN_PRIMARY, BTN_PRIMARY_SM, BTN_QUIET, BTN_QUIET_SM, PN_BIG, PN_DELTA, PN_EMPTY, PN_EMPTY_ACTIONS, PN_EMPTY_H2, PN_EMPTY_P, PN_LINK, PN_NOTE, PN_NUM, PN_PAGE } from '@/styles/painel';
+import LineChart from '@/components/ui/LineChart';
+import Card from '@/components/ui/Card';
+import Eyebrow from '@/components/ui/Eyebrow';
+import NoDataState from '@/components/ui/NoDataState';
+import SkeletonCard from '@/components/ui/SkeletonCard';
 import { bucketSeries, longLabel, shortLabel } from '@/lib/account-view';
 import { formatDelta, formatInt } from '@/lib/format-number';
 import { collectedLabel } from '@/lib/publishing/media-view';

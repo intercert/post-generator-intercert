@@ -1,9 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { CARD, CHIP, EYEBROW, HINT, btn } from '@/app/_agencia/ui';
-import CopyButton from '@/app/estrategia/CopyButton';
-import PlaceInCalendar from '@/app/estrategia/PlaceInCalendar';
+import { CARD, CHIP, EYEBROW, HINT, btn } from '@/styles/agencia';
+import CopyButton from '@/components/ui/CopyButton';
+import PlaceInCalendar from '@/components/ui/PlaceInCalendar';
 import { scriptDay } from '@/lib/handoff/planning';
 import type { VideoView } from '@/lib/video/types';
 import { VIDEO_STYLES } from '@/lib/video/styles';

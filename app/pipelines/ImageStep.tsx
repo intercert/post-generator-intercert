@@ -1,15 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { FIELD, HINT, LABEL, btn } from '@/app/_agencia/ui';
-import { PROVIDERS } from '@/app/_home/constants';
-import type { Provider } from '@/app/_home/types';
+import { FIELD, HINT, LABEL, btn } from '@/styles/agencia';
+import { PROVIDERS } from '@/lib/generate/screen-constants';
+import type { Provider } from '@/lib/generate/screen-types';
 import { DEFAULT_FORMAT_ID, DEFAULT_NETWORK, getFormat, getNetwork } from '@/lib/formats';
 import type { PipelineView } from '@/lib/pipeline/types';
 import { demoArt, isDemoId, PROMPT_LIMIT } from '@/lib/pipeline-screen';
-import { useBrand, useBrandStatus } from '@/lib/use-brand';
-import { useProviders } from '@/lib/use-providers';
-import { useSampleCounts } from '@/lib/use-samples';
+import { useBrand, useBrandStatus } from '@/hooks/use-brand';
+import { useProviders } from '@/hooks/use-providers';
+import { useSampleCounts } from '@/hooks/use-samples';
 import { generateImage, saveImage, useImageState } from './image-store';
 import { patchPipeline } from './store';
 import { ApproveButton, ErrorLine, INPUT, StepCard, TEXTAREA, useAction } from './ui';

@@ -9,7 +9,7 @@ import {
   SEVERITY_LABELS,
   VERDICT_HEADLINES,
   VERDICT_LABELS
-} from './review-view';
+} from '@/lib/review-view';
 import type { ReviewState } from './use-brand-review';
 import { cn } from '@/lib/utils';
 import {
@@ -35,7 +35,7 @@ import {
   CP_SKEL,
   CP_SKEL_LINE,
   CP_TITLE
-} from './styles';
+} from '@/styles/criar-post';
 
 /**
  * "Revisão da marca": o parecer do agente Revisor sobre o texto do post. Só sugere: nada aqui bloqueia a publicação e

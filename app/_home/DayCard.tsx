@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { entryTopic, formatDay, type CalendarEntry } from '@/lib/calendar';
 import { cn } from '@/lib/utils';
-import { CP_CHIP, CP_DAY, CP_DAY_HEAD, CP_HINT, CP_SUGGEST } from './styles';
+import { CP_CHIP, CP_DAY, CP_DAY_HEAD, CP_HINT, CP_SUGGEST } from '@/styles/criar-post';
 
 /** Faixa do dia do calendário que abriu a tela: o outro post do dia e as datas comemorativas para escolher. */
 export default function DayCard({

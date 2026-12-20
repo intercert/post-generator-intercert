@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FORM_INPUT, FORM_LABEL, btn } from '@/app/_agencia/ui';
+import { FORM_INPUT, FORM_LABEL, btn } from '@/styles/agencia';
 import { CARD, CARD_H2, NOTICE_TEXT, NOTICE_TITLE } from './ui';
 
 type Mode = 'escolher' | 'aprovar' | 'ajustes' | 'enviada';
