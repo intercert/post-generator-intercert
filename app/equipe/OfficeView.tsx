@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useAccountData } from '@/app/_conta/use-account-data';
 import { decideItem, type InboxResponse } from '@/app/aprovacoes/inbox-client';
+import NextStepBlock from '@/app/aprovacoes/NextStepBlock';
 import { BTN_PRIMARY, BTN_QUIET } from '@/app/_painel/estilos';
+import { stepOfResult, type NextStep } from '@/lib/agents/next-step';
 import { deskOf, type Desk } from '@/lib/agents/office';
 import type { AgentId } from '@/lib/agents/roster';
 import type { AgentCard } from '@/lib/agents/team-view';
@@ -100,6 +102,8 @@ export default function OfficeView({ agents, selected, onOpen }: { agents: Agent
   const { state, reload } = useAccountData<InboxResponse>('/api/agentes/aprovacoes');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // O que foi aprovado por último e para onde ele vai agora
+  const [approved, setApproved] = useState<{ id: string; titulo: string; passo: NextStep } | null>(null);
   const pending = state.status === 'ok' ? state.data.itens : [];
   const now = new Date();
   const desks = agents.filter((a) => a.id in PLACES).map((a) => deskOf(a, pending, now));
@@ -112,7 +116,9 @@ export default function OfficeView({ agents, selected, onOpen }: { agents: Agent
     setBusy(true);
     setError(null);
     try {
-      await decideItem(item.id, { acao });
+      const resultado = await decideItem(item.id, { acao });
+      const passo = acao === 'aprovar' ? stepOfResult(resultado) : null;
+      setApproved(passo ? { id: item.id, titulo: item.titulo, passo } : null);
       reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível registrar a sua decisão.');
@@ -145,6 +151,12 @@ export default function OfficeView({ agents, selected, onOpen }: { agents: Agent
 
       <aside className="flex flex-col gap-3 rounded-(--radius-control) border border-line p-4 min-[1100px]:w-72" aria-label="Para aprovar" aria-busy={busy || state.status === 'loading'}>
         <h2 className="font-display text-[1.125rem] font-semibold">Pronto para aprovar</h2>
+        {approved && (
+          <div key={approved.id} role="status" className="flex flex-col items-start gap-2 pb-3 border-b border-line">
+            <p className="text-[0.875rem] [overflow-wrap:anywhere]">Aprovado: {approved.titulo}</p>
+            <NextStepBlock step={approved.passo} onArtDone={reload} />
+          </div>
+        )}
         {state.status === 'loading' && <p className="text-[0.875rem] text-muted">Carregando…</p>}
         {state.status === 'error' && (
           <div role="alert" className="flex flex-col items-start gap-2 text-[0.875rem] text-danger">

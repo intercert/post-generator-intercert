@@ -70,6 +70,7 @@ import {
   type EntryRef
 } from '@/lib/use-calendar';
 import { describeMonthSummary, summarizeMonth } from '@/lib/month-summary';
+import { useQueryParam } from '@/lib/use-query-param';
 import { useToday } from '@/lib/use-today';
 import GenerateLink, { confirmRegenerate } from './GenerateLink';
 import { lookupSchedule } from './publicacao-client';
@@ -135,6 +136,16 @@ const ordinal = (slot: Slot) => `${slot}º`;
 /** Rola até a mensagem de erro quando ela aparece (função fixa: não rola de novo a cada tecla). */
 const showNode = (el: HTMLElement | null) => {
   el?.scrollIntoView({ block: 'nearest' });
+};
+
+/** Leva até o dia pedido em ?data=. No quadro seguinte, para não perder para a rolagem da navegação. */
+const scrollToDay = (el: HTMLElement | null) => {
+  if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+};
+
+/** A lista só rola no celular: nas telas maiores a grade já mostra o dia (nelas é a grade que rola). */
+const scrollToCard = (el: HTMLElement | null) => {
+  if (el && window.matchMedia('(max-width: 819px)').matches) scrollToDay(el);
 };
 
 interface Editing {
@@ -631,6 +642,7 @@ function EntryCard({
   ofDay,
   today,
   post,
+  wanted,
   onEdit,
   onView
 }: {
@@ -639,6 +651,8 @@ function EntryCard({
   ofDay: number;
   today: string;
   post: PostView | undefined;
+  /** O primeiro post do dia que veio no endereço: fica destacado. */
+  wanted: boolean;
   onEdit: (entry: CalendarEntry) => void;
   onView: (key: string) => void;
 }) {
@@ -648,7 +662,9 @@ function EntryCard({
 
   return (
     <li
-      className="flex gap-4 px-5 py-[18px] border border-line rounded-(--radius-card) bg-surface data-[today=true]:shadow-[inset_4px_0_0_var(--pop)] data-[status=postado]:bg-[color-mix(in_srgb,var(--ok-wash)_30%,var(--surface))] [@media(max-width:519px)]:gap-3 [@media(max-width:519px)]:p-3.5"
+      ref={wanted ? scrollToCard : undefined}
+      data-wanted={wanted}
+      className="data-[wanted=true]:bg-accent-wash flex gap-4 px-5 py-[18px] border border-line rounded-(--radius-card) bg-surface data-[today=true]:shadow-[inset_4px_0_0_var(--pop)] data-[status=postado]:bg-[color-mix(in_srgb,var(--ok-wash)_30%,var(--surface))] [@media(max-width:519px)]:gap-3 [@media(max-width:519px)]:p-3.5"
       data-today={isToday}
       data-status={entry.status}
     >
@@ -734,6 +750,9 @@ export default function CalendarPage() {
   const posts = useSavedPosts();
   const { status: postsStatus } = usePostsStatus();
   const today = useToday();
+  // Dia pedido no endereço (?data=AAAA-MM-DD): o calendário abre no mês dele, com o dia destacado
+  const dataParam = useQueryParam('data');
+  const wanted = isValidDate(dataParam) ? dataParam : '';
 
   const [view, setView] = useState<{ year: number; month: number } | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -742,6 +761,12 @@ export default function CalendarPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Ao chegar outro dia no endereço (ou ao sair da tela), o mês escolhido antes deixa de valer
+  useEffect(() => {
+    if (!wanted) return;
+    return () => setView(null);
+  }, [wanted]);
 
   // Cada data guarda até 2 posts; byKey acha um deles pela data e posição
   const entriesByDate = useMemo(() => {
@@ -767,7 +792,8 @@ export default function CalendarPage() {
   }
 
   const now = parseISO(today)!;
-  const { year, month } = view ?? { year: now.year, month: now.month };
+  const opening = parseISO(wanted) ?? now;
+  const { year, month } = view ?? { year: opening.year, month: opening.month };
   const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
   const monthEntries = entries.filter((e) => e.date.startsWith(prefix));
   const summary = summarizeMonth(monthEntries);
@@ -899,7 +925,7 @@ export default function CalendarPage() {
             </button>
           </div>
           {(year !== now.year || month !== now.month) && (
-            <button type="button" className={btn('quiet', BTN_SMALL)} onClick={() => setView(null)}>
+            <button type="button" className={btn('quiet', BTN_SMALL)} onClick={() => setView({ year: now.year, month: now.month })}>
               Hoje
             </button>
           )}
@@ -930,7 +956,9 @@ export default function CalendarPage() {
           return (
             <div
               key={date}
-              className={`${CAL_DAY_BASE} group/day border-line bg-surface-high transition-[background-color] duration-120 hover:bg-accent-wash data-[weekend=true]:bg-background data-[today=true]:border-accent`}
+              ref={date === wanted ? scrollToDay : undefined}
+              data-wanted={date === wanted}
+              className={`${CAL_DAY_BASE} data-[wanted=true]:ring-2 data-[wanted=true]:ring-accent group/day border-line bg-surface-high transition-[background-color] duration-120 hover:bg-accent-wash data-[weekend=true]:bg-background data-[today=true]:border-accent`}
               data-today={date === today}
               data-past={date < today}
               data-weekend={i % 7 === 0 || i % 7 === 6}
@@ -1061,6 +1089,7 @@ export default function CalendarPage() {
                 ofDay={entriesOn(entry.date).length}
                 today={today}
                 post={posts[entryKey(entry.date, entry.slot)]}
+                wanted={entry.date === wanted && entry.slot === entriesOn(entry.date)[0]?.slot}
                 onEdit={(e) => setEditing({ entry: e, date: e.date })}
                 onView={setViewing}
               />

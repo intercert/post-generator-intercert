@@ -1,7 +1,8 @@
 // O próximo passo depois de o dono aprovar algo: para onde o conteúdo vai, sem redigitar nem gerar de novo. Puro (sem
 // React, banco nem rede). Só descreve o caminho: gerar, agendar e publicar continuam sendo cliques do dono (AD-8).
-import { carouselView, postHref, readArtOutput } from '@/lib/agents/art-types';
+import { calendarHref, carouselView, postHref, readArtOutput } from '@/lib/agents/art-types';
 import { readPostDraft } from '@/lib/agents/order-output';
+import { readPlan } from '@/lib/agents/publication-plan';
 import { PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
 
 /** `arte`: gerar a arte do texto aprovado ali mesmo (o custo aparece antes). `link`: um botão que leva adiante. */
@@ -16,7 +17,7 @@ function afterArt(output: unknown): NextStep | null {
   const art = readArtOutput(output);
   if (!art) return null;
   if (carouselView(output)) {
-    return link('/calendario', 'Ver no Calendário', 'O painel ainda não publica carrossel: baixe os slides e publique pelo aplicativo do Instagram.');
+    return link(calendarHref(art.date), 'Ver no Calendário', 'O painel ainda não publica carrossel: baixe os slides e publique pelo aplicativo do Instagram.');
   }
   if (!PUBLISHABLE_FORMATS.includes(art.formatId)) {
     return link(postHref(art.date, art.slot), 'Abrir o post', 'O painel só publica posts de feed. Abra o post para baixar a arte e publicar pelo Instagram.');
@@ -34,7 +35,7 @@ export function nextStepOfTask(kind: string, taskId: string, output: unknown): N
     return draft ? { tipo: 'arte', taskId, slides: draft.slides?.length ?? 0 } : null;
   }
   if (kind === 'arte') return afterArt(output);
-  if (kind === 'publicacao') return link('/calendario', 'Ver no Calendário', 'O agendamento aparece no dia do calendário.');
+  if (kind === 'publicacao') return link(calendarHref(readPlan(output)?.date), 'Ver no Calendário', 'O agendamento aparece no dia do calendário.');
   return null;
 }
 

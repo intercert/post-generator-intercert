@@ -29,8 +29,8 @@ export const artImageHref = (date: string, slot: Slot): string => `/api/posts/${
 /** O post salvo aberto no Criar post (a tela já aceita ?data= e ?pos=). */
 export const postHref = (date: string, slot: Slot): string => `/?data=${date}&pos=${slot}`;
 
-/** O Calendário (a tela não aceita o dia na URL: o dono acha o post pela data). */
-export const CALENDAR_HREF = '/calendario';
+/** O Calendário; com o dia, já abre no mês dele. */
+export const calendarHref = (date?: string): string => (date ? `/calendario?data=${date}` : '/calendario');
 
 /** Lê o que a tarefa `arte` gravou; nulo se não tem um post salvo com dia e posição válidos. */
 export function readArtOutput(value: unknown): ArtOutput | null {

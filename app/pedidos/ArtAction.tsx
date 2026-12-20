@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Slides from '@/app/_agencia/Slides';
 import { ART_STEPS, artPhase, artStepAt, carouselConfirmText, confirmText, placementLabel, type ArtPhase } from '@/lib/agents/art-action-view';
-import { artImageHref, CALENDAR_HREF, carouselCostText, carouselView, postHref, readArtOutput, type ArtCostEstimate, type ArtTaskView } from '@/lib/agents/art-types';
+import { artImageHref, calendarHref, carouselCostText, carouselView, postHref, readArtOutput, type ArtCostEstimate, type ArtTaskView } from '@/lib/agents/art-types';
 import { readPostDraft } from '@/lib/agents/order-output';
 import { PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
 import type { TaskView } from '@/lib/agents/task-types';
@@ -41,7 +41,7 @@ function ArtReady({ arte, publish = false }: { arte: NonNullable<ArtTaskView['ar
         <p className="text-muted text-[0.8125rem]">{placementLabel(arte.date, arte.slot)}</p>
         {arte.imageProvider && <p className="text-muted text-[0.8125rem]">Imagem: {arte.imageProvider}</p>}
         <div className={ACTIONS}>
-          <Link className={btn('quiet', 'sm')} href={CALENDAR_HREF}>
+          <Link className={btn('quiet', 'sm')} href={calendarHref(arte.date)}>
             Ver no calendário
           </Link>
           <Link className={btn(canPublish ? 'primary' : 'quiet', 'sm')} href={postHref(arte.date, arte.slot)}>
