@@ -4,6 +4,7 @@ import { CARD, EYEBROW, HINT, btn } from '@/app/_agencia/ui';
 import type { StrategyLayer, StrategyView } from '@/lib/strategy/types';
 import { LAYER_KIND_LABEL, layerPostHref } from '@/lib/strategy/view';
 import CopyButton from './CopyButton';
+import LayerArt from './LayerArt';
 
 const H3 = 'text-[1rem] font-semibold';
 const DT = 'text-muted text-[0.6875rem] font-semibold tracking-[0.06em] uppercase';
@@ -83,6 +84,19 @@ export default function LayerDetail({ estrategia, layer, position }: { estrategi
             )}
           </div>
         </Section>
+      )}
+
+      {anuncio ? (
+        <Section title="Arte e legenda">
+          <LayerArt estrategia={estrategia} layer={layer} position={position} />
+        </Section>
+      ) : (
+        <details className="min-w-0">
+          <summary className="cursor-pointer text-[0.875rem] font-semibold">Arte e legenda para esta camada (opcional)</summary>
+          <div className="mt-2 flex flex-col gap-2 min-w-0">
+            <LayerArt estrategia={estrategia} layer={layer} position={position} />
+          </div>
+        </details>
       )}
 
       {layer.mensagens.length > 0 && (
