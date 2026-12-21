@@ -14,51 +14,50 @@ export interface VideoStyleInfo {
   producao: string;
 }
 
-const CODIGO = 'Monte por código ou em editor de vídeo (use o prompt de motion abaixo): gerador de vídeo por IA erra letras.';
-const GERADOR = 'Gere as cenas em um gerador de vídeo (como o Veo, no Gemini), em trechos curtos, e coloque os textos por cima no editor.';
+const CODIGO = 'Use o prompt de motion abaixo numa IA que programa: o vídeo sai em Remotion, com as letras certas.';
 
 export const VIDEO_STYLES: Record<VideoStyle, VideoStyleInfo> = {
   isometrico: {
     nome: 'Isométrico 3D',
     quando: 'mostrar uma equipe, um processo com várias etapas ou os bastidores',
-    visual: 'cenário 3D em miniatura visto de cima em ângulo isométrico, blocos simples, a câmera passeia e aproxima de um ponto por cena, com um cartão de título em cada etapa',
-    producao: GERADOR
+    visual: 'um único escritório ou cidade em miniatura 3D isométrica, de blocos, luz quente sobre fundo escuro; cada etapa acende uma mesa ou um canto, a câmera voa até ele e abre um painel flutuante com o dado daquela etapa',
+    producao: CODIGO
   },
   tipografia: {
     nome: 'Motion com tipografia cinética',
     quando: 'chamar para uma ação, anunciar oferta ou prazo e prender a atenção rápido',
-    visual: 'motion graphics em 2D: frases grandes entrando palavra por palavra, números e telas animadas, fundo escuro com uma cor de destaque, transições rápidas',
+    visual: 'frases gigantes em duas cores entrando palavra por palavra, um objeto animado por cena (calendário virando, carimbo, calculadora, selo riscado), fundo escuro com brilho e piso em grade, cortes secos com flash e glitch',
     producao: CODIGO
   },
   flat: {
     nome: 'Flat vector',
     quando: 'explicar mudança de regra, lista de novidades ou assunto técnico',
-    visual: 'ícones chapados, poucas cores, fundo alternando entre escuro e a cor de destaque, itens numerados e um conceito por tela',
+    visual: 'cartões e blocos chapados sobre fundo escuro, poucas cores, itens numerados com contador no topo (01/03), telas de conversa e painéis preenchendo sozinhos',
     producao: CODIGO
   },
   maquete: {
     nome: '3D explicativo (maquete)',
     quando: 'explicar um conceito com pessoas e lugares, como o caminho do cliente',
-    visual: 'maquete 3D com uma loja e bonecos simples sobre um piso com grade, a câmera se move devagar, rótulos curtos apontando cada elemento',
-    producao: GERADOR
+    visual: 'maquete 3D de uma rua com a loja do cliente e bonecos low-poly que andam, fazem fila e reagem, piso com grade, placares e rótulos flutuantes, celular com conversa surgindo na frente, câmera sempre se movendo',
+    producao: CODIGO
   },
   vendas: {
     nome: 'Vídeo de vendas em motion',
     quando: 'vender um produto ou serviço com promessa, prova e chamada',
-    visual: 'promessa forte na abertura, contraste entre quem age e quem adia, mockups de celular, prova real quando informada e chamada insistente no fim',
+    visual: 'promessa forte na abertura, contraste entre quem resolve e quem adia, mockups de celular com notificações e conversas, preço riscado só se informado, seta e chamada grande no fim',
     producao: CODIGO
   },
   historia: {
-    nome: 'Storytelling 3D low-poly',
+    nome: 'História com bonequinho (2D ou 3D)',
     quando: 'ensinar ou alertar contando uma história com personagem',
-    visual: 'história narrada com um personagem em 3D low-poly, situações do dia a dia, humor leve, uma palavra da narração por vez na tela',
-    producao: GERADOR
+    visual: 'uma historinha em um cenário fixo com um personagem de boneco (2D de contorno grosso ou 3D low-poly) que fala com o público, muda de expressão e age; carimbos de tempo (3 DIAS DEPOIS), etiquetas de erro e humor do dia a dia',
+    producao: CODIGO
   },
   demo: {
     nome: 'Demonstração de produto',
     quando: 'mostrar o sistema ou o site funcionando, passo a passo',
-    visual: 'telas reais do produto em movimento, uma frase curta por etapa, zoom no que importa e a marca com a chamada no fim',
-    producao: 'Grave a tela do seu sistema ou site e monte no editor, com os textos deste roteiro.'
+    visual: 'as telas do sistema ou site dentro de um notebook ou celular flutuante, zoom e cursor clicando no que importa, título curto em duas cores por etapa, fundo alternando entre escuro e a cor de destaque',
+    producao: 'Anexe os prints do seu sistema ao pedir o vídeo, para as telas serem recriadas fielmente.'
   }
 };
 
