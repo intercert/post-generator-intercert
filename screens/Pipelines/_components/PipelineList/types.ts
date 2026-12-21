@@ -4,6 +4,7 @@ export type ListState = { status: 'loading' } | { status: 'error'; message: stri
 
 export interface CardProps {
   pipeline: PipelineView;
+  onRemoved?: () => void;
 }
 
 export interface DemoCardProps {

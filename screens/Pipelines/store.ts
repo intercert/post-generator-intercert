@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import type { PipelinePatch, PipelineView } from '@/lib/pipeline/types';
 import { applyPatch, demoPipelines, isDemoId } from '@/lib/pipeline-screen';
-import { analyzePipeline, getPipeline, updatePipeline } from '@/lib/pipeline/client';
+import { analyzePipeline, deletePipeline, getPipeline, updatePipeline } from '@/lib/pipeline/client';
 
 const demos = demoPipelines();
 export const DEMO_IDS = demos.map((p) => p.id);
@@ -36,6 +36,14 @@ export async function patchPipeline(id: string, patch: PipelinePatch): Promise<v
   if (!isDemoId(id)) return put(await updatePipeline(id, patch));
   const current = cache.get(id);
   if (current) put(applyPatch(current, patch, new Date().toISOString()));
+}
+
+/** Exclui um pipeline de verdade (os de exemplo não têm o que excluir) e o tira da memória da tela. */
+export async function removePipeline(id: string): Promise<void> {
+  if (isDemoId(id)) return;
+  await deletePipeline(id);
+  cache.delete(id);
+  listeners.forEach((l) => l());
 }
 
 export async function analyze(id: string): Promise<void> {

@@ -11,6 +11,7 @@ export const listPipelines = () => apiJson<{ pipelines: PipelineView[] }>(base, 
 export const getPipeline = (id: string) => apiJson<One>(url(id), { cache: 'no-store' }).then((r) => r.pipeline);
 export const createPipeline = (estrategiaId: string) => apiJson<One>(base, jsonRequest('POST', { estrategiaId })).then((r) => r.pipeline);
 export const updatePipeline = (id: string, patch: PipelinePatch) => apiJson<One>(url(id), jsonRequest('PATCH', patch)).then((r) => r.pipeline);
+export const deletePipeline = (id: string) => apiJson<{ ok: true }>(url(id), { method: 'DELETE' }).then(() => undefined);
 export const listPublications = () => apiJson<{ posts: InsightPostView[] }>('/api/insights', { cache: 'no-store' }).then((r) => r.posts);
 
 export async function analyzePipeline(id: string): Promise<PipelineView> {

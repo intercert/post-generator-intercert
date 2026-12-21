@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { CARD, HINT, btn } from '@/styles/agencia';
 import DemoBanner from '@/components/ui/DemoBanner';
 import { healthOf, isDemoId } from '@/lib/pipeline-screen';
+import DeleteButton from '@/screens/Pipelines/_components/DeleteButton';
 import ImageStep from '@/screens/Pipelines/_components/ImageStep';
 import Overview from '@/screens/Pipelines/_components/Overview';
 import ResultStep from '@/screens/Pipelines/_components/ResultStep';
@@ -21,6 +23,7 @@ import type { PipelineDetailProps } from './types';
 /** Um pipeline aberto: resumo, números, análise e os cinco passos. */
 export default function PipelineDetail({ id }: PipelineDetailProps) {
   const pipeline = usePipeline(id);
+  const router = useRouter();
   const [failed, setFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -86,6 +89,7 @@ export default function PipelineDetail({ id }: PipelineDetailProps) {
         <a className={`${btn('quiet', 'sm')} self-start`} href={pipeline.estrategiaId ? `/estrategia?id=${encodeURIComponent(pipeline.estrategiaId)}` : '/estrategia'}>
           {pipeline.estrategiaId ? 'Ver a estratégia' : 'Ir para a Estratégia'}
         </a>
+        {!isDemoId(pipeline.id) && <DeleteButton pipeline={pipeline} onDeleted={() => router.push('/pipelines')} />}
       </section>
 
       <Overview pipeline={pipeline} />

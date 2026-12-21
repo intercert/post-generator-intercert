@@ -10,16 +10,17 @@ import { listPipelines } from '@/lib/pipeline/client';
 import { DEMO_IDS, usePipeline } from '@/screens/Pipelines/store';
 import DemoChip from '@/screens/Pipelines/_components/DemoChip';
 import HealthChip from '@/screens/Pipelines/_components/HealthChip';
+import DeleteButton from '@/screens/Pipelines/_components/DeleteButton';
 import Steps from '@/screens/Pipelines/_components/Steps';
 import { messageOf } from '@/screens/Pipelines/use-action';
 import type { ListState, CardProps, DemoCardProps } from './types';
 
-function Card({ pipeline }: CardProps) {
+function Card({ pipeline, onRemoved }: CardProps) {
   return (
-    <li className="min-w-0">
+    <li className="min-w-0 flex flex-col gap-2">
       <Link
         href={`/pipelines?id=${encodeURIComponent(pipeline.id)}`}
-        className={`${CARD} gap-3 h-full text-ink no-underline hover:border-accent focus-visible:outline-2! focus-visible:outline-accent!`}
+        className={`${CARD} gap-3 flex-1 text-ink no-underline hover:border-accent focus-visible:outline-2! focus-visible:outline-accent!`}
       >
         <span className="flex flex-wrap items-center gap-1.5">
           <HealthChip health={healthOf(pipeline)} />
@@ -28,6 +29,7 @@ function Card({ pipeline }: CardProps) {
         <h2 className="font-display text-[1.125rem] font-semibold [overflow-wrap:anywhere]">{pipeline.titulo}</h2>
         <Steps aprovados={pipeline.aprovados} />
       </Link>
+      {!isDemoId(pipeline.id) && <DeleteButton pipeline={pipeline} onDeleted={onRemoved} />}
     </li>
   );
 }
@@ -78,7 +80,7 @@ export default function PipelineList() {
       {real.length > 0 && (
         <ul className={GRID}>
           {real.map((p) => (
-            <Card key={p.id} pipeline={p} />
+            <Card key={p.id} pipeline={p} onRemoved={() => setList((l) => (l.status === 'ok' ? { status: 'ok', itens: l.itens.filter((i) => i.id !== p.id) } : l))} />
           ))}
         </ul>
       )}
