@@ -65,7 +65,7 @@ describe('validateAiScript', () => {
       s.promptMotion = 'R$ 1';
     });
     expect(script?.hashtags).toEqual(['#certificado']);
-    expect(script?.promptMotion).toContain('único arquivo HTML');
+    expect(script?.promptMotion).toContain('Remotion');
   });
 
   it('recusa dado que ninguém informou', () => {

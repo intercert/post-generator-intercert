@@ -69,7 +69,7 @@ export interface VideoScript {
   legenda: string;
   hashtags: string[];
   dicas: string[];
-  /** Montado pelo app a partir das cenas (lib/video/motion-prompt.ts), para colar no Claude. */
+  /** Montado pelo app a partir das cenas (lib/video/motion-prompt.ts), para colar numa IA que programa e receber o vídeo em Remotion (MP4). */
   promptMotion: string;
   avisos: string[];
 }

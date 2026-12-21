@@ -144,7 +144,7 @@ export default function ScriptBoard({ roteiro, onDelete }: ScriptBoardProps) {
           <h3 className={H3}>Prompt para gerar o motion</h3>
           <CopyButton text={roteiro.promptMotion} label="o prompt de motion" />
         </div>
-        <p className={HINT}>Cole no Claude para receber a animação em HTML.</p>
+        <p className={HINT}>Cole numa IA que programa (Claude Code ou Antigravity) para receber o vídeo feito com Remotion (React), já em MP4.</p>
         <pre className="m-0 max-h-80 overflow-auto px-4 py-3 border border-line rounded-(--radius-control) bg-surface-high font-mono text-[0.8125rem] whitespace-pre-wrap">{roteiro.promptMotion}</pre>
       </section>
     </div>
