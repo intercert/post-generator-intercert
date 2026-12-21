@@ -46,6 +46,11 @@ ${scenes}
 
 CHAMADA FINAL: ${script.chamadaFinal}
 
+COMO TRABALHAR (vale para Antigravity, Claude Code ou outra IA que programa):
+- Instale o que faltar, renderize você mesmo e só termine com o .mp4 gerado. Se você não puder rodar comandos, me entregue todos os arquivos do projeto e os comandos para renderizar, um por linha.
+- Narração: use o gerador de voz que você tiver, em português do Brasil. Se não tiver nenhum, me pergunte antes de usar um serviço pago; enquanto isso, mantenha a legenda no tempo das falas para eu gravar a voz por cima.
+- Para os sons, crie os efeitos por código ou use arquivos livres de direitos.
+
 REGRAS:
 - Se eu anexar a logo, prints ou um vídeo de referência, use a logo no fim, recrie as telas fielmente e siga o ritmo da referência.
 - Use exatamente os textos acima, em português do Brasil com acentos. Gere a narração em voz de português do Brasil e mixe os sons indicados, se houver.
