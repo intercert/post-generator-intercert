@@ -34,6 +34,10 @@ export type Runner = (args: CompleteArgs) => Promise<RawAnswer>;
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
+const GEMINI_DEFAULT = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+// O roteiro de vídeo precisa criar história e ritmo: usa um modelo mais forte que o resto, com o lite só de reserva
+const GEMINI_BY_TASK: Partial<Record<AiTask, string[]>> = { 'roteiro-video': ['gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'] };
+
 export const RUNNERS: Record<ProviderId, Runner> = {
   async openai({ system, user, json }) {
     if (!openai) throw new Error('Chave da OpenAI não configurada.');
@@ -51,11 +55,12 @@ export const RUNNERS: Record<ProviderId, Runner> = {
     );
     return { text: res.choices[0]?.message?.content ?? '', model, inputTokens: num(res.usage?.prompt_tokens), outputTokens: num(res.usage?.completion_tokens) };
   },
-  async gemini({ system, user, json }) {
+  async gemini({ task, system, user, json }) {
     if (!gemini) throw new Error('Chave do Gemini não configurada.');
     const client = gemini;
-    let used = 'gemini-3.5-flash-lite';
-    const res = await tryModels(['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'], (model) => {
+    const models = GEMINI_BY_TASK[task] ?? GEMINI_DEFAULT;
+    let used = models[0];
+    const res = await tryModels(models, (model) => {
       used = model;
       return client.models.generateContent({ model, contents: user, config: { systemInstruction: system, ...(json ? { responseMimeType: 'application/json' } : {}) } });
     });
