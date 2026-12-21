@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VideoRepo } from '@/lib/video/repo';
 
-const h = vi.hoisted(() => ({ ws: 'ws-a', repo: null as unknown as VideoRepo, asked: [] as unknown[] }));
+const h = vi.hoisted(() => ({ ws: 'ws-a', repo: null as unknown as VideoRepo, asked: [] as unknown[], provider: 'gemini' as 'gemini' | null }));
 
 vi.mock('next/server', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/server')>()), connection: async () => {} }));
 vi.mock('@/lib/db', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/db')>()), currentWorkspaceId: async () => h.ws }));
@@ -14,7 +14,7 @@ vi.mock('@/lib/ai/complete', () => ({
 }));
 vi.mock('@/lib/video/server', () => ({
   videoRepo: () => h.repo,
-  videoProvider: () => 'gemini',
+  videoProvider: () => h.provider,
   loadVideoContext: async () => ({ brand: (await import('@/lib/brand')).DEFAULT_BRAND, memoria: '' })
 }));
 
@@ -30,13 +30,21 @@ beforeEach(() => {
   h.ws = 'ws-a';
   h.repo = memoryVideoRepo();
   h.asked = [];
+  h.provider = null;
 });
 
 describe('/api/roteiros', () => {
-  it('cria (modelo quando a IA vem inválida), lista, lê e apaga', async () => {
+  it('com IA que só devolve lixo, pede a correção uma vez, responde erro e não salva nada', async () => {
+    h.provider = 'gemini';
+    expect((await post({ pedido: 'Vídeo da empresa' })).error).toContain('não passou na conferência');
+    expect(h.asked).toHaveLength(2);
+    expect((await (await list()).json()).roteiros).toEqual([]);
+  });
+
+  it('cria (modelo quando não há IA), lista, lê e apaga', async () => {
     const { roteiro } = await post({ pedido: 'Renovar o certificado', duracao: 15 });
     expect(roteiro).toMatchObject({ origem: 'modelo', duracao: 15, briefing: { pedido: 'Renovar o certificado', duracao: 15 } });
-    expect(h.asked).toHaveLength(1);
+    expect(h.asked).toHaveLength(0);
 
     expect((await (await list()).json()).roteiros).toEqual([expect.objectContaining({ id: roteiro.id })]);
     expect((await (await getOne(req(), ctx(roteiro.id))).json()).roteiro.id).toBe(roteiro.id);

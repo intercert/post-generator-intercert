@@ -3,7 +3,7 @@ import { ApiError } from '@/lib/api-error';
 import { DEFAULT_BRAND } from '@/lib/brand';
 import { parseVideoBrief, settingsOf } from './brief';
 import { scriptDeterministic } from './fallback';
-import { generateVideoScript, NOTICE_AI_ERROR, NOTICE_AI_INVALID, NOTICE_NO_AI } from './generate';
+import { ERROR_AI, ERROR_AI_INVALID, generateVideoScript, NOTICE_NO_AI } from './generate';
 import { memoryVideoRepo, readScript } from './repo';
 import { VIDEO_DURATIONS, VIDEO_FORMATS, type VideoBrief, type VideoScript } from './types';
 import { validateAiScript } from './validate';
@@ -102,14 +102,22 @@ describe('generateVideoScript', () => {
     expect(complete).toHaveBeenCalledWith(expect.objectContaining({ task: 'roteiro-video', json: true }));
   });
 
-  it('cai no modelo sem IA, com erro ou com resposta inválida, sem repassar a mensagem do provedor', async () => {
+  it('só usa o modelo sem IA; com IA, erro ou resposta inválida viram erro, sem repassar a mensagem do provedor', async () => {
     expect((await run()).script.avisos[0]).toBe(NOTICE_NO_AI);
-    const failed = await run(async () => {
+    const failed = run(async () => {
       throw new Error('sk-segredo');
     });
-    expect(failed.script.avisos[0]).toBe(NOTICE_AI_ERROR);
-    expect(JSON.stringify(failed)).not.toContain('sk-segredo');
-    expect((await run(answer('nada'))).script.avisos[0]).toBe(NOTICE_AI_INVALID);
+    await expect(failed).rejects.toThrow(ERROR_AI);
+    await expect(run(answer('nada'))).rejects.toThrow(ERROR_AI_INVALID);
+  });
+
+  it('o roteiro recusado volta para a IA com o motivo, uma vez', async () => {
+    const ruim = aiScript();
+    ruim.cenas[1].textoTela = 'Só R$ 99';
+    const complete = vi.fn(answer(JSON.stringify(aiScript()))).mockImplementationOnce(answer(JSON.stringify(ruim)));
+    expect((await run(complete)).origem).toBe('ia');
+    expect(complete).toHaveBeenCalledTimes(2);
+    expect(complete.mock.calls[1]).toEqual([expect.objectContaining({ user: expect.stringContaining('Só R$ 99') })]);
   });
 
   it('o teto de gasto (ApiError) sobe', async () => {

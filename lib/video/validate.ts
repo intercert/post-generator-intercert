@@ -10,8 +10,8 @@ import { VIDEO_DURATIONS, VIDEO_FORMATS, VIDEO_LIMITS, VIDEO_RATIOS, type VideoB
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 class Invalid extends Error {}
-const no = (): never => {
-  throw new Invalid();
+const no = (motivo = 'um campo veio fora do formato pedido'): never => {
+  throw new Invalid(motivo);
 };
 
 interface FieldOptions {
@@ -22,13 +22,21 @@ interface FieldOptions {
   optional?: boolean;
 }
 
-export function validateAiScript(raw: unknown, brief: VideoBrief, brand: Brand, ficha = ''): VideoScript | null {
+/** `onReason` recebe o motivo da recusa (frase nossa, nunca do provedor), para a IA corrigir. */
+export function validateAiScript(raw: unknown, brief: VideoBrief, brand: Brand, ficha = '', onReason?: (motivo: string) => void): VideoScript | null {
+  const refused = (motivo: string): null => {
+    onReason?.(motivo);
+    return null;
+  };
   const sources = sourcesOf({ intencao: brief.pedido }, brand, ficha);
   const field = (value: unknown, o: FieldOptions = {}): string => {
     if (typeof value !== 'string') return no();
     const t = o.multiline ? value.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').trim() : oneLine(value);
     if (!t) return o.optional ? '' : no();
-    if (t.length > (o.max ?? VIDEO_LIMITS.cena) || inventsData(t, sources) || (o.publicText && inventsDiscount(t, sources))) return no();
+    const max = o.max ?? VIDEO_LIMITS.cena;
+    if (t.length > max) return no(`o texto “${t.slice(0, 80)}…” passou de ${max} caracteres`);
+    if (inventsData(t, sources)) return no(`o texto “${t.slice(0, 120)}” cita preço, percentual, data, prazo, link ou promessa que não foi informado`);
+    if (o.publicText && inventsDiscount(t, sources)) return no(`o texto “${t.slice(0, 120)}” anuncia um desconto que não foi informado`);
     return t;
   };
   const list = <T>(value: unknown, max: number, item: (v: unknown) => T): T[] => {
@@ -56,26 +64,26 @@ export function validateAiScript(raw: unknown, brief: VideoBrief, brand: Brand, 
   };
 
   try {
-    if (!isObj(raw)) return null;
+    if (!isObj(raw)) return refused('a resposta não é um objeto JSON');
     const { curto, legenda, itens, cenasMin, cenasMax } = VIDEO_LIMITS;
     const wanted = settingsOf(brief);
     const duracao = oneOf(VIDEO_DURATIONS, raw.duracao, wanted.duracao);
     const cenas = list(raw.cenas, cenasMax, scene);
-    if (cenas.length < cenasMin) return null;
+    if (cenas.length < cenasMin) return refused(`o roteiro precisa de pelo menos ${cenasMin} cenas`);
     // A linha do tempo não tem buraco nem sobreposição e fecha na duração
     let end = 0;
     for (const c of cenas) {
-      if (c.inicio !== end || c.fim <= c.inicio) return null;
+      if (c.inicio !== end || c.fim <= c.inicio) return refused(`a cena que começa em ${c.inicio}s deveria começar em ${end}s e terminar depois disso`);
       end = c.fim;
     }
-    if (end !== duracao) return null;
+    if (end !== duracao) return refused(`a última cena termina em ${end}s, mas a duração é ${duracao}s`);
 
     const hashtags = list(raw.hashtags, VIDEO_LIMITS.hashtags, (v) => {
       const tag = field(v, { max: 60, publicText: true }).replace(/^#*/, '#');
       return /^#[\p{L}\p{N}_]+$/u.test(tag) ? tag : no();
     });
     const dicas = list(raw.dicas, itens, (v) => field(v));
-    if (dicas.length === 0) return null;
+    if (dicas.length === 0) return refused('faltou pelo menos uma dica de produção');
 
     const script: Omit<VideoScript, 'promptMotion'> = {
       titulo: field(raw.titulo, { max: 200, publicText: true }),
@@ -96,7 +104,7 @@ export function validateAiScript(raw: unknown, brief: VideoBrief, brand: Brand, 
     };
     return { ...script, promptMotion: buildMotionPrompt(script, brand) };
   } catch (error) {
-    if (error instanceof Invalid) return null;
+    if (error instanceof Invalid) return refused(error.message);
     throw error;
   }
 }
