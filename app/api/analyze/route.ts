@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ApiError, errorResponse, jsonBody } from '@/lib/api-error';
 import { assertWithinDailyBudget } from '@/lib/ai/budget-guard';
+import { GEMINI_STRONG } from '@/lib/ai/models';
 import { claudeTokens, geminiTokens, openaiTokens, tracked } from '@/lib/ai/track';
 import { withKeepAlive } from '@/lib/keepalive';
 import {
@@ -144,7 +145,7 @@ async function runOpenAI(images: Images, colors: string[]): Promise<string> {
 async function runGemini(images: Images, colors: string[]): Promise<string> {
   if (!gemini) throw new Error('Chave do Gemini não configurada.');
   const client = gemini;
-  const response = await tryModels(['gemini-3.7-flash', 'gemini-flash-latest', 'gemini-3-flash-preview', 'gemini-3.1-flash-lite'], (model) =>
+  const response = await tryModels(GEMINI_STRONG, (model) =>
     tracked(
       { task: 'analise-marca', provider: 'gemini', model },
       () =>

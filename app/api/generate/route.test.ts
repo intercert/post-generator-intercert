@@ -169,7 +169,7 @@ describe('G-03 fallback entre provedores de texto', () => {
     claudeReplies(aiPost);
     const res = await call({ topic: 'Tema', formato: FEED, provider: 'gemini' });
     expect(res.usedProvider).toBe('Anthropic Claude');
-    expect(h.geminiGenerate.mock.calls[0][0].model).toBe('gemini-3.5-flash-lite');
+    expect(h.geminiGenerate.mock.calls[0][0].model).toBe('gemini-3.8-flash');
     expect(h.geminiGenerate.mock.invocationCallOrder[0]).toBeLessThan(h.openaiChat.mock.invocationCallOrder[0]);
     expect(h.openaiChat.mock.invocationCallOrder[0]).toBeLessThan(h.claudeCreate.mock.invocationCallOrder[0]);
     expect(h.claudeCreate.mock.calls[0][0]).toMatchSnapshot('pedido ao Claude');
@@ -178,7 +178,7 @@ describe('G-03 fallback entre provedores de texto', () => {
   it('o Gemini tenta os três modelos de texto antes de desistir', async () => {
     await call({ topic: 'Tema', formato: FEED, provider: 'gemini' });
     const textModels = h.geminiGenerate.mock.calls.map(([arg]) => arg.model).filter((m) => !String(m).includes('image'));
-    expect(textModels.slice(0, 3)).toEqual(['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite']);
+    expect(textModels.slice(0, 3)).toEqual(['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']);
   });
 
   it('quando todos falham, responde 502 dentro do corpo', async () => {

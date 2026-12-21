@@ -96,6 +96,7 @@ describe('tracked', () => {
   it('resposta sem uso vira tokens null', () => {
     expect(openaiTokens({})).toEqual({ inputTokens: null, outputTokens: null });
     expect(geminiTokens({ usageMetadata: { promptTokenCount: 7, candidatesTokenCount: 3 } })).toEqual({ inputTokens: 7, outputTokens: 3 });
+    expect(geminiTokens({ usageMetadata: { promptTokenCount: 7, candidatesTokenCount: 3, thoughtsTokenCount: 5 } })).toEqual({ inputTokens: 7, outputTokens: 8 });
     expect(claudeTokens(null)).toEqual({ inputTokens: null, outputTokens: null });
   });
 });

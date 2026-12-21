@@ -90,10 +90,10 @@ describe('pickArtSlot', () => {
 describe('estimateArtCost', () => {
   it('mostra o preço por imagem e o máximo com a segunda tentativa', () => {
     const e = estimateArtCost({ openai: false, gemini: true });
-    expect(e.usd).toBe(0.04);
-    expect(e.maxUsd).toBe(0.08);
-    expect(e.texto).toContain('US$ 0,04');
-    expect(e.texto).toContain('US$ 0,08');
+    expect(e.usd).toBe(0.0336);
+    expect(e.maxUsd).toBe(0.0672);
+    expect(e.texto).toContain('US$ 0,03');
+    expect(e.texto).toContain('US$ 0,07');
   });
 
   it('sem IA de imagem configurada não inventa preço', () => {

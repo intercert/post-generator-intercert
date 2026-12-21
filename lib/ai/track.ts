@@ -16,10 +16,11 @@ export function openaiTokens(res: unknown): TokenCount {
   return { inputTokens: num(usage?.prompt_tokens), outputTokens: num(usage?.completion_tokens) };
 }
 
-/** Tokens de uma resposta do Gemini (usageMetadata). */
+/** Tokens de uma resposta do Gemini (usageMetadata). O "pensamento" é cobrado como saída, então entra na soma. */
 export function geminiTokens(res: unknown): TokenCount {
-  const usage = (res as { usageMetadata?: { promptTokenCount?: unknown; candidatesTokenCount?: unknown } } | null)?.usageMetadata;
-  return { inputTokens: num(usage?.promptTokenCount), outputTokens: num(usage?.candidatesTokenCount) };
+  const usage = (res as { usageMetadata?: { promptTokenCount?: unknown; candidatesTokenCount?: unknown; thoughtsTokenCount?: unknown } } | null)?.usageMetadata;
+  const candidates = num(usage?.candidatesTokenCount);
+  return { inputTokens: num(usage?.promptTokenCount), outputTokens: candidates === null ? null : candidates + (num(usage?.thoughtsTokenCount) ?? 0) };
 }
 
 /** Tokens de uma resposta do Claude (messages). */

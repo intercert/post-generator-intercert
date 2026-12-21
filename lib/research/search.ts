@@ -5,6 +5,8 @@ import type Anthropic from '@anthropic-ai/sdk';
 import { assertWithinDailyBudget } from '@/lib/ai/budget-guard';
 import { recordAiUsage, type AiTask, type AiUsageEvent } from '@/lib/ai/usage';
 import { anthropic, gemini, IS_CONFIGURED, openai, PROVIDER_IDS, tryModels, withRetry, type ProviderId } from '@/lib/ai-clients';
+import { GEMINI_STRONG } from '@/lib/ai/models';
+import { geminiTokens } from '@/lib/ai/track';
 import { ApiError } from '@/lib/api-error';
 import { markers, sourceCollector, stripLinks } from '@/lib/research/sources';
 import type { ResearchSource } from '@/lib/research/types';
@@ -142,8 +144,8 @@ export const SEARCH_RUNNERS: Record<ProviderId, SearchRunner> = {
   async gemini({ system, user }) {
     if (!gemini) throw new Error('Chave do Gemini não configurada.');
     const client = gemini;
-    let model = 'gemini-3.5-flash';
-    const res = await tryModels(['gemini-3.5-flash', 'gemini-3.5-flash-lite'], (m) => {
+    let model = GEMINI_STRONG[0];
+    const res = await tryModels(GEMINI_STRONG, (m) => {
       model = m;
       return client.models.generateContent({ model: m, contents: user, config: { systemInstruction: system, tools: [{ googleSearch: {} }] } });
     });
@@ -152,7 +154,7 @@ export const SEARCH_RUNNERS: Record<ProviderId, SearchRunner> = {
       ...fromGemini(res.text ?? '', grounding),
       model,
       inputTokens: num(res.usageMetadata?.promptTokenCount),
-      outputTokens: num(res.usageMetadata?.candidatesTokenCount),
+      outputTokens: geminiTokens(res).outputTokens,
       searches: grounding?.webSearchQueries?.length ?? 0
     };
   },

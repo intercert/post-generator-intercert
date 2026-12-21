@@ -16,24 +16,28 @@ export const TEXT_PRICES_USD_PER_MILLION: Readonly<Record<string, TokenPrice>> =
   // OpenAI (estimativa; conferir em openai.com/api/pricing)
   'gpt-4o-mini': { input: 0.15, output: 0.6 },
   'gpt-4o': { input: 2.5, output: 10 },
-  // Anthropic (estimativa para a classe Sonnet; conferir em anthropic.com/pricing)
-  'claude-sonnet-5-5': { input: 3, output: 15 },
-  // Google Gemini (estimativa; conferir em ai.google.dev/pricing)
-  'gemini-3.5-flash-lite': { input: 0.1, output: 0.4 },
-  'gemini-3.5-flash': { input: 0.3, output: 2.5 },
-  'gemini-3.1-flash-lite': { input: 0.1, output: 0.4 },
-  // Modelos da análise de marca (lib/ref-art e app/api/analyze), também estimativa
-  'gemini-3.7-flash': { input: 0.3, output: 2.5 },
-  'gemini-flash-latest': { input: 0.3, output: 2.5 },
-  'gemini-3-flash-preview': { input: 0.3, output: 2.5 }
+  // Anthropic (platform.claude.com/docs/en/about-claude/pricing, conferido em 21/12/2026)
+  'claude-sonnet-5-5': { input: 2, output: 10 },
+  // Google Gemini (ai.google.dev/gemini-api/docs/pricing, conferido em 21/12/2026). A saída inclui o "pensamento".
+  // O 3.8 e o 3.6 dobram em 01/01/2027: já vale o preço novo, para o teto de gasto não ficar frouxo.
+  'gemini-3.8-flash': { input: 1.5, output: 7.5 },
+  'gemini-3.6-flash': { input: 1.5, output: 7.5 },
+  'gemini-3.5-flash-lite': { input: 0.3, output: 2.5 },
+  // Nomes antigos (o Google redireciona 3.7 → 3.8 e 3.5 → 3.6); ficam para o histórico de uso
+  'gemini-3.7-flash': { input: 1.5, output: 7.5 },
+  'gemini-3.5-flash': { input: 1.5, output: 7.5 },
+  'gemini-3.1-flash-lite': { input: 0.25, output: 1.5 },
+  'gemini-flash-latest': { input: 1.5, output: 7.5 },
+  'gemini-3-flash-preview': { input: 0.5, output: 3 }
 };
 
 /** ESTIMATIVA: custo de UMA imagem por modelo (US$). Edite aqui. Imagem não é cobrada por token nesta conta. */
 export const IMAGE_PRICES_USD: Readonly<Record<string, number>> = {
   // DALL-E 3 padrão: ~US$ 0,04 em 1024×1024; os tamanhos 1024×1792 custam ~US$ 0,08 (usamos o menor)
   'dall-e-3': 0.04,
-  'gemini-nano-banana-2.1': 0.04,
-  'gemini-3.1-flash-image': 0.04
+  'gemini-nano-banana-2.1': 0.0336,
+  'gemini-nano-banana-3': 0.0336,
+  'gemini-3.1-flash-image': 0.067
 };
 
 /** ESTIMATIVA: custo por imagem de um provedor quando o modelo não está na tabela acima (US$). */

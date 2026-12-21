@@ -3,6 +3,8 @@
 // etc.) usam isto. Sem Next e sem banco: os provedores e o registro entram por parâmetro, então os testes não usam rede.
 import { anthropic, gemini, IS_CONFIGURED, openai, PROVIDER_IDS, tryModels, withRetry, type ProviderId } from '@/lib/ai-clients';
 import { assertWithinDailyBudget } from '@/lib/ai/budget-guard';
+import { GEMINI_LIGHT, GEMINI_STRONG } from '@/lib/ai/models';
+import { geminiTokens } from '@/lib/ai/track';
 import { recordAiUsage, type AiTask, type AiUsageEvent } from '@/lib/ai/usage';
 
 export interface CompleteArgs {
@@ -34,9 +36,8 @@ export type Runner = (args: CompleteArgs) => Promise<RawAnswer>;
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
-const GEMINI_DEFAULT = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
-// O roteiro de vídeo precisa criar história e ritmo: usa um modelo mais forte que o resto, com o lite só de reserva
-const GEMINI_BY_TASK: Partial<Record<AiTask, string[]>> = { 'roteiro-video': ['gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'] };
+// O que o cliente lê vai no modelo forte; o resto, no leve
+const STRONG_TASKS: readonly AiTask[] = ['texto-post', 'roteiro-video', 'pauta-mensal', 'funil-marketing', 'estrategia-comercial'];
 
 export const RUNNERS: Record<ProviderId, Runner> = {
   async openai({ system, user, json }) {
@@ -58,13 +59,13 @@ export const RUNNERS: Record<ProviderId, Runner> = {
   async gemini({ task, system, user, json }) {
     if (!gemini) throw new Error('Chave do Gemini não configurada.');
     const client = gemini;
-    const models = GEMINI_BY_TASK[task] ?? GEMINI_DEFAULT;
+    const models = STRONG_TASKS.includes(task) ? GEMINI_STRONG : GEMINI_LIGHT;
     let used = models[0];
     const res = await tryModels(models, (model) => {
       used = model;
       return client.models.generateContent({ model, contents: user, config: { systemInstruction: system, ...(json ? { responseMimeType: 'application/json' } : {}) } });
     });
-    return { text: res.text ?? '', model: used, inputTokens: num(res.usageMetadata?.promptTokenCount), outputTokens: num(res.usageMetadata?.candidatesTokenCount) };
+    return { text: res.text ?? '', model: used, inputTokens: num(res.usageMetadata?.promptTokenCount), outputTokens: geminiTokens(res).outputTokens };
   },
   async claude({ system, user, maxTokens }) {
     if (!anthropic) throw new Error('Chave do Claude não configurada.');

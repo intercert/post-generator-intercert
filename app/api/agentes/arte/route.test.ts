@@ -164,7 +164,7 @@ describe('GET /api/agentes/arte', () => {
     const json = (await res.json()) as Body;
     expect(res.status).toBe(200);
     expect(json.arte).toBeNull();
-    expect(json.estimativa?.texto).toContain('US$ 0,04');
+    expect(json.estimativa?.texto).toContain('US$ 0,03');
     expect(json.imagemConfigurada).toBe(true);
   });
 

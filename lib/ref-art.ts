@@ -5,6 +5,7 @@ import type { SampleKind } from '@/lib/samples';
 import { REFS_PER_ART } from '@/lib/samples';
 import { currentWorkspaceId } from '@/lib/db';
 import { extractJsonObject, gemini, tryModels } from '@/lib/ai-clients';
+import { GEMINI_LIGHT } from '@/lib/ai/models';
 import { geminiTokens, tracked } from '@/lib/ai/track';
 import { getPrisma } from '@/lib/prisma';
 
@@ -29,7 +30,7 @@ export interface References {
 }
 
 // Modelos de imagem do Gemini (usam generateContent, não o Imagen)
-export const GEMINI_IMAGE_MODELS = ['gemini-nano-banana-2.1', 'gemini-3.1-flash-image'];
+export const GEMINI_IMAGE_MODELS = ['gemini-nano-banana-2.1', 'gemini-nano-banana-3'];
 
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
@@ -183,7 +184,7 @@ export async function readArtText(dataUrl: string): Promise<string[]> {
   const image = splitDataUrl(dataUrl);
   if (!image) throw new Error('Imagem inválida.');
 
-  const res = await tryModels(['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'], (model) =>
+  const res = await tryModels(GEMINI_LIGHT, (model) =>
     tracked(
       { task: 'imagem-post', provider: 'gemini', model },
       () =>

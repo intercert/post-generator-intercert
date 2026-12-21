@@ -1,5 +1,6 @@
 // Uma função por IA de texto; cada uma devolve o texto bruto do modelo.
 import { anthropic, gemini, openai, type ProviderId, tryModels } from '@/lib/ai-clients';
+import { GEMINI_STRONG } from '@/lib/ai/models';
 import { claudeTokens, geminiTokens, openaiTokens, tracked } from '@/lib/ai/track';
 import { type Brand } from '@/lib/brand';
 import { type PostFormat } from '@/lib/formats';
@@ -30,7 +31,7 @@ async function runOpenAI(req: PostRequest, format: PostFormat, brand: Brand, var
 async function runGemini(req: PostRequest, format: PostFormat, brand: Brand, variety: Variety): Promise<string> {
   if (!gemini) throw new Error('Chave do Gemini não configurada.');
   const client = gemini;
-  const response = await tryModels(['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'], (model) =>
+  const response = await tryModels(GEMINI_STRONG, (model) =>
     tracked(
       { task: 'texto-post', provider: 'gemini', model },
       () =>
