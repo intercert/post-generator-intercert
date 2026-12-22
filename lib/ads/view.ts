@@ -22,6 +22,23 @@ export const percentText = (value: number | null): string => (value === null ? N
 
 export const roasText = (value: number | null): string => (value === null ? NONE : `${TWO_DECIMALS.format(value)}x`);
 
+/** O que dizer quando o período não tem anúncio. "Escolha um período maior" só faz sentido em "Hoje". */
+export function emptyPeriodHint(desde: string, ate: string): string {
+  return desde === ate
+    ? 'Se a campanha começou há pouco, espere algumas horas ou escolha um período maior.'
+    : 'Se a campanha começou há pouco, espere algumas horas. Se ela já devia estar no ar, confira no Gerenciador de Anúncios se está ativa e se é desta conta de anúncios.';
+}
+
+/**
+ * A Meta devolveu eventos do Pixel mas diz que o último foi antes do intervalo pedido: as datas não batem. A folga de
+ * um dia cobre a diferença de fuso.
+ */
+export function pixelDatesDisagree(ultimoEvento: string | null, desde: string, total: number): boolean {
+  if (!ultimoEvento || total === 0) return false;
+  const last = Date.parse(ultimoEvento);
+  return Number.isFinite(last) && last < Date.parse(`${desde}T00:00:00Z`) - 24 * 60 * 60 * 1000;
+}
+
 /** "2026-12-22" vira "22/12/2026". */
 export function dayText(day: string): string {
   const [y, m, d] = day.split('-');

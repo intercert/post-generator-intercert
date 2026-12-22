@@ -1,5 +1,5 @@
 import Card from '@/components/ui/Card';
-import { countText, dayText } from '@/lib/ads/view';
+import { countText, dayText, pixelDatesDisagree } from '@/lib/ads/view';
 import { PN_NOTE, PN_SECTION_H2 } from '@/styles/painel';
 import type { PixelCardProps } from './types';
 
@@ -17,9 +17,15 @@ export default function PixelCard({ pixel }: PixelCardProps) {
       {pixel.estado === 'ok' && (
         <>
           <p className={PN_NOTE}>
-            De {dayText(pixel.desde)} a {dayText(pixel.ate)} (a Meta só entrega os dias mais recentes).
+            O painel pediu à Meta os eventos de {dayText(pixel.desde)} a {dayText(pixel.ate)} (ela só entrega os dias mais recentes).
             {pixel.ultimoEvento && ` Último evento: ${new Date(pixel.ultimoEvento).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.`}
           </p>
+          {pixelDatesDisagree(pixel.ultimoEvento, pixel.desde, pixel.eventos.length) && (
+            <p role="status" className="rounded-lg bg-warn-wash px-4 py-3 text-[0.875rem] font-semibold text-warn-text">
+              As datas não batem: a Meta informa que o último evento foi antes desse intervalo, mas devolveu eventos mesmo assim.
+              Confira as datas no Gerenciador de Eventos.
+            </p>
+          )}
           {pixel.eventos.length === 0 ? (
             <p className={PN_NOTE}>Nenhum evento recebido nesse intervalo.</p>
           ) : (

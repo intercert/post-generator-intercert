@@ -1,7 +1,6 @@
 import Card from '@/components/ui/Card';
 import Eyebrow from '@/components/ui/Eyebrow';
-import { ADS_PERIOD_LABEL } from '@/lib/ads/types';
-import { countText, dayText, moneyText, percentText, roasText } from '@/lib/ads/view';
+import { countText, dayText, emptyPeriodHint, moneyText, percentText, roasText } from '@/lib/ads/view';
 import { PN_GRID, PN_KPI, PN_NOTE, PN_NUM_MD, PN_SECTION_H2, SPAN_4 } from '@/styles/painel';
 import Notice from '../Notice';
 import PixelCard from '../PixelCard';
@@ -38,8 +37,7 @@ export default function Results({ report }: ResultsProps) {
 
       {totais === null ? (
         <Notice title="Sem dados neste período">
-          A Meta não registrou nenhum anúncio desta conta sendo exibido entre essas datas. Se a campanha começou há pouco, espere
-          algumas horas ou escolha um período maior que &quot;{ADS_PERIOD_LABEL.hoje}&quot;.
+          A Meta não registrou nenhum anúncio desta conta sendo exibido entre essas datas. {emptyPeriodHint(report.desde, report.ate)}
         </Notice>
       ) : (
         <>
