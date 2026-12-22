@@ -37,6 +37,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Produzir', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
   { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Produzir', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
   { id: 'visao-geral', href: '/visao-geral', label: 'Visão geral', shortcut: 'v', group: 'Resultados', keywords: ['inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
+  { id: 'anuncios', href: '/anuncios', label: 'Anúncios', shortcut: 'g', group: 'Resultados', keywords: ['anuncios', 'meta ads', 'pixel', 'gasto', 'compras', 'roas', 'conversao', 'campanha paga'] },
   { id: 'posts', href: '/posts', label: 'Posts', shortcut: 'p', group: 'Resultados', keywords: ['insights', 'numeros', 'alcance', 'metricas', 'publicados', 'reels'] },
   { id: 'stories', href: '/stories', label: 'Stories', shortcut: 's', group: 'Resultados', keywords: ['story', 'enquete', 'retencao'] },
   { id: 'publico', href: '/publico', label: 'Público', shortcut: 'u', group: 'Resultados', keywords: ['audiencia', 'idade', 'cidade', 'genero', 'horarios', 'seguidores'] },

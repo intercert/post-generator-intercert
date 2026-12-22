@@ -154,3 +154,11 @@ describe('proxy: clientes só com login', () => {
     }
   });
 });
+
+describe('proxy: Anúncios só com login', () => {
+  it('as rotas de anúncios sem login respondem 401', async () => {
+    for (const path of ['/api/anuncios', '/api/anuncios/config']) {
+      expect((await proxy(request(path, false))).status).toBe(401);
+    }
+  });
+});

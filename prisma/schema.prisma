@@ -54,6 +54,7 @@ model Workspace {
   trafficPlans      SavedTrafficPlan[]
   campaigns         SavedCampaign[]
   strategyArts      StrategyArt[]
+  adsConfig         AdsConfig?
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -876,4 +877,16 @@ model StrategyArt {
 
   @@unique([estrategiaId, camada, versao])
   @@index([workspaceId, estrategiaId])
+}
+
+/// Qual conta de anúncios e qual Pixel da Meta a empresa lê na tela Anúncios. São IDs, não segredos: o token continua
+/// só em InstagramAccount.
+model AdsConfig {
+  workspaceId String   @id
+  /// Só os dígitos, sem o "act_"
+  adAccountId String   @db.VarChar(30)
+  pixelId     String?  @db.VarChar(30)
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 }

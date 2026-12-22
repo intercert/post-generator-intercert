@@ -87,6 +87,11 @@ export const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M10 7h4a3.5 3.5 0 0 1 3.5 3.5V14M14.8 11.5l2.7 2.7 2.7-2.7" />
     </>
   ),
+  anuncios: icon(
+    <>
+      <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />
+    </>
+  ),
   trafego: icon(
     <>
       <path d="M4 10v4h3l8 5V5l-8 5H4z" />
