@@ -3,6 +3,7 @@
 // rodam sem banco, sem rede e sem publicar nada de verdade.
 import { ApiError } from '@/lib/api-error';
 import { guardProvider } from '@/lib/publishing/account-health';
+import { MetaRefusal } from '@/lib/publishing/meta-call';
 import { CAPTION_LIMIT, PLACEHOLDER_IMAGE_PROVIDER, PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
 import { mediaPath, signMediaToken } from '@/lib/publishing/media-token';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
@@ -11,6 +12,10 @@ import type { PublicationEstado, PublicationView, PublishingProvider } from '@/l
 
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLLS = 30;
+// A Meta às vezes diz que o contêiner está pronto e ainda recusa publicar (9007, "Media ID is not available"): nada
+// foi ao ar, então dá para esperar e pedir de novo
+const NOT_READY_CODE = 9007;
+const NOT_READY_WAITS_MS = [3000, 5000, 10000, 15000, 20000];
 export const AMBIGUOUS_NOTE = ' Confira no Instagram se o post foi publicado antes de tentar de novo.';
 
 export interface DayPost {
@@ -220,7 +225,17 @@ export async function runClaimed(c: ClaimedPublication): Promise<PublicationView
     if (!ready) throw new ApiError('A Meta demorou demais para processar a imagem. Tente de novo em instantes.', 504);
 
     step = 'publicar';
-    const { mediaId } = await c.provider.publicarConteiner(c.token, c.igUserId, creationId);
+    let published: { mediaId: string | null } | null = null;
+    for (let attempt = 0; !published; attempt++) {
+      try {
+        published = await c.provider.publicarConteiner(c.token, c.igUserId, creationId);
+      } catch (error) {
+        const notReady = error instanceof MetaRefusal && error.code === NOT_READY_CODE;
+        if (!notReady || attempt >= NOT_READY_WAITS_MS.length) throw error;
+        await sleep(NOT_READY_WAITS_MS[attempt]);
+      }
+    }
+    const { mediaId } = published;
     return await c.repo.markPublished({ workspaceId: c.workspaceId, id: c.id, date: c.date, slot: c.slot, mediaId, publishedAt: now() });
   } catch (error) {
     const motivo = reasonOf(error, step);

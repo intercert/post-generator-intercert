@@ -167,6 +167,21 @@ describe('aprovar e publicar agora', () => {
     expect(url.pathname).not.toMatch(/\.(png|jpe?g)$/);
   });
 
+  it('a Meta ainda não liberou a imagem (9007): espera e publica de novo, sem duplicar; se não liberar, falha', async () => {
+    const naoPronto = new MetaRefusal('A Meta ainda está processando a imagem. (código 9007)', 9007, 'Media ID is not available');
+    const publicar = vi.fn(async () => ({ mediaId: 'media-1' })).mockRejectedValueOnce(naoPronto).mockRejectedValueOnce(naoPronto);
+    const sleep = vi.fn(async () => undefined);
+    await run({ pv: provider({ publicarConteiner: publicar }).p, sleep }).result;
+    expect(publicar).toHaveBeenCalledTimes(3);
+    expect(sleep.mock.calls).toEqual([[3000], [5000]]);
+
+    const sempre = vi.fn(async () => {
+      throw naoPronto;
+    });
+    await expect(run({ pv: provider({ publicarConteiner: sempre }).p }).result).rejects.toThrow('9007');
+    expect(sempre).toHaveBeenCalledTimes(6);
+  });
+
   it('espera o contêiner ficar pronto antes de publicar', async () => {
     const sleep = vi.fn(async () => undefined);
     const pr = provider({}, ['IN_PROGRESS', 'IN_PROGRESS', 'FINISHED']);
