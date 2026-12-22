@@ -64,6 +64,7 @@ const ROW = {
   cpc: '0.5',
   actions: [
     { action_type: 'landing_page_view', value: '120' },
+    { action_type: 'onsite_conversion.messaging_conversation_started_7d', value: '25' },
     { action_type: 'offsite_conversion.fb_pixel_add_to_cart', value: '20' },
     { action_type: 'offsite_conversion.fb_pixel_initiate_checkout', value: '10' },
     { action_type: 'offsite_conversion.fb_pixel_purchase', value: '4' },
@@ -87,6 +88,8 @@ function meta(over: Record<string, (url: URL) => Response> = {}) {
       const level = url.searchParams.get('level');
       if (level === 'campaign') return reply({ data: [{ campaign_id: 'c1', campaign_name: 'Fim de ano', ...ROW }] });
       if (level === 'ad') return reply({ data: [{ ad_id: 'a1', ad_name: 'Vídeo 1', campaign_name: 'Fim de ano', ...ROW }] });
+      // Dia a dia: a Meta só devolve os dias com anúncio
+      if (url.searchParams.get('time_increment')) return reply({ data: [{ date_start: url.searchParams.get('time_range')!.match(/\d{4}-\d{2}-\d{2}/)![0], ...ROW }] });
       return reply({ data: [ROW] });
     }
     if (path.endsWith(`/${PIXEL_ID}`)) return reply({ name: 'Pixel InterCert', last_fired_time: '2026-12-22T10:00:00-0300' });
@@ -152,6 +155,8 @@ describe('GET /api/anuncios', () => {
       carrinhos: 20,
       checkouts: 10,
       compras: 4,
+      conversas: 25,
+      custoPorConversa: 4,
       valorCompras: 500,
       custoPorCompra: 25,
       roas: 5
@@ -163,6 +168,10 @@ describe('GET /api/anuncios', () => {
       nome: 'Pixel InterCert',
       eventos: [{ nome: 'PageView', total: 42 }, { nome: 'InitiateCheckout', total: 1 }]
     });
+
+    expect(body.dias).toHaveLength(7);
+    expect(body.dias[0]).toMatchObject({ gasto: 100, conversas: 25 });
+    expect(body.dias[1]).toMatchObject({ gasto: null, conversas: null });
 
     expect(calls.every((c) => c.method === 'GET')).toBe(true);
     expect(calls.every((c) => c.url.pathname.startsWith('/v27.0/'))).toBe(true);

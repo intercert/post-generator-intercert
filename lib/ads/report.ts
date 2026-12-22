@@ -3,8 +3,8 @@
 // sempre com `guardProvider` (token recusado marca a conta). O token nunca entra no relatório.
 import { ApiError } from '@/lib/api-error';
 import type { AdsConfigRepo } from '@/lib/ads/config';
-import type { AdsProvider, DateRange } from '@/lib/ads/meta-ads';
-import type { AdsConfig, AdsPeriod, AdsPixel, AdsReport } from '@/lib/ads/types';
+import { numbersOf, type AdsProvider, type DateRange } from '@/lib/ads/meta-ads';
+import type { AdsConfig, AdsDay, AdsPeriod, AdsPixel, AdsReport } from '@/lib/ads/types';
 import { guardProvider, isTokenRefusal } from '@/lib/publishing/account-health';
 import type { AccountRepo } from '@/lib/publishing/instagram-account';
 import { MetaRefusal } from '@/lib/publishing/meta-call';
@@ -45,6 +45,17 @@ export function rangeOf(period: AdsPeriod, now: Date, timeZone: string): DateRan
   const [y, m, d] = ate.split('-').map(Number);
   const desde = new Date(Date.UTC(y, m - 1, d - (PERIOD_DAYS[period] - 1))).toISOString().slice(0, 10);
   return { desde, ate };
+}
+
+/** Todos os dias do período, em ordem; o que a Meta não devolveu fica nulo, sem zero inventado. */
+export function fillDays(range: DateRange, dias: AdsDay[]): AdsDay[] {
+  const byDay = new Map(dias.map((d) => [d.dia, d]));
+  const out: AdsDay[] = [];
+  for (let t = Date.parse(`${range.desde}T00:00:00Z`); t <= Date.parse(`${range.ate}T00:00:00Z`); t += DAY) {
+    const dia = new Date(t).toISOString().slice(0, 10);
+    out.push(byDay.get(dia) ?? { dia, ...numbersOf({}) });
+  }
+  return out;
 }
 
 function isLimit(error: unknown): boolean {
@@ -126,14 +137,16 @@ export async function readAdsReport({ accounts, configs, provider, workspaceId, 
   const range = rangeOf(periodo, now, conta.fuso);
   try {
     const totais = await meta.lerTotais(token, config.adAccountId, range);
-    const [campanhas, anuncios] = totais
+    const [campanhas, anuncios, porDia] = totais
       ? await Promise.all([
           meta.lerLinhas(token, config.adAccountId, 'campaign', range),
-          meta.lerLinhas(token, config.adAccountId, 'ad', range)
+          meta.lerLinhas(token, config.adAccountId, 'ad', range),
+          meta.lerDias(token, config.adAccountId, range)
         ])
       : [
           { linhas: [], cortado: false },
-          { linhas: [], cortado: false }
+          { linhas: [], cortado: false },
+          []
         ];
     const pixel = await readPixel(meta, token, config.pixelId, periodo, now, conta.fuso);
     return {
@@ -143,6 +156,7 @@ export async function readAdsReport({ accounts, configs, provider, workspaceId, 
       desde: range.desde,
       ate: range.ate,
       totais,
+      dias: totais ? fillDays(range, porDia) : [],
       campanhas: campanhas.linhas,
       anuncios: anuncios.linhas,
       cortado: campanhas.cortado || anuncios.cortado,

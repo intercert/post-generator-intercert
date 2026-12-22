@@ -17,6 +17,8 @@ const COLUMNS: readonly { label: string; value: (row: AdsRow, currency: string) 
   { label: 'Cliques', value: (r) => countText(r.cliques) },
   { label: 'CTR', value: (r) => percentText(r.ctr) },
   { label: 'Por clique', value: (r, c) => moneyText(r.custoPorClique, c) },
+  { label: 'Conversas', value: (r) => countText(r.conversas) },
+  { label: 'Por conversa', value: (r, c) => moneyText(r.custoPorConversa, c) },
   { label: 'Visitas', value: (r) => countText(r.visitas) },
   { label: 'Carrinho', value: (r) => countText(r.carrinhos) },
   { label: 'Checkout', value: (r) => countText(r.checkouts) },

@@ -6,7 +6,7 @@
 // os nomes `value`, `event` e `count` vêm do SDK oficial).
 import { ApiError } from '@/lib/api-error';
 import { metaCall } from '@/lib/publishing/meta-call';
-import type { AdsAccount, AdsNumbers, AdsRow, PixelEvent } from '@/lib/ads/types';
+import type { AdsAccount, AdsDay, AdsNumbers, AdsRow, PixelEvent } from '@/lib/ads/types';
 
 /** A Marketing API muda de versão; fixar evita que a resposta mude sozinha. Ao subir, conferir o changelog. */
 export const ADS_API_VERSION = 'v27.0';
@@ -16,7 +16,8 @@ export const ACTION = {
   visitas: 'landing_page_view',
   carrinhos: 'offsite_conversion.fb_pixel_add_to_cart',
   checkouts: 'offsite_conversion.fb_pixel_initiate_checkout',
-  compras: 'offsite_conversion.fb_pixel_purchase'
+  compras: 'offsite_conversion.fb_pixel_purchase',
+  conversas: 'onsite_conversion.messaging_conversation_started_7d'
 } as const;
 
 const METRIC_FIELDS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpc,actions,action_values';
@@ -41,6 +42,8 @@ export interface AdsProvider {
   /** Os totais da conta; nulo quando não houve dado no período. O alcance vem da Meta, sem somar campanhas. */
   lerTotais(token: string, adAccountId: string, range: DateRange): Promise<AdsNumbers | null>;
   lerLinhas(token: string, adAccountId: string, level: 'campaign' | 'ad', range: DateRange): Promise<{ linhas: AdsRow[]; cortado: boolean }>;
+  /** Os totais da conta dia a dia; a Meta só devolve os dias em que houve anúncio. */
+  lerDias(token: string, adAccountId: string, range: DateRange): Promise<AdsDay[]>;
   lerPixel(token: string, pixelId: string): Promise<{ nome: string | null; ultimoEvento: string | null }>;
   lerEventosDoPixel(token: string, pixelId: string, desde: Date, ate: Date): Promise<PixelEvent[]>;
   /** Permissões concedidas ao token. */
@@ -69,6 +72,7 @@ export function numbersOf(row: Raw): AdsNumbers {
   const gasto = numberOf(row.spend);
   const compras = actionOf(row.actions, ACTION.compras);
   const valorCompras = actionOf(row.action_values, ACTION.compras);
+  const conversas = actionOf(row.actions, ACTION.conversas);
   return {
     gasto,
     impressoes: numberOf(row.impressions),
@@ -81,6 +85,8 @@ export function numbersOf(row: Raw): AdsNumbers {
     carrinhos: actionOf(row.actions, ACTION.carrinhos),
     checkouts: actionOf(row.actions, ACTION.checkouts),
     compras,
+    conversas,
+    custoPorConversa: gasto !== null && conversas ? gasto / conversas : null,
     valorCompras,
     custoPorCompra: gasto !== null && compras ? gasto / compras : null,
     roas: valorCompras !== null && gasto ? valorCompras / gasto : null
@@ -96,7 +102,7 @@ export function metaAdsProvider(fetchImpl: typeof fetch = fetch): AdsProvider {
     return body;
   };
 
-  const insights = (token: string, adAccountId: string, level: keyof typeof LEVEL_FIELDS, range: DateRange, after?: string) =>
+  const insights = (token: string, adAccountId: string, level: keyof typeof LEVEL_FIELDS, range: DateRange, after?: string, extra: Record<string, string> = {}) =>
     get(`act_${encodeURIComponent(adAccountId)}/insights`, token, {
       level,
       fields: LEVEL_FIELDS[level],
@@ -104,7 +110,8 @@ export function metaAdsProvider(fetchImpl: typeof fetch = fetch): AdsProvider {
       // Os mesmos critérios de atribuição do Gerenciador de Anúncios
       use_unified_attribution_setting: 'true',
       limit: String(PAGE_SIZE),
-      ...(after ? { after } : {})
+      ...(after ? { after } : {}),
+      ...extra
     });
 
   return {
@@ -148,6 +155,15 @@ export function metaAdsProvider(fetchImpl: typeof fetch = fetch): AdsProvider {
       // O que gastou mais vem primeiro
       linhas.sort((a, b) => (b.gasto ?? 0) - (a.gasto ?? 0));
       return { linhas, cortado: after !== undefined };
+    },
+
+    async lerDias(token, adAccountId, range) {
+      // Até 90 dias cabem em uma página de 200
+      const body = await insights(token, adAccountId, 'account', range, undefined, { time_increment: '1' });
+      return listOf(body.data).flatMap((row) => {
+        const dia = textOf(row.date_start);
+        return dia ? [{ dia, ...numbersOf(row) }] : [];
+      });
     },
 
     async lerPixel(token, pixelId) {

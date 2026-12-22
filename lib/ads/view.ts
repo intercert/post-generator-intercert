@@ -44,3 +44,15 @@ export function dayText(day: string): string {
   const [y, m, d] = day.split('-');
   return `${d}/${m}/${y}`;
 }
+
+/** Largura da barra em % do maior valor. O que existe nunca some (mínimo de 2%); nulo ou zero não desenha. */
+export function barPercent(value: number | null, max: number): number {
+  return value === null || value <= 0 || max <= 0 ? 0 : Math.max(2, Math.min(100, (value / max) * 100));
+}
+
+/** "12 de cada 100" de um passo para o outro; nulo quando falta um dos lados. */
+export function stepText(value: number | null, before: number | null, what: string): string | null {
+  if (value === null || !before) return null;
+  const n = (value / before) * 100;
+  return `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: n < 10 ? 1 : 0 }).format(n)} de cada 100 ${what}`;
+}

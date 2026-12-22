@@ -26,6 +26,10 @@ export interface AdsNumbers {
   carrinhos: number | null;
   checkouts: number | null;
   compras: number | null;
+  /** Conversas iniciadas no WhatsApp, Direct ou Messenger a partir do anúncio. */
+  conversas: number | null;
+  /** Calculado pelo painel: gasto ÷ conversas. */
+  custoPorConversa: number | null;
   valorCompras: number | null;
   /** Calculado pelo painel: gasto ÷ compras. */
   custoPorCompra: number | null;
@@ -38,6 +42,11 @@ export interface AdsRow extends AdsNumbers {
   nome: string;
   /** Só nas linhas de anúncio. */
   campanha: string | null;
+}
+
+/** Um dia do período (YYYY-MM-DD no fuso da conta). Dia sem anúncio vem todo nulo. */
+export interface AdsDay extends AdsNumbers {
+  dia: string;
 }
 
 export interface AdsAccount {
@@ -77,6 +86,8 @@ export type AdsReport =
       ate: string;
       /** Nulo quando não houve nenhum dado de anúncio no período. */
       totais: AdsNumbers | null;
+      /** Um item por dia do período, em ordem. */
+      dias: AdsDay[];
       campanhas: AdsRow[];
       anuncios: AdsRow[];
       /** A lista passou do limite de páginas e veio incompleta. */

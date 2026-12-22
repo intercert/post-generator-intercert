@@ -1,26 +1,17 @@
-import Card from '@/components/ui/Card';
-import Eyebrow from '@/components/ui/Eyebrow';
 import { countText, dayText, emptyPeriodHint, moneyText, percentText, roasText } from '@/lib/ads/view';
-import { PN_GRID, PN_KPI, PN_NOTE, PN_NUM_MD, PN_SECTION_H2, SPAN_4 } from '@/styles/painel';
+import { PN_GRID, PN_NOTE } from '@/styles/painel';
+import CampaignBars from '../CampaignBars';
+import DailyChart from '../DailyChart';
+import Funnel from '../Funnel';
+import Highlights from '../Highlights';
 import Notice from '../Notice';
 import PixelCard from '../PixelCard';
 import RowsTable from '../RowsTable';
-import type { ResultsProps, StatProps } from './types';
-
-function Stat({ label, value, note }: StatProps) {
-  return (
-    <Card className={`${SPAN_4} ${PN_KPI}`} label={label}>
-      <Eyebrow>{label}</Eyebrow>
-      <p className={PN_NUM_MD}>{value}</p>
-      {note && <span className={PN_NOTE}>{note}</span>}
-    </Card>
-  );
-}
+import type { ResultsProps } from './types';
 
 /** Os números do período: entrega, caminho até a venda, campanhas, anúncios e Pixel. */
 export default function Results({ report }: ResultsProps) {
   const { conta, totais } = report;
-  const money = (value: number | null) => moneyText(value, conta.moeda);
 
   return (
     <>
@@ -41,29 +32,16 @@ export default function Results({ report }: ResultsProps) {
         </Notice>
       ) : (
         <>
-          <section className={PN_GRID} aria-label="Entrega dos anúncios">
-            <Stat label="Valor gasto" value={money(totais.gasto)} />
-            <Stat label="Impressões" value={countText(totais.impressoes)} />
-            <Stat label="Alcance" value={countText(totais.alcance)} note="Pessoas diferentes que viram" />
-            <Stat label="Cliques" value={countText(totais.cliques)} note="Todos os cliques no anúncio" />
-            <Stat label="CTR" value={percentText(totais.ctr)} note="Cliques a cada 100 impressões" />
-            <Stat label="Custo por clique" value={money(totais.custoPorClique)} />
+          <Highlights totais={totais} moeda={conta.moeda} />
+          <section className={PN_GRID} aria-label="Gráficos">
+            <Funnel totais={totais} />
+            {report.dias.length > 1 && <DailyChart dias={report.dias} moeda={conta.moeda} />}
           </section>
-
-          <h2 className={PN_SECTION_H2}>Do anúncio à venda</h2>
-          <section className={PN_GRID} aria-label="Caminho até a venda">
-            <Stat label="Cliques no link" value={countText(totais.cliquesNoLink)} />
-            <Stat label="Visitas à página" value={countText(totais.visitas)} />
-            <Stat label="Adicionou ao carrinho" value={countText(totais.carrinhos)} />
-            <Stat label="Iniciou o checkout" value={countText(totais.checkouts)} />
-            <Stat label="Compras" value={countText(totais.compras)} />
-            <Stat label="Custo por compra" value={money(totais.custoPorCompra)} note="Valor gasto ÷ compras" />
-            <Stat label="Valor das compras" value={money(totais.valorCompras)} />
-            <Stat label="ROAS" value={roasText(totais.roas)} note="Valor das compras ÷ valor gasto" />
-          </section>
+          {report.campanhas.length > 0 && <CampaignBars campanhas={report.campanhas} moeda={conta.moeda} />}
           <p className={PN_NOTE}>
-            Visitas, carrinhos, checkouts e compras são só os que a Meta atribuiu aos anúncios, e não todas as vendas do site. O
-            traço (—) quer dizer que a Meta não informou o número, em geral porque não houve nenhum.
+            Cliques (todos): {countText(totais.cliques)}. CTR: {percentText(totais.ctr)}. Custo por clique: {moneyText(totais.custoPorClique, conta.moeda)}. Valor das
+            compras: {moneyText(totais.valorCompras, conta.moeda)}. ROAS (retorno por real investido): {roasText(totais.roas)}. Conversas e compras são só as que a
+            Meta atribuiu aos anúncios.
           </p>
 
           <RowsTable campanhas={report.campanhas} anuncios={report.anuncios} moeda={conta.moeda} />
