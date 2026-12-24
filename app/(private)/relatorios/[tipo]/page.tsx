@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { PN_PAGE } from '@/styles/painel';
 import SkeletonCard from '@/components/ui/SkeletonCard';
 import { isReportType, REPORT_TYPES } from '@/lib/reports';
-import ReportDocument from '@/screens/Relatorios/_components/ReportDocument';
+import ReportDocument from '@/screens/Resultados/_components/ReportDocument';
 
 export const metadata = { title: 'Relatório' };
 

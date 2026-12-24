@@ -1,7 +1,6 @@
-import AdsScreen from '@/screens/Anuncios';
+import LegacyRedirect from '@/screens/Resultados/_components/LegacyRedirect';
 
-export const metadata = { title: 'Anúncios' };
-
-export default function AdsPage() {
-  return <AdsScreen />;
+// Anúncios virou uma visão de Resultados; o endereço antigo continua levando até lá.
+export default function AdsPage({ searchParams }: PageProps<'/anuncios'>) {
+  return <LegacyRedirect from="anuncios" searchParams={searchParams} />;
 }
