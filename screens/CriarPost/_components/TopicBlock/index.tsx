@@ -2,28 +2,35 @@ import { useState } from 'react';
 import { OCCASIONS } from '@/lib/generate/screen-constants';
 import { cn } from '@/lib/utils';
 import { CP_CHIP, CP_FIELD, CP_INPUT, CP_LABEL, CP_SUGGEST, CP_SUGGEST_LABEL, CP_TEXTAREA } from '@/styles/criar-post';
+import { SUBJECT_LIMITS } from '../../modes';
 import type { TopicBlockProps } from './types';
 
-/** O tema do post (campo grande, com as datas comemorativas como sugestões discretas logo abaixo). */
+/** O tema, o mesmo campo nos três modos (no post, com as datas comemorativas como sugestões discretas logo abaixo). */
 export default function TopicBlock({
   topic,
-  fromCalendar,
-  hasError,
+  suggestions = false,
+  errorId,
+  id = 'topic',
+  rows = 4,
+  maxLength = SUBJECT_LIMITS.postTema,
+  placeholder = 'Ex.: Dia da Mulher, ou uma campanha com o que a IA precisa saber',
+  disabled,
   onTopic,
   onSubmit
 }: TopicBlockProps) {
   const [allDates, setAllDates] = useState(false);
   return (
     <div className={CP_FIELD}>
-      <label className={CP_LABEL} htmlFor="topic">
+      <label className={CP_LABEL} htmlFor={id}>
         Tema
       </label>
       <textarea
-        id="topic"
+        id={id}
         className={cn(CP_INPUT, CP_TEXTAREA)}
-        rows={4}
+        rows={rows}
         value={topic}
-        maxLength={500}
+        maxLength={maxLength}
+        disabled={disabled}
         onChange={(e) => onTopic(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -31,10 +38,10 @@ export default function TopicBlock({
             onSubmit();
           }
         }}
-        placeholder="Ex.: Dia da Mulher, ou uma campanha com o que a IA precisa saber"
-        aria-describedby={hasError ? 'form-error' : undefined}
+        placeholder={placeholder}
+        aria-describedby={errorId}
       />
-      {!fromCalendar && (
+      {suggestions && (
         <div className={CP_SUGGEST} role="group" aria-label="Sugestões de datas comemorativas">
           <span className={CP_SUGGEST_LABEL}>Sugestões</span>
           {OCCASIONS.map((name, i) => (

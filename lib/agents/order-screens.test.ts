@@ -2,10 +2,10 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import BriefingForm from '@/screens/Pedidos/_components/BriefingForm';
-import RequestCard from '@/screens/Pedidos/_components/RequestCard';
-import Stages from '@/screens/Pedidos/_components/Stages';
-import TaskCard from '@/screens/Pedidos/_components/TaskCard';
+import BriefingForm from '@/screens/CriarPost/_components/BriefingForm';
+import RequestCard from '@/screens/CriarPost/_components/RequestCard';
+import Stages from '@/screens/CriarPost/_components/Stages';
+import TaskCard from '@/screens/CriarPost/_components/TaskCard';
 import type { RequestDetail } from './order-types';
 import { summarizeTasks } from './request-view';
 import type { TaskView } from './task-types';
@@ -76,11 +76,18 @@ describe('blocos da tela Pedidos', () => {
     expect(html).toContain('Redator está escrevendo o post.');
   });
 
-  it('o briefing guiado começa no objetivo, com os modelos prontos e o botão de continuar travado', () => {
-    const html = renderToStaticMarkup(createElement(BriefingForm, { busy: false, onSubmit: async () => true }));
+  it('o pedido à equipe traz tema, objetivo, os modelos prontos e o botão travado enquanto está vazio', () => {
+    const form = (tema: string) =>
+      renderToStaticMarkup(
+        createElement(BriefingForm, { busy: false, tema, objetivo: '', formato: '', onTema: () => undefined, onObjetivo: () => undefined, onFormato: () => undefined, onSubmit: async () => true })
+      );
+    const html = form('');
     for (const nome of ['Post de data comemorativa', 'Divulgar serviço', 'Campanha de 4 posts']) expect(html).toContain(nome);
-    expect(html).toContain('Objetivo do pedido');
-    expect(html).toMatch(/<button type="submit" class="[^"]*" disabled="">Continuar<\/button>/);
+    expect(html).toContain('Tema');
+    expect(html).toContain('Objetivo');
+    expect(html).toMatch(/<button type="submit" class="[^"]*" disabled="">Pedir à equipe<\/button>/);
+    expect(form('Dia do Cliente')).not.toMatch(/disabled="">Pedir à equipe/);
+    expect(form('x'.repeat(201))).toContain('o tema vai até 200 caracteres');
   });
 
   it('as etapas mostram o plano e cada agente', () => {

@@ -1,16 +1,15 @@
 'use client';
 
-import PageHeader from '@/components/ui/PageHeader';
 import { useState } from 'react';
 import Modal from '@/components/ui/Modal';
-import { CARD, HINT, PAGE, btn } from '@/styles/agencia';
+import { CARD, HINT, btn } from '@/styles/agencia';
 import { TOUCH } from '@/styles/touch';
 import type { VideoListItem } from '@/lib/video/types';
 import { listLine, toListItem } from '@/lib/video/view';
-import BriefForm from '@/screens/Roteiros/_components/BriefForm';
-import ScriptBoard from '@/screens/Roteiros/_components/ScriptBoard';
-import { useScripts } from '@/screens/Roteiros/use-scripts';
-import type { SkeletonProps, ErrorCardProps, DeleteDialogProps } from './types';
+import BriefForm from '../BriefForm';
+import ScriptBoard from '../ScriptBoard';
+import { useScripts } from '../../use-scripts';
+import type { SkeletonProps, ErrorCardProps, DeleteDialogProps, ScriptModeProps } from './types';
 
 const H2 = 'font-display text-[1.25rem] font-semibold';
 const BAR = 'h-3.5 rounded-[7px] bg-surface-variant animate-pulse motion-reduce:animate-none';
@@ -80,28 +79,22 @@ function DeleteDialog({ item, onClose, onConfirm }: DeleteDialogProps) {
   );
 }
 
-/** Roteiro de vídeo: o dono diz o que quer e a IA escreve o roteiro cena a cena. */
-export default function ScriptApp() {
-  const s = useScripts();
+/** "Roteiro de vídeo": o dono diz o que quer e a IA escreve o roteiro cena a cena. Os salvos ficam ao lado. */
+export default function ScriptMode({ draft, onTema, onObjetivo, openId, onOpen }: ScriptModeProps) {
+  const s = useScripts(openId, onOpen);
   const [deleting, setDeleting] = useState<VideoListItem | null>(null);
   const itens = s.list.status === 'ok' ? s.list.itens : [];
   const empty = s.list.status === 'ok' && itens.length === 0;
-  const showForm = s.creating || (s.openId === null && s.list.status !== 'loading');
+  const showForm = s.creating || s.openId === null;
   const { roteiro } = s;
 
   return (
-    <main className={`${PAGE} ${TOUCH}`}>
-      <PageHeader
-        href="/roteiros"
-        description="Diga em uma frase o vídeo que quer e a IA devolve o roteiro cena a cena, com legenda e o prompt para gerar o motion."
-        actions={
-          !showForm && s.list.status !== 'loading' && (
-            <button type="button" className={btn('primary')} onClick={() => s.open(null)}>
-              Novo roteiro
-            </button>
-          )
-        }
-      />
+    <div className={`flex flex-col gap-4 ${TOUCH}`}>
+      {!showForm && (
+        <button type="button" className={`${btn('primary')} self-start`} onClick={() => s.open(null)}>
+          Novo roteiro
+        </button>
+      )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[1000px]:data-[alone=false]:grid-cols-[minmax(250px,3fr)_minmax(0,9fr)]" data-alone={itens.length === 0}>
         {itens.length > 0 && (
@@ -142,13 +135,22 @@ export default function ScriptApp() {
         )}
 
         <div className="flex flex-col gap-4 min-w-0">
-          {s.list.status === 'loading' && !s.openId && !s.creating && <Skeleton label="Carregando os roteiros" />}
           {s.list.status === 'error' && <ErrorCard title="Não foi possível ler os roteiros" message={s.list.message} onRetry={() => void s.reloadList()} />}
 
           {showForm && (
             <>
               {empty && !s.creating && <p className={HINT}>Você ainda não tem roteiros salvos. Comece pelo primeiro.</p>}
-              <BriefForm creating={s.creating} error={s.createError} canCancel={itens.length > 0} onSubmit={(brief) => void s.create(brief)} onCancel={() => s.open(itens[0]?.id ?? null)} />
+              <BriefForm
+                tema={draft.tema ?? ''}
+                objetivo={draft.objetivo ?? ''}
+                onTema={onTema}
+                onObjetivo={onObjetivo}
+                creating={s.creating}
+                error={s.createError}
+                canCancel={itens.length > 0}
+                onSubmit={(brief) => void s.create(brief)}
+                onCancel={() => s.open(itens[0]?.id ?? null)}
+              />
             </>
           )}
 
@@ -159,6 +161,6 @@ export default function ScriptApp() {
       </div>
 
       {deleting && <DeleteDialog item={deleting} onClose={() => setDeleting(null)} onConfirm={() => s.remove(deleting.id)} />}
-    </main>
+    </div>
   );
 }

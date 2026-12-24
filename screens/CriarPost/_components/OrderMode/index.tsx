@@ -1,35 +1,42 @@
 'use client';
 
-import PageHeader from '@/components/ui/PageHeader';
 import '@/styles/pedidos.css';
 import Link from 'next/link';
-import BriefingForm from './_components/BriefingForm';
-import RequestCard from './_components/RequestCard';
-import Stages from './_components/Stages';
-import { PAGE, btn } from '@/styles/agencia';
+import BriefingForm from '../BriefingForm';
+import RequestCard from '../RequestCard';
+import Stages from '../Stages';
+import { btn } from '@/styles/agencia';
 import { BANNER, CARD, SKELETON_BAR } from '@/styles/pedidos';
-import { useOrders } from './use-orders';
+import { useOrders } from '../../use-orders';
+import type { OrderModeProps } from './types';
 
-/** Pedidos à agência: o briefing guiado, os pedidos com o andamento por agente e o rascunho de cada tarefa. */
-export default function OrdersView() {
+/** "Pedir à equipe": o pedido novo, os pedidos salvos com o andamento por agente e o rascunho de cada tarefa. */
+export default function OrderMode({ draft, formato, onTema, onObjetivo, onFormato, onSent }: OrderModeProps) {
   const o = useOrders();
   const busy = o.work !== null;
 
   return (
-    <main className={PAGE}>
-      <PageHeader
-        href="/pedidos"
-        description="Conte o que você precisa. Os agentes escrevem e conferem, e tudo espera a sua decisão antes de ir para o ar."
-        actions={
-          <Link className={btn('quiet', 'sm')} href="/aprovacoes">
-            Ver em Aprovações
-          </Link>
-        }
-      />
-
+    <>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[1000px]:grid-cols-[minmax(340px,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-4 min-w-0 min-[1000px]:sticky min-[1000px]:top-3">
-          <BriefingForm busy={busy} onSubmit={o.submit} />
+          <BriefingForm
+            busy={busy}
+            tema={draft.tema ?? ''}
+            objetivo={draft.objetivo ?? ''}
+            formato={formato}
+            onTema={onTema}
+            onObjetivo={onObjetivo}
+            onFormato={onFormato}
+            onSubmit={async (briefing) => {
+              const sent = draft;
+              const ok = await o.submit(briefing);
+              if (ok) {
+                onSent(sent);
+                onFormato('');
+              }
+              return ok;
+            }}
+          />
           {o.work && <Stages work={o.work} detail={o.detail} />}
           {o.notices.length > 0 && (
             <div className={`${BANNER} bg-warn-wash`} role="status">
@@ -49,7 +56,12 @@ export default function OrdersView() {
         </div>
 
         <section className="flex flex-col gap-4 min-w-0" aria-label="Pedidos" aria-busy={o.list.status === 'loading'}>
-          <h2 className="font-display text-[1.125rem] font-semibold">Seus pedidos</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-[1.125rem] font-semibold">Seus pedidos</h2>
+            <Link className={btn('quiet', 'sm')} href="/aprovacoes">
+              Ver em Aprovações
+            </Link>
+          </div>
           {o.list.status === 'loading' && (
             <div className={`${CARD} gap-3`} aria-label="Carregando os pedidos">
               <i className={SKELETON_BAR} />
@@ -87,6 +99,6 @@ export default function OrdersView() {
             ))}
         </section>
       </div>
-    </main>
+    </>
   );
 }

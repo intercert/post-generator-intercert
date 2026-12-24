@@ -1,16 +1,14 @@
 import { NETWORKS } from '@/lib/formats';
 import ArtModePicker from '../ArtModePicker';
 import Segmented from '../Segmented';
-import { CP_FIELD, CP_INPUT, CP_LABEL, CP_MORE, CP_MORE_BODY, CP_MORE_HINT, CP_MORE_SUMMARY, CP_OPTIONAL } from '@/styles/criar-post';
+import { CP_MORE, CP_MORE_BODY, CP_MORE_HINT, CP_MORE_SUMMARY } from '@/styles/criar-post';
 import type { MoreOptionsProps } from './types';
 
-/** "Mais opções": o que quase nunca muda (objetivo, rede social e modo da arte). Abre e fecha sem sair da tela. */
+/** "Mais opções": o que quase nunca muda (rede social e modo da arte). Abre e fecha sem sair da tela. */
 export default function MoreOptions({
-  objetivo,
   networkId,
   artMode,
   hasSamples,
-  onObjetivo,
   onNetwork,
   onArtMode
 }: MoreOptionsProps) {
@@ -18,23 +16,9 @@ export default function MoreOptions({
     <details className={CP_MORE}>
       <summary className={CP_MORE_SUMMARY}>
         <span>Mais opções</span>
-        <span className={CP_MORE_HINT}>objetivo, rede social e modo da arte</span>
+        <span className={CP_MORE_HINT}>rede social e modo da arte</span>
       </summary>
       <div className={CP_MORE_BODY}>
-        <div className={CP_FIELD}>
-          <label className={CP_LABEL} htmlFor="objetivo">
-            O que você quer com este post? <span className={CP_OPTIONAL}>(opcional)</span>
-          </label>
-          <input
-            id="objetivo"
-            className={CP_INPUT}
-            type="text"
-            value={objetivo}
-            maxLength={300}
-            onChange={(e) => onObjetivo(e.target.value)}
-            placeholder="Ex.: postar para engajamento"
-          />
-        </div>
         <Segmented
           legend="Onde vai publicar?"
           name="rede"
