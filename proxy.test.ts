@@ -49,6 +49,12 @@ describe('proxy: Instagram só com login', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
+  it('o manifesto do aplicativo abre sem login, para o navegador deixar instalar', async () => {
+    const res = await proxy(request('/manifest.webmanifest', false));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+  });
+
   it('E02-REQ-14: os jobs do agendador passam pelo proxy; o segredo é conferido dentro da rota', async () => {
     const res = await proxy(request('/api/jobs/publicar-agendadas', false));
     expect(res.status).toBe(200);

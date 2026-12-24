@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ClientSwitcher from '@/components/layout/ClientSwitcher';
 import ConnectionPill from '@/components/layout/ConnectionPill';
+import InstallApp from '@/components/layout/InstallApp';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { ICON_LOGOUT, ICON_SPARKLE } from '@/components/ui/NavIcons';
 import { logout } from '@/lib/session';
@@ -85,6 +86,7 @@ export default function TopBar({ onOpenPalette }: TopBarProps) {
       </button>
 
       <div className="flex flex-none items-center gap-2.5 [@media(max-width:899px)]:gap-1.5">
+        <InstallApp />
         <ConnectionPill />
         <ThemeToggle />
         <div className="relative" ref={menuRef}>

@@ -8,6 +8,9 @@ export async function proxy(request: NextRequest) {
 
   if (pathname === '/api/login') return NextResponse.next();
 
+  // O manifesto do aplicativo: o navegador o busca sem o cookie, e ele só diz o nome, os ícones e os atalhos.
+  if (pathname === '/manifest.webmanifest') return NextResponse.next();
+
   // Rota pública além do login: a Meta busca a imagem do post por aqui. A rota confere a assinatura e a validade
   // do endereço (lib/publishing/media-token.ts); sem isso ela recusa.
   if (pathname.startsWith('/api/public/media/')) return NextResponse.next();
