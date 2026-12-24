@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCommands, filterCommands, isActivePath, moveIndex, MOBILE_MAIN_IDS, NAV_GROUPS, NAV_ITEMS, normalizeText, screenForShortcut, groupForPath, groupItems } from './nav';
+import { buildCommands, filterCommands, isActivePath, moveIndex, NAV_GROUPS, NAV_ITEMS, NAV_SECTIONS, normalizeText, screenForShortcut, groupForPath, groupItems, sectionTabs } from './nav';
 import { parseThemeMode, toggledTheme } from './theme';
 
 describe('normalizeText', () => {
@@ -44,18 +44,13 @@ describe('NAV_ITEMS', () => {
   });
 
   it('segue a ordem dos grupos da navegação', () => {
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['marca', 'negocio', 'instagram', 'pesquisa', 'estrategia', 'funil', 'trafego', 'campanha', 'pipelines', 'criar', 'pedidos', 'roteiros', 'calendario', 'aprovacoes', 'visao-geral', 'anuncios', 'posts', 'stories', 'publico', 'relatorios', 'equipe', 'clientes', 'custos']);
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'pedidos', 'roteiros', 'campanha', 'pesquisa', 'estrategia', 'funil', 'trafego', 'pipelines', 'aprovacoes', 'calendario', 'visao-geral', 'posts', 'stories', 'anuncios', 'publico', 'relatorios', 'marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
   });
 
   it('toda tela tem grupo, e os grupos vêm juntos e na ordem da navegação', () => {
     const order = NAV_ITEMS.map((i) => NAV_GROUPS.indexOf(i.group!));
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
-  });
-
-  it('a barra do celular tem 4 telas que existem', () => {
-    expect(MOBILE_MAIN_IDS).toHaveLength(4);
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(expect.arrayContaining([...MOBILE_MAIN_IDS]));
   });
 
   it('cada atalho "G depois letra" é único e leva a uma tela', () => {
@@ -79,22 +74,29 @@ describe('NAV_ITEMS', () => {
   });
 });
 
-describe('grupos do menu lateral', () => {
-  it('os grupos e a ação principal alcançam todas as telas, sem repetir', () => {
-    const ids = [...NAV_ITEMS.filter((i) => i.create), ...NAV_GROUPS.flatMap(groupItems)].map((i) => i.id);
-    expect(ids.sort()).toEqual(NAV_ITEMS.map((i) => i.id).sort());
+describe('seções do menu', () => {
+  it('são seis itens, na ordem do fluxo, e o primeiro é o Criar post', () => {
+    expect(NAV_SECTIONS.map((s) => s.label)).toEqual(['Criar post', 'Campanhas', 'Aprovações', 'Calendário', 'Resultados', 'Ajustes']);
+    expect(NAV_SECTIONS.map((s) => s.item.href)).toEqual(['/', '/campanha', '/aprovacoes', '/calendario', '/visao-geral', '/marca']);
   });
 
-  it('cabe em 650 px: o maior grupo aberto tem no máximo 7 telas', () => {
-    expect(Math.max(...NAV_GROUPS.map((g) => groupItems(g).length))).toBeLessThanOrEqual(7);
+  it('as seções alcançam todas as telas, sem repetir', () => {
+    expect(NAV_GROUPS.flatMap(groupItems).map((i) => i.id).sort()).toEqual(NAV_ITEMS.map((i) => i.id).sort());
   });
 
-  it('abre o grupo da tela atual, e nenhum fora dos grupos', () => {
-    expect(groupForPath('/')).toBe('Produzir');
+  it('acha a seção da tela atual, e nenhuma fora do menu', () => {
+    expect(groupForPath('/')).toBe('Criar');
     expect(groupForPath('/posts/x')).toBe('Resultados');
-    expect(groupForPath('/custos')).toBe('Agência');
-    expect(groupForPath('/instagram')).toBe('Começar');
+    expect(groupForPath('/custos')).toBe('Ajustes');
+    expect(groupForPath('/funil')).toBe('Campanhas');
     expect(groupForPath('/login')).toBeNull();
+  });
+
+  it('mostra como abas as telas da seção, e nada quando ela tem uma tela só', () => {
+    expect(sectionTabs('/pedidos').map((i) => i.id)).toEqual(['criar', 'pedidos', 'roteiros']);
+    expect(sectionTabs('/relatorios/mensal').map((i) => i.id)).toContain('relatorios');
+    expect(sectionTabs('/aprovacoes')).toEqual([]);
+    expect(sectionTabs('/login')).toEqual([]);
   });
 });
 

@@ -9,6 +9,7 @@ import ConnectionBanner from '@/components/ui/ConnectionBanner';
 import DataBanner from '@/components/ui/DataBanner';
 import LocalDataMigration from '@/components/layout/LocalDataMigration';
 import MobileNav from '@/components/layout/MobileNav';
+import SectionTabs from '@/components/layout/SectionTabs';
 import Sidebar from '@/components/layout/Sidebar';
 import TopBar from '@/components/layout/TopBar';
 import { screenForShortcut } from '@/lib/nav';
@@ -85,6 +86,7 @@ export default function AppShell({ children }: AppShellProps) {
             <ConnectionBanner />
             <DataBanner />
             <LocalDataMigration />
+            <SectionTabs />
             {children}
           </div>
         </div>

@@ -5,8 +5,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { apiJson } from '@/lib/api-client';
 import type { InboxResponse } from '@/lib/agents/inbox';
 import { needsWork } from '@/lib/calendar';
-import type { NavItem } from '@/lib/nav';
-import { inboxBadge, NO_BADGES, navBadge, type NavBadges } from '@/lib/nav-badges';
+import { inboxBadge, NO_BADGES, type NavBadges } from '@/lib/nav-badges';
 import { useCalendar } from '@/hooks/use-calendar';
 import { useToday } from '@/hooks/use-today';
 
@@ -64,10 +63,4 @@ function useInboxBadge() {
 /** Os avisos do menu: pendências do Calendário e o que espera em Aprovações. */
 export function useNavBadges(): NavBadges {
   return { calendario: usePendingCount(), aprovacoes: useInboxBadge() };
-}
-
-/** Nome do item para leitores de tela, com o que o aviso mostra. */
-export function navItemLabel(item: NavItem, badges: NavBadges): string {
-  const badge = navBadge(item.id, badges);
-  return badge ? `${item.label}, ${badge.label}` : item.label;
 }
