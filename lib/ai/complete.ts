@@ -37,7 +37,7 @@ export type Runner = (args: CompleteArgs) => Promise<RawAnswer>;
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 // O que o cliente lê vai no modelo forte; o resto, no leve
-const STRONG_TASKS: readonly AiTask[] = ['texto-post', 'roteiro-video', 'pauta-mensal', 'funil-marketing', 'estrategia-comercial'];
+const STRONG_TASKS: readonly AiTask[] = ['texto-post', 'roteiro-video', 'pauta-mensal', 'funil-marketing', 'estrategia-comercial', 'conversa-produto'];
 
 export const RUNNERS: Record<ProviderId, Runner> = {
   async openai({ system, user, json }) {

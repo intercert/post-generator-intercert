@@ -55,6 +55,8 @@ model Workspace {
   campaigns         SavedCampaign[]
   strategyArts      StrategyArt[]
   adsConfig         AdsConfig?
+  products          Product[]
+  productMessages   ProductMessage[]
 }
 
 /// Estado da conta do Instagram conectada. Quem desconecta apaga a linha; não existe estado "desconectada".
@@ -748,16 +750,16 @@ model CarouselSlide {
 
 /// Estratégia comercial: o pedido do dono e o plano em camadas, em JSON (contrato em lib/strategy/types.ts).
 model SalesStrategy {
-  id          String    @id @default(cuid())
+  id          String        @id @default(cuid())
   workspaceId String
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  titulo      String    @db.VarChar(200)
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  titulo      String        @db.VarChar(200)
   briefing    Json
   plano       Json
   /// ia ou modelo
-  origem      String    @db.VarChar(10)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  origem      String        @db.VarChar(10)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
   pipelines   Pipeline[]
   arts        StrategyArt[]
 
@@ -889,4 +891,44 @@ model AdsConfig {
   updatedAt   DateTime @updatedAt
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+/// Um produto ou serviço da empresa, com a conversa dele com os agentes (lib/products/).
+model Product {
+  id          String           @id @default(cuid())
+  workspaceId String
+  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  nome        String           @db.VarChar(120)
+  /// produto | servico
+  tipo        String           @db.VarChar(20)
+  descricao   String           @db.Text
+  preco       String           @db.VarChar(120)
+  publico     String           @db.VarChar(500)
+  regras      String           @db.Text
+  /// Resumo das mensagens antigas da conversa; vazio enquanto ela couber inteira.
+  resumo      String?          @db.Text
+  /// Quantas mensagens, das mais antigas, já entraram no resumo.
+  resumidas   Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  messages    ProductMessage[]
+
+  @@index([workspaceId, createdAt])
+}
+
+model ProductMessage {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// dono | agente
+  autor       String    @db.VarChar(10)
+  /// O agente escolhido na pergunta (lib/products/agents.ts).
+  agente      String    @db.VarChar(40)
+  texto       String    @db.MediumText
+  createdAt   DateTime  @default(now())
+
+  @@index([productId, createdAt])
+  @@index([workspaceId])
 }

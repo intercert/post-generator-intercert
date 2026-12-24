@@ -28,6 +28,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'visao-geral', href: '/visao-geral', label: 'Resultados', shortcut: 'v', group: 'Resultados', keywords: ['visao geral', 'inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Ajustes', keywords: ['marca', 'cores', 'logo', 'visual'] },
   { id: 'negocio', href: '/negocio', label: 'Ficha do negócio', shortcut: 'h', group: 'Ajustes', keywords: ['negocio', 'produtos', 'precos', 'descontos', 'duvidas', 'objecoes', 'atendimento'] },
+  { id: 'produtos', href: '/produtos', label: 'Produtos', shortcut: 'w', group: 'Ajustes', keywords: ['produto', 'servico', 'conversa', 'chat', 'agentes', 'ia', 'oferta'] },
   { id: 'instagram', href: '/instagram', label: 'Instagram', group: 'Ajustes', keywords: ['conexao', 'conta', 'token', 'conectar', 'reconectar'] },
   { id: 'equipe', href: '/equipe', label: 'Equipe', shortcut: 'q', group: 'Ajustes', keywords: ['agentes', 'estrategista', 'redator', 'revisor', 'analista', 'custo por agente'] },
   { id: 'clientes', href: '/clientes', label: 'Clientes', shortcut: 'l', group: 'Ajustes', keywords: ['cliente', 'empresa', 'empresas', 'trocar', 'ficha', 'novo cliente', 'agencia', 'contas'] },
