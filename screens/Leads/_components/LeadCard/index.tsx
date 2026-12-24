@@ -2,7 +2,7 @@
 
 import { useId } from 'react';
 import { nextActionState } from '@/lib/leads/lead';
-import { LEAD_ORIGIN_LABEL, LEAD_STAGES, LEAD_STAGE_LABEL, isLeadStage, type LeadStage, type LeadView } from '@/lib/leads/lead-types';
+import { LEAD_ORIGIN_LABEL, LEAD_STAGES, LEAD_STAGE_LABEL, isLeadStage } from '@/lib/leads/lead-types';
 import { formatMoney, nextActionText } from '@/lib/leads/lead-view';
 import type { LeadCardProps } from './types';
 

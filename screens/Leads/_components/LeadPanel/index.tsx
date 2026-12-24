@@ -9,7 +9,6 @@ import { LEAD_LIMITS, LEAD_ORIGINS, LEAD_ORIGIN_LABEL, LEAD_STAGES, LEAD_STAGE_L
 import { moneyToInput, parseMoneyInput } from '@/lib/leads/lead-view';
 import type { LeadPanelProps } from './types';
 import { getFunnel } from '../../leads-client';
-import type { FunnelsState } from '../../use-leads';
 
 interface FormState {
   nome: string;
