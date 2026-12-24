@@ -30,6 +30,7 @@ import { useToday } from '@/hooks/use-today';
 import GenerateLink, { confirmRegenerate } from './_components/GenerateLink';
 import { lookupSchedule } from './publicacao-client';
 import StrategistPanel from './_components/StrategistPanel';
+import FunnelAgenda, { FunnelDayMark } from './_components/FunnelAgenda';
 import EntryDialog from './_components/EntryDialog';
 import ImportDialog from './_components/ImportDialog';
 import ViewPostDialog from './_components/ViewPostDialog';
@@ -214,6 +215,7 @@ export default function CalendarPage() {
       )}
 
       <StrategistPanel year={year} month={month} entries={entries} />
+      <FunnelAgenda year={year} month={month} today={today} />
 
       <div className="grid items-start gap-4 min-[1180px]:grid-cols-[minmax(0,1fr)_320px] min-[1180px]:gap-6">
       <section className="min-w-0 p-5 border border-line rounded-(--radius-card) bg-surface" aria-label="Calendário do mês">
@@ -272,6 +274,7 @@ export default function CalendarPage() {
             >
               <span className={`${CAL_NUM} ${dayEntries.length > 0 ? 'text-ink' : 'text-muted group-data-[today=true]/day:text-on-accent'}`}>{day}</span>
               {date === today && <span className="mt-auto text-accent-text text-[0.75rem] font-medium">Hoje</span>}
+              <FunnelDayMark date={date} />
               {dayEntries.map((entry) => {
                 const post = posts[entryKey(entry.date, entry.slot)];
                 return (

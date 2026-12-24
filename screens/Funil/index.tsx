@@ -106,6 +106,7 @@ export default function FunnelPanel() {
               onSend={(etapa) => void f.send(etapa)}
               onWrite={(id) => void f.writeText(id)}
               onSave={f.savePiece}
+              onPieceChange={f.replacePiece}
               onArchive={() => void f.archive()}
             />
           )}

@@ -1,0 +1,282 @@
+/* Bloco "Funis no mês" do Calendário e a marca de funil na grade. As cores vêm das variáveis do tema (escuro e claro). */
+
+.fa {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.fa-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.fa-head h2 {
+  font-family: var(--ff-display);
+  font-size: 1.15rem;
+}
+
+.fa-head .fa-hint {
+  margin-top: 4px;
+  max-width: 62ch;
+}
+
+.fa-fail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.fa-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fa-block h3 {
+  font-family: var(--ff-display);
+  font-size: 1rem;
+}
+
+.fa-empty {
+  padding: 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+}
+
+.fa-empty p {
+  margin: 0;
+}
+
+.fa-empty p + p {
+  margin-top: 6px;
+}
+
+.fa-empty strong {
+  color: var(--ink);
+}
+
+.fa a {
+  color: var(--accent-text);
+}
+
+.fa-starts,
+.fa-days,
+.fa-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fa-starts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+
+.fa-start {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-high);
+}
+
+.fa-start form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fa-start-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.fa-start-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.fa-start-label {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.fa-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--danger);
+  border-radius: 4px;
+  background: var(--danger-wash);
+  color: var(--danger);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.fa-summary {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.fa-days {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fa-date {
+  margin-bottom: 8px;
+  font-family: var(--ff-numeric);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.fa-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+
+.fa-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-high);
+}
+
+.fa-item[data-late="true"] {
+  border-color: color-mix(in srgb, var(--warn) 55%, var(--line));
+}
+
+.fa-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.fa-stage,
+.fa-kind {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.fa-stage {
+  background: var(--accent-wash);
+  color: var(--accent-text);
+}
+
+.fa-kind {
+  background: var(--surface-variant);
+  color: var(--ink-soft);
+}
+
+.fa-day {
+  margin-left: auto;
+  font-family: var(--ff-numeric);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.fa-title {
+  margin: 0;
+  font-family: var(--ff-display);
+  font-size: 1rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.fa-cta,
+.fa-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.fa-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fa-tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-variant);
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.fa-tag[data-on="true"] {
+  background: var(--ok-wash);
+  color: var(--ok);
+}
+
+.fa-late {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--warn);
+  border-radius: 4px;
+  background: var(--warn-wash);
+  color: var(--warn-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* A marca no dia da grade: pequena, no canto, com o número de peças. Fica atrás dos chips (não cobre o botão de adicionar). */
+.fa-mark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  color: var(--accent-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.fa-mark[data-late="true"] {
+  background: var(--warn-wash);
+  color: var(--warn-text);
+}
+
+.fa-mark:hover {
+  filter: brightness(1.15);
+}
+
+.fa-mark:focus-visible,
+.fa a:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.fa-hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}

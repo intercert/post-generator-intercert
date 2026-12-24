@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { FUNNEL_LIMITS, PIECE_KIND_LABEL } from '@/lib/agents/funnel-types';
 import { NO_DATA, dayLabel, draftOf, pieceActions, pieceInStageRange, textOrNoData, validatePieceEdit, type PieceDraft, type PieceErrors, type PieceField } from '@/lib/agents/funnel-view';
+import { isInstagramPiece } from '@/lib/agents/funnel-types';
 import { EYEBROW, btn } from '@/styles/agencia';
 import FunnelSlides from '@/screens/Funil/_components/FunnelSlides';
 import { ICON_CHECK, ICON_COPY, PIECE_ICONS } from '@/screens/Funil/_components/Icons';
@@ -10,6 +11,7 @@ import PieceWork from '@/screens/Funil/_components/PieceWork';
 import PieceSituationChip from '@/screens/Funil/_components/PieceSituationChip';
 import { CHIP, CHIP_TONE, DD, DOT, DT, FIELD, FIELD_ERROR, HINT, INPUT, LABEL } from '@/screens/Funil/ui';
 import type { CopyButtonProps, PieceCardProps } from './types';
+import PostLink from '@/screens/Funil/_components/PostLink';
 
 /** Copia o texto para a área de transferência; sem a API (página sem HTTPS), cai no método antigo. */
 async function copyText(text: string): Promise<boolean> {
@@ -184,6 +186,7 @@ export default function PieceCard({
             </div>
           </div>
           {actions.motivo && actions.enviada && <p className={HINT}>{actions.motivo}</p>}
+          {isInstagramPiece(piece.tipo) && <PostLink piece={piece} estado={estado} />}
           {writing && (
             <p className="flex items-center text-muted text-[0.8125rem]" role="status">
               <i className={`${DOT} mr-1.5`} aria-hidden="true" />

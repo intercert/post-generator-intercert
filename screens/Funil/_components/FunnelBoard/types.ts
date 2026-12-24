@@ -1,4 +1,4 @@
-import type { FunnelPieceEdit, FunnelStage, FunnelView } from '@/lib/agents/funnel-types';
+import type { FunnelPieceEdit, FunnelPieceView, FunnelStage, FunnelView } from '@/lib/agents/funnel-types';
 import type { Notice } from '@/screens/Funil/use-funnels';
 
 export interface FunnelBoardProps {
@@ -12,4 +12,6 @@ export interface FunnelBoardProps {
   onWrite: (pieceId: string) => void;
   onSave: (edit: FunnelPieceEdit) => Promise<string | null>;
   onArchive: () => void;
+  /** O servidor devolveu uma peça mudada (ligada ou desligada de um post). */
+  onPieceChange: (piece: FunnelPieceView) => void;
 }

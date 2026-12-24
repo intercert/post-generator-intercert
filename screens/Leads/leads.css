@@ -1,0 +1,569 @@
+/* Tela Leads: o resumo, os filtros, o quadro por estágio e o painel lateral. As cores vêm das variáveis do tema (escuro e claro). */
+
+.ld-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ld-hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+/* ---------- avisos ---------- */
+
+.ld-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-high);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.ld-banner p {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.ld-banner[data-tone="ok"] {
+  border-color: var(--ok);
+  background: var(--ok-wash);
+}
+
+.ld-banner[data-tone="erro"] {
+  border-color: var(--danger);
+  background: var(--danger-wash);
+}
+
+/* ---------- resumo ---------- */
+
+.ld-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.ld-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.ld-stat dt {
+  color: var(--ink-soft);
+  font-family: var(--ff-numeric);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ld-stat dd {
+  margin: 0;
+  font-family: var(--ff-display);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ld-stat dd[data-empty="true"] {
+  color: var(--ink-soft);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.ld-stat > span {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+/* ---------- filtros ---------- */
+
+.ld-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.ld-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ---------- campos (filtros, cartões e painel) ---------- */
+
+.ld-filters select,
+.ld-field input[type="text"],
+.ld-field input[type="date"],
+.ld-field select,
+.ld-field textarea,
+.ld-move select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-high);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  color-scheme: light dark;
+}
+
+.ld-filters select {
+  min-width: 12rem;
+  font-weight: 400;
+}
+
+.ld-field textarea {
+  resize: vertical;
+}
+
+.ld-filters select:focus-visible,
+.ld-field :is(input, select, textarea):focus-visible,
+.ld-move select:focus-visible,
+.ld-card-name:focus-visible,
+.ld-link-btn:focus-visible,
+.ld-banner[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ld-field [aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.ld-field :disabled,
+.ld-move select:disabled {
+  opacity: 0.6;
+}
+
+/* ---------- vazio ---------- */
+
+.ld-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 44rem;
+  padding: 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.ld-empty h2 {
+  margin: 0;
+  font-family: var(--ff-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.ld-empty p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* ---------- carregando ---------- */
+
+.ld-skeleton {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(220px, 1fr));
+  gap: 12px;
+  overflow: hidden;
+}
+
+.ld-skeleton-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.ld-skeleton i {
+  display: block;
+  height: 64px;
+  border-radius: var(--radius-control);
+  background: var(--surface-variant);
+  animation: ld-pulse 1.4s ease-in-out infinite;
+}
+
+.ld-skeleton-col i:first-child {
+  height: 18px;
+  width: 60%;
+}
+
+@keyframes ld-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-skeleton i {
+    animation: none;
+  }
+}
+
+/* ---------- quadro ---------- */
+
+.ld-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(230px, 1fr));
+  gap: 12px;
+  align-items: start;
+  padding-bottom: 8px;
+  overflow-x: auto;
+}
+
+.ld-board[hidden] {
+  display: none;
+}
+
+.ld-board[data-single="true"] {
+  grid-template-columns: minmax(230px, 28rem);
+}
+
+.ld-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  transition: border-color 160ms ease-out, background-color 160ms ease-out;
+}
+
+.ld-col[data-over="true"] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.ld-col[data-stage="ganho"] .ld-count {
+  background: var(--ok-wash);
+  color: var(--ok);
+}
+
+.ld-col[data-stage="perdido"] .ld-count {
+  background: var(--surface-variant);
+  color: var(--ink-soft);
+}
+
+.ld-col-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.ld-col-head h2 {
+  margin: 0;
+  font-family: var(--ff-display);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ld-col-hint {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.ld-count {
+  min-width: 1.75rem;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--accent-wash);
+  color: var(--accent-text);
+  font-family: var(--ff-numeric);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.ld-col-empty {
+  margin: 0;
+  padding: 18px 8px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.ld-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- cartão ---------- */
+
+.ld-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-high);
+  cursor: grab;
+  transition: border-color 160ms ease-out, opacity 160ms ease-out;
+}
+
+.ld-card:hover {
+  border-color: var(--line-strong);
+}
+
+.ld-card[data-action="vencida"] {
+  border-color: var(--danger);
+}
+
+.ld-card[data-dragging="true"] {
+  opacity: 0.5;
+}
+
+.ld-card[data-busy="true"] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.ld-card-name {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.ld-card-name:hover {
+  text-decoration: underline;
+}
+
+.ld-card-contact,
+.ld-card-origin {
+  max-width: 100%;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.ld-card-origin {
+  font-size: 0.75rem;
+}
+
+.ld-card-money {
+  font-family: var(--ff-numeric);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ld-card-money[data-empty="true"] {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.ld-card-action {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-variant);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.ld-card-action-label {
+  color: var(--ink-soft);
+  font-family: var(--ff-numeric);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ld-card-action[data-state="vencida"] {
+  background: var(--danger-wash);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.ld-card-action[data-state="hoje"] {
+  background: var(--warn-wash);
+  color: var(--warn-text);
+  font-weight: 600;
+}
+
+.ld-move {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.ld-move select {
+  padding: 6px 10px;
+  font-size: 0.8125rem;
+}
+
+/* ---------- painel lateral ---------- */
+
+.ld-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(32rem, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+.ld-panel::backdrop {
+  background: color-mix(in srgb, #000 55%, transparent);
+}
+
+.ld-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100%;
+  padding: 20px;
+}
+
+.ld-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ld-panel-head h2 {
+  margin: 4px 0 0;
+  font-family: var(--ff-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ld-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ld-field label,
+.ld-field legend {
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ld-field-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ld-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 16px;
+}
+
+.ld-link {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-high);
+}
+
+.ld-link legend {
+  padding: 0 6px;
+}
+
+.ld-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ld-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.ld-foot-end {
+  display: inline-flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.ld-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.ld-danger {
+  color: var(--danger);
+}

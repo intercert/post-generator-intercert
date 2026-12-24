@@ -15,6 +15,8 @@ const piece = (over: Partial<FunnelPieceView>): FunnelPieceView => ({
   dia: 1,
   texto: null,
   requestId: null,
+  postDate: null,
+  postSlot: null,
   ...over
 });
 

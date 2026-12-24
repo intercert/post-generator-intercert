@@ -36,6 +36,10 @@ export interface FunnelRepo {
   editPieces(workspaceId: string, id: string, edits: readonly FunnelPieceEdit[]): Promise<FunnelView | null>;
   /** Marca as peças como enviadas ao pedido; devolve quantas mudaram (só as que ainda não tinham pedido). */
   markSent(workspaceId: string, funnelId: string, pieceIds: readonly string[], requestId: string): Promise<number>;
+  /** Define (ou limpa, com nulo) o dia de início do funil; devolve o funil novo ou nulo. */
+  setStart(workspaceId: string, id: string, inicio: string | null): Promise<FunnelView | null>;
+  /** Liga uma peça ao post do calendário (dia e posição), ou desliga com nulos; devolve a peça ou nulo se ela não é desta empresa/funil. */
+  linkPost(workspaceId: string, funnelId: string, pieceId: string, post: { date: string; slot: number } | null): Promise<FunnelPieceView | null>;
   /** Grava o texto de uma peça de apoio; devolve a peça ou nulo. */
   setPieceTexto(workspaceId: string, funnelId: string, pieceId: string, texto: string): Promise<FunnelPieceView | null>;
 }
@@ -85,12 +89,14 @@ interface PieceRow {
   dia: number;
   texto: string | null;
   requestId: string | null;
+  postDate: string | null;
+  postSlot: number | null;
 }
 
 /** Linha do banco para a peça do app; nula se etapa ou tipo gravados não são conhecidos (a peça é ignorada). */
 export function pieceOf(row: PieceRow): FunnelPieceView | null {
   if (!isFunnelStage(row.etapa) || !isPieceKind(row.tipo)) return null;
-  return { id: row.id, etapa: row.etapa, tipo: row.tipo, ordem: row.ordem, titulo: row.titulo, tema: row.tema, cta: row.cta, dia: row.dia, texto: row.texto, requestId: row.requestId };
+  return { id: row.id, etapa: row.etapa, tipo: row.tipo, ordem: row.ordem, titulo: row.titulo, tema: row.tema, cta: row.cta, dia: row.dia, texto: row.texto, requestId: row.requestId, postDate: row.postDate, postSlot: row.postSlot };
 }
 
 interface FunnelRow {
@@ -101,6 +107,7 @@ interface FunnelRow {
   etapas: unknown;
   estado: string;
   taskId: string | null;
+  inicio: string | null;
   createdAt: Date;
   pieces: PieceRow[];
 }
@@ -108,7 +115,7 @@ interface FunnelRow {
 export function funnelOf(row: FunnelRow): FunnelView {
   const estado: FunnelState = (FUNNEL_STATES as readonly string[]).includes(row.estado) ? (row.estado as FunnelState) : 'rascunho';
   const pecas = row.pieces.map(pieceOf).filter((p): p is FunnelPieceView => p !== null).sort((a, b) => a.ordem - b.ordem);
-  return { id: row.id, titulo: row.titulo, estado, briefing: readBrief(row.briefing), resumo: row.resumo, etapas: readStages(row.etapas), pecas, taskId: row.taskId, createdAt: row.createdAt.toISOString() };
+  return { id: row.id, titulo: row.titulo, estado, briefing: readBrief(row.briefing), resumo: row.resumo, etapas: readStages(row.etapas), pecas, taskId: row.taskId, inicio: row.inicio, createdAt: row.createdAt.toISOString() };
 }
 
 export function listItemOf(view: FunnelView): FunnelListItem {
@@ -160,6 +167,16 @@ export async function prismaFunnelRepo(): Promise<FunnelRepo> {
       }
       return load(workspaceId, id);
     },
+    async setStart(workspaceId, id, inicio) {
+      const { count } = await prisma.funnel.updateMany({ where: { id, workspaceId }, data: { inicio } });
+      return count === 0 ? null : load(workspaceId, id);
+    },
+    async linkPost(workspaceId, funnelId, pieceId, post) {
+      const { count } = await prisma.funnelPiece.updateMany({ where: { id: pieceId, funnelId, workspaceId }, data: { postDate: post?.date ?? null, postSlot: post?.slot ?? null } });
+      if (count === 0) return null;
+      const row = await prisma.funnelPiece.findFirst({ where: { id: pieceId, workspaceId } });
+      return row ? pieceOf(row) : null;
+    },
     async markSent(workspaceId, funnelId, pieceIds, requestId) {
       if (pieceIds.length === 0) return 0;
       const { count } = await prisma.funnelPiece.updateMany({ where: { id: { in: [...pieceIds] }, funnelId, workspaceId, requestId: null }, data: { requestId } });
@@ -201,8 +218,9 @@ export function memoryFunnelRepo(): FunnelRepo & { dump(): FunnelView[] } {
         briefing: data.briefing,
         resumo: data.resumo,
         etapas: data.etapas,
-        pecas: data.pecas.map((p, i) => ({ ...p, id: `${id}_p${i}`, ordem: i, texto: null, requestId: null })),
+        pecas: data.pecas.map((p, i) => ({ ...p, id: `${id}_p${i}`, ordem: i, texto: null, requestId: null, postDate: null, postSlot: null })),
         taskId: data.taskId ?? null,
+        inicio: null,
         createdAt: new Date(0).toISOString()
       };
       funnels.set(id, { workspaceId: ws, view });
@@ -219,6 +237,20 @@ export function memoryFunnelRepo(): FunnelRepo & { dump(): FunnelView[] } {
       if (!f) return null;
       f.view = { ...f.view, pecas: f.view.pecas.map((p) => ({ ...p, ...(edits.find((e) => e.id === p.id) ? Object.fromEntries(Object.entries(edits.find((e) => e.id === p.id)!).filter(([k, v]) => k !== 'id' && v !== undefined)) : {}) })) };
       return f.view;
+    },
+    async setStart(ws, id, inicio) {
+      const f = get(ws, id);
+      if (!f) return null;
+      f.view = { ...f.view, inicio };
+      return f.view;
+    },
+    async linkPost(ws, funnelId, pieceId, post) {
+      const f = get(ws, funnelId);
+      const piece = f?.view.pecas.find((p) => p.id === pieceId);
+      if (!f || !piece) return null;
+      const next = { ...piece, postDate: post?.date ?? null, postSlot: post?.slot ?? null };
+      f.view = { ...f.view, pecas: f.view.pecas.map((p) => (p.id === pieceId ? next : p)) };
+      return next;
     },
     async markSent(ws, funnelId, pieceIds, requestId) {
       const f = get(ws, funnelId);

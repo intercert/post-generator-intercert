@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AI_TASKS } from '@/lib/ai/usage';
 import { agentOfAiTask, AGENT_IDS, isAgentId, ROSTER } from './roster';
+import { LEAD_STAGES } from '@/lib/leads/lead-types';
 import { FUNNEL_STATES } from './funnel-types';
 import { AUTONOMY_LEVELS, REQUEST_STATES, TASK_STATES } from './task-types';
 
@@ -35,5 +36,6 @@ describe('equipe de agentes', () => {
     expect(values('PedidoEstado')).toEqual([...REQUEST_STATES]);
     expect(values('AutonomiaNivel')).toEqual([...AUTONOMY_LEVELS]);
     expect(values('FunilEstado')).toEqual([...FUNNEL_STATES]);
+    expect(values('LeadEstagio')).toEqual([...LEAD_STAGES]);
   });
 });

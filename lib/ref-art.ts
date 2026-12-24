@@ -72,9 +72,9 @@ export async function pickReferences(kind: SampleKind): Promise<References | nul
     .slice(0, Math.min(REFS_PER_ART, Math.max(2, meta.length)));
   const ids = chosen.map((c) => c.id);
 
-  const rows = await prisma.brandSample.findMany({ where: { id: { in: ids } }, select: { id: true, image: true } });
+  const rows = await prisma.brandSample.findMany({ where: { id: { in: ids }, workspaceId }, select: { id: true, image: true } });
   const imageById = new Map(rows.map((r) => [r.id, r.image]));
-  await prisma.brandSample.updateMany({ where: { id: { in: ids } }, data: { usadoEm: new Date() } });
+  await prisma.brandSample.updateMany({ where: { id: { in: ids }, workspaceId }, data: { usadoEm: new Date() } });
 
   const refs = chosen.flatMap((c, i): RefImage[] => {
     const data = imageById.get(c.id);
