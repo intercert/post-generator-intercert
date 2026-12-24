@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CARD, FIELD, FIELD_INPUT, HINT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PILL, btn } from '@/styles/agencia';
+import { CARD, FIELD, HINT, LABEL, SEG, SEG_INPUT, SEG_OPT, SEG_PILL, btn } from '@/styles/agencia';
 import { VIDEO_DURATIONS, VIDEO_FORMATS, VIDEO_FORMAT_LABELS, VIDEO_LIMITS, VIDEO_RATIOS, type VideoBrief } from '@/lib/video/types';
 import { VIDEO_STYLES, VIDEO_STYLE_IDS } from '@/lib/video/styles';
 import { EXAMPLES } from '@/lib/video/view';
-import { readPrefill } from '@/lib/handoff/planning';
-import { usePrefill } from '@/hooks/use-prefill';
+import { videoRequest } from '../../modes';
+import GoalField from '../GoalField';
+import TopicBlock from '../TopicBlock';
 import type { ChoiceProps, BriefFormProps } from './types';
 
 /** Opções em pílula; a primeira ("A IA decide") manda o campo vazio. */
@@ -33,41 +34,49 @@ function Choice<T extends string | number>({
   );
 }
 
-/** O pedido do dono: a frase e as opções. Fica montado durante a espera para não perder o texto. */
+/** O pedido do dono: tema, objetivo e as opções. Fica montado durante a espera para não perder o que foi escolhido. */
 export default function BriefForm({
+  tema,
+  objetivo,
+  onTema,
+  onObjetivo,
   creating,
   error,
   canCancel,
   onSubmit,
   onCancel
 }: BriefFormProps) {
-  const [brief, setBrief] = useState<VideoBrief>({ pedido: '' });
+  const [brief, setBrief] = useState<Omit<VideoBrief, 'pedido'>>({});
   const [invalid, setInvalid] = useState<string | null>(null);
   const errorBox = useRef<HTMLParagraphElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const message = invalid ?? error;
-
-  // Vindo de outra tela (?pedido=), o texto chega preenchido
-  usePrefill(
-    (params) => readPrefill(params, { pedido: VIDEO_LIMITS.pedido }),
-    ({ pedido }) => setBrief((b) => ({ ...b, pedido: pedido! }))
-  );
 
   // Falhou depois de uma espera longa: leva o olhar (e o leitor de tela) até a mensagem
   useEffect(() => {
     if (error && !creating) errorBox.current?.focus();
   }, [error, creating]);
 
-  const set = (patch: Partial<VideoBrief>) => {
+  const set = (patch: Partial<Omit<VideoBrief, 'pedido'>>) => {
     setBrief((b) => ({ ...b, ...patch }));
+    setInvalid(null);
+  };
+
+  const changeTema = (value: string) => {
+    onTema(value);
     setInvalid(null);
   };
 
   function submit(e: FormEvent) {
     e.preventDefault();
     if (creating) return;
-    const pedido = brief.pedido.trim();
+    const pedido = videoRequest(tema, objetivo);
     if (!pedido) {
       setInvalid('Conte que vídeo você quer.');
+      return;
+    }
+    if (pedido.length > VIDEO_LIMITS.pedido) {
+      setInvalid(`O tema e o objetivo juntos vão até ${VIDEO_LIMITS.pedido} caracteres. Encurte um deles.`);
       return;
     }
     onSubmit({ ...brief, pedido });
@@ -83,35 +92,33 @@ export default function BriefForm({
         </div>
       )}
 
-      <form className="flex flex-col gap-4" onSubmit={submit} noValidate hidden={creating}>
+      <form ref={form} className="flex flex-col gap-4" onSubmit={submit} noValidate hidden={creating}>
         {message && (
           <p className="px-4 py-3 border border-danger rounded-(--radius-control) bg-danger-wash text-[0.875rem]" role="alert" tabIndex={-1} ref={errorBox}>
             {message}
           </p>
         )}
 
-        <div className={FIELD}>
-          <label className="font-display text-[1.25rem] font-semibold" htmlFor="ro-pedido">
-            Que vídeo você quer?
-          </label>
-          <textarea
-            id="ro-pedido"
-            className={`${FIELD_INPUT} min-h-32 resize-y`}
-            rows={4}
+        <h2 className="font-display text-[1.25rem] font-semibold">Que vídeo você quer?</h2>
+        <div className="flex flex-col gap-2">
+          <TopicBlock
+            id="ro-tema"
+            topic={tema}
             maxLength={VIDEO_LIMITS.pedido}
-            value={brief.pedido}
-            onChange={(e) => set({ pedido: e.target.value })}
+            onTopic={changeTema}
+            onSubmit={() => form.current?.requestSubmit()}
             placeholder="Ex.: vídeo motion de 30s chamando para renovar o certificado com desconto"
           />
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Exemplos">
             <span className={HINT}>Exemplos:</span>
             {EXAMPLES.map((example) => (
-              <button key={example.label} type="button" className={btn('quiet', 'sm')} onClick={() => set({ pedido: example.texto })}>
+              <button key={example.label} type="button" className={btn('quiet', 'sm')} onClick={() => changeTema(example.texto)}>
                 {example.label}
               </button>
             ))}
           </div>
         </div>
+        <GoalField id="ro-objetivo" value={objetivo} onChange={onObjetivo} />
 
         <Choice legend="Estilo" name="estilo" value={brief.estilo} onChange={(estilo) => set({ estilo })} options={VIDEO_STYLE_IDS.map((id) => ({ value: id, label: VIDEO_STYLES[id].nome }))} />
         <p className={HINT}>{brief.estilo ? `Bom para ${VIDEO_STYLES[brief.estilo].quando}.` : 'Sem escolher, a IA indica o melhor estilo para o seu pedido e explica o motivo.'}</p>

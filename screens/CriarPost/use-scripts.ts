@@ -1,31 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useQueryParam } from '@/hooks/use-query-param';
 import { createScript, deleteScript, getScript, listScripts } from '@/lib/video/client';
 import type { VideoBrief, VideoListItem, VideoView } from '@/lib/video/types';
 import { toListItem } from '@/lib/video/view';
 
 export type ListState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ok'; itens: VideoListItem[] };
 
-/** `id: null` é o formulário de um roteiro novo. */
-type Selection = { id: string | null };
-
 const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
 
-/** Põe o roteiro aberto na barra de endereço sem recarregar. */
-function syncUrl(id: string | null) {
-  window.history.replaceState(window.history.state, '', id ? `/roteiros?id=${encodeURIComponent(id)}` : '/roteiros');
-}
-
-/** Estado da tela: a lista, o roteiro aberto e as ações do dono. */
-export function useScripts() {
+/** Estado do modo Roteiro: a lista, o roteiro aberto (quem decide é o endereço) e as ações do dono. */
+export function useScripts(openId: string | null, onOpen: (id: string | null) => void) {
   const [list, setList] = useState<ListState>({ status: 'loading' });
-  const urlId = useQueryParam('id');
-  // Pedido vindo de outra tela: abre o formulário em vez do mais novo
-  const prefill = useQueryParam('pedido');
-  // `null` = o dono ainda não escolheu: vale o link (`?id=`), senão o mais novo, senão o formulário
-  const [picked, setPicked] = useState<Selection | null>(null);
   const [loaded, setLoaded] = useState<VideoView | null>(null);
   const [detailError, setDetailError] = useState<{ id: string; message: string } | null>(null);
   const [retry, setRetry] = useState(0);
@@ -45,8 +31,6 @@ export function useScripts() {
     void reloadList();
   }, [reloadList]);
 
-  const openId = picked ? picked.id : urlId || (!prefill && list.status === 'ok' ? (list.itens[0]?.id ?? null) : null);
-
   useEffect(() => {
     if (!openId) return;
     let cancelled = false;
@@ -65,12 +49,14 @@ export function useScripts() {
   const roteiro = openId && loaded?.id === openId ? loaded : null;
   const detailMessage = openId && !roteiro && detailError?.id === openId ? detailError.message : null;
 
-  const open = useCallback((id: string | null) => {
-    setPicked({ id });
-    setCreateError(null);
-    setDetailError(null);
-    syncUrl(id);
-  }, []);
+  const open = useCallback(
+    (id: string | null) => {
+      setCreateError(null);
+      setDetailError(null);
+      onOpen(id);
+    },
+    [onOpen]
+  );
 
   const retryDetail = useCallback(() => {
     setDetailError(null);
@@ -81,14 +67,11 @@ export function useScripts() {
     async (briefing: VideoBrief) => {
       setCreateError(null);
       setCreating(true);
-      // Fixa o formulário na tela mesmo que a lista chegue durante a espera
-      setPicked({ id: null });
       try {
         const created = await createScript(briefing);
         setLoaded(created);
         setList((prev) => ({ status: 'ok', itens: [toListItem(created), ...(prev.status === 'ok' ? prev.itens.filter((i) => i.id !== created.id) : [])] }));
-        setPicked({ id: created.id });
-        syncUrl(created.id);
+        onOpen(created.id);
         window.scrollTo({ top: 0 });
       } catch (e) {
         setCreateError(messageOf(e, 'Não foi possível escrever o roteiro.'));
@@ -98,7 +81,7 @@ export function useScripts() {
         setCreating(false);
       }
     },
-    [reloadList]
+    [reloadList, onOpen]
   );
 
   /** Exclui; devolve a mensagem de erro, ou null se deu certo. */

@@ -9,6 +9,10 @@ export interface ChoiceProps<T extends string | number> {
 }
 
 export interface BriefFormProps {
+  tema: string;
+  objetivo: string;
+  onTema: (tema: string) => void;
+  onObjetivo: (objetivo: string) => void;
   creating: boolean;
   error: string | null;
   canCancel: boolean;
