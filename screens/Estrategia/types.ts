@@ -1,5 +1,10 @@
 import type { StrategyListItem, StrategyView } from '@/lib/strategy/types';
 
+export interface StrategyPanelProps {
+  /** Avisa qual estratégia está aberta (vazio: nenhuma). */
+  onShow: (id: string) => void;
+}
+
 export interface SkeletonProps {
   label: string;
 }

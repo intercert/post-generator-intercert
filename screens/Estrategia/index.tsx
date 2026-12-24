@@ -1,18 +1,17 @@
 'use client';
 
-import PageHeader from '@/components/ui/PageHeader';
-import { useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import Modal from '@/components/ui/Modal';
-import { CARD, CHIP, EYEBROW, HINT, PAGE, btn } from '@/styles/agencia';
-import { TOUCH } from '@/styles/touch';
+import { CARD, CHIP, EYEBROW, HINT, btn } from '@/styles/agencia';
+import { funnelHref } from '@/lib/handoff/planning';
 import type { StrategyListItem } from '@/lib/strategy/types';
 import { listLine, selectedIndex, toListItem } from '@/lib/strategy/view';
 import BriefForm from '@/screens/Estrategia/_components/BriefForm';
 import LayerDetail from '@/screens/Estrategia/_components/LayerDetail';
-import PipelineButton from '@/screens/Estrategia/_components/PipelineButton';
 import StrategyFunnel from '@/screens/Estrategia/_components/StrategyFunnel';
 import { useStrategies } from '@/screens/Estrategia/use-strategies';
-import type { SkeletonProps, ErrorCardProps, BoardProps, DeleteDialogProps } from './types';
+import type { SkeletonProps, ErrorCardProps, BoardProps, DeleteDialogProps, StrategyPanelProps } from './types';
 
 const H2 = 'font-display text-[1.25rem] font-semibold';
 const BAR = 'h-3.5 rounded-[7px] bg-surface-variant animate-pulse motion-reduce:animate-none';
@@ -54,7 +53,9 @@ function Board({ estrategia, onDelete }: BoardProps) {
             <p className="mt-1 text-[0.9375rem]">{estrategia.resumo}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <PipelineButton estrategiaId={estrategia.id} />
+            <Link className={btn('quiet', 'sm')} href={funnelHref(estrategia)}>
+              Montar as peças do funil
+            </Link>
             <button type="button" className={btn('danger', 'sm')} onClick={onDelete}>
               Excluir
             </button>
@@ -133,27 +134,26 @@ function DeleteDialog({ item, onClose, onConfirm }: DeleteDialogProps) {
 }
 
 /** Estratégia comercial: o dono diz a intenção e a IA monta um funil de vendas em camadas. */
-export default function StrategyApp() {
+export default function StrategyPanel({ onShow }: StrategyPanelProps) {
   const s = useStrategies();
   const [deleting, setDeleting] = useState<StrategyListItem | null>(null);
   const itens = s.list.status === 'ok' ? s.list.itens : [];
   const empty = s.list.status === 'ok' && itens.length === 0;
   const showForm = s.creating || (s.openId === null && s.list.status !== 'loading');
-  const { estrategia } = s;
+  const { estrategia, openId } = s;
+
+  // O caminho da Campanha precisa saber qual estratégia está na tela
+  useEffect(() => onShow(openId ?? ''), [openId, onShow]);
 
   return (
-    <main className={`${PAGE} ${TOUCH}`}>
-      <PageHeader
-        href="/estrategia"
-        description="Diga o que quer vender ou divulgar e a IA monta um funil de vendas em camadas, com anúncio, mensagens e respostas prontas."
-        actions={
-          !showForm && s.list.status !== 'loading' && (
-            <button type="button" className={btn('primary')} onClick={() => s.open(null)}>
-              Nova estratégia
-            </button>
-          )
-        }
-      />
+    <div className="flex flex-col gap-4 min-w-0">
+      {!showForm && s.list.status !== 'loading' && (
+        <div className="flex justify-end">
+          <button type="button" className={btn('quiet', 'sm')} onClick={() => s.open(null)}>
+            Nova estratégia com detalhes
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[1000px]:data-[alone=false]:grid-cols-[minmax(250px,3fr)_minmax(0,9fr)]" data-alone={itens.length === 0}>
         {itens.length > 0 && (
@@ -211,6 +211,6 @@ export default function StrategyApp() {
       </div>
 
       {deleting && <DeleteDialog item={deleting} onClose={() => setDeleting(null)} onConfirm={() => s.remove(deleting.id)} />}
-    </main>
+    </div>
   );
 }

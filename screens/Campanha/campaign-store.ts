@@ -108,11 +108,11 @@ function stepOf<T>(savedId: string | undefined, value: T | null): StepState<T> {
   };
 }
 
-/** Reabre uma campanha salva, sem gerar nada. */
-export async function openCampaign(id: string): Promise<void> {
-  if (campaign && isRunning(campaign)) return;
+/** Reabre uma campanha salva, sem gerar nada. Devolve a estratégia dela (vazio quando não há). */
+export async function openCampaign(id: string): Promise<string> {
+  if (campaign && isRunning(campaign)) return '';
   const { campanha, pesquisa, estrategia, roteiro } = await openCampaignRecord(id);
-  if (campaign && isRunning(campaign)) return;
+  if (campaign && isRunning(campaign)) return '';
   campaign = {
     pedido: campanha.pedido,
     steps: {
@@ -123,6 +123,7 @@ export async function openCampaign(id: string): Promise<void> {
   };
   record = Promise.resolve(id);
   mark({ id, falhou: false });
+  return estrategia?.id ?? '';
 }
 
 /** A campanha na tela foi excluída: sai da tela junto. */

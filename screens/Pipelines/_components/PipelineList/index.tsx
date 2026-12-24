@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { CARD, HINT, btn } from '@/styles/agencia';
 import DemoBanner from '@/components/ui/DemoBanner';
+import { campaignHref } from '@/lib/campaign/steps';
 import { healthOf, isDemoId } from '@/lib/pipeline-screen';
 import { useDemoMode } from '@/hooks/use-demo';
 import { listPipelines } from '@/lib/pipeline/client';
@@ -19,7 +20,7 @@ function Card({ pipeline, onRemoved }: CardProps) {
   return (
     <li className="min-w-0 flex flex-col gap-2">
       <Link
-        href={`/pipelines?id=${encodeURIComponent(pipeline.id)}`}
+        href={campaignHref({ passo: 'acompanhar', id: pipeline.id })}
         className={`${CARD} gap-3 flex-1 text-ink no-underline hover:border-accent focus-visible:outline-2! focus-visible:outline-accent!`}
       >
         <span className="flex flex-wrap items-center gap-1.5">
@@ -86,10 +87,10 @@ export default function PipelineList() {
       )}
       {list.status === 'ok' && real.length === 0 && !demo && (
         <div className={`${CARD} items-start gap-3`}>
-          <p className="text-[0.9375rem]">Você ainda não tem pipelines. Abra uma estratégia e toque em “Criar pipeline”.</p>
+          <p className="text-[0.9375rem]">Você ainda não tem pipelines. Monte um plano, vá até “Criar” e toque em “Acompanhar esta estratégia”.</p>
           <div className="flex flex-wrap gap-2">
-            <Link className={btn('primary', 'sm')} href="/estrategia">
-              Ir para a Estratégia
+            <Link className={btn('primary', 'sm')} href={campaignHref({ passo: 'plano' })}>
+              Ir para o Plano
             </Link>
             <button type="button" className={btn('quiet', 'sm')} onClick={() => setDemo(true)}>
               Ver um exemplo

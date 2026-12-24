@@ -1,10 +1,8 @@
 'use client';
 
-import PageHeader from '@/components/ui/PageHeader';
 import { useState } from 'react';
 import Modal from '@/components/ui/Modal';
-import { CARD, HINT, PAGE, btn } from '@/styles/agencia';
-import { TOUCH } from '@/styles/touch';
+import { CARD, HINT, btn } from '@/styles/agencia';
 import type { ResearchListItem } from '@/lib/research/types';
 import { listLine, toListItem } from '@/lib/research/view';
 import ResearchForm from '@/screens/Pesquisa/_components/ResearchForm';
@@ -81,7 +79,7 @@ function DeleteDialog({ item, onClose, onConfirm }: DeleteDialogProps) {
 }
 
 /** Pesquisa de mercado: o dono diz o que quer saber e a IA pesquisa na web. */
-export default function ResearchApp() {
+export default function ResearchPanel() {
   const s = useResearches();
   const [deleting, setDeleting] = useState<ResearchListItem | null>(null);
   const itens = s.list.status === 'ok' ? s.list.itens : [];
@@ -90,18 +88,14 @@ export default function ResearchApp() {
   const { pesquisa } = s;
 
   return (
-    <main className={`${PAGE} ${TOUCH}`}>
-      <PageHeader
-        href="/pesquisa"
-        description="Diga o que quer saber e a IA pesquisa na web: mercado, concorrentes, oportunidades e ideias, com as fontes."
-        actions={
-          !showForm && s.list.status !== 'loading' && (
-            <button type="button" className={btn('primary')} onClick={() => s.open(null)}>
-              Nova pesquisa
-            </button>
-          )
-        }
-      />
+    <div className="flex flex-col gap-4 min-w-0">
+      {!showForm && s.list.status !== 'loading' && (
+        <div className="flex justify-end">
+          <button type="button" className={btn('quiet', 'sm')} onClick={() => s.open(null)}>
+            Nova pesquisa
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[1000px]:data-[alone=false]:grid-cols-[minmax(250px,3fr)_minmax(0,9fr)]" data-alone={itens.length === 0}>
         {itens.length > 0 && (
@@ -159,6 +153,6 @@ export default function ResearchApp() {
       </div>
 
       {deleting && <DeleteDialog item={deleting} onClose={() => setDeleting(null)} onConfirm={() => s.remove(deleting.id)} />}
-    </main>
+    </div>
   );
 }

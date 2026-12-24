@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FunnelBrief, FunnelListItem, FunnelPieceEdit, FunnelStage, FunnelView } from '@/lib/agents/funnel-types';
 import { plural, sendBatch } from '@/lib/agents/funnel-view';
-import { useQueryParam } from '@/hooks/use-query-param';
+import { useSearchParams } from 'next/navigation';
+import { openItemHref } from '@/lib/campaign/steps';
 import { archiveFunnel, createFunnel, getFunnel, listFunnels, sendPieces, updateFunnel, writePieceText } from './funnel-client';
 import { onFunnelChanged } from './piece-work-store';
 
@@ -22,19 +23,20 @@ export interface Notice {
 
 const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
 
-/** Põe o funil aberto na barra de endereço (`/funil?id=…`) sem recarregar nem criar passo no histórico. */
+/** Põe o funil aberto na barra de endereço (`?id=…`) sem recarregar nem criar passo no histórico. */
 function syncUrl(selection: Selection | null) {
   if (typeof window === 'undefined') return;
-  const url = selection?.kind === 'funil' ? `/funil?id=${encodeURIComponent(selection.id)}` : '/funil';
+  const url = openItemHref({ passo: 'plano', parte: 'funil' }, selection?.kind === 'funil' ? selection.id : null, window.location.search);
   window.history.replaceState(window.history.state, '', url);
 }
 
 /** Estado da tela Funil: a lista, o funil aberto, o briefing em andamento e as ações do dono. */
 export function useFunnels() {
   const [list, setList] = useState<ListState>({ status: 'loading' });
-  const urlId = useQueryParam('id');
+  const params = useSearchParams();
+  const urlId = params.get('id') ?? '';
   // Briefing vindo da Estratégia: abre o formulário em vez do funil mais novo
-  const prefill = useQueryParam('objetivo');
+  const prefill = params.get('objetivo') ?? '';
   // `null` = o dono ainda não escolheu nada: vale o link (`?id=`), senão o funil mais novo, senão o formulário
   const [picked, setPicked] = useState<Selection | null>(null);
   const [loaded, setLoaded] = useState<{ id: string; funil: FunnelView } | null>(null);

@@ -1,9 +1,8 @@
 'use client';
 
-import PageHeader from '@/components/ui/PageHeader';
 import './funil.css';
 import { FUNNEL_STAGES, FUNNEL_STAGE_HINT, FUNNEL_STAGE_LABEL } from '@/lib/agents/funnel-types';
-import { PAGE, btn } from '@/styles/agencia';
+import { btn } from '@/styles/agencia';
 import BriefForm from '@/screens/Funil/_components/BriefForm';
 import FunnelBoard from '@/screens/Funil/_components/FunnelBoard';
 import FunnelList from '@/screens/Funil/_components/FunnelList';
@@ -23,7 +22,7 @@ function Skeleton({ label }: SkeletonProps) {
 }
 
 /** Fazedor de funil: a lista, o briefing e o funil aberto com as peças de cada etapa. */
-export default function FunnelApp() {
+export default function FunnelPanel() {
   const f = useFunnels();
   const funis = f.list.status === 'ok' ? f.list.funis : [];
   const openId = f.selection?.kind === 'funil' ? f.selection.id : null;
@@ -33,19 +32,15 @@ export default function FunnelApp() {
   const hasSide = f.list.status === 'ok' && funis.length > 0;
 
   return (
-    <main className={PAGE}>
-      <PageHeader
-        href="/funil"
-        description="O Arquiteto de funil desenha a jornada do cliente e sugere as peças de cada etapa. Você aprova, e só então as peças vão para a agência."
-        actions={
-          !first && f.list.status === 'ok' && (
-            <button type="button" className={btn('primary')} disabled={f.creating || showForm} onClick={() => f.select({ kind: 'novo' })}>
-              {ICON_PLUS}
-              Novo funil
-            </button>
-          )
-        }
-      />
+    <div className="flex flex-col gap-4 min-w-0">
+      {!first && f.list.status === 'ok' && (
+        <div className="flex justify-end">
+          <button type="button" className={btn('quiet', 'sm')} disabled={f.creating || showForm} onClick={() => f.select({ kind: 'novo' })}>
+            {ICON_PLUS}
+            Novo funil
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[1000px]:data-[alone=false]:grid-cols-[minmax(250px,3fr)_minmax(0,9fr)]" data-alone={!hasSide}>
         {hasSide && (
@@ -116,6 +111,6 @@ export default function FunnelApp() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

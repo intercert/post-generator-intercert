@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { openItemHref } from '@/lib/campaign/steps';
 import { createResearch, deleteResearch, getResearch, listResearches } from '@/lib/research/client';
 import type { ResearchListItem, ResearchRequest, ResearchView } from '@/lib/research/types';
 import { toListItem } from '@/lib/research/view';
-import { useQueryParam } from '@/hooks/use-query-param';
 
 export type ListState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ok'; itens: ResearchListItem[] };
 
@@ -12,13 +13,13 @@ const messageOf = (error: unknown, fallback: string) => (error instanceof Error 
 
 /** Põe a pesquisa aberta na barra de endereço sem recarregar. */
 function syncUrl(id: string | null) {
-  window.history.replaceState(window.history.state, '', id ? `/pesquisa?id=${encodeURIComponent(id)}` : '/pesquisa');
+  window.history.replaceState(window.history.state, '', openItemHref({ passo: 'plano', parte: 'pesquisa' }, id, window.location.search));
 }
 
 /** Estado da tela: a lista, a pesquisa aberta e as ações do dono. */
 export function useResearches() {
   const [list, setList] = useState<ListState>({ status: 'loading' });
-  const urlId = useQueryParam('id');
+  const urlId = useSearchParams().get('id') ?? '';
   // `null` = o dono ainda não escolheu: vale o link (`?id=`), senão a mais nova, senão o formulário (`id: null`)
   const [picked, setPicked] = useState<{ id: string | null } | null>(null);
   const [loaded, setLoaded] = useState<ResearchView | null>(null);
@@ -26,6 +27,12 @@ export function useResearches() {
   const [retry, setRetry] = useState(0);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  // Um link que troca o `?id=` sem sair desta parte vale mais que a escolha anterior
+  const [seenId, setSeenId] = useState(urlId);
+  if (urlId !== seenId) {
+    setSeenId(urlId);
+    if (picked && picked.id !== (urlId || null)) setPicked(null);
+  }
 
   const reloadList = useCallback(async () => {
     try {
