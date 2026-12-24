@@ -1,7 +1,6 @@
-import StoriesView from '@/screens/Stories';
+import LegacyRedirect from '@/screens/Resultados/_components/LegacyRedirect';
 
-export const metadata = { title: 'Stories' };
-
-export default function StoriesPage() {
-  return <StoriesView />;
+// Stories ficam na visão Publicações de Resultados; o endereço antigo continua levando até lá.
+export default function StoriesPage({ searchParams }: PageProps<'/stories'>) {
+  return <LegacyRedirect from="stories" searchParams={searchParams} />;
 }

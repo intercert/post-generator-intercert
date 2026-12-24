@@ -1,7 +1,6 @@
-import ReportsView from '@/screens/Relatorios';
+import LegacyRedirect from '@/screens/Resultados/_components/LegacyRedirect';
 
-export const metadata = { title: 'Relatórios' };
-
-export default function ReportsPage() {
-  return <ReportsView />;
+// Relatórios viraram a exportação de Resultados; o endereço antigo abre a janela de exportar.
+export default function ReportsPage({ searchParams }: PageProps<'/relatorios'>) {
+  return <LegacyRedirect from="relatorios" searchParams={searchParams} />;
 }
