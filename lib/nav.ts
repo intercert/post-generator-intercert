@@ -22,29 +22,33 @@ export interface NavItem {
 /** Uma entrada por tela que existe, agrupada por seção. A primeira tela de cada seção é onde o item do menu leva. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'criar', href: '/', label: 'Criar post', shortcut: 'n', group: 'Criar', keywords: ['novo', 'gerar', 'publicar', 'inicio'], create: true },
-  { id: 'pedidos', href: '/pedidos', label: 'Pedidos', shortcut: 'e', group: 'Criar', keywords: ['briefing', 'pedir', 'agencia', 'agentes', 'tarefa', 'conversa'] },
-  { id: 'roteiros', href: '/roteiros', label: 'Roteiros', shortcut: 'd', group: 'Criar', keywords: ['roteiro', 'video', 'motion', 'reels', 'animacao', 'cenas'] },
   { id: 'campanha', href: '/campanha', label: 'Campanha completa', shortcut: 'k', group: 'Campanhas', keywords: ['campanha', 'completa', 'vender', 'pacote', 'lancamento'] },
-  { id: 'pesquisa', href: '/pesquisa', label: 'Pesquisa', shortcut: 'm', group: 'Campanhas', keywords: ['mercado', 'concorrentes', 'concorrencia', 'fontes', 'tendencias'] },
-  { id: 'estrategia', href: '/estrategia', label: 'Estratégia', shortcut: 't', group: 'Campanhas', keywords: ['comercial', 'vender', 'divulgar', 'oferta', 'vendas', 'anuncio', 'renovacao'] },
-  { id: 'funil', href: '/funil', label: 'Funil', shortcut: 'f', group: 'Campanhas', keywords: ['funil', 'jornada', 'vendas', 'leads', 'captar', 'etapas', 'atracao', 'conversao', 'estrategia'] },
-  { id: 'trafego', href: '/trafego', label: 'Tráfego pago', shortcut: 'j', group: 'Campanhas', keywords: ['trafego', 'anuncios', 'verba', 'campanha', 'meta ads', 'impulsionar', 'calculadora'] },
-  { id: 'pipelines', href: '/pipelines', label: 'Pipelines', shortcut: 'b', group: 'Campanhas', keywords: ['pipeline', 'passos', 'workflow', 'fluxo', 'acompanhar'] },
   { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Aprovações', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Calendário', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
-  { id: 'visao-geral', href: '/visao-geral', label: 'Visão geral', shortcut: 'v', group: 'Resultados', keywords: ['inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
-  { id: 'posts', href: '/posts', label: 'Posts', shortcut: 'p', group: 'Resultados', keywords: ['insights', 'numeros', 'alcance', 'metricas', 'publicados', 'reels'] },
-  { id: 'stories', href: '/stories', label: 'Stories', shortcut: 's', group: 'Resultados', keywords: ['story', 'enquete', 'retencao'] },
-  { id: 'anuncios', href: '/anuncios', label: 'Anúncios', shortcut: 'g', group: 'Resultados', keywords: ['anuncios', 'meta ads', 'pixel', 'gasto', 'compras', 'roas', 'conversao', 'campanha paga'] },
-  { id: 'publico', href: '/publico', label: 'Público', shortcut: 'u', group: 'Resultados', keywords: ['audiencia', 'idade', 'cidade', 'genero', 'horarios', 'seguidores'] },
-  { id: 'relatorios', href: '/relatorios', label: 'Relatórios', shortcut: 'r', group: 'Resultados', keywords: ['relatorio', 'exportar', 'csv', 'pdf', 'mensal'] },
+  { id: 'visao-geral', href: '/visao-geral', label: 'Resultados', shortcut: 'v', group: 'Resultados', keywords: ['visao geral', 'inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Ajustes', keywords: ['marca', 'cores', 'logo', 'visual'] },
   { id: 'negocio', href: '/negocio', label: 'Ficha do negócio', shortcut: 'h', group: 'Ajustes', keywords: ['negocio', 'produtos', 'precos', 'descontos', 'duvidas', 'objecoes', 'atendimento'] },
   { id: 'instagram', href: '/instagram', label: 'Instagram', group: 'Ajustes', keywords: ['conexao', 'conta', 'token', 'conectar', 'reconectar'] },
   { id: 'equipe', href: '/equipe', label: 'Equipe', shortcut: 'q', group: 'Ajustes', keywords: ['agentes', 'estrategista', 'redator', 'revisor', 'analista', 'custo por agente'] },
   { id: 'clientes', href: '/clientes', label: 'Clientes', shortcut: 'l', group: 'Ajustes', keywords: ['cliente', 'empresa', 'empresas', 'trocar', 'ficha', 'novo cliente', 'agencia', 'contas'] },
-  // "G depois U" já é do Público; Custos usa a letra "o" de "custos"
   { id: 'custos', href: '/custos', label: 'Custos', shortcut: 'o', group: 'Ajustes', keywords: ['ia', 'gasto', 'preco', 'tokens', 'teto', 'orcamento', 'provedor', 'dolar'] }
+];
+
+/** Partes de uma tela: não são item de menu, mas a paleta ⌘K e os atalhos levam direto a elas. */
+export const NAV_PARTS: readonly NavItem[] = [
+  { id: 'pedidos', href: '/?modo=pedir', label: 'Pedir à equipe', shortcut: 'e', keywords: ['pedidos', 'briefing', 'agencia', 'agentes', 'tarefa', 'conversa'] },
+  { id: 'roteiros', href: '/?modo=roteiro', label: 'Roteiro de vídeo', shortcut: 'd', keywords: ['roteiros', 'motion', 'reels', 'animacao', 'cenas'] },
+  { id: 'pesquisa', href: '/campanha?passo=plano&parte=pesquisa', label: 'Pesquisa de mercado', shortcut: 'm', keywords: ['concorrentes', 'concorrencia', 'fontes', 'tendencias'] },
+  { id: 'estrategia', href: '/campanha?passo=plano&parte=estrategia', label: 'Estratégia', shortcut: 't', keywords: ['comercial', 'vender', 'divulgar', 'oferta', 'vendas', 'anuncio', 'renovacao'] },
+  { id: 'funil', href: '/campanha?passo=plano&parte=funil', label: 'Funil de peças', shortcut: 'f', keywords: ['jornada', 'vendas', 'leads', 'captar', 'etapas', 'atracao', 'conversao'] },
+  { id: 'trafego', href: '/campanha?passo=plano&parte=anuncio', label: 'Tráfego pago', shortcut: 'j', keywords: ['anuncio', 'verba', 'meta ads', 'impulsionar', 'calculadora'] },
+  { id: 'pipelines', href: '/campanha?passo=acompanhar', label: 'Acompanhar campanhas', shortcut: 'b', keywords: ['pipelines', 'passos', 'workflow', 'fluxo'] },
+  { id: 'posts', href: '/visao-geral?ver=publicacoes', label: 'Publicações', shortcut: 'p', keywords: ['posts', 'insights', 'numeros', 'alcance', 'metricas', 'publicados', 'reels'] },
+  { id: 'stories', href: '/visao-geral?ver=publicacoes&tipo=stories', label: 'Stories', shortcut: 's', keywords: ['story', 'enquete', 'retencao'] },
+  { id: 'anuncios', href: '/visao-geral?ver=anuncios', label: 'Anúncios', shortcut: 'g', keywords: ['meta ads', 'pixel', 'gasto', 'compras', 'roas', 'conversao', 'campanha paga'] },
+  // "G depois U" é do Público; Custos usa a letra "o" de "custos"
+  { id: 'publico', href: '/visao-geral?ver=publico', label: 'Público', shortcut: 'u', keywords: ['audiencia', 'idade', 'cidade', 'genero', 'horarios', 'seguidores'] },
+  { id: 'relatorios', href: '/visao-geral?exportar=1', label: 'Exportar relatório', shortcut: 'r', keywords: ['relatorios', 'csv', 'pdf', 'mensal'] }
 ];
 
 /** As telas de uma seção, na ordem das abas. */
@@ -54,6 +58,8 @@ export function groupItems(group: NavGroup): NavItem[] {
 
 /** Seção da tela aberta; null fora do menu. */
 export function groupForPath(pathname: string): NavGroup | null {
+  // A página de imprimir o relatório continua em /relatorios
+  if (isActivePath('/relatorios', pathname)) return 'Resultados';
   return NAV_ITEMS.find((item) => isActivePath(item.href, pathname))?.group ?? null;
 }
 
@@ -97,7 +103,7 @@ export interface Command {
 }
 
 export function buildCommands(): Command[] {
-  const screens: Command[] = NAV_ITEMS.map((item) => ({
+  const screens: Command[] = [...NAV_ITEMS, ...NAV_PARTS].map((item) => ({
     id: item.id,
     label: item.label,
     group: 'Telas',
@@ -147,5 +153,5 @@ export function moveIndex(current: number, delta: 1 | -1, length: number): numbe
 /** Tela do atalho "G depois letra", ou undefined quando a letra não tem tela. */
 export function screenForShortcut(letter: string): NavItem | undefined {
   const key = letter.toLowerCase();
-  return NAV_ITEMS.find((item) => item.shortcut === key);
+  return [...NAV_ITEMS, ...NAV_PARTS].find((item) => item.shortcut === key);
 }

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildCommands, filterCommands, isActivePath, moveIndex, NAV_GROUPS, NAV_ITEMS, NAV_SECTIONS, normalizeText, screenForShortcut, groupForPath, groupItems, sectionTabs } from './nav';
+import { buildCommands, filterCommands, isActivePath, moveIndex, NAV_GROUPS, NAV_ITEMS, NAV_PARTS, NAV_SECTIONS, normalizeText, screenForShortcut, groupForPath, groupItems, sectionTabs } from './nav';
+import { campaignHref, LEGACY_ROUTES } from './campaign/steps';
+import { resultsHref } from '@/screens/Resultados/view-state';
+import { redirectHref } from '@/screens/CriarPost/modes';
 import { parseThemeMode, toggledTheme } from './theme';
 
 describe('normalizeText', () => {
@@ -39,12 +42,12 @@ describe('filterCommands', () => {
 });
 
 describe('NAV_ITEMS', () => {
-  it('a tela Posts é achada também por "insights"', () => {
+  it('as publicações são achadas também por "insights"', () => {
     expect(filterCommands(buildCommands(), 'insights').map((c) => c.id)).toContain('posts');
   });
 
   it('segue a ordem dos grupos da navegação', () => {
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'pedidos', 'roteiros', 'campanha', 'pesquisa', 'estrategia', 'funil', 'trafego', 'pipelines', 'aprovacoes', 'calendario', 'visao-geral', 'posts', 'stories', 'anuncios', 'publico', 'relatorios', 'marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'campanha', 'aprovacoes', 'calendario', 'visao-geral', 'marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
   });
 
   it('toda tela tem grupo, e os grupos vêm juntos e na ordem da navegação', () => {
@@ -53,10 +56,10 @@ describe('NAV_ITEMS', () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it('cada atalho "G depois letra" é único e leva a uma tela', () => {
-    const letters = NAV_ITEMS.map((i) => i.shortcut);
+  it('cada atalho "G depois letra" é único e leva a uma tela ou parte dela', () => {
+    const letters = [...NAV_ITEMS, ...NAV_PARTS].map((i) => i.shortcut).filter(Boolean);
     expect(new Set(letters).size).toBe(letters.length);
-    expect(screenForShortcut('P')?.href).toBe('/posts');
+    expect(screenForShortcut('P')?.href).toBe('/visao-geral?ver=publicacoes');
     expect(screenForShortcut('v')?.href).toBe('/visao-geral');
     expect(screenForShortcut('o')?.href).toBe('/custos');
     expect(screenForShortcut('l')?.href).toBe('/clientes');
@@ -86,17 +89,29 @@ describe('seções do menu', () => {
 
   it('acha a seção da tela atual, e nenhuma fora do menu', () => {
     expect(groupForPath('/')).toBe('Criar');
-    expect(groupForPath('/posts/x')).toBe('Resultados');
+    expect(groupForPath('/visao-geral')).toBe('Resultados');
+    expect(groupForPath('/relatorios/mensal')).toBe('Resultados');
     expect(groupForPath('/custos')).toBe('Ajustes');
-    expect(groupForPath('/funil')).toBe('Campanhas');
+    expect(groupForPath('/campanha')).toBe('Campanhas');
     expect(groupForPath('/login')).toBeNull();
   });
 
-  it('mostra como abas as telas da seção, e nada quando ela tem uma tela só', () => {
-    expect(sectionTabs('/pedidos').map((i) => i.id)).toEqual(['criar', 'pedidos', 'roteiros']);
-    expect(sectionTabs('/relatorios/mensal').map((i) => i.id)).toContain('relatorios');
-    expect(sectionTabs('/aprovacoes')).toEqual([]);
-    expect(sectionTabs('/login')).toEqual([]);
+  it('só os Ajustes têm abas: as outras seções são uma tela só', () => {
+    expect(sectionTabs('/marca').map((i) => i.id)).toEqual(['marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
+    for (const path of ['/', '/campanha', '/aprovacoes', '/visao-geral', '/login']) expect(sectionTabs(path)).toEqual([]);
+  });
+});
+
+describe('partes das telas', () => {
+  const href = (id: string) => NAV_PARTS.find((p) => p.id === id)?.href;
+
+  it('os endereços são os que as próprias telas montam', () => {
+    for (const [route, target] of Object.entries(LEGACY_ROUTES)) expect(href(route.slice(1))).toBe(campaignHref(target));
+    expect(href('pedidos')).toBe(redirectHref('pedir', {}));
+    expect(href('roteiros')).toBe(redirectHref('roteiro', {}));
+    expect(href('publico')).toBe(resultsHref({ view: 'publico' }));
+    expect(href('stories')).toBe(resultsHref({ view: 'publicacoes', kind: 'stories' }));
+    expect(href('relatorios')).toBe(resultsHref({ exporting: true }));
   });
 });
 
