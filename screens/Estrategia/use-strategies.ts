@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useQueryParam } from '@/hooks/use-query-param';
+import { useSearchParams } from 'next/navigation';
+import { openItemHref } from '@/lib/campaign/steps';
 import { createStrategy, deleteStrategy, getStrategy, listStrategies } from '@/lib/strategy/client';
 import type { StrategyBrief, StrategyListItem, StrategyView } from '@/lib/strategy/types';
 import { toListItem } from '@/lib/strategy/view';
@@ -15,15 +16,16 @@ const messageOf = (error: unknown, fallback: string) => (error instanceof Error 
 
 /** Põe a estratégia aberta na barra de endereço sem recarregar. */
 function syncUrl(id: string | null) {
-  window.history.replaceState(window.history.state, '', id ? `/estrategia?id=${encodeURIComponent(id)}` : '/estrategia');
+  window.history.replaceState(window.history.state, '', openItemHref({ passo: 'plano', parte: 'estrategia' }, id, window.location.search));
 }
 
 /** Estado da tela: a lista, a estratégia aberta e as ações do dono. */
 export function useStrategies() {
   const [list, setList] = useState<ListState>({ status: 'loading' });
-  const urlId = useQueryParam('id');
+  const params = useSearchParams();
+  const urlId = params.get('id') ?? '';
   // Intenção vinda de outra tela: abre o formulário em vez da mais nova
-  const prefill = useQueryParam('intencao');
+  const prefill = params.get('intencao') ?? '';
   // `null` = o dono ainda não escolheu: vale o link (`?id=`), senão a mais nova, senão o formulário
   const [picked, setPicked] = useState<Selection | null>(null);
   const [loaded, setLoaded] = useState<StrategyView | null>(null);
@@ -31,6 +33,12 @@ export function useStrategies() {
   const [retry, setRetry] = useState(0);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  // Um link que troca o `?id=` sem sair desta parte vale mais que a escolha anterior
+  const [seenId, setSeenId] = useState(urlId);
+  if (urlId !== seenId) {
+    setSeenId(urlId);
+    if (picked && picked.id !== (urlId || null)) setPicked(null);
+  }
 
   const reloadList = useCallback(async () => {
     try {

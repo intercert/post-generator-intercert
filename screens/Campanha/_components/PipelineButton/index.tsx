@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { btn } from '@/styles/agencia';
+import { campaignHref } from '@/lib/campaign/steps';
 import { createPipeline, listPipelines } from '@/lib/pipeline/client';
 import type { PipelineButtonProps } from './types';
 
-/** Leva a estratégia aberta para um pipeline; se ela já tem um, abre o que existe. */
+/** O próximo passo do Criar: leva a estratégia para um pipeline; se ela já tem um, abre o que existe. */
 export default function PipelineButton({ estrategiaId }: PipelineButtonProps) {
   const router = useRouter();
   const [existing, setExisting] = useState<string | null>(null);
@@ -34,7 +35,7 @@ export default function PipelineButton({ estrategiaId }: PipelineButtonProps) {
     try {
       const pipeline = await createPipeline(estrategiaId);
       setExisting(pipeline.id);
-      router.push(`/pipelines?id=${encodeURIComponent(pipeline.id)}`);
+      router.push(campaignHref({ passo: 'acompanhar', id: pipeline.id }));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível criar o pipeline.');
     } finally {
@@ -45,12 +46,12 @@ export default function PipelineButton({ estrategiaId }: PipelineButtonProps) {
   return (
     <>
       {existing ? (
-        <Link className={btn('primary', 'sm')} href={`/pipelines?id=${encodeURIComponent(existing)}`}>
-          Abrir pipeline
+        <Link className={btn('primary', 'sm')} href={campaignHref({ passo: 'acompanhar', id: existing })}>
+          Próximo: Acompanhar
         </Link>
       ) : (
         <button type="button" className={btn('primary', 'sm')} disabled={busy} onClick={() => void create()}>
-          {busy ? 'Criando…' : 'Criar pipeline'}
+          {busy ? 'Criando…' : 'Acompanhar esta estratégia'}
         </button>
       )}
       {error && (

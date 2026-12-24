@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { CARD, HINT, btn } from '@/styles/agencia';
 import DemoBanner from '@/components/ui/DemoBanner';
+import { campaignHref } from '@/lib/campaign/steps';
 import { healthOf, isDemoId } from '@/lib/pipeline-screen';
 import DeleteButton from '@/screens/Pipelines/_components/DeleteButton';
 import ImageStep from '@/screens/Pipelines/_components/ImageStep';
@@ -38,7 +39,7 @@ export default function PipelineDetail({ id }: PipelineDetailProps) {
   }, [id, attempt]);
 
   const back = (
-    <Link className={`${btn('quiet', 'sm')} self-start`} href="/pipelines">
+    <Link className={`${btn('quiet', 'sm')} self-start`} href={campaignHref({ passo: 'acompanhar' })}>
       Voltar aos pipelines
     </Link>
   );
@@ -85,11 +86,10 @@ export default function PipelineDetail({ id }: PipelineDetailProps) {
         </div>
         <h2 className="font-display text-[1.5rem] font-semibold [overflow-wrap:anywhere]">{pipeline.titulo}</h2>
         <Steps aprovados={pipeline.aprovados} />
-        {/* <a> e não <Link>: a Estratégia só lê o ?id= quando a tela carrega */}
-        <a className={`${btn('quiet', 'sm')} self-start`} href={pipeline.estrategiaId ? `/estrategia?id=${encodeURIComponent(pipeline.estrategiaId)}` : '/estrategia'}>
-          {pipeline.estrategiaId ? 'Ver a estratégia' : 'Ir para a Estratégia'}
-        </a>
-        {!isDemoId(pipeline.id) && <DeleteButton pipeline={pipeline} onDeleted={() => router.push('/pipelines')} />}
+        <Link className={`${btn('quiet', 'sm')} self-start`} href={campaignHref({ passo: 'plano', id: pipeline.estrategiaId ?? undefined })}>
+          {pipeline.estrategiaId ? 'Ver a estratégia' : 'Ir para o Plano'}
+        </Link>
+        {!isDemoId(pipeline.id) && <DeleteButton pipeline={pipeline} onDeleted={() => router.push(campaignHref({ passo: 'acompanhar' }))} />}
       </section>
 
       <Overview pipeline={pipeline} />

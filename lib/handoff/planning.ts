@@ -4,6 +4,7 @@
 import { FUNNEL_LIMITS } from '@/lib/agents/funnel-types';
 import { ENTRY_LIMITS, MAX_POSTS_PER_DAY, freeSlot, type CalendarEntry, type Slot } from '@/lib/calendar';
 import type { ResearchIdea } from '@/lib/research/types';
+import { campaignHref, type PlanPart } from '@/lib/campaign/steps';
 import { clip, oneLine } from '@/lib/strategy/text';
 import { STRATEGY_LIMITS, type StrategyLayer, type StrategyView } from '@/lib/strategy/types';
 import { layerTheme } from '@/lib/strategy/view';
@@ -46,11 +47,15 @@ function href(path: string, values: Record<string, string>): string {
   return query ? `${path}?${query}` : path;
 }
 
-export const strategyFromResearchHref = (pergunta: string, resumo: string) => href('/estrategia', { intencao: strategyRequest(pergunta, resumo) });
+/** Uma parte do Plano da Campanha, com o que chega preenchido. */
+const planHref = (parte: PlanPart, extra: Record<string, string>, estrategia?: string) => campaignHref({ passo: 'plano', parte, estrategia, extra });
+
+export const strategyFromResearchHref = (pergunta: string, resumo: string) => planHref('estrategia', { intencao: strategyRequest(pergunta, resumo) });
 export const scriptFromResearchHref = (pergunta: string, resumo: string) => href('/roteiros', { pedido: scriptRequest(pergunta, resumo) });
 
 type Layer = Pick<StrategyLayer, 'nome' | 'acao' | 'publico' | 'anuncio'>;
-type Strategy = Pick<StrategyView, 'briefing'>;
+// `id`: quando há, a estratégia continua em foco na tela de destino
+type Strategy = Pick<StrategyView, 'briefing'> & { id?: string };
 
 /** Os dados do negócio que o dono informou no pedido, rotulados. */
 function informed({ briefing }: Strategy): string[] {
@@ -66,23 +71,31 @@ const money = (value: string | undefined): string => {
 /** Tráfego pago já preenchido. A verba é só a informada pelo dono, nunca a estimada pela IA; a região ele diz lá. */
 export function trafficHref(estrategia: Strategy, layer: Layer): string {
   const { briefing } = estrategia;
-  return href('/trafego', {
-    anunciar: clip(briefing.produto || layer.anuncio?.conteudo || intentOf(briefing.intencao), TRAFFIC_LIMITS.anunciar),
-    verba: money(briefing.verba),
-    preco: money(briefing.preco)
-  });
+  return planHref(
+    'anuncio',
+    {
+      anunciar: clip(briefing.produto || layer.anuncio?.conteudo || intentOf(briefing.intencao), TRAFFIC_LIMITS.anunciar),
+      verba: money(briefing.verba),
+      preco: money(briefing.preco)
+    },
+    estrategia.id
+  );
 }
 
-export function funnelHref(estrategia: Pick<StrategyView, 'briefing' | 'camadas'>): string {
+export function funnelHref(estrategia: Pick<StrategyView, 'briefing' | 'camadas'> & { id?: string }): string {
   const { briefing, camadas } = estrategia;
   const offer = [briefing.produto, ...informed(estrategia).filter((v) => !v.startsWith('Link:'))].filter(Boolean).join('. ');
   const notes = [briefing.link && `Link: ${briefing.link}`, briefing.canais && `Canais de atendimento: ${briefing.canais}`].filter(Boolean).join('. ');
-  return href('/funil', {
-    objetivo: clip(intentOf(briefing.intencao), FUNNEL_LIMITS.objetivo),
-    oferta: clip(offer, FUNNEL_LIMITS.oferta),
-    publico: clip(camadas[0]?.publico ?? '', FUNNEL_LIMITS.publico),
-    observacoes: clip(notes, FUNNEL_LIMITS.observacoes)
-  });
+  return planHref(
+    'funil',
+    {
+      objetivo: clip(intentOf(briefing.intencao), FUNNEL_LIMITS.objetivo),
+      oferta: clip(offer, FUNNEL_LIMITS.oferta),
+      publico: clip(camadas[0]?.publico ?? '', FUNNEL_LIMITS.publico),
+      observacoes: clip(notes, FUNNEL_LIMITS.observacoes)
+    },
+    estrategia.id
+  );
 }
 
 export const scriptHref = (estrategia: Strategy, layer: Layer): string =>

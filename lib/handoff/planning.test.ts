@@ -13,6 +13,7 @@ import {
   readPrefill,
   scriptHref,
   slotFor,
+  strategyFromResearchHref,
   strategyRequest,
   trafficHref
 } from './planning';
@@ -25,7 +26,8 @@ const layer = {
 };
 
 const strategy = (briefing: StrategyView['briefing']) => ({ briefing, camadas: [layer] }) as unknown as StrategyView;
-const paramsOf = (href: string) => Object.fromEntries(new URL(href, 'http://x').searchParams);
+/** Só o que chega preenchido; o passo e a parte do caminho são conferidos à parte. */
+const paramsOf = (href: string) => Object.fromEntries([...new URL(href, 'http://x').searchParams].filter(([key]) => key !== 'passo' && key !== 'parte'));
 
 describe('pesquisa -> estratégia', () => {
   const resumo = 'As empresas buscam rapidez. O concorrente cobra R$ 199. Há 20% de desconto no site www.outro.com.br. O atendimento presencial pesa.';
@@ -54,6 +56,13 @@ describe('estratégia -> produção', () => {
     expect(paramsOf(funnelHref(e))).toEqual({ objetivo: 'Renovar certificados', publico: 'Clientes atuais' });
     expect(paramsOf(scriptHref(e, layer))).toEqual({ pedido: 'Vídeo sobre: Renove seu certificado' });
     expect(layerDay(e, layer).detalhes).not.toContain('R$');
+  });
+
+  it('vai para a parte certa do Plano e mantém a estratégia em foco', () => {
+    const e = { ...strategy({ intencao: 'Renovar' }), id: 'e1' };
+    expect(trafficHref(e, layer).startsWith('/campanha?passo=plano&parte=anuncio&estrategia=e1&')).toBe(true);
+    expect(funnelHref(e).startsWith('/campanha?passo=plano&parte=funil&estrategia=e1&')).toBe(true);
+    expect(strategyFromResearchHref('Vender', '').startsWith('/campanha?passo=plano&parte=estrategia&')).toBe(true);
   });
 
   it('leva o que o dono informou', () => {

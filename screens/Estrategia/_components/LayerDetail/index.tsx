@@ -1,10 +1,8 @@
 import Link from 'next/link';
 import { CARD, EYEBROW, HINT, btn } from '@/styles/agencia';
-import { LAYER_KIND_LABEL, layerPostHref } from '@/lib/strategy/view';
-import { funnelHref, intentOf, layerDay, scriptHref, trafficHref } from '@/lib/handoff/planning';
+import { LAYER_KIND_LABEL } from '@/lib/strategy/view';
+import { trafficHref } from '@/lib/handoff/planning';
 import CopyButton from '@/components/ui/CopyButton';
-import LayerArt from '@/components/ui/LayerArt';
-import PlaceInCalendar from '@/components/ui/PlaceInCalendar';
 import type { FactProps, SectionProps, LayerDetailProps } from './types';
 
 const H3 = 'text-[1rem] font-semibold';
@@ -36,16 +34,11 @@ export default function LayerDetail({ estrategia, layer, position }: LayerDetail
   const { anuncio } = layer;
   return (
     <article className={`${CARD} gap-5`} aria-label={`Camada ${position}: ${layer.nome}`}>
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <span className={EYEBROW}>
-            Camada {position} de {estrategia.camadas.length} · {LAYER_KIND_LABEL[layer.tipo] ?? layer.tipo}
-          </span>
-          <h2 className="mt-1 font-display text-[1.25rem] font-semibold [overflow-wrap:anywhere]">{layer.nome}</h2>
-        </div>
-        <Link className={btn('primary', 'sm')} href={layerPostHref({ briefing: { intencao: intentOf(estrategia.briefing.intencao) } }, layer)}>
-          Criar post com este tema
-        </Link>
+      <header className="min-w-0">
+        <span className={EYEBROW}>
+          Camada {position} de {estrategia.camadas.length} · {LAYER_KIND_LABEL[layer.tipo] ?? layer.tipo}
+        </span>
+        <h2 className="mt-1 font-display text-[1.25rem] font-semibold [overflow-wrap:anywhere]">{layer.nome}</h2>
       </header>
 
       <dl className="grid grid-cols-[minmax(0,1fr)] gap-3.5 m-0 min-[640px]:grid-cols-2">
@@ -78,26 +71,14 @@ export default function LayerDetail({ estrategia, layer, position }: LayerDetail
               <Fact term="Público do anúncio">{anuncio.publico}</Fact>
               <Fact term="Verba (estimativa)">{anuncio.verba}</Fact>
             </dl>
-            {anuncio.legenda && (
-              <div>
-                <CopyButton text={anuncio.legenda} label="a legenda do anúncio" />
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {anuncio.legenda && <CopyButton text={anuncio.legenda} label="a legenda do anúncio" />}
+              <Link className={btn('quiet', 'sm')} href={trafficHref(estrategia, layer)}>
+                Fazer as contas deste anúncio
+              </Link>
+            </div>
           </div>
         </Section>
-      )}
-
-      {anuncio ? (
-        <Section title="Arte e legenda">
-          <LayerArt estrategia={estrategia} layer={layer} position={position} />
-        </Section>
-      ) : (
-        <details className="min-w-0">
-          <summary className="cursor-pointer text-[0.875rem] font-semibold">Arte e legenda para esta camada (opcional)</summary>
-          <div className="mt-2 flex flex-col gap-2 min-w-0">
-            <LayerArt estrategia={estrategia} layer={layer} position={position} />
-          </div>
-        </details>
       )}
 
       {layer.mensagens.length > 0 && (
@@ -139,21 +120,6 @@ export default function LayerDetail({ estrategia, layer, position }: LayerDetail
         </Section>
       )}
 
-      <Section title="Próximo passo">
-        <div className="flex flex-wrap items-start gap-2">
-          <PlaceInCalendar draft={layerDay(estrategia, layer)} />
-          <Link className={btn('quiet', 'sm')} href={trafficHref(estrategia, layer)}>
-            Planejar anúncio
-          </Link>
-          <Link className={btn('quiet', 'sm')} href={scriptHref(estrategia, layer)}>
-            Fazer roteiro
-          </Link>
-          <Link className={btn('quiet', 'sm')} href={funnelHref(estrategia)}>
-            Montar funil
-          </Link>
-        </div>
-        <p className={HINT}>Cada botão leva os dados preenchidos; lá, você confere e decide se gera.</p>
-      </Section>
     </article>
   );
 }

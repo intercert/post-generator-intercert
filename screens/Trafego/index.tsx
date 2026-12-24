@@ -1,11 +1,9 @@
 'use client';
 
-import PageHeader from '@/components/ui/PageHeader';
 import { useEffect, useState, type FormEvent } from 'react';
 import SavedList from '@/components/ui/SavedList';
 import CopyButton from '@/components/ui/CopyButton';
-import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, PAGE, btn } from '@/styles/agencia';
-import { TOUCH } from '@/styles/touch';
+import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, btn } from '@/styles/agencia';
 import { readPrefill } from '@/lib/handoff/planning';
 import { usePrefill } from '@/hooks/use-prefill';
 import { deleteTrafficPlan, getTrafficPlan, listTrafficPlans } from '@/lib/saved/client';
@@ -49,7 +47,7 @@ function List({ title, items, ordered }: ListProps) {
   );
 }
 
-export default function TrafficApp() {
+export default function TrafficPanel() {
   const [form, setForm] = useState({ anunciar: '', verba: '', preco: '', margem: '', regiao: '' });
   const [rates, setRates] = useState(() => ({
     cpc: DEFAULT_ASSUMPTIONS.cpc.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
@@ -154,8 +152,7 @@ export default function TrafficApp() {
   const plan = result?.data.plano;
 
   return (
-    <main className={`${PAGE} ${TOUCH}`}>
-      <PageHeader href="/trafego" description="Faça as contas e receba o plano do anúncio. Nada é anunciado por aqui: quem publica é você, no Gerenciador de Anúncios." />
+    <div className="flex flex-col gap-4 min-w-0">
 
       <div className="grid gap-4 items-start lg:grid-cols-2">
         <form className={`${CARD} gap-4`} onSubmit={(e) => void submit(e)} noValidate aria-busy={busy}>
@@ -271,6 +268,6 @@ export default function TrafficApp() {
           <List title="Passo a passo no Gerenciador de Anúncios da Meta" items={plan.passos} ordered />
         </div>
       )}
-    </main>
+    </div>
   );
 }

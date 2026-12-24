@@ -1,13 +1,19 @@
 import { Suspense } from 'react';
-import PipelinesApp from '@/screens/Pipelines';
+import { redirect } from 'next/navigation';
+import { legacyHref } from '@/lib/campaign/steps';
 
 export const metadata = { title: 'Pipelines' };
 
-export default function PipelinesPage() {
-  // useSearchParams pede Suspense com cacheComponents
+// Esta tela virou parte do caminho da Campanha; o endereço antigo continua levando até lá, com os mesmos parâmetros.
+export default function PipelinesPage({ searchParams }: PageProps<'/pipelines'>) {
+  // Ler searchParams pede Suspense com cacheComponents
   return (
     <Suspense fallback={null}>
-      <PipelinesApp />
+      <Redirect searchParams={searchParams} />
     </Suspense>
   );
+}
+
+async function Redirect({ searchParams }: Pick<PageProps<'/pipelines'>, 'searchParams'>): Promise<never> {
+  redirect(legacyHref('/pipelines', await searchParams));
 }
