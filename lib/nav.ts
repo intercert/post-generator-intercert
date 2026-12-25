@@ -1,9 +1,9 @@
 // Telas e atalhos do painel: a navegação (lateral e do celular) e a paleta ⌘K leem a mesma lista. Funções puras, sem tela nem rede.
 
-export type NavGroup = 'Criar' | 'Campanhas' | 'Aprovações' | 'Calendário' | 'Resultados' | 'Ajustes';
+export type NavGroup = 'Criar' | 'Produtos' | 'Campanhas' | 'Aprovações' | 'Calendário' | 'Resultados' | 'Ajustes';
 
 /** As seções do menu, na ordem do fluxo. Cada uma é um item; as telas de dentro viram abas no topo. */
-export const NAV_GROUPS: readonly NavGroup[] = ['Criar', 'Campanhas', 'Aprovações', 'Calendário', 'Resultados', 'Ajustes'];
+export const NAV_GROUPS: readonly NavGroup[] = ['Criar', 'Produtos', 'Campanhas', 'Aprovações', 'Calendário', 'Resultados', 'Ajustes'];
 
 export interface NavItem {
   id: string;
@@ -22,6 +22,7 @@ export interface NavItem {
 /** Uma entrada por tela que existe, agrupada por seção. A primeira tela de cada seção é onde o item do menu leva. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'criar', href: '/', label: 'Criar post', shortcut: 'n', group: 'Criar', keywords: ['novo', 'gerar', 'publicar', 'inicio'], create: true },
+  { id: 'produtos', href: '/produtos', label: 'Produtos', shortcut: 'y', group: 'Produtos', keywords: ['produto', 'servico', 'conversa', 'chat', 'agentes', 'ia', 'oferta'] },
   { id: 'campanha', href: '/campanha', label: 'Campanha completa', shortcut: 'k', group: 'Campanhas', keywords: ['campanha', 'completa', 'vender', 'pacote', 'lancamento'] },
   { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Aprovações', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Calendário', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
@@ -29,7 +30,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'leads', href: '/leads', label: 'Leads', shortcut: 'w', group: 'Resultados', keywords: ['contatos', 'clientes em potencial', 'crm', 'vendas', 'negocios', 'kanban', 'prospects'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Ajustes', keywords: ['marca', 'cores', 'logo', 'visual'] },
   { id: 'negocio', href: '/negocio', label: 'Ficha do negócio', shortcut: 'h', group: 'Ajustes', keywords: ['negocio', 'produtos', 'precos', 'descontos', 'duvidas', 'objecoes', 'atendimento'] },
-  { id: 'produtos', href: '/produtos', label: 'Produtos', shortcut: 'y', group: 'Ajustes', keywords: ['produto', 'servico', 'conversa', 'chat', 'agentes', 'ia', 'oferta'] },
   { id: 'instagram', href: '/instagram', label: 'Instagram', group: 'Ajustes', keywords: ['conexao', 'conta', 'token', 'conectar', 'reconectar'] },
   { id: 'equipe', href: '/equipe', label: 'Equipe', shortcut: 'q', group: 'Ajustes', keywords: ['agentes', 'estrategista', 'redator', 'revisor', 'analista', 'custo por agente'] },
   { id: 'clientes', href: '/clientes', label: 'Clientes', shortcut: 'l', group: 'Ajustes', keywords: ['cliente', 'empresa', 'empresas', 'trocar', 'ficha', 'novo cliente', 'agencia', 'contas'] },

@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import ProductChat from '@/screens/ProdutoConversa';
+import ProductChat from '@/screens/Produtos/_components/ProductChat';
 
 export const metadata = { title: 'Conversa do produto' };
 
@@ -11,7 +11,7 @@ async function Product({ params }: { params: Promise<{ id: string }> }) {
 
 export default function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<main aria-busy="true" />}>
+    <Suspense fallback={null}>
       <Product params={params} />
     </Suspense>
   );

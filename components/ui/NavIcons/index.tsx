@@ -210,6 +210,7 @@ export const ICON_LOGOUT = icon(<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3
 /** Um ícone por seção do menu. */
 export const GROUP_ICONS: Record<NavGroup, ReactNode> = {
   Criar: NAV_ICONS.criar,
+  Produtos: NAV_ICONS.produtos,
   Campanhas: NAV_ICONS.campanha,
   Aprovações: NAV_ICONS.aprovacoes,
   Calendário: NAV_ICONS.calendario,

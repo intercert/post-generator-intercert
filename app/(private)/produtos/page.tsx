@@ -1,7 +1,7 @@
-import ProductsView from '@/screens/Produtos';
+import ProductHome from '@/screens/Produtos/_components/ProductHome';
 
 export const metadata = { title: 'Produtos' };
 
 export default function ProductsPage() {
-  return <ProductsView />;
+  return <ProductHome />;
 }

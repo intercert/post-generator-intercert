@@ -47,7 +47,7 @@ describe('NAV_ITEMS', () => {
   });
 
   it('segue a ordem dos grupos da navegação', () => {
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'campanha', 'aprovacoes', 'calendario', 'visao-geral', 'leads', 'marca', 'negocio', 'produtos', 'instagram', 'equipe', 'clientes', 'custos']);
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'produtos', 'campanha', 'aprovacoes', 'calendario', 'visao-geral', 'leads', 'marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
   });
 
   it('toda tela tem grupo, e os grupos vêm juntos e na ordem da navegação', () => {
@@ -79,8 +79,8 @@ describe('NAV_ITEMS', () => {
 
 describe('seções do menu', () => {
   it('são seis itens, na ordem do fluxo, e o primeiro é o Criar post', () => {
-    expect(NAV_SECTIONS.map((s) => s.label)).toEqual(['Criar post', 'Campanhas', 'Aprovações', 'Calendário', 'Resultados', 'Ajustes']);
-    expect(NAV_SECTIONS.map((s) => s.item.href)).toEqual(['/', '/campanha', '/aprovacoes', '/calendario', '/visao-geral', '/marca']);
+    expect(NAV_SECTIONS.map((s) => s.label)).toEqual(['Criar post', 'Produtos', 'Campanhas', 'Aprovações', 'Calendário', 'Resultados', 'Ajustes']);
+    expect(NAV_SECTIONS.map((s) => s.item.href)).toEqual(['/', '/produtos', '/campanha', '/aprovacoes', '/calendario', '/visao-geral', '/marca']);
   });
 
   it('as seções alcançam todas as telas, sem repetir', () => {
@@ -98,8 +98,8 @@ describe('seções do menu', () => {
 
   it('só Resultados e Ajustes têm abas: as outras seções são uma tela só', () => {
     expect(sectionTabs('/leads').map((i) => i.id)).toEqual(['visao-geral', 'leads']);
-    expect(sectionTabs('/marca').map((i) => i.id)).toEqual(['marca', 'negocio', 'produtos', 'instagram', 'equipe', 'clientes', 'custos']);
-    for (const path of ['/', '/campanha', '/aprovacoes', '/login']) expect(sectionTabs(path)).toEqual([]);
+    expect(sectionTabs('/marca').map((i) => i.id)).toEqual(['marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
+    for (const path of ['/', '/produtos', '/campanha', '/aprovacoes', '/login']) expect(sectionTabs(path)).toEqual([]);
   });
 });
 
