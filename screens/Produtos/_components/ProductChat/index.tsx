@@ -10,6 +10,8 @@ import { QUESTION_MAX, type Message, type Product, type ProductData } from '@/li
 import { BTN_PRIMARY, BTN_QUIET, BTN_QUIET_DANGER, BTN_QUIET_SM, ERROR_BOX, INPUT, PN_NOTE } from '@/styles/painel';
 import { useProducts } from '../../context';
 import ProductForm from '../ProductForm';
+import Trail from '../Trail';
+import { useTrail } from '../../use-trail';
 import { STARTERS } from './starters';
 import type { ChatData, ProductChatProps } from './types';
 
@@ -52,6 +54,8 @@ function Chat({ initial }: { initial: ChatData }) {
   const [waiting, setWaiting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [showTrail, setShowTrail] = useState(false);
+  const trail = useTrail(initial.produto.id);
   const [confirming, setConfirming] = useState(false);
   const thread = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -62,7 +66,7 @@ function Chat({ initial }: { initial: ChatData }) {
     if (!el) return;
     const last = el.querySelector<HTMLElement>('[data-last]');
     el.scrollTop = waiting === null && last ? last.offsetTop - 12 : el.scrollHeight;
-  }, [messages.length, waiting, editing]);
+  }, [messages.length, waiting, editing, showTrail]);
 
   async function send(e?: FormEvent) {
     e?.preventDefault();
@@ -119,11 +123,38 @@ function Chat({ initial }: { initial: ChatData }) {
           <h2 className="truncate font-display text-[1.125rem] font-semibold">{product.nome}</h2>
           {product.preco ? <p className="truncate text-[0.8125rem] text-muted">{product.preco}</p> : null}
         </div>
-        <button type="button" className={BTN_QUIET_SM} aria-pressed={editing} onClick={() => setEditing((v) => !v)}>
-          {editing ? 'Voltar à conversa' : 'Ficha do produto'}
+        <button
+          type="button"
+          className={`${BTN_QUIET_SM} xl:hidden`}
+          aria-pressed={showTrail}
+          onClick={() => {
+            setShowTrail((v) => !v);
+            setEditing(false);
+          }}
+        >
+          {showTrail ? 'Conversa' : 'Trilha'}
+        </button>
+        <button
+          type="button"
+          className={BTN_QUIET_SM}
+          aria-pressed={editing}
+          onClick={() => {
+            setEditing((v) => !v);
+            setShowTrail(false);
+          }}
+        >
+          {editing ? 'Voltar à conversa' : 'Ficha'}
         </button>
       </header>
 
+      <div className="flex min-h-0 flex-1">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+
+      {showTrail ? (
+        <div className="min-h-0 flex-1 overflow-y-auto xl:hidden">
+          <Trail controller={trail} />
+        </div>
+      ) : null}
       {editing ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-5">
           <p className={`${PN_NOTE} mb-4`}>É desta ficha que os agentes tiram o preço, o público e as regras.</p>
@@ -152,7 +183,7 @@ function Chat({ initial }: { initial: ChatData }) {
           </div>
         </div>
       ) : (
-        <>
+        <div className={showTrail ? 'hidden min-h-0 flex-1 flex-col xl:flex' : 'flex min-h-0 flex-1 flex-col'}>
           <div ref={thread} className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-4" aria-live="polite">
             {messages.length === 0 && waiting === null ? (
               <div className="my-auto flex flex-col items-center gap-4 text-center">
@@ -220,8 +251,13 @@ function Chat({ initial }: { initial: ChatData }) {
               </button>
             </div>
           </form>
-        </>
+        </div>
       )}
+        </div>
+        <aside className="w-72 flex-none overflow-y-auto border-l border-line max-xl:hidden" aria-label="Trilha do produto">
+          <Trail controller={trail} />
+        </aside>
+      </div>
     </>
   );
 }

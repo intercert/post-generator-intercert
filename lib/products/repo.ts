@@ -13,6 +13,8 @@ interface ProductRow {
   regras: string;
   resumo: string | null;
   resumidas: number;
+  strategyId: string | null;
+  funnelId: string | null;
 }
 
 interface MessageRow {
@@ -23,7 +25,7 @@ interface MessageRow {
   createdAt: Date;
 }
 
-const productOf = ({ id, nome, tipo, descricao, preco, publico, regras, resumo, resumidas }: ProductRow): Product => ({
+const productOf = ({ id, nome, tipo, descricao, preco, publico, regras, resumo, resumidas, strategyId, funnelId }: ProductRow): Product => ({
   id,
   nome,
   tipo: tipo === 'servico' ? 'servico' : 'produto',
@@ -32,7 +34,9 @@ const productOf = ({ id, nome, tipo, descricao, preco, publico, regras, resumo, 
   publico,
   regras,
   resumo,
-  resumidas
+  resumidas,
+  strategyId,
+  funnelId
 });
 
 const messageOf = (row: MessageRow): Message => ({
@@ -75,6 +79,9 @@ export function prismaProductRepo(): ProductRepo {
     },
     async saveSummary(workspaceId, productId, resumo, resumidas) {
       await prisma.product.updateMany({ where: { id: productId, workspaceId }, data: { resumo, resumidas } });
+    },
+    async link(workspaceId, productId, data) {
+      await prisma.product.updateMany({ where: { id: productId, workspaceId }, data });
     }
   };
 }

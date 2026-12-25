@@ -950,6 +950,9 @@ model Product {
   resumo      String?          @db.Text
   /// Quantas mensagens, das mais antigas, já entraram no resumo.
   resumidas   Int              @default(0)
+  /// Estratégia e funil gerados para este produto (sem chave estrangeira: podem ser apagados e o produto fica).
+  strategyId  String?          @db.VarChar(40)
+  funnelId    String?          @db.VarChar(40)
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   messages    ProductMessage[]
