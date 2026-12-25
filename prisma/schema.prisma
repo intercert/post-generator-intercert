@@ -956,8 +956,27 @@ model Product {
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   messages    ProductMessage[]
+  contents    ProductContent[]
 
   @@index([workspaceId, createdAt])
+}
+
+/// O roteiro escrito para uma peça do funil do produto: vídeo (aponta para o Roteiro salvo) ou foto (texto).
+model ProductContent {
+  id          String   @id @default(cuid())
+  workspaceId String
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  funnelId    String   @db.VarChar(40)
+  pieceId     String   @db.VarChar(40)
+  /// video | foto
+  tipo        String   @db.VarChar(10)
+  videoId     String?  @db.VarChar(40)
+  texto       String?  @db.MediumText
+  updatedAt   DateTime @updatedAt
+
+  @@unique([productId, pieceId])
+  @@index([workspaceId])
 }
 
 model ProductMessage {

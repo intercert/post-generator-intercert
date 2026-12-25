@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BTN_PRIMARY_SM, BTN_QUIET_SM, ERROR_BOX, PN_NOTE } from '@/styles/painel';
+import PieceList from '../PieceList';
 import type { TrailProps, TrailStepViewProps } from './types';
 
 const LINK = `${BTN_QUIET_SM} no-underline`;
@@ -35,6 +36,9 @@ export default function Trail({ controller }: TrailProps) {
   const busy = working !== null || trail === null;
   const strategy = trail?.estrategia ?? null;
   const funnel = trail?.funil ?? null;
+  const pieces = trail?.conteudo ?? null;
+  const ready = pieces?.filter((p) => p.roteiro).length ?? 0;
+  const writing = working?.passo === 'conteudo' ? working : null;
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -50,8 +54,8 @@ export default function Trail({ controller }: TrailProps) {
           numero={1}
           titulo="Estratégia"
           agente="Estrategista"
-          tom={working === 'estrategia' ? 'trabalhando' : strategy ? 'feito' : 'parado'}
-          situacao={working === 'estrategia' ? 'Trabalhando…' : strategy ? 'Feito' : 'Não começou'}
+          tom={working?.passo === 'estrategia' ? 'trabalhando' : strategy ? 'feito' : 'parado'}
+          situacao={working?.passo === 'estrategia' ? 'Trabalhando…' : strategy ? 'Feito' : 'Não começou'}
         >
           <Body>
             {strategy ? (
@@ -79,8 +83,8 @@ export default function Trail({ controller }: TrailProps) {
           numero={2}
           titulo="Funil de vendas"
           agente="Arquiteto de funil"
-          tom={working === 'funil' ? 'trabalhando' : !funnel ? 'parado' : funnel.estado === 'aprovado' ? 'feito' : 'esperando'}
-          situacao={working === 'funil' ? 'Trabalhando…' : !funnel ? 'Não começou' : funnel.estado === 'aprovado' ? 'Aprovado' : 'Esperando sua aprovação'}
+          tom={working?.passo === 'funil' ? 'trabalhando' : !funnel ? 'parado' : funnel.estado === 'aprovado' ? 'feito' : 'esperando'}
+          situacao={working?.passo === 'funil' ? 'Trabalhando…' : !funnel ? 'Não começou' : funnel.estado === 'aprovado' ? 'Aprovado' : 'Esperando sua aprovação'}
         >
           <Body>
             {funnel ? (
@@ -110,7 +114,21 @@ export default function Trail({ controller }: TrailProps) {
           </Body>
         </Step>
 
-        <Step numero={3} titulo="Conteúdo" agente="Roteirista e Diretor de arte" tom="parado" situacao="Em breve" />
+        <Step
+          numero={3}
+          titulo="Conteúdo"
+          agente="Roteirista e Diretor de arte"
+          tom={writing ? 'trabalhando' : pieces && ready === pieces.length && ready > 0 ? 'feito' : ready > 0 ? 'esperando' : 'parado'}
+          situacao={writing ? 'Trabalhando…' : !pieces ? 'Não começou' : ready === 0 ? 'Pronto para começar' : `${ready} de ${pieces.length} roteiros prontos`}
+        >
+          {pieces ? (
+            <PieceList pieces={pieces} writingId={writing?.pecaId ?? null} busy={busy} onWrite={(id) => run('conteudo', id)} />
+          ) : (
+            <Body>
+              <p className="text-muted">Começa quando o funil for aprovado.</p>
+            </Body>
+          )}
+        </Step>
         <Step numero={4} titulo="Postagem" agente="Publicação" tom="parado" situacao="Em breve" />
         <Step numero={5} titulo="Resultados" agente="Analista" tom="parado" situacao="Em breve" />
       </ol>
