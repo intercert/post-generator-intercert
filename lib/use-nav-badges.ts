@@ -21,6 +21,7 @@ function usePendingCount(): number {
 // A caixa de Aprovações é lida uma vez para os dois menus. Só leitura: nada aqui chama IA nem decide.
 let inbox = NO_BADGES.aprovacoes;
 let reading = false;
+let again = false;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -28,8 +29,13 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-async function readInbox() {
-  if (reading || document.hidden) return;
+export async function refreshInbox(): Promise<void> {
+  // Pedido no meio de uma leitura: lê outra vez ao terminar, para o que acabou de ficar pronto entrar na conta
+  if (reading) {
+    again = true;
+    return;
+  }
+  if (document.hidden) return;
   reading = true;
   try {
     const next = inboxBadge(await apiJson<InboxResponse>('/api/agentes/aprovacoes', { cache: 'no-store' }));
@@ -41,15 +47,19 @@ async function readInbox() {
     // sem resposta: fica o último número lido; a falha do banco já aparece na faixa da casca
   } finally {
     reading = false;
+    if (again) {
+      again = false;
+      void refreshInbox();
+    }
   }
 }
 
 /** Relê ao trocar de tela, ao voltar para a aba e de tempos em tempos (mais curto em Aprovações, onde o número muda). */
-function useInboxBadge() {
+export function useInboxBadge() {
   const pathname = usePathname();
   useEffect(() => {
-    void readInbox();
-    const onFocus = () => void readInbox();
+    void refreshInbox();
+    const onFocus = () => void refreshInbox();
     const timer = window.setInterval(onFocus, pathname === '/aprovacoes' ? 10_000 : 60_000);
     window.addEventListener('focus', onFocus);
     return () => {

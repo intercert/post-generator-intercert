@@ -1,5 +1,7 @@
 'use client';
 
+import { usePrepare, usePrepareItems } from '@/hooks/use-prepare';
+import { isBusy } from '@/lib/prepare/queue';
 import { BTN_SMALL, HINT, INPUT, INPUT_SMALL, btn } from '@/styles/conta';
 import { cn } from '@/lib/utils';
 import {
@@ -44,6 +46,8 @@ export default function EntryCard({
   const p = parseISO(entry.date);
   const isToday = entry.date === today;
   const late = entry.date < today && entry.status === 'pendente';
+  const prepare = usePrepare();
+  const preparing = usePrepareItems().some((i) => i.key === entryKey(entry.date, entry.slot) && isBusy(i));
 
   return (
     <li
@@ -98,7 +102,12 @@ export default function EntryCard({
               Ver post
             </button>
           )}
-          <GenerateLink className={btn(post ? 'quiet' : 'primary', BTN_SMALL, TOUCH)} date={entry.date} slot={entry.slot} status={entry.status}>
+          {!post && (entry.status === 'pendente' || entry.status === 'gerado') && (
+            <button type="button" className={btn('primary', BTN_SMALL, TOUCH)} disabled={preparing} onClick={() => prepare(entry)} title="Gera a arte e a legenda e sugere o horário. Nada é agendado sem a sua aprovação.">
+              {preparing ? 'Preparando…' : 'Preparar e sugerir horário'}
+            </button>
+          )}
+          <GenerateLink className={btn('quiet', BTN_SMALL, TOUCH)} date={entry.date} slot={entry.slot} status={entry.status}>
             {post ? 'Gerar de novo' : 'Gerar post'}
           </GenerateLink>
           <button type="button" className={btn('quiet', BTN_SMALL, TOUCH)} onClick={() => onEdit(entry)}>

@@ -1,5 +1,6 @@
 'use client';
 
+import NotificationBell from '@/components/layout/NotificationBell';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ClientSwitcher from '@/components/layout/ClientSwitcher';
@@ -88,6 +89,7 @@ export default function TopBar({ onOpenPalette }: TopBarProps) {
       <div className="flex flex-none items-center gap-2.5 [@media(max-width:899px)]:gap-1.5">
         <InstallApp />
         <ConnectionPill />
+        <NotificationBell />
         <ThemeToggle />
         <div className="relative" ref={menuRef}>
           <button type="button" className={AVATAR} onClick={() => setMenuOpen((open) => !open)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Menu da conta">

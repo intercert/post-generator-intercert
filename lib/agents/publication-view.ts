@@ -1,6 +1,7 @@
 // Como uma tarefa `publicacao` (Gerente de publicação) aparece na caixa de Aprovações. Contrato: `AgentTask.output` guarda
 // o PLANO `{ date, slot, quando, motivo }` de um `Post` do calendário. Aprovar o plano é o clique do dono que agenda pelo
 // fluxo existente de `lib/publishing/` (AD-8): nenhum agente agenda por conta própria. Puro e sem imports de servidor.
+import { artImageHref } from '@/lib/agents/art-types';
 import type { TaskPresentation } from '@/lib/agents/inbox-view';
 import { formatQuando, localInputFromQuando, readPlan } from '@/lib/agents/publication-plan';
 import { formatDay } from '@/lib/calendar';
@@ -35,7 +36,8 @@ export function presentPublication(titulo: string, output: unknown): TaskPresent
         ...(plan.motivo ? [{ rotulo: 'Por quê', valor: plan.motivo }] : [])
       ],
       revisao: null,
-      justificativa: null
+      justificativa: null,
+      imagem: { src: artImageHref(plan.date, plan.slot), alt: `Arte do post de ${formatDay(plan.date, true)}` }
     },
     // O dono muda só o horário, no campo da própria gaveta (`PublicationPlan`), em hora de São Paulo
     editavel: { tipo: 'publicacao', valores: { quando: localInputFromQuando(plan.quando) } },

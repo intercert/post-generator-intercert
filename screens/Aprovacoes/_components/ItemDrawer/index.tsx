@@ -1,5 +1,7 @@
 'use client';
 
+import { useSavedPosts } from '@/lib/post-store';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { SUGGESTION_FORMATS, SUGGESTION_FORMAT_LABELS } from '@/lib/agents/suggestion-format';
 import type { DecisionResult } from '@/lib/agents/decide';
@@ -23,6 +25,22 @@ const FORM_TITLE = 'text-[0.9375rem] font-[650]';
 const TEXTAREA = `${FORM_INPUT} min-h-36 resize-y leading-[1.5]`;
 
 /** Gaveta com o conteúdo completo de um item e os botões de decisão. Aprovar nunca publica por conta própria (AD-8); só o plano de publicação, aprovado por você, agenda. */
+/** A legenda do post que o plano vai agendar, e o caminho para mudar antes de aprovar. */
+function PlanCaption({ src }: { src: string }) {
+  const [, date, slot] = /posts\/([\d-]+)\/image\?slot=(\d+)/.exec(src) ?? [];
+  const post = useSavedPosts()[`${date}:${slot}`];
+  if (!post) return null;
+  return (
+    <section className={BLOCK} aria-label="Legenda">
+      <h3 className={BLOCK_TITLE}>Legenda</h3>
+      <p className={`${BLOCK_TEXT} whitespace-pre-wrap`}>{post.legenda}</p>
+      <Link className="text-[0.875rem] font-semibold text-accent-text" href={`/?data=${date}&pos=${slot}`}>
+        Mudar a legenda ou gerar de novo
+      </Link>
+    </section>
+  );
+}
+
 export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClose }: ItemDrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<Mode>('ver');
@@ -96,6 +114,7 @@ export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClo
         ) : (
           <>
             {conteudo.carrossel ? <Slides carrossel={conteudo.carrossel} /> : conteudo.imagem && <ArtThumb imagem={conteudo.imagem} large />}
+            {item.tipo === 'publicacao' && conteudo.imagem && <PlanCaption src={conteudo.imagem.src} />}
             {conteudo.campos.length > 0 && (
               <dl className="flex flex-col gap-3.5">
                 {conteudo.campos.map((f) => (

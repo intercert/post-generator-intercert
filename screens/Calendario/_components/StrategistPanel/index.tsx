@@ -2,6 +2,7 @@
 
 // Sugestões do Estrategista no Calendário. O agente só SUGERE (AD-8): cada cartão é decidido pelo dono (Aprovar, Editar e
 // aprovar ou Recusar), e aprovar cria só um rascunho no calendário, que leva ao Criar post como as outras entradas.
+import { usePrepare } from '@/hooks/use-prepare';
 import { useEffect, useMemo, useState } from 'react';
 import Modal from '@/components/ui/Modal';
 import { COUNT_DEFAULT, COUNT_MAX, COUNT_MIN, PROPOSAL_LIMITS, SUGGESTION_FORMATS, SUGGESTION_FORMAT_LABELS, normalizeFormat } from '@/lib/agents/suggestion-format';
@@ -129,6 +130,7 @@ export default function StrategistPanel({ year, month, entries }: StrategistPane
   const [loadError, setLoadError] = useState<{ month: string; message: string } | null>(null);
   const [plan, setPlan] = useState<Plan>({ status: 'idle' });
   const [count, setCount] = useState(COUNT_DEFAULT);
+  const prepare = usePrepare();
   const [working, setWorking] = useState<string | null>(null);
   const [cardErrors, setCardErrors] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<SuggestionView | null>(null);
@@ -191,7 +193,11 @@ export default function StrategistPanel({ year, month, entries }: StrategistPane
   }
 
   /** Decide uma sugestão; devolve a mensagem de erro, ou null se deu certo. Aprovada, a entrada aparece no calendário na hora. */
-  async function decide(s: SuggestionView, body: { acao: 'aprovar'; edicao?: SuggestionEdit } | { acao: 'recusar' }): Promise<string | null> {
+  async function decide(
+    s: SuggestionView,
+    body: { acao: 'aprovar'; edicao?: SuggestionEdit } | { acao: 'recusar' },
+    andPrepare = false
+  ): Promise<string | null> {
     setWorking(s.id);
     setCardErrors((current) => Object.fromEntries(Object.entries(current).filter(([id]) => id !== s.id)));
     try {
@@ -202,9 +208,14 @@ export default function StrategistPanel({ year, month, entries }: StrategistPane
         if (slot) {
           const entry = entryFromSuggestion(updated, updated.date, slot);
           calendarStore.set((list) => [...list.filter((e) => entryKey(e.date, e.slot) !== entryKey(entry.date, entry.slot)), entry].sort(byDateAndSlot));
+          if (andPrepare) prepare(entry);
         }
         void calendarStore.refresh();
-        setNotice(`${formatDay(updated.date)} entrou no calendário como rascunho.`);
+        setNotice(
+          andPrepare
+            ? `${formatDay(updated.date)} está sendo preparado. O sino avisa quando ficar pronto; mantenha o sistema aberto.`
+            : `${formatDay(updated.date)} entrou no calendário como rascunho.`
+        );
       }
       return null;
     } catch (error) {
@@ -344,9 +355,12 @@ export default function StrategistPanel({ year, month, entries }: StrategistPane
                         className={btn('primary', BTN_SMALL)}
                         disabled={disabled || full}
                         aria-label={`Aprovar a sugestão de ${formatDay(s.date)}`}
-                        onClick={() => void decide(s, { acao: 'aprovar' })}
+                        onClick={() => void decide(s, { acao: 'aprovar' }, true)}
                       >
-                        {working === s.id ? 'Salvando…' : 'Aprovar'}
+                        {working === s.id ? 'Salvando…' : 'Aprovar e preparar'}
+                      </button>
+                      <button type="button" className={btn('quiet', BTN_SMALL)} disabled={disabled || full} aria-label={`Só aprovar a sugestão de ${formatDay(s.date)}`} onClick={() => void decide(s, { acao: 'aprovar' })}>
+                        Só aprovar
                       </button>
                       <button type="button" className={btn('quiet', BTN_SMALL)} disabled={disabled} aria-label={`Editar e aprovar a sugestão de ${formatDay(s.date)}`} onClick={() => setEditing(s)}>
                         Editar e aprovar
