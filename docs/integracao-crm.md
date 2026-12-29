@@ -84,3 +84,15 @@ function confere(segredo, timestamp, corpoCru, assinatura) {
 - **Trate `lead.id` como chave única**: depois de um tempo esgotado, o CRM pode ter recebido e o dono tentar de novo.
   `reenvio: true` marca o envio repetido de propósito, confirmado na tela.
 - Não há envio automático nem nova tentativa sozinha.
+
+## Leitura da lista de leads (tela "Leads do CRM")
+
+Separada do envio acima. A tela `/leads-crm` chama a rota interna `GET /api/leads/crm`, que faz no servidor `GET {CRM_API_URL}Api/leads` com `Authorization: Bearer {CRM_API_TOKEN}` (`lib/leads/crm-lista.ts`). O navegador nunca vê o token.
+
+| Variável | O que é |
+|---|---|
+| `CRM_API_URL` | Base do CRM, com barra final. `https://`, ou `http://` só em localhost. |
+| `CRM_API_TOKEN` | O token de acesso do CRM. Nunca com o prefixo `NEXT_PUBLIC_`. |
+
+Sem paginação: o CRM devolve todos os leads que têm responsável. A busca e o filtro por situação são feitos no navegador, sobre a lista recebida. A lista é a mesma para todas as empresas do painel.
+

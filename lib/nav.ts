@@ -28,6 +28,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Calendário', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
   { id: 'caixa', href: '/caixa', label: 'Comentários e Direct', shortcut: 'x', group: 'Conversas', keywords: ['conversas', 'caixa de entrada', 'inbox', 'comentario', 'mensagem', 'direct', 'responder', 'instagram'] },
   { id: 'leads', href: '/leads', label: 'Leads', shortcut: 'w', group: 'Leads', keywords: ['contatos', 'clientes em potencial', 'crm', 'vendas', 'negocios', 'kanban', 'prospects'] },
+  { id: 'leads-crm', href: '/leads-crm', label: 'Leads do CRM', group: 'Leads', keywords: ['crm', 'contatos', 'vendas', 'lista'] },
   { id: 'links', href: '/links', label: 'Links para divulgar', group: 'Leads', keywords: ['link rastreado', 'bio', 'perfil', 'captura', 'captar', 'contatos', 'formulario', 'whatsapp', 'lgpd', 'cliques'] },
   { id: 'visao-geral', href: '/visao-geral', label: 'Resultados', shortcut: 'v', group: 'Resultados', keywords: ['visao geral', 'inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Ajustes', keywords: ['marca', 'cores', 'logo', 'visual'] },

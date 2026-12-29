@@ -93,6 +93,12 @@ export const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M3.5 19c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2M17 8.5l1.6 1.6 3-3.2" />
     </>
   ),
+  'leads-crm': icon(
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <path d="M8 9h8M8 12.5h8M8 16h5" />
+    </>
+  ),
   funil: icon(
     <>
       <path d="M4 4.5h16l-6 7.2V19l-4 1.5v-8.8L4 4.5z" />
