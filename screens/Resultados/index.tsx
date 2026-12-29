@@ -17,6 +17,7 @@ import RealAudience from './_components/RealAudience';
 import RealOverview from './_components/RealOverview';
 import RealPosts from './_components/RealPosts';
 import RealStories from './_components/RealStories';
+import SalesTable from './_components/SalesTable';
 import {
   adsPeriod,
   effectivePeriod,
@@ -112,6 +113,7 @@ export default function ResultsScreen() {
       {view === 'resumo' && (demo ? <DemoOverview period={overviewPeriod(state.period)} /> : <RealOverview period={overviewPeriod(state.period)} />)}
       {view === 'publicacoes' && kind === 'posts' && (demo ? <DemoPosts period={period} /> : <RealPosts period={period} />)}
       {view === 'publicacoes' && kind === 'stories' && (demo ? <DemoStories period={period} /> : <RealStories period={period} />)}
+      {view === 'publicacoes' && !demo && <SalesTable />}
       {view === 'publico' && (demo ? <DemoAudience /> : <RealAudience />)}
       {view === 'anuncios' && <AdsView period={adsPeriod(state.period)} />}
 

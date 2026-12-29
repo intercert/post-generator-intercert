@@ -3,6 +3,8 @@ import { ApiError, jsonBody } from '@/lib/api-error';
 import { currentWorkspaceId, handle } from '@/lib/db';
 import { lazyFunnelRepo } from '@/lib/agents/funnel-server';
 import { parseLeadInput, summarizeLeads } from '@/lib/leads/lead';
+import { isCode, leadOriginOf } from '@/lib/capture/capture';
+import { prismaCaptureRepo } from '@/lib/capture/repo';
 import { assertFunnelLink } from '@/lib/leads/lead-links';
 import { prismaLeadRepo } from '@/lib/leads/lead-repo';
 import { isLeadStage } from '@/lib/leads/lead-types';
@@ -35,6 +37,15 @@ export async function POST(req: Request) {
     const body = await jsonBody(req);
     const input = parseLeadInput(body.lead ?? body);
     const workspaceId = await currentWorkspaceId();
+    // Quem chamou no WhatsApp citando o código do link: a origem vem do link
+    if (input.linkCodigo) {
+      const link = isCode(input.linkCodigo) ? await (await prismaCaptureRepo()).findByCode(input.linkCodigo) : null;
+      if (!link || link.workspaceId !== workspaceId) throw new ApiError('Não há link com esse código nesta empresa.', 400);
+      input.linkId = link.id;
+      input.origem = leadOriginOf(link.origem);
+      input.funnelId = link.funnelId ?? undefined;
+      input.pieceId = link.pieceId ?? undefined;
+    }
     await assertFunnelLink((ws, id) => lazyFunnelRepo().find(ws, id), workspaceId, input.funnelId, input.pieceId);
     const lead = await (await prismaLeadRepo()).create(workspaceId, input);
     return NextResponse.json({ lead }, { status: 201 });

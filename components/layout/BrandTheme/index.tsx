@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
+import { isPublicPage } from '@/lib/public-pages';
 import { useBrand, useBrandConfigured, useBrandStatus } from '@/hooks/use-brand';
 
 const THEME_CACHE_KEY = 'post-generator:theme:v1';
@@ -11,8 +12,8 @@ const THEME_CACHE_KEY = 'post-generator:theme:v1';
  * script do <head> pintar a próxima visita com as cores certas sem esperar a rede.
  */
 export default function BrandTheme() {
-  // A página pública do cliente (/aprovar/<código>) não tem login: não busca a identidade do painel
-  return usePathname().startsWith('/aprovar/') ? null : <BrandThemeLoader />;
+  // As páginas públicas não têm login: não buscam a identidade do painel
+  return isPublicPage(usePathname()) ? null : <BrandThemeLoader />;
 }
 
 function BrandThemeLoader() {

@@ -10,6 +10,7 @@ import { followUpOrderHref, variationHref } from '@/lib/publishing/next-post';
 import { ART, STAT_DT } from '../../posts-ui';
 import ArtImage from '../ArtImage';
 import Chip from '../Chip';
+import DrawerSales from '../DrawerSales';
 import Num from '../Num';
 import type { PostDrawerProps, StatProps } from './types';
 
@@ -136,6 +137,7 @@ export default function PostDrawer({ post, demo, onClose }: PostDrawerProps) {
             )}
           </div>
 
+          {!demo && <DrawerSales mediaRowId={post.id} />}
           {post.collectedAt && <p className={NO_DATA}>Números coletados em {post.collectedAt}.</p>}
           {post.note && <p className={NO_DATA}>{post.note}</p>}
 

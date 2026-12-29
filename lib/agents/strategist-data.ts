@@ -11,6 +11,8 @@ import { listStories, runStoriesJob } from '@/lib/publishing/story-insights';
 import { prismaStoryRepo } from '@/lib/publishing/story-repo';
 import { prismaMediaRepo } from '@/lib/publishing/media-repo';
 import { loadMemoryBlock } from '@/lib/agents/memory-repo';
+import { prismaCaptureRepo } from '@/lib/capture/repo';
+import { loadResults, salesLines } from '@/lib/capture/results';
 import { RECENT_THEMES_IN_PROMPT, topPerformers, type StrategistInput } from '@/lib/agents/strategist';
 
 export type StrategistContext = Omit<StrategistInput, 'month' | 'count' | 'today' | 'brand'> & { brand: StrategistInput['brand'] | null };
@@ -46,12 +48,16 @@ export async function loadStrategistContext(workspaceId: string): Promise<Strate
   // A memória do cliente (só o que o dono deixou ligado); vazia, a pauta é pedida como antes
   const memoria = await loadMemoryBlock(workspaceId);
 
+  // Sem link rastreado (ou se a leitura falhar) a pauta é pedida sem o bloco de vendas
+  const vendas = await (async () => salesLines(await loadResults(await prismaCaptureRepo(), workspaceId)))().catch(() => []);
+
   return {
     brand: brandRow ? brandFromRow(brandRow) : null,
     entries: entryRows.map(entryFromRow).filter((e) => e !== null),
     recentThemes: postRows.map((p) => p.titulo.replace(/\*\*/g, '')),
     topPosts: topPerformers(media),
     instagram: instagramHistory(media, stories),
+    ...(vendas.length ? { vendas } : {}),
     ...(memoria ? { memoria } : {})
   };
 }

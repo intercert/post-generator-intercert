@@ -22,13 +22,15 @@ export const LEAD_STAGE_LABEL: Record<LeadStage, string> = {
 };
 
 /** De onde o contato veio, nas palavras do dono. */
-export const LEAD_ORIGINS = ['manual', 'funil', 'post', 'indicacao', 'outro'] as const;
+export const LEAD_ORIGINS = ['manual', 'funil', 'post', 'anuncio', 'link', 'indicacao', 'outro'] as const;
 export type LeadOrigin = (typeof LEAD_ORIGINS)[number];
 
 export const LEAD_ORIGIN_LABEL: Record<LeadOrigin, string> = {
   manual: 'Cadastrado por mim',
   funil: 'Um funil',
   post: 'Um post',
+  anuncio: 'Um anúncio',
+  link: 'Um link meu',
   indicacao: 'Indicação',
   outro: 'Outro'
 };
@@ -51,6 +53,10 @@ export interface LeadInput {
   proximaAcao?: string;
   /** YYYY-MM-DD */
   proximaData?: string;
+  /** Código do link rastreado citado pela pessoa (na mensagem do WhatsApp). O servidor o troca por `linkId`. */
+  linkCodigo?: string;
+  /** Só o servidor preenche (nunca vem do corpo do pedido). */
+  linkId?: string;
 }
 
 /** Edição: só o que vier muda; `null` limpa um campo opcional. */
@@ -79,6 +85,9 @@ export interface LeadView {
   notas: string | null;
   proximaAcao: string | null;
   proximaData: string | null;
+  /** Link rastreado de origem e a data do aceite no formulário público; ausentes em quem foi cadastrado à mão. */
+  linkId?: string | null;
+  aceiteEm?: string | null;
   createdAt: string;
   updatedAt: string;
 }

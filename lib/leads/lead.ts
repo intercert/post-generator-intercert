@@ -147,6 +147,8 @@ export function parseLeadInput(raw: unknown): LeadInput {
   if (notas) lead.notas = notas;
   if (proximaAcao) lead.proximaAcao = proximaAcao;
   if (proximaData) lead.proximaData = proximaData;
+  const linkCodigo = readText(body, 'linkCodigo', { label: 'O código do link', max: 16 });
+  if (linkCodigo) lead.linkCodigo = linkCodigo.toLowerCase();
   return lead;
 }
 
