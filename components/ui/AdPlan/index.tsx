@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import SalesPath from '@/components/ui/SalesPath';
 import { CARD, HINT, btn } from '@/styles/agencia';
 import { analyzeAds, editAdPlan, getAdPlan } from '@/lib/ad-plan/client';
 import { formatDate } from '@/lib/strategy/view';
@@ -54,6 +55,9 @@ export default function AdPlan({ origem, origemId, brief, empresa = 'a empresa' 
             <p className={HINT}>
               {plan ? `Análise de ${formatDate(plan.analisadoEm)}, com pesquisa na web.` : 'A IA pesquisa o mercado de hoje, diz onde anunciar (Google Ads, Meta Ads) e explica cada escolha.'} Nada é anunciado pelo sistema.
             </p>
+            <a className="text-accent-text text-[0.8125rem] font-semibold" href="#caminho-da-venda">
+              Ver o caminho da venda, de quem vê até quem renova
+            </a>
           </div>
           {confirming ? (
             <span className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
@@ -93,6 +97,7 @@ export default function AdPlan({ origem, origemId, brief, empresa = 'a empresa' 
           onApproveAll={() => void edit({ todos: true })}
         />
       )}
+      <SalesPath brief={brief} empresa={empresa} redesDoPlano={plan?.canais.map((c) => c.rede) ?? []} />
     </div>
   );
 }
