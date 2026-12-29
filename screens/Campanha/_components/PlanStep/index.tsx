@@ -18,7 +18,7 @@ const HELP: Record<PlanPart, string> = {
   pesquisa: 'O que o mercado diz: a IA busca na web e mostra as fontes.',
   estrategia: 'O funil de vendas em camadas, com anúncio, mensagens e respostas prontas.',
   funil: 'As peças de conteúdo de cada etapa. Você aprova, e só então elas vão para a agência.',
-  anuncio: 'As contas e o plano do anúncio. Nada é anunciado por aqui: quem publica é você, no Gerenciador de Anúncios.'
+  anuncio: 'As contas da verba e os textos do anúncio. Nada é anunciado por aqui: quem publica é você, no Gerenciador de Anúncios.'
 };
 
 /** Passo 2: pesquisa, estratégia, funil de peças e anúncio num lugar só. */

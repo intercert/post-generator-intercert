@@ -290,9 +290,9 @@ export function nextStep(funnel: Pick<FunnelView, 'estado' | 'pecas'>): NextStep
   }
   return {
     kind: 'acompanhar',
-    message: counts.enviadas > 0 ? 'Tudo enviado. Acompanhe o trabalho da agência em Pedidos e decida em Aprovações.' : 'Nada mais a fazer neste funil.',
-    href: counts.enviadas > 0 ? '/pedidos' : null,
-    linkLabel: counts.enviadas > 0 ? 'Abrir Pedidos' : null
+    message: counts.enviadas > 0 ? 'Tudo enviado. Acompanhe o trabalho da agência em “Pedir à equipe” e decida em Aprovações.' : 'Nada mais a fazer neste funil.',
+    href: counts.enviadas > 0 ? '/?modo=pedir' : null,
+    linkLabel: counts.enviadas > 0 ? 'Ver os pedidos' : null
   };
 }
 

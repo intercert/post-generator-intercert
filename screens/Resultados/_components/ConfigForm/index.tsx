@@ -6,7 +6,7 @@ import type { AdsConfig } from '@/lib/ads/types';
 import { ACTIONS, ACTION_BTN, CARD, ERROR, FIELDS, FIELD_HINT, INPUT, LABEL, btn } from '@/styles/conta';
 import type { ConfigFormProps } from './types';
 
-/** Qual conta de anúncios e qual Pixel esta empresa lê. São só IDs: o token fica na tela Instagram. */
+/** Qual conta de anúncios e qual Pixel esta empresa lê. São só IDs: o token fica em Ajustes > Instagram. */
 export default function ConfigForm({ config, onSaved }: ConfigFormProps) {
   const [adAccountId, setAdAccountId] = useState(config?.adAccountId ?? '');
   const [pixelId, setPixelId] = useState(config?.pixelId ?? '');

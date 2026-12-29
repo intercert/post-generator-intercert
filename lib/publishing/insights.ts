@@ -96,9 +96,9 @@ export function isDue(candidate: InsightCandidate, now: Date, force = false): bo
 }
 
 function accountProblem(account: StoredAccount | null, igUserId: string): string | null {
-  if (!account) return 'Conecte o Instagram para coletar os números (menu Instagram).';
+  if (!account) return 'Conecte o Instagram para coletar os números (Ajustes > Instagram).';
   if (account.estado === 'vencida' || account.estado === 'revogada') {
-    return `A conta do Instagram está ${account.estado}. Reconecte-a no menu Instagram para coletar os números.`;
+    return `A conta do Instagram está ${account.estado}. Reconecte-a em Ajustes > Instagram para coletar os números.`;
   }
   if (account.igUserId !== igUserId) {
     return 'A conta do Instagram conectada não é a que publicou este post. Os números só podem ser lidos pela conta que publicou.';
@@ -120,7 +120,7 @@ async function collectOne(
   try {
     const account = await ctx.accountOf(c.workspaceId);
     const problem = accountProblem(account, c.igUserId);
-    if (problem || !account) return fail(problem ?? 'Conecte o Instagram para coletar os números (menu Instagram).');
+    if (problem || !account) return fail(problem ?? 'Conecte o Instagram para coletar os números (Ajustes > Instagram).');
 
     // Se a Meta recusar o token, a conta é marcada (INV-6)
     const provider = guardProvider(ctx.provider, { accounts: ctx.accounts, workspaceId: c.workspaceId, account });

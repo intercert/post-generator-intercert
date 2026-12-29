@@ -87,7 +87,7 @@ describe('aprovar um plano de publicação', () => {
   });
 
   it('o fluxo recusou (conta vencida, horário passado): 422 com o motivo, tarefa aguardando e nada gravado', async () => {
-    const motivos = ['A conta do Instagram está vencida. Conecte-a de novo no menu Instagram.', 'O horário precisa ser pelo menos 5 minutos no futuro. Para publicar já, use "Aprovar e publicar agora".'];
+    const motivos = ['A conta do Instagram está vencida. Conecte-a de novo em Ajustes > Instagram.', 'O horário precisa ser pelo menos 5 minutos no futuro. Para publicar já, use "Aprovar e publicar agora".'];
     for (const motivo of motivos) {
       const { state, deps } = setup([task()], { scheduleError: new ApiError(motivo, 400) });
       await expect(aprovar(deps, WS, 'tarefa:p1')).rejects.toMatchObject({ status: 422, message: motivo });
@@ -162,7 +162,7 @@ describe('recusar e o resto não agendam', () => {
     const { state, deps } = setup([a, b]);
     const original = deps.publicacao!.agendar;
     deps.publicacao!.agendar = async (ws, args) => {
-      if (args.date === '2026-12-19') throw new ApiError('A conta do Instagram está vencida. Conecte-a de novo no menu Instagram.', 400);
+      if (args.date === '2026-12-19') throw new ApiError('A conta do Instagram está vencida. Conecte-a de novo em Ajustes > Instagram.', 400);
       return original(ws, args);
     };
     const results = await decideBatch(deps, WS, { acao: 'aprovar', ids: ['tarefa:a', 'tarefa:b'], motivo: null });

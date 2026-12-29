@@ -115,7 +115,7 @@ export function publicBaseUrl(env: Env = process.env): string {
   return raw;
 }
 
-export const CAROUSEL_BLOCKED = 'Este post é um carrossel e o painel ainda não publica carrossel no Instagram: só a capa iria ao ar. Baixe os slides em Pedidos e publique pelo aplicativo do Instagram.';
+export const CAROUSEL_BLOCKED = 'Este post é um carrossel e o painel ainda não publica carrossel no Instagram: só a capa iria ao ar. Baixe os slides em “Pedir à equipe” (no Criar post) e publique pelo aplicativo do Instagram.';
 
 /** Tudo que pode ser conferido do post antes de qualquer chamada à Meta ou gravação. */
 function checkPost(post: DayPost | null): DayPost {
@@ -133,9 +133,9 @@ function checkPost(post: DayPost | null): DayPost {
 
 /** Conta usável para publicar; recusa conta vencida ou revogada. */
 export function usableAccount(account: StoredAccount | null): StoredAccount {
-  if (!account) throw new ApiError('Conecte o Instagram antes de publicar (menu Instagram).', 400);
+  if (!account) throw new ApiError('Conecte o Instagram antes de publicar (Ajustes > Instagram).', 400);
   if (account.estado === 'vencida' || account.estado === 'revogada') {
-    throw new ApiError(`A conta do Instagram está ${account.estado}. Conecte-a de novo no menu Instagram.`, 400);
+    throw new ApiError(`A conta do Instagram está ${account.estado}. Conecte-a de novo em Ajustes > Instagram.`, 400);
   }
   return account;
 }

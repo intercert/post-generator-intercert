@@ -274,7 +274,7 @@ export default function LeadPanel({
                 </button>
               </p>
             )}
-            {funnels.status === 'ok' && funis.length === 0 && <p className="ld-hint">Você ainda não tem funis. Crie um na tela Funil para ligar o lead a ele.</p>}
+            {funnels.status === 'ok' && funis.length === 0 && <p className="ld-hint">Você ainda não tem funis. Crie um em Campanhas, no Funil de peças, para ligar o lead a ele.</p>}
 
             {form.funnelId && (
               <>

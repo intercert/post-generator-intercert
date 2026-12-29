@@ -17,7 +17,7 @@ const SAVED = [
   { label: 'Pesquisas', href: campaignHref({ passo: 'plano', parte: 'pesquisa' }) },
   { label: 'Estratégias', href: campaignHref({ passo: 'plano', parte: 'estrategia' }) },
   { label: 'Funis', href: campaignHref({ passo: 'plano', parte: 'funil' }) },
-  { label: 'Planos de anúncio', href: campaignHref({ passo: 'plano', parte: 'anuncio' }) },
+  { label: 'Cálculos de anúncio', href: campaignHref({ passo: 'plano', parte: 'anuncio' }) },
   { label: 'Pipelines', href: campaignHref({ passo: 'acompanhar' }) }
 ];
 

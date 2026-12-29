@@ -21,7 +21,7 @@ export const PLAN_PART_LABEL: Record<PlanPart, string> = {
   pesquisa: 'Pesquisa',
   estrategia: 'Estratégia',
   funil: 'Funil de peças',
-  anuncio: 'Anúncio'
+  anuncio: 'Calculadora de anúncio'
 };
 
 /**

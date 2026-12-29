@@ -129,8 +129,25 @@ export default function Trail({ controller }: TrailProps) {
             </Body>
           )}
         </Step>
-        <Step numero={4} titulo="Postagem" agente="Publicação" tom="parado" situacao="Em breve" />
-        <Step numero={5} titulo="Resultados" agente="Analista" tom="parado" situacao="Em breve" />
+        <Step numero={4} titulo="Postagem" agente="Você" tom="parado" situacao="Publicar ou agendar">
+          <Body>
+            <p className="text-muted">Crie a arte de cada peça e publique ou agende pelo dia dela no Calendário.</p>
+            <Actions>
+              <Link className={LINK} href="/calendario">
+                Abrir o Calendário
+              </Link>
+            </Actions>
+          </Body>
+        </Step>
+        <Step numero={5} titulo="Resultados" agente="Analista" tom="parado" situacao="Depois de publicar">
+          <Body>
+            <Actions>
+              <Link className={LINK} href="/visao-geral?ver=publicacoes">
+                Ver os resultados
+              </Link>
+            </Actions>
+          </Body>
+        </Step>
       </ol>
     </div>
   );

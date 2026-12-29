@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import { useState } from 'react';
 import { usePrepareApproved, usePrepareItems } from '@/hooks/use-prepare';
@@ -226,7 +227,15 @@ export default function ApprovalsView() {
       ) : data.total === 0 ? (
         <div className={EMPTY}>
           <h2 className={EMPTY_TITLE}>Nada esperando você</h2>
-          <p className={EMPTY_TEXT}>Quando um agente terminar um post, uma pauta ou uma revisão, ele aparece aqui para você decidir. Por enquanto, pode respirar.</p>
+          <p className={EMPTY_TEXT}>Quando um agente terminar um post, uma pauta ou uma revisão, ele aparece aqui para você decidir. Para ter o que aprovar, peça algo à equipe.</p>
+          <div className={EMPTY_ACTIONS}>
+            <Link className={btn('primary')} href="/?modo=pedir">
+              Pedir à equipe
+            </Link>
+            <Link className={btn('quiet')} href="/calendario">
+              Ver o Calendário
+            </Link>
+          </div>
         </div>
       ) : items.length === 0 ? (
         <div className={EMPTY}>

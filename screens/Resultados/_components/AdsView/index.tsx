@@ -35,14 +35,19 @@ export default function AdsView({ period }: AdsViewProps) {
   );
   const toInstagram = (
     <Link className={BTN_PRIMARY_FULL} href="/instagram">
-      Abrir a tela Instagram
+      Conectar o Instagram
     </Link>
   );
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className={PN_NOTE}>O que os anúncios da empresa no Facebook e no Instagram gastaram e trouxeram. Esta visão é só leitura. Para impulsionar um post, abra-o em Publicações: a campanha nasce pausada.</p>
+        <p className={PN_NOTE}>O que os anúncios da empresa no Facebook e no Instagram gastaram e trouxeram. Esta visão é só leitura. Para impulsionar um post, abra-o em Publicações: a campanha nasce pausada. Para decidir onde anunciar, use o{' '}
+          <Link className="text-accent-text underline" href="/campanha?passo=plano">
+            Plano de anúncios
+          </Link>
+          .
+        </p>
         {report.estado === 'ok' && (
           <div className="flex flex-wrap gap-2">
             <button type="button" className={BTN_QUIET_FULL} onClick={reload}>
@@ -57,7 +62,7 @@ export default function AdsView({ period }: AdsViewProps) {
 
       {report.estado === 'sem-token' && (
         <Notice title="Conecte o Instagram primeiro" actions={toInstagram}>
-          O painel lê os anúncios com o mesmo token da Meta guardado na tela Instagram, e ainda não há nenhum para esta empresa.
+          O painel lê os anúncios com o mesmo token da Meta guardado em Ajustes, na aba Instagram, e ainda não há nenhum para esta empresa.
         </Notice>
       )}
       {report.estado === 'token-recusado' && (

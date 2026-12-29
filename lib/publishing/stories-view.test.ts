@@ -108,6 +108,6 @@ describe('texto do botão', () => {
     expect(text).toContain('1 story atualizado');
     expect(text).toContain('2 com poucos espectadores');
     expect(text).toContain('1 falhou');
-    expect(text).toContain('menu Instagram');
+    expect(text).toContain('Ajustes > Instagram');
   });
 });

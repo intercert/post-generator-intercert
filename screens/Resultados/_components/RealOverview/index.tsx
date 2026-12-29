@@ -121,7 +121,7 @@ export default function RealOverview({ period }: RealOverviewProps) {
       {o.faltaPermissao && (
         <NoDataState title="Falta uma permissão para mostrar o alcance e o público">
           O token do Instagram não tem a permissão de insights da Meta. Enquanto isso, o painel mostra o que já dá para ler: seguidores, publicações, curtidas e comentários. Gere um token com{' '}
-          <code>instagram_manage_insights</code> e <code>pages_read_engagement</code> e cole na tela <Link href="/instagram">Instagram</Link>; o alcance, as visualizações e o público aparecem na coleta seguinte.
+          <code>instagram_manage_insights</code> e <code>pages_read_engagement</code> e cole em <Link href="/instagram">Ajustes &gt; Instagram</Link>; o alcance, as visualizações e o público aparecem na coleta seguinte.
         </NoDataState>
       )}
 

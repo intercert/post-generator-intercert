@@ -12,7 +12,7 @@ export default function RefusedNote({ estado }: RefusedNoteProps) {
     >
       <span className="flex-none h-2 w-2 rounded-full bg-sched [@media(max-width:639px)]:mt-1.5" aria-hidden="true" />
       <span>
-        <strong className="text-ink font-semibold">A conta do Instagram está {estado}.</strong> Os números abaixo são da última coleta; reconecte no menu Instagram para atualizar.
+        <strong className="text-ink font-semibold">A conta do Instagram está {estado}.</strong> Os números abaixo são da última coleta; reconecte em Ajustes &gt; Instagram para atualizar.
       </span>
     </div>
   );

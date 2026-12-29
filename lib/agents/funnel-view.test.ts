@@ -282,9 +282,9 @@ describe('nextStep', () => {
     expect(step.message).toContain('1 peça de apoio ainda não tem texto');
   });
 
-  it('com tudo feito leva para Pedidos', () => {
+  it('com tudo feito leva para os pedidos', () => {
     const done = SAMPLE_FUNNEL.pecas.map((p) => (p.tipo === 'mensagem' ? { ...p, texto: 'Olá' } : { ...p, requestId: 'r' }));
-    expect(nextStep(funnel('aprovado', done))).toMatchObject({ kind: 'acompanhar', href: '/pedidos' });
+    expect(nextStep(funnel('aprovado', done))).toMatchObject({ kind: 'acompanhar', href: '/?modo=pedir' });
   });
 
   it('arquivado é só leitura e funil aprovado sem peças não inventa tarefa', () => {

@@ -102,7 +102,7 @@ export function readBlock(b: Omit<ResultBlock, 'leitura'>, escopo: 'etapa' | 'fu
     return `${ligada} no Instagram pelo painel. Os números só chegam depois da publicação.`;
   }
   if (coletadas === 0) {
-    return `${plural(publicadas, 'post publicado', 'posts publicados')}, mas os números ainda não foram coletados. Use "Atualizar insights" na tela Posts.`;
+    return `${plural(publicadas, 'post publicado', 'posts publicados')}, mas os números ainda não foram coletados. Use "Atualizar insights" em Resultados, na aba Publicações.`;
   }
 
   const parts: string[] = [];

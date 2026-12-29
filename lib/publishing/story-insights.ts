@@ -96,9 +96,9 @@ export function isDue(story: Pick<StoredStory, 'lastAttemptAt' | 'expiraEm'>, no
 }
 
 function accountProblem(account: StoredAccount | null): string | null {
-  if (!account) return 'Conecte o Instagram para coletar os stories (menu Instagram).';
+  if (!account) return 'Conecte o Instagram para coletar os stories (Ajustes > Instagram).';
   if (account.estado === 'vencida' || account.estado === 'revogada') {
-    return `A conta do Instagram está ${account.estado}. Reconecte-a no menu Instagram para coletar os stories.`;
+    return `A conta do Instagram está ${account.estado}. Reconecte-a em Ajustes > Instagram para coletar os stories.`;
   }
   return null;
 }
