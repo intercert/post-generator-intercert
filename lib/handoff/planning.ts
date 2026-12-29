@@ -128,7 +128,7 @@ export const layerDay = (estrategia: Strategy, layer: Layer): DayDraft =>
   dayDraft(layerTheme(layer), intentOf(estrategia.briefing.intencao), [...informed(estrategia), `Camada: ${layer.nome}`, layer.publico && `Público: ${layer.publico}`, layer.acao]);
 
 export const scriptDay = (roteiro: Pick<VideoView, 'titulo' | 'gancho' | 'chamadaFinal' | 'legenda'>): DayDraft =>
-  dayDraft(roteiro.titulo, `Vídeo: ${roteiro.chamadaFinal}`, ['Roteiro completo salvo na tela Roteiros', `Gancho: ${roteiro.gancho}`, roteiro.legenda && `Legenda: ${roteiro.legenda}`]);
+  dayDraft(roteiro.titulo, `Vídeo: ${roteiro.chamadaFinal}`, ['Roteiro completo salvo em Criar post, no modo Roteiro de vídeo', `Gancho: ${roteiro.gancho}`, roteiro.legenda && `Legenda: ${roteiro.legenda}`]);
 
 export const ideaDay = (idea: Pick<ResearchIdea, 'titulo' | 'descricao' | 'objetivo'>): DayDraft => dayDraft(idea.titulo, idea.objetivo, [idea.descricao]);
 

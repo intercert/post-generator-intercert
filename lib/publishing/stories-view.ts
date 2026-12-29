@@ -172,6 +172,6 @@ export function describeStoriesRefresh(s: StoriesRefreshSummary): string {
   if (s.falhas) parts.push(`${s.falhas} ${s.falhas === 1 ? 'falhou' : 'falharam'} (o motivo está no story)`);
   if (s.puladas) parts.push(`${s.puladas} já ${s.puladas === 1 ? 'estava atualizado' : 'estavam atualizados'}`);
   if (s.adiadas) parts.push(`${s.adiadas} ${s.adiadas === 1 ? 'ficou' : 'ficaram'} para o próximo clique`);
-  if (s.contasComProblema) parts.push('a conta do Instagram precisa de atenção (menu Instagram)');
+  if (s.contasComProblema) parts.push('a conta do Instagram precisa de atenção (Ajustes > Instagram)');
   return parts.length ? `${parts.join('; ')}.` : 'Nada para atualizar agora.';
 }

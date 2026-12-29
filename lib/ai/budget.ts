@@ -80,7 +80,7 @@ export function monthlyStatus(spentUsd: number, { limitUsd, alertPct }: MonthlyL
 
 /** Mensagem em português para a recusa pelo teto mensal. */
 export function monthlyBudgetMessage(limitUsd: number): string {
-  return `O limite mensal de gasto com IA desta empresa (US$ ${limitUsd.toFixed(2).replace('.', ',')}, custo estimado) foi atingido. Aumente ou remova o limite na tela Custos, ou espere o próximo mês.`;
+  return `O limite mensal de gasto com IA desta empresa (US$ ${limitUsd.toFixed(2).replace('.', ',')}, custo estimado) foi atingido. Aumente ou remova o limite em Ajustes > Custos, ou espere o próximo mês.`;
 }
 
 const toNumber = (v: unknown): number => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v.trim().replace(',', '.')) : NaN);

@@ -130,7 +130,7 @@ export const PERMISSIONS: Record<CaixaKind, readonly string[]> = {
 };
 
 const HOW_TO_ADD =
-  'Como adicionar: no painel de desenvolvedores da Meta, inclua as permissões no app, gere um token novo marcando todas elas (mais as que já usa para publicar) e cole na tela Instagram. Se a Página está num Gerenciador de Negócios, marque também business_management.';
+  'Como adicionar: no painel de desenvolvedores da Meta, inclua as permissões no app, gere um token novo marcando todas elas (mais as que já usa para publicar) e cole em Ajustes > Instagram. Se a Página está num Gerenciador de Negócios, marque também business_management.';
 
 const DIRECT_EXTRA =
   ' No aplicativo do Instagram, ative também: Configurações, Mensagens e respostas ao story, Controles de mensagens, Ferramentas conectadas, "Permitir acesso às mensagens". Para conversar com quem não tem função no seu app, a Meta exige Acesso Avançado (revisão do app).';

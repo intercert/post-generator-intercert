@@ -7,7 +7,7 @@ const shortDay = (day: string): string => `${day.slice(8, 10)}/${day.slice(5, 7)
 
 export default function DayChart({ days }: DayChartProps) {
   if (days.length < 2) return null;
-  // Cinco datas igualmente espaçadas no eixo, como na tela Custos
+  // Cinco datas igualmente espaçadas no eixo, como em Ajustes > Custos
   const picks = Array.from({ length: 5 }, (_, i) => days[Math.round((i * (days.length - 1)) / 4)]);
   const total = days.reduce((sum, d) => sum + d.costUsd, 0);
   return (

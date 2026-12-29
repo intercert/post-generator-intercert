@@ -110,7 +110,7 @@ export async function readAdsReport({ accounts, configs, provider, workspaceId, 
   const meta = guardProvider(provider, { accounts, workspaceId, account });
   const refused = (): AdsReport => ({
     estado: 'token-recusado',
-    mensagem: 'A Meta recusou o token guardado: está vencido ou foi revogado. Gere um token novo e cole na tela Instagram.'
+    mensagem: 'A Meta recusou o token guardado: está vencido ou foi revogado. Gere um token novo e cole em Ajustes > Instagram.'
   });
 
   /** Traduz o erro de uma leitura da conta de anúncios no estado da tela. */

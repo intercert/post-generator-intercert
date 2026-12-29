@@ -7,7 +7,7 @@ import type { Summary, CollectBarProps } from './types';
 
 /** O que a coleta fez, em português, para o dono. */
 export function summaryText(conta: Summary, publico: Summary): string {
-  if (conta.puladas > 0) return 'Nada foi coletado: conecte o Instagram, ou reconecte se o token foi recusado (menu Instagram).';
+  if (conta.puladas > 0) return 'Nada foi coletado: conecte o Instagram, ou reconecte se o token foi recusado (Ajustes > Instagram).';
   if (conta.falhas > 0 || publico.falhas > 0) return 'A coleta parou por um erro na Meta. Confira a conexão e tente de novo em instantes.';
   if (conta.gravadas === 0 && publico.gravadas === 0) return 'Os números já estão em dia.';
   return 'Números atualizados.';

@@ -15,7 +15,7 @@ import { MetaRefusal } from '@/lib/publishing/meta-call';
 import { decryptToken, readEncryptionKey, type Env } from '@/lib/publishing/token-vault';
 
 export const NO_PERMISSION =
-  'O token da Meta guardado não tem a permissão ads_management, necessária para criar campanhas. Gere um novo token com ads_management, ads_read, pages_show_list e as permissões do Instagram, e reconecte na tela Instagram.';
+  'O token da Meta guardado não tem a permissão ads_management, necessária para criar campanhas. Gere um novo token com ads_management, ads_read, pages_show_list e as permissões do Instagram, e reconecte em Ajustes > Instagram.';
 /** Um registro parado em `criando` por mais que isto (servidor caiu no meio) pode ser liberado. */
 const STALE_MS = 15 * 60 * 1000;
 
@@ -81,9 +81,9 @@ async function prepare(deps: BoostDeps, mediaRowId: string): Promise<Ready> {
 
   const key = readEncryptionKey(deps.env);
   const account = await deps.accounts.find(workspaceId);
-  if (!account) throw new ApiError('Conecte o Instagram antes de impulsionar (menu Instagram).', 400);
+  if (!account) throw new ApiError('Conecte o Instagram antes de impulsionar (Ajustes > Instagram).', 400);
   if (account.estado === 'vencida' || account.estado === 'revogada') {
-    throw new ApiError('A Meta recusou o token guardado. Reconecte na tela Instagram.', 400);
+    throw new ApiError('A Meta recusou o token guardado. Reconecte em Ajustes > Instagram.', 400);
   }
   if (account.igUserId !== media.igUserId) throw new ApiError('Esse post é de outra conta do Instagram, diferente da conectada agora.', 409);
   const config = await deps.configs.find(workspaceId);

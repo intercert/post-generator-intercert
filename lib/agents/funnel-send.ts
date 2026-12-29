@@ -203,7 +203,7 @@ export async function sendFunnelPieces(deps: SendDeps, workspaceId: string, funn
   }
 
   const avisos: string[] = [];
-  if (marked < picked.enviar.length) avisos.push(`${plural(picked.enviar.length - marked, 'peça já tinha', 'peças já tinham')} ido em outro pedido ao mesmo tempo. Se o pedido novo repetir algum post, cancele o que sobrar em Pedidos.`);
+  if (marked < picked.enviar.length) avisos.push(`${plural(picked.enviar.length - marked, 'peça já tinha', 'peças já tinham')} ido em outro pedido ao mesmo tempo. Se o pedido novo repetir algum post, cancele o que sobrar em “Pedir à equipe”, no Criar post.`);
   if (picked.restantes > 0) avisos.push(`Um pedido leva no máximo ${MAX_SEND_PIECES} peças; ${plural(picked.restantes, 'peça ficou', 'peças ficaram')} para o próximo envio.`);
   if (picked.jaEnviadas > 0) avisos.push(`${plural(picked.jaEnviadas, 'peça já tinha', 'peças já tinham')} ido antes e não foi repetida.`);
   if (picked.ignoradas > 0) avisos.push(`${plural(picked.ignoradas, 'peça de apoio não vira', 'peças de apoio não viram')} pedido: o texto delas se escreve na própria peça.`);

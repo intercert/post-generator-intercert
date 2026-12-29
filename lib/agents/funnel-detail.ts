@@ -34,7 +34,7 @@ export function howToMeasure(metrica: string | null | undefined): string {
   if (coletadas.length === 0) {
     return 'O sistema não coleta esta métrica: acompanhe por fora (planilha, atendimento ou o próprio aplicativo do Instagram).';
   }
-  return `Na tela Insights, depois que os posts forem publicados, veja ${list.format(coletadas)}. O que mais a métrica citar precisa ser acompanhado por fora.`;
+  return `Em Resultados, na aba Publicações, depois que os posts forem publicados, veja ${list.format(coletadas)}. O que mais a métrica citar precisa ser acompanhado por fora.`;
 }
 
 /** `enviada` vale para peças do Instagram; `com-texto`, para as de apoio; o resto está pendente. */

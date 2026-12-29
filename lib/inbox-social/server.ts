@@ -14,7 +14,7 @@ export async function caixaContext(): Promise<CaixaContext> {
   const workspaceId = await currentWorkspaceId();
   const accounts = prismaAccountRepo();
   const account = await accounts.find(workspaceId);
-  if (!account) throw new ApiError('Conecte o Instagram antes de abrir a caixa (menu Instagram).', 400);
+  if (!account) throw new ApiError('Conecte o Instagram antes de abrir a caixa (Ajustes > Instagram).', 400);
   return {
     workspaceId,
     token: decryptToken(account.tokenCifrado, readEncryptionKey()),

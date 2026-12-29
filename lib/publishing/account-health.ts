@@ -75,7 +75,7 @@ interface CheckArgs {
 export async function checkAccount({ repo, provider, workspaceId, env }: CheckArgs): Promise<AccountView> {
   const key = readEncryptionKey(env);
   const account = await repo.find(workspaceId);
-  if (!account) throw new ApiError('Conecte o Instagram antes de conferir a conta (menu Instagram).', 400);
+  if (!account) throw new ApiError('Conecte o Instagram antes de conferir a conta (Ajustes > Instagram).', 400);
 
   try {
     await provider.verificarConta(decryptToken(account.tokenCifrado, key), account.igUserId);

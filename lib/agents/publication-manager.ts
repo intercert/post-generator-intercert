@@ -173,7 +173,7 @@ export async function planPublication(deps: PlanDeps, workspaceId: string, date:
     const caminho = { rotulo: 'Abrir o Instagram', href: '/instagram' };
     return account
       ? block('conta_vencida', error.message, caminho)
-      : block('sem_conta', 'Conecte o Instagram para publicar (menu Instagram).', { rotulo: 'Conectar o Instagram', href: '/instagram' });
+      : block('sem_conta', 'Conecte o Instagram para publicar (Ajustes > Instagram).', { rotulo: 'Conectar o Instagram', href: '/instagram' });
   }
 
   const blocked = await deps.repo.blocking(workspaceId, date, slot);

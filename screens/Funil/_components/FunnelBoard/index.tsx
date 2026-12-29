@@ -130,6 +130,9 @@ export default function FunnelBoard({
           )}
           {funil.estado === 'aprovado' && all.motivo && <span className={HINT}>{all.motivo}</span>}
           {funil.estado === 'aprovado' && all.limitado && <span className={HINT}>Cada envio leva até {MAX_SEND_PIECES} peças; {leftoverNote(all.total - all.ids.length)}.</span>}
+          <a className={btn('quiet')} href="#plano-de-anuncios">
+            Plano de anúncios
+          </a>
           {actions.arquivar && !confirming && (
             <button type="button" className={`${btn('quiet')} ml-auto`} disabled={busy || archiving} onClick={() => setConfirming(true)}>
               Arquivar
@@ -137,7 +140,7 @@ export default function FunnelBoard({
           )}
           {confirming && (
             <span className="inline-flex flex-wrap items-center gap-2 ml-auto px-3 py-2 border border-warn rounded-(--radius-control) bg-warn-wash text-[0.8125rem]" role="group" aria-label="Confirmar o arquivamento">
-              <span>Arquivar este funil? Ele fica só para consulta. Pedidos já enviados continuam em Pedidos.</span>
+              <span>Arquivar este funil? Ele fica só para consulta. Pedidos já enviados continuam em “Pedir à equipe”, no Criar post.</span>
               <button
                 type="button"
                 className={btn('primary', 'sm')}
@@ -182,6 +185,7 @@ export default function FunnelBoard({
         </div>
       </FunnelMeasureProvider>
 
+      <span id="plano-de-anuncios" className="-mb-4 scroll-mt-4" />
       <AdPlan key={funil.id} origem="funil" origemId={funil.id} brief={briefOfFunnel(funil)} />
     </article>
   );

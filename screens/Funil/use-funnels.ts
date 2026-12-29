@@ -173,8 +173,8 @@ export function useFunnels() {
         setNotice({
           tone: 'ok',
           text: `${plural(result.enviadas, 'peça enviada', 'peças enviadas')} à agência. O Redator escreve cada uma e você decide em Aprovações.${rest}`,
-          href: '/pedidos',
-          linkLabel: 'Ver em Pedidos'
+          href: '/?modo=pedir',
+          linkLabel: 'Ver os pedidos'
         });
       } catch (e) {
         setNotice({ tone: 'erro', text: messageOf(e, 'Não foi possível enviar as peças.') });

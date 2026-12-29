@@ -91,7 +91,7 @@ export default function PieceWork({ pieceId, requestId, canSend }: PieceWorkProp
       )}
       {work && !post && (
         <p className={HINT}>
-          Não achei o texto desta peça. Confira em <Link className="text-accent-text underline" href="/pedidos">Pedidos</Link>.
+          Não achei o texto desta peça. Confira em <Link className="text-accent-text underline" href="/?modo=pedir">Pedir à equipe</Link>.
         </p>
       )}
 

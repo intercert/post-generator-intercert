@@ -231,8 +231,8 @@ export interface MediaRefreshSummary {
 
 /** O que o botão "Atualizar agora" conta ao dono depois de uma rodada. */
 export function describeMediaRefresh(s: MediaRefreshSummary): string {
-  if ((s.contasRecusadas ?? 0) > 0) return 'A Meta recusou o token da conta. Reconecte o Instagram no menu Instagram.';
-  if ((s.contas ?? 0) === 0) return 'Conecte o Instagram para coletar os números (menu Instagram).';
+  if ((s.contasRecusadas ?? 0) > 0) return 'A Meta recusou o token da conta. Reconecte o Instagram em Ajustes > Instagram.';
+  if ((s.contas ?? 0) === 0) return 'Conecte o Instagram para coletar os números (Ajustes > Instagram).';
   const parts: string[] = [];
   const done = s.coletadas ?? 0;
   parts.push(done > 0 ? `${done} ${done === 1 ? 'post atualizado' : 'posts atualizados'}` : 'Nenhum post precisou de nova coleta');

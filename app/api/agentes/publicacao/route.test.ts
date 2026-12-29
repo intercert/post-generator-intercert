@@ -182,7 +182,7 @@ describe('aprovar o plano (o clique do dono)', () => {
 
   it('o agendador recusou: a resposta é o motivo (422) e a tarefa continua aguardando, sem nada gravado', async () => {
     const p = await plan();
-    h.state.scheduleError = new ApiError('A conta do Instagram está vencida. Conecte-a de novo no menu Instagram.', 400);
+    h.state.scheduleError = new ApiError('A conta do Instagram está vencida. Conecte-a de novo em Ajustes > Instagram.', 400);
     const res = await decide(`tarefa:${p.tarefaId}`, { acao: 'aprovar' });
     expect(res.status).toBe(422);
     expect((await read(res)).error).toContain('vencida');

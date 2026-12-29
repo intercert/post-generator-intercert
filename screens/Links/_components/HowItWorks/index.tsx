@@ -1,7 +1,7 @@
 const STEPS = [
   { title: 'Crie um link', text: 'Um para cada lugar: um story, um anúncio, uma mensagem.' },
   { title: 'Divulgue', text: 'Copie o endereço e cole no lugar escolhido.' },
-  { title: 'Receba o contato', text: 'A pessoa preenche nome e telefone ou e-mail e aparece em Leads, já com o lugar de onde veio.' }
+  { title: 'Receba o contato', text: 'A pessoa preenche nome e telefone ou e-mail e aparece no Quadro de leads, já com o lugar de onde veio.' }
 ];
 
 /** A tela em três passos, sempre à vista. */

@@ -151,7 +151,7 @@ function Result({ analise, outdated }: ResultProps) {
               </li>
             ))}
           </ul>
-          <p className={NOTE}>Os botões só abrem Pedidos ou o Criar post com o texto preenchido: você confere e confirma lá. O Analista não pede nada sozinho.</p>
+          <p className={NOTE}>Os botões só abrem o Criar post (ou o modo “Pedir à equipe”) com o texto preenchido: você confere e confirma lá. O Analista não pede nada sozinho.</p>
         </section>
       )}
 

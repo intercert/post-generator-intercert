@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import CopyButton from '@/components/ui/CopyButton';
 import PageHeader from '@/components/ui/PageHeader';
@@ -107,7 +108,14 @@ export default function Links() {
                   {data.baseUrl && <CopyButton text={`${data.baseUrl}/c/${created.codigo}`} label={`o endereço de ${created.titulo}`} />}
                 </div>
               )}
-              {data.links.length > 0 && <LinkList links={data.links} baseUrl={data.baseUrl} onChanged={load} />}
+              {data.links.length > 0 && (
+                <>
+                  <LinkList links={data.links} baseUrl={data.baseUrl} onChanged={load} />
+                  <Link href="/leads" className={`${BTN_QUIET_SM} self-start no-underline`}>
+                    Ver quem chegou no Quadro de leads
+                  </Link>
+                </>
+              )}
             </div>
             <aside className="flex min-w-0 flex-col gap-4" aria-label="Página do perfil e formulário">
               <ProfilePage codigo={data.config.bioCodigo} baseUrl={data.baseUrl} total={data.links.filter((l) => l.naBio && l.ativo).length} />

@@ -52,7 +52,7 @@ export default function NoPermission({ report, onRetry }: NoPermissionProps) {
             Gere um token novo para esse usuário marcando <strong>ads_read</strong> e também as permissões do Instagram que o
             token atual já tem. Sem elas, publicar e medir os posts deixa de funcionar.
           </li>
-          <li className="mt-1.5">Cole o token novo na tela Instagram, em &quot;Trocar a conta&quot;, e volte aqui.</li>
+          <li className="mt-1.5">Cole o token novo em Ajustes &gt; Instagram, em &quot;Trocar a conta&quot;, e volte aqui.</li>
         </ol>
       )}
     </Notice>

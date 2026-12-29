@@ -1,6 +1,9 @@
 'use client';
 
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
+import { campaignHref } from '@/lib/campaign/steps';
 import SavedList from '@/components/ui/SavedList';
 import CopyButton from '@/components/ui/CopyButton';
 import { CARD, EYEBROW, FIELD, FIELD_INPUT, HINT, LABEL, btn } from '@/styles/agencia';
@@ -48,6 +51,7 @@ function List({ title, items, ordered }: ListProps) {
 }
 
 export default function TrafficPanel() {
+  const estrategia = useSearchParams().get('estrategia') ?? '';
   const [form, setForm] = useState({ anunciar: '', verba: '', preco: '', margem: '', regiao: '' });
   const [rates, setRates] = useState(() => ({
     cpc: DEFAULT_ASSUMPTIONS.cpc.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
@@ -153,6 +157,13 @@ export default function TrafficPanel() {
 
   return (
     <div className="flex flex-col gap-4 min-w-0">
+      <p className={HINT}>
+        Quer saber onde anunciar (Google Ads ou Meta Ads), para quem, e receber o prompt para o seu agente de IA? Isso fica no{' '}
+        <Link className="text-accent-text underline" href={campaignHref({ passo: 'plano', id: estrategia })}>
+          Plano de anúncios, dentro da Estratégia
+        </Link>
+        .
+      </p>
 
       <div className="grid gap-4 items-start lg:grid-cols-2">
         <form className={`${CARD} gap-4`} onSubmit={(e) => void submit(e)} noValidate aria-busy={busy}>
