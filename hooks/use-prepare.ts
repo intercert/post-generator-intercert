@@ -13,7 +13,7 @@ import { PROVIDERS } from '@/lib/generate/screen-constants';
 import { requestPost, toSavePayload } from '@/lib/generate/screen-request';
 import { postsStore, savePost } from '@/lib/post-store';
 import { approvedDays, type ApprovedResult } from '@/lib/prepare/approved';
-import { prepareEntry } from '@/lib/prepare/prepare-entry';
+import { formatOfEntry, prepareEntry } from '@/lib/prepare/prepare-entry';
 import { createPrepareQueue, type PrepareItem } from '@/lib/prepare/queue';
 import { refreshInbox } from '@/lib/use-nav-badges';
 import { requestPlan } from '@/screens/Calendario/publicacao-client';
@@ -35,7 +35,7 @@ export function usePrepare(): (entry: CalendarEntry) => void {
       const { date, slot } = entry;
       const key = entryKey(date, slot);
       const titulo = entryTopic(entry) || entry.objetivo || 'Post do calendário';
-      const format = getFormat(DEFAULT_FORMAT_ID)!;
+      const format = getFormat(formatOfEntry(entry) === 'story' ? 'instagram-story' : DEFAULT_FORMAT_ID)!;
 
       const run = () =>
         prepareEntry(

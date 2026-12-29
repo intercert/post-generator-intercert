@@ -7,7 +7,7 @@ import { currentWorkspaceId, handle } from '@/lib/db';
 import { withKeepAlive } from '@/lib/keepalive';
 import { loadStrategistContext } from '@/lib/agents/strategist-data';
 import { listMonth, saveBatch } from '@/lib/agents/suggestion-repo';
-import { isBrandConfigured, parseCount, parseMonth, proposeMonth } from '@/lib/agents/strategist';
+import { isBrandConfigured, parseCount, parseMonth, parsePerDay, proposeMonth } from '@/lib/agents/strategist';
 import { toView } from '@/lib/agents/suggestions';
 
 // Estrategista: propõe a pauta de um mês. Só SUGERE (AD-8): grava sugestões como "sugerida" e nunca cria post, publica nem
@@ -38,11 +38,11 @@ export async function POST(req: Request) {
       }
 
       const result = await proposeMonth(
-        { ...context, brand: context.brand, month, count, today: todaySaoPaulo() },
+        { ...context, brand: context.brand, month, count, porDia: parsePerDay(body.porDia), today: todaySaoPaulo() },
         { complete: completeText, provider, workspaceId }
       );
       const rows = await saveBatch(workspaceId, randomUUID(), result.proposals);
-      return NextResponse.json({ sugestoes: rows.map(toView), descartadas: result.discarded.length });
+      return NextResponse.json({ sugestoes: rows.map(toView), descartadas: result.discarded.length, lidos: { posts: context.instagram?.posts.length ?? 0, stories: context.instagram?.stories.length ?? 0 } });
     })
   );
 }

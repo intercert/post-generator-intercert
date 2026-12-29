@@ -14,7 +14,23 @@ export interface PrepareDeps {
   requestPlan: () => Promise<string>;
 }
 
-export async function prepareEntry(deps: PrepareDeps, entry: Pick<CalendarEntry, 'date' | 'slot' | 'status'>): Promise<PrepareOutcome> {
+export type EntryFormat = 'feed' | 'carrossel' | 'reel' | 'story';
+
+/** O formato que o Estrategista sugeriu, anotado nos detalhes do dia; sem anotação, feed. */
+export function formatOfEntry(entry: { detalhes?: string }): EntryFormat {
+  const found = /Formato sugerido: (Carrossel|Reel|Story)\./.exec(entry.detalhes ?? '');
+  return found ? (found[1].toLowerCase() as EntryFormat) : 'feed';
+}
+
+// Só o feed é publicado pelo sistema: nos outros formatos não se propõe horário, para nada sair no lugar errado
+const MANUAL: Record<'story' | 'carrossel', string> = {
+  story: 'Arte de story pronta. O sistema ainda não publica story: baixe e publique pelo Instagram.',
+  carrossel: 'Capa do carrossel pronta. O sistema ainda não monta nem publica os slides pela pauta.'
+};
+
+export async function prepareEntry(deps: PrepareDeps, entry: Pick<CalendarEntry, 'date' | 'slot' | 'status'> & { detalhes?: string }): Promise<PrepareOutcome> {
+  const formato = formatOfEntry(entry);
+  if (formato === 'reel') return { mensagem: 'Reel é vídeo: o sistema não gera. Crie o roteiro dele.', href: '/?modo=roteiro' };
   if (entry.status === 'agendado' || entry.status === 'postado') throw new Error('Este post já está agendado ou publicado.');
 
   if (!(await deps.hasPost())) {
@@ -26,6 +42,8 @@ export async function prepareEntry(deps: PrepareDeps, entry: Pick<CalendarEntry,
     const marking = await deps.markGenerated();
     if (marking) throw new Error(`O post foi salvo, mas o Calendário não foi atualizado: ${marking}`);
   }
+
+  if (formato !== 'feed') return { mensagem: MANUAL[formato], href: `/?data=${entry.date}&pos=${entry.slot}` };
 
   try {
     const quando = await deps.requestPlan();

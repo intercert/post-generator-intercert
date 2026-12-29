@@ -59,12 +59,12 @@ describe('pedido', () => {
     for (const bad of ['2027-13', '2027-1', '27-01', '', 5, null, '2027-01-05']) expect(parseMonth(bad)).toBeNull();
   });
 
-  it('a quantidade padrão é 8 e vai de 4 a 16', () => {
+  it('a quantidade padrão é 8 e vai de 4 a 30', () => {
     expect(parseCount(undefined)).toBe(COUNT_DEFAULT);
     expect(COUNT_DEFAULT).toBe(8);
     expect(parseCount(4)).toBe(4);
     expect(parseCount('16')).toBe(16);
-    for (const bad of [3, 17, 8.5, 'muitas', -1]) expect(() => parseCount(bad)).toThrow(ApiError);
+    for (const bad of [3, 31, 8.5, 'muitas', -1]) expect(() => parseCount(bad)).toThrow(ApiError);
   });
 
   it('os dias livres tiram os ocupados e os que já passaram', () => {
@@ -123,7 +123,8 @@ describe('prompt', () => {
   it('só oferece os dias livres: nenhum dia ocupado nem passado', () => {
     const free = user.split('DIAS LIVRES (use só estes):\n')[1].split('\n\n')[0];
     expect(free).toContain('2027-01-02');
-    expect(free).not.toContain('2027-01-01 ');
+    // 01/01 só tem a data comemorativa anotada: continua livre para a pauta aproveitar
+    expect(free).toContain('2027-01-01 ');
     expect(free).not.toContain('2027-01-15');
     expect(user).toContain('2027-01-02 (sáb)');
   });

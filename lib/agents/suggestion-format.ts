@@ -10,7 +10,7 @@ export const PROPOSAL_LIMITS = { tema: 120, objetivo: 200, ocasiao: 120, justifi
 
 export const COUNT_DEFAULT = 8;
 export const COUNT_MIN = 4;
-export const COUNT_MAX = 16;
+export const COUNT_MAX = 30;
 
 const stripAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 

@@ -12,6 +12,7 @@ import {
   MONTH_NAMES,
   byDateAndSlot,
   entryKey,
+  isDateMarker,
   formatDay,
   isValidDate,
   parseSlot,
@@ -24,7 +25,7 @@ import { decideSuggestion, fetchSuggestions, requestPlan } from '../../strategis
 import GenerateLink from '../GenerateLink';
 import type { Load, Plan, StrategistPanelProps, EditDialogProps } from './types';
 
-const STEPS = ['Lendo a marca e o calendário', 'Olhando o que funcionou nos seus posts', 'Montando a pauta com a IA (pode levar um minuto)', 'Conferindo datas e dias livres'];
+const STEPS = ['Lendo a marca e o calendário', 'Analisando os últimos posts e stories do Instagram', 'Montando a pauta com a IA (pode levar um minuto)', 'Conferindo datas e dias livres'];
 /** Passa para a etapa seguinte a cada tantos segundos enquanto espera; a última só termina com a resposta. */
 const STEP_SECONDS = 6;
 const LAST_WAITING_STEP = 2;
@@ -130,6 +131,7 @@ export default function StrategistPanel({ year, month, entries }: StrategistPane
   const [loadError, setLoadError] = useState<{ month: string; message: string } | null>(null);
   const [plan, setPlan] = useState<Plan>({ status: 'idle' });
   const [count, setCount] = useState(COUNT_DEFAULT);
+  const [perDay, setPerDay] = useState(2);
   const prepare = usePrepare();
   const preparing = usePrepareItems();
   const [working, setWorking] = useState<string | null>(null);
@@ -171,7 +173,7 @@ export default function StrategistPanel({ year, month, entries }: StrategistPane
   }, [items]);
   const waiting = batch.filter((s) => s.status === 'sugerida').length;
 
-  const busy = (date: string) => entries.filter((e) => e.date === date).length;
+  const busy = (date: string) => entries.filter((e) => e.date === date && !isDateMarker(e)).length;
 
   function replace(updated: SuggestionView) {
     setLoaded((current) => (current ? { ...current, items: current.items.map((s) => (s.id === updated.id ? updated : s)) } : current));
@@ -181,13 +183,15 @@ export default function StrategistPanel({ year, month, entries }: StrategistPane
     setPlan({ status: 'running', step: 0 });
     setNotice(null);
     try {
-      const result = await requestPlan(monthKey, count);
+      const result = await requestPlan(monthKey, count, perDay);
       setLoaded((current) => ({ month: monthKey, items: [...result.sugestoes, ...(current?.month === monthKey ? current.items : [])] }));
       setLoadError(null);
       setCardErrors({});
       setPlan({ status: 'idle' });
       const dropped = result.descartadas > 0 ? ` ${result.descartadas} ${result.descartadas === 1 ? 'proposta foi descartada' : 'propostas foram descartadas'} por data ou tema que não servia.` : '';
-      setNotice(`${result.sugestoes.length} ${result.sugestoes.length === 1 ? 'sugestão nova' : 'sugestões novas'} para ${monthName}.${dropped}`);
+      const { posts = 0, stories = 0 } = result.lidos ?? {};
+      const read = posts + stories > 0 ? ` Analisei ${posts} posts e ${stories} stories do Instagram.` : ' Não encontrei posts do Instagram para analisar; confira a conexão da conta.';
+      setNotice(`${result.sugestoes.length} ${result.sugestoes.length === 1 ? 'sugestão nova' : 'sugestões novas'} para ${monthName}.${read}${dropped}`);
     } catch (error) {
       setPlan({ status: 'error', message: error instanceof Error ? error.message : 'Não foi possível montar a pauta.' });
     }
@@ -236,7 +240,7 @@ export default function StrategistPanel({ year, month, entries }: StrategistPane
             Sugestões do Estrategista
           </h2>
           <p className="mt-1 max-w-[62ch] text-[0.875rem] text-muted">
-            Ele lê a marca, o calendário e o que mais funcionou nos seus posts e propõe a pauta de {monthName}. Nada entra no calendário
+            Ele lê a marca, o calendário e os últimos 30 posts e stories do Instagram e propõe a pauta de {monthName}, com feed, carrossel, reel e story. Nada entra no calendário
             sem a sua aprovação.
           </p>
         </div>
@@ -249,6 +253,13 @@ export default function StrategistPanel({ year, month, entries }: StrategistPane
                   {n}
                 </option>
               ))}
+            </select>
+          </label>
+          <label className="inline-flex items-center gap-2 text-[0.875rem] text-muted">
+            Por dia
+            <select className={cn(INPUT, INPUT_SMALL)} value={perDay} disabled={running} onChange={(e) => setPerDay(Number(e.target.value))}>
+              <option value={1}>1 post</option>
+              <option value={2}>até 2</option>
             </select>
           </label>
           <button type="button" className={btn('primary')} onClick={() => void ask()} disabled={running}>

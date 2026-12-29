@@ -149,6 +149,10 @@ export function normalizeEntries(input: unknown): CalendarEntry[] {
   return [...byKey.values()].sort(byDateAndSlot);
 }
 
+/** Só a data comemorativa anotada, sem pedido de post: não ocupa vaga, e um post da pauta pode entrar no lugar dela. */
+export const isDateMarker = (e: Pick<CalendarEntry, 'status' | 'objetivo' | 'detalhes' | 'ocasioes'>): boolean =>
+  e.status === 'pendente' && !e.objetivo && !e.detalhes && e.ocasioes.length > 0;
+
 /** Primeira posição livre do dia (1 ou 2), ou null se o dia já tem o máximo. */
 export function freeSlot(taken: readonly Slot[]): Slot | null {
   return SLOTS.find((s) => !taken.includes(s)) ?? null;

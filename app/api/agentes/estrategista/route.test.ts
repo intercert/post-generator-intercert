@@ -37,6 +37,8 @@ vi.mock('@/lib/prisma', () => {
     publication: { create: async () => (s.writes.publication++, {}) },
     calendarEntry: {
       findMany: async ({ where }: { where: Record<string, unknown> }) => s.entries.filter((e) => match(e, where)),
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => s.entries.find((e) => match(e, where)) ?? null,
+      update: async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => Object.assign(s.entries.find((e) => e.id === where.id)!, data),
       create: async ({ data }: { data: Row }) => {
         if (s.entries.some((e) => e.date === data.date && e.slot === data.slot)) throw Object.assign(new Error('unique'), { code: 'P2002' });
         const row = { ...data, id: id('entry') } as Row;
@@ -115,7 +117,7 @@ describe('POST /api/agentes/estrategista', () => {
   });
 
   it('o prompt leva a marca, o calendário e os temas recentes; dia ocupado não vira sugestão', async () => {
-    h.state.entries.push({ id: 'e1', workspaceId: 'ws1', date: `${MONTH}-05`, slot: 1, ocasioes: JSON.stringify(['Dia importante']), objetivo: '', detalhes: '', status: 'pendente' });
+    h.state.entries.push({ id: 'e1', workspaceId: 'ws1', date: `${MONTH}-05`, slot: 1, ocasioes: JSON.stringify(['Dia importante']), objetivo: 'já planejado', detalhes: '', status: 'pendente' });
     aiAnswers([prop('05', 'No dia ocupado'), prop('06', 'No dia livre')]);
     const body = await read(await POST(post({ mes: MONTH })));
     expect((body.sugestoes as unknown[]).length).toBe(1);
@@ -133,9 +135,9 @@ describe('POST /api/agentes/estrategista', () => {
     expect(h.complete).not.toHaveBeenCalled();
   });
 
-  it('pedido ruim: mês errado e quantidade fora de 4 a 16', async () => {
+  it('pedido ruim: mês errado e quantidade fora de 4 a 30', async () => {
     expect(String((await read(await POST(post({ mes: '2027' })))).error)).toContain('AAAA-MM');
-    expect(String((await read(await POST(post({ mes: MONTH, quantidade: 30 })))).error)).toContain('4 a 16');
+    expect(String((await read(await POST(post({ mes: MONTH, quantidade: 31 })))).error)).toContain('4 a 30');
     expect(String((await read(await POST(post({ mes: MONTH, provider: 'x' })))).error)).toContain('Modelo de IA inválido');
     expect(h.complete).not.toHaveBeenCalled();
   });

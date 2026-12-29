@@ -37,6 +37,7 @@ vi.mock('@/lib/prisma', () => {
     publication: { create: async () => (s.writes.publication++, {}) },
     calendarEntry: {
       findMany: async ({ where }: { where: Record<string, unknown> }) => s.entries.filter((e) => match(e, where)),
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => s.entries.find((e) => match(e, where)) ?? null,
       create: async ({ data }: { data: Row }) => {
         const row = { ...data, id: `entry${++n}` } as Row;
         s.entries.push(row);

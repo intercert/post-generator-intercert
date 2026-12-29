@@ -6,7 +6,8 @@ import { entryToData } from '@/lib/db-mappers';
 import { getPrisma } from '@/lib/prisma';
 import { STRATEGIST_AGENT, type Proposal } from '@/lib/agents/strategist';
 import { type SuggestionRepo, type SuggestionRow } from '@/lib/agents/suggestions';
-import { parseSlot, type Slot } from '@/lib/calendar';
+import { ENTRY_LIMITS, isDateMarker, parseSlot, type Slot } from '@/lib/calendar';
+import { entryFromRow } from '@/lib/db-mappers';
 
 const isUniqueViolation = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 
@@ -17,13 +18,24 @@ export function prismaSuggestionRepo(): SuggestionRepo {
       return (await prisma.agentSuggestion.findFirst({ where: { id, workspaceId } })) as SuggestionRow | null;
     },
     async takenSlots(workspaceId, date) {
-      const rows = await prisma.calendarEntry.findMany({ where: { workspaceId, date }, select: { slot: true } });
-      return rows.map((r) => parseSlot(r.slot)).filter((s): s is Slot => s !== null);
+      const rows = await prisma.calendarEntry.findMany({ where: { workspaceId, date } });
+      // A data comemorativa sem pedido não ocupa vaga
+      return rows.filter((r) => { const e = entryFromRow(r); return !e || !isDateMarker(e); }).map((r) => parseSlot(r.slot)).filter((s): s is Slot => s !== null);
     },
     async approve(workspaceId, row, entry, edit) {
       try {
         return await prisma.$transaction(async (tx) => {
-          const created = await tx.calendarEntry.create({ data: { workspaceId, ...entryToData(entry) }, select: { id: true } });
+          // Se a vaga é a de uma data comemorativa, o post entra nela e a data continua anotada
+          const found = await tx.calendarEntry.findFirst({ where: { workspaceId, date: entry.date, slot: entry.slot } });
+          const marker = found ? entryFromRow(found) : null;
+          const created =
+            found && marker && isDateMarker(marker)
+              ? await tx.calendarEntry.update({
+                  where: { id: found.id },
+                  data: entryToData({ ...entry, ocasioes: [...new Set([...entry.ocasioes, ...marker.ocasioes])].slice(0, ENTRY_LIMITS.ocasioes) }),
+                  select: { id: true }
+                })
+              : await tx.calendarEntry.create({ data: { workspaceId, ...entryToData(entry) }, select: { id: true } });
           const updated = await tx.agentSuggestion.update({
             where: { id: row.id },
             data: {
