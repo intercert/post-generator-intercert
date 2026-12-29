@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { CARD_HEAD, EMPTY_NOTE, NO_DATA, PN_EYEBROW, btn } from '@/styles/conta';
 import LineChart from '@/components/ui/LineChart';
 import { formatCompact } from '@/lib/format-number';
@@ -9,6 +10,7 @@ import { POST_KIND_LABELS, type PostCard } from '@/lib/publishing/media-view';
 import { followUpOrderHref, variationHref } from '@/lib/publishing/next-post';
 import { ART, STAT_DT } from '../../posts-ui';
 import ArtImage from '../ArtImage';
+import BoostDialog from '../BoostDialog';
 import Chip from '../Chip';
 import DrawerSales from '../DrawerSales';
 import Num from '../Num';
@@ -31,6 +33,8 @@ function Stat({ label, children, tone }: StatProps) {
 export default function PostDrawer({ post, demo, onClose }: PostDrawerProps) {
   const scheduled = post.status === 'agendado';
   const isReel = post.kind === 'reel';
+  // Guardado por post: trocar de post na gaveta não leva a janela junto
+  const [boosting, setBoosting] = useState<string | null>(null);
   const result = { kind: post.kind, date: post.date, legenda: post.legenda ?? post.title };
   return (
     // Gaveta fixa na direita (embaixo da tela abaixo de 1100px); no celular a barra de navegação fica por cima, então o fim ganha folga.
@@ -142,6 +146,12 @@ export default function PostDrawer({ post, demo, onClose }: PostDrawerProps) {
           {post.note && <p className={NO_DATA}>{post.note}</p>}
 
           <div className="mt-auto">
+            {!demo && (
+              <button type="button" className={btn('quiet', 'flex w-full justify-center')} onClick={() => setBoosting(post.id)}>
+                Impulsionar
+              </button>
+            )}
+            {boosting === post.id && <BoostDialog mediaRowId={post.id} titulo={post.title} onClose={() => setBoosting(null)} />}
             {post.permalink && (
               <a className={btn('quiet', 'flex w-full justify-center')} href={post.permalink} target="_blank" rel="noreferrer">
                 Abrir no Instagram

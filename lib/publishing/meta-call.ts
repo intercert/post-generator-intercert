@@ -48,10 +48,10 @@ function reasonFrom(body: MetaErrorBody, token: string): string {
 
 /** Uma chamada à Graph API; o `fetch` entra por parâmetro para os testes. */
 export function metaCall(fetchImpl: typeof fetch = fetch) {
-  return async function call(method: 'GET' | 'POST', path: string, token: string, params: Record<string, string>): Promise<unknown> {
+  return async function call(method: 'GET' | 'POST' | 'DELETE', path: string, token: string, params: Record<string, string>): Promise<unknown> {
     const url = new URL(`${GRAPH}/${path}`);
     const init: RequestInit = { method };
-    if (method === 'GET') {
+    if (method !== 'POST') {
       for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
       url.searchParams.set('access_token', token);
     } else {
