@@ -47,7 +47,7 @@ describe('NAV_ITEMS', () => {
   });
 
   it('segue a ordem dos grupos da navegação', () => {
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'produtos', 'campanha', 'aprovacoes', 'calendario', 'visao-geral', 'leads', 'links', 'marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'produtos', 'campanha', 'aprovacoes', 'calendario', 'visao-geral', 'caixa', 'leads', 'links', 'marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
   });
 
   it('toda tela tem grupo, e os grupos vêm juntos e na ordem da navegação', () => {
@@ -97,7 +97,7 @@ describe('seções do menu', () => {
   });
 
   it('só Resultados e Ajustes têm abas: as outras seções são uma tela só', () => {
-    expect(sectionTabs('/leads').map((i) => i.id)).toEqual(['visao-geral', 'leads', 'links']);
+    expect(sectionTabs('/leads').map((i) => i.id)).toEqual(['visao-geral', 'caixa', 'leads', 'links']);
     expect(sectionTabs('/marca').map((i) => i.id)).toEqual(['marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
     for (const path of ['/', '/produtos', '/campanha', '/aprovacoes', '/login']) expect(sectionTabs(path)).toEqual([]);
   });

@@ -81,6 +81,12 @@ export const NAV_ICONS: Record<string, ReactNode> = {
       <path d="M8.5 12.2l2.5 2.5 4.5-5" />
     </>
   ),
+  caixa: icon(
+    <>
+      <path d="M4 13.5l2.2-8A2 2 0 0 1 8.1 4h7.8a2 2 0 0 1 1.9 1.5l2.2 8V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4.5z" />
+      <path d="M4 13.5h5l1.5 2.5h3l1.5-2.5h5" />
+    </>
+  ),
   leads: icon(
     <>
       <circle cx="9" cy="8" r="3.2" />

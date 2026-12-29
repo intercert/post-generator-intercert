@@ -1047,3 +1047,18 @@ model CaptureConfig {
   politicaUrl String?  @db.VarChar(500)
   updatedAt   DateTime @updatedAt
 }
+
+// ==== modelos novos: caixa de comentários e Direct (lib/inbox-social/) — acrescente só abaixo desta linha ====
+
+/// Item da caixa que o dono marcou como "não precisa responder". `chave` é o SHA-256 do ID na Meta; nenhum texto de
+/// comentário ou mensagem é guardado. Sem chave estrangeira para Workspace (como TrackedLink); tudo é lido por empresa.
+model CaixaSocialMarca {
+  id          String   @id @default(cuid())
+  workspaceId String
+  /// comentario | direct
+  tipo        String   @db.VarChar(12)
+  chave       String   @db.Char(64)
+  createdAt   DateTime @default(now())
+
+  @@unique([workspaceId, tipo, chave])
+}
