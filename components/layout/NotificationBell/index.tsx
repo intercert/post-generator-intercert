@@ -1,11 +1,12 @@
 'use client';
 
-// O sino: conta o que espera a decisão do dono (a caixa de Aprovações), os contatos novos e as preparações que falharam; ao abrir, mostra o
+// O sino: conta o que espera a decisão do dono (a caixa de Aprovações), os contatos novos, os leads esperando retorno e as preparações que falharam; ao abrir, mostra o
 // que está sendo preparado, o que ficou pronto e o caminho até as Aprovações.
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { prepareQueue, usePrepareItems } from '@/hooks/use-prepare';
 import { isBusy, type PrepareStatus } from '@/lib/prepare/queue';
+import { useFollowUps } from '@/lib/use-follow-ups';
 import { useInboxBadge } from '@/lib/use-nav-badges';
 import { useNewLeads } from '@/lib/use-new-leads';
 
@@ -21,10 +22,11 @@ export default function NotificationBell() {
   const waiting = useInboxBadge().total;
   const items = usePrepareItems();
   const newLeads = useNewLeads();
+  const followUps = useFollowUps();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const busy = items.some(isBusy);
-  const count = waiting + newLeads + items.filter((i) => i.status === 'falhou').length;
+  const count = waiting + newLeads + followUps + items.filter((i) => i.status === 'falhou').length;
 
   // Fechar a aba no meio interrompe a preparação: o navegador pergunta antes
   useEffect(() => {
@@ -81,6 +83,11 @@ export default function NotificationBell() {
           {newLeads > 0 && (
             <Link href="/leads" className="p-2.5 rounded-xl text-[0.875rem] font-semibold text-accent-text no-underline hover:bg-surface-high" onClick={() => setOpen(false)}>
               {newLeads} {newLeads === 1 ? 'contato novo' : 'contatos novos'} pelos seus links →
+            </Link>
+          )}
+          {followUps > 0 && (
+            <Link href="/leads" className="p-2.5 rounded-xl text-[0.875rem] font-semibold text-accent-text no-underline hover:bg-surface-high" onClick={() => setOpen(false)}>
+              {followUps} {followUps === 1 ? 'lead esperando seu retorno' : 'leads esperando seu retorno'} →
             </Link>
           )}
           <Link href="/aprovacoes" className="p-2.5 rounded-xl text-[0.875rem] font-semibold text-accent-text no-underline hover:bg-surface-high" onClick={() => setOpen(false)}>

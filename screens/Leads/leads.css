@@ -567,3 +567,17 @@
 .ld-danger {
   color: var(--danger);
 }
+
+/* ---------- retorno e CRM ---------- */
+
+.ld-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ld-card-stale {
+  color: var(--danger);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}

@@ -245,7 +245,7 @@ export default function Leads() {
       )}
 
       {panel && (panel.kind === 'novo' || editing) && (
-        <LeadPanel key={panel.kind === 'editar' ? panel.id : 'novo'} lead={editing} funnels={l.funnels} onReloadFunnels={l.loadFunnels} onClose={closePanel} onCreate={l.create} onEdit={l.edit} onRemove={l.remove} />
+        <LeadPanel key={panel.kind === 'editar' ? panel.id : 'novo'} lead={editing} funnels={l.funnels} onReloadFunnels={l.loadFunnels} onClose={closePanel} onCreate={l.create} onEdit={l.edit} onRemove={l.remove} onSaved={l.place} />
       )}
     </main>
   );

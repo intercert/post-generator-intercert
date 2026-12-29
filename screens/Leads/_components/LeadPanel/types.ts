@@ -10,4 +10,6 @@ export interface LeadPanelProps {
   onCreate: (input: LeadInput) => Promise<string | null>;
   onEdit: (id: string, edit: LeadEdit) => Promise<string | null>;
   onRemove: (id: string) => Promise<string | null>;
+  /** A ficha mudou no servidor (retorno feito ou envio ao CRM): atualiza o quadro. */
+  onSaved: (lead: LeadView) => void;
 }

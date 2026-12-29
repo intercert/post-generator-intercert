@@ -9,6 +9,11 @@
 //   POST   /api/leads        { lead }       → { lead: LeadView }                                       (frente dos leads)
 //   PATCH  /api/leads/[id]   { ...LeadEdit } → { lead: LeadView }  (estágio, notas, próxima ação...)   (frente dos leads)
 //   DELETE /api/leads/[id]                  → { ok: true }                                              (frente dos leads)
+//   GET    /api/leads/retorno               → { total }  (quantos esperam retorno; o sino)
+//   POST   /api/leads/[id]/retorno          → { lead }   (o dono marcou o retorno como feito)
+//   POST   /api/leads/[id]/sugestao         → { mensagem, aviso }  (a IA só sugere; nada é enviado)
+//   GET    /api/leads/[id]/crm              → { configurado, motivo }
+//   POST   /api/leads/[id]/crm  { reenviar? } → { lead }  (só com clique do dono; lib/leads/crm.ts)
 
 export const LEAD_STAGES = ['novo', 'conversando', 'proposta', 'ganho', 'perdido'] as const;
 export type LeadStage = (typeof LEAD_STAGES)[number];
@@ -88,6 +93,9 @@ export interface LeadView {
   /** Link rastreado de origem e a data do aceite no formulário público; ausentes em quem foi cadastrado à mão. */
   linkId?: string | null;
   aceiteEm?: string | null;
+  /** Último retorno marcado como feito e envio ao CRM. */
+  retornoEm?: string | null;
+  crmEnviadoEm?: string | null;
   createdAt: string;
   updatedAt: string;
 }

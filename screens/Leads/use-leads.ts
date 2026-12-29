@@ -184,6 +184,7 @@ export function useLeads() {
     pending,
     notice,
     dismissNotice: () => setNotice(null),
+    place,
     create,
     edit,
     move,

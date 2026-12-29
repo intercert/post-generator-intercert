@@ -1,6 +1,8 @@
 'use client';
 
 import { useId } from 'react';
+import { dayKeySaoPaulo } from '@/lib/ai/budget';
+import { followUpReason } from '@/lib/leads/follow-up';
 import { nextActionState } from '@/lib/leads/lead';
 import { LEAD_ORIGIN_LABEL, LEAD_STAGES, LEAD_STAGE_LABEL, isLeadStage } from '@/lib/leads/lead-types';
 import { formatMoney, nextActionText } from '@/lib/leads/lead-view';
@@ -21,6 +23,7 @@ export default function LeadCard({
   const uid = useId();
   const state = nextActionState(lead, hoje);
   const action = nextActionText(lead.proximaAcao, lead.proximaData, state);
+  const reason = followUpReason(lead, dayKeySaoPaulo(new Date()));
   const money = formatMoney(lead.valorCentavos);
   const origin = lead.origem === 'funil' && funnelTitle ? `${LEAD_ORIGIN_LABEL.funil}: ${funnelTitle}` : LEAD_ORIGIN_LABEL[lead.origem];
 
@@ -52,6 +55,7 @@ export default function LeadCard({
           {action}
         </span>
       )}
+      {reason?.tipo === 'parado' && <span className="ld-card-stale">Parado há {reason.dias} dias</span>}
       <label className="ld-move" htmlFor={`${uid}-mover`}>
         <span className="ld-sr">Mover {lead.nome} para</span>
         <select id={`${uid}-mover`} value={lead.estagio} disabled={busy} onChange={(e) => isLeadStage(e.target.value) && onMove(e.target.value)}>

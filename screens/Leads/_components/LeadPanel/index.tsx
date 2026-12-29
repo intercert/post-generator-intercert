@@ -7,6 +7,8 @@ import { PIECE_KIND_LABEL, FUNNEL_STAGE_LABEL, type FunnelView } from '@/lib/age
 import { isLinkedOrigin } from '@/lib/leads/lead';
 import { LEAD_LIMITS, LEAD_ORIGINS, LEAD_ORIGIN_LABEL, LEAD_STAGES, LEAD_STAGE_LABEL, isLeadOrigin, isLeadStage, type LeadEdit, type LeadInput, type LeadOrigin, type LeadStage, type LeadView } from '@/lib/leads/lead-types';
 import { moneyToInput, parseMoneyInput } from '@/lib/leads/lead-view';
+import CrmSend from '../CrmSend';
+import FollowUp from '../FollowUp';
 import type { LeadPanelProps } from './types';
 import { getFunnel } from '../../leads-client';
 
@@ -53,7 +55,8 @@ export default function LeadPanel({
   onClose,
   onCreate,
   onEdit,
-  onRemove
+  onRemove,
+  onSaved
 }: LeadPanelProps) {
   const uid = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -324,6 +327,21 @@ export default function LeadPanel({
           <label htmlFor={id('notas')}>Notas</label>
           <textarea id={id('notas')} rows={5} maxLength={LEAD_LIMITS.notas} value={form.notas} onChange={(e) => set('notas', e.target.value)} />
         </div>
+
+        {lead && (
+          <>
+            <FollowUp
+              lead={lead}
+              disabled={saving}
+              onDone={(saved) => {
+                // O formulário acompanha, para "Salvar" não devolver a ação que acabou de ser cumprida
+                setForm((f) => ({ ...f, proximaAcao: saved.proximaAcao ?? '', proximaData: saved.proximaData ?? '' }));
+                onSaved(saved);
+              }}
+            />
+            <CrmSend lead={lead} disabled={saving} onSent={onSaved} />
+          </>
+        )}
 
         <footer className="ld-panel-foot">
           {lead && !confirming && (
