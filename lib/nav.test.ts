@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCommands, filterCommands, isActivePath, moveIndex, NAV_GROUPS, NAV_ITEMS, NAV_PARTS, NAV_SECTIONS, normalizeText, screenForShortcut, groupForPath, groupItems, sectionTabs } from './nav';
+import { buildCommands, filterCommands, isActivePath, MOBILE_MORE, MOBILE_SECTIONS, moveIndex, NAV_GROUPS, NAV_ITEMS, NAV_PARTS, NAV_SECTIONS, normalizeText, screenForShortcut, groupForPath, groupItems, sectionTabs } from './nav';
 import { campaignHref, LEGACY_ROUTES } from './campaign/steps';
 import { resultsHref } from '@/screens/Resultados/view-state';
 import { redirectHref } from '@/screens/CriarPost/modes';
@@ -47,7 +47,7 @@ describe('NAV_ITEMS', () => {
   });
 
   it('segue a ordem dos grupos da navegação', () => {
-    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'produtos', 'campanha', 'aprovacoes', 'calendario', 'visao-geral', 'caixa', 'leads', 'links', 'marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
+    expect(NAV_ITEMS.map((i) => i.id)).toEqual(['criar', 'produtos', 'campanha', 'aprovacoes', 'calendario', 'caixa', 'leads', 'links', 'visao-geral', 'marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
   });
 
   it('toda tela tem grupo, e os grupos vêm juntos e na ordem da navegação', () => {
@@ -78,13 +78,19 @@ describe('NAV_ITEMS', () => {
 });
 
 describe('seções do menu', () => {
-  it('são seis itens, na ordem do fluxo, e o primeiro é o Criar post', () => {
-    expect(NAV_SECTIONS.map((s) => s.label)).toEqual(['Criar post', 'Produtos', 'Campanhas', 'Aprovações', 'Calendário', 'Resultados', 'Ajustes']);
-    expect(NAV_SECTIONS.map((s) => s.item.href)).toEqual(['/', '/produtos', '/campanha', '/aprovacoes', '/calendario', '/visao-geral', '/marca']);
+  it('são nove itens, na ordem do fluxo, e o primeiro é o Criar post', () => {
+    expect(NAV_SECTIONS.map((s) => s.label)).toEqual(['Criar post', 'Produtos', 'Campanhas', 'Aprovações', 'Calendário', 'Conversas', 'Leads', 'Resultados', 'Ajustes']);
+    expect(NAV_SECTIONS.map((s) => s.item.href)).toEqual(['/', '/produtos', '/campanha', '/aprovacoes', '/calendario', '/caixa', '/leads', '/visao-geral', '/marca']);
   });
 
   it('as seções alcançam todas as telas, sem repetir', () => {
     expect(NAV_GROUPS.flatMap(groupItems).map((i) => i.id).sort()).toEqual(NAV_ITEMS.map((i) => i.id).sort());
+  });
+
+  it('no celular, a barra e o "Mais" juntos têm todas as seções, sem repetir', () => {
+    expect(MOBILE_SECTIONS.map((s) => s.label)).toEqual(['Criar post', 'Aprovações', 'Calendário', 'Conversas', 'Leads']);
+    expect(MOBILE_MORE.map((s) => s.label)).toEqual(['Produtos', 'Campanhas', 'Resultados', 'Ajustes']);
+    expect(MOBILE_SECTIONS.length + MOBILE_MORE.length).toBe(NAV_SECTIONS.length);
   });
 
   it('acha a seção da tela atual, e nenhuma fora do menu', () => {
@@ -96,10 +102,10 @@ describe('seções do menu', () => {
     expect(groupForPath('/login')).toBeNull();
   });
 
-  it('só Resultados e Ajustes têm abas: as outras seções são uma tela só', () => {
-    expect(sectionTabs('/leads').map((i) => i.id)).toEqual(['visao-geral', 'caixa', 'leads', 'links']);
+  it('só Leads e Ajustes têm abas: as outras seções são uma tela só', () => {
+    expect(sectionTabs('/leads').map((i) => i.id)).toEqual(['leads', 'links']);
     expect(sectionTabs('/marca').map((i) => i.id)).toEqual(['marca', 'negocio', 'instagram', 'equipe', 'clientes', 'custos']);
-    for (const path of ['/', '/produtos', '/campanha', '/aprovacoes', '/login']) expect(sectionTabs(path)).toEqual([]);
+    for (const path of ['/', '/produtos', '/campanha', '/aprovacoes', '/caixa', '/visao-geral', '/login']) expect(sectionTabs(path)).toEqual([]);
   });
 });
 

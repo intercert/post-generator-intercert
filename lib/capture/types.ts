@@ -3,11 +3,10 @@
 
 export const LINK_DESTINATIONS = ['formulario', 'whatsapp'] as const;
 export type LinkDestination = (typeof LINK_DESTINATIONS)[number];
-export const DESTINATION_LABEL: Record<LinkDestination, string> = { formulario: 'Formulário', whatsapp: 'Direto para o WhatsApp' };
 
 export const LINK_ORIGINS = ['post', 'story', 'funil', 'anuncio', 'avulso'] as const;
 export type LinkOrigin = (typeof LINK_ORIGINS)[number];
-export const LINK_ORIGIN_LABEL: Record<LinkOrigin, string> = { post: 'Post', story: 'Story', funil: 'Peça de funil', anuncio: 'Anúncio', avulso: 'Avulso' };
+export const LINK_ORIGIN_LABEL: Record<LinkOrigin, string> = { post: 'Post', story: 'Story', funil: 'Peça de funil', anuncio: 'Anúncio', avulso: 'Outro lugar' };
 
 export const CAPTURE_LIMITS = { titulo: 120, aceite: 600, politicaUrl: 500, corpo: 4000 } as const;
 

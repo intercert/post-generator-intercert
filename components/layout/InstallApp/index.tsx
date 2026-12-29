@@ -60,8 +60,8 @@ function currentWay(): InstallWay {
 
 const BUTTON =
   'inline-flex items-center gap-2 min-h-9 px-3 border border-line rounded-full bg-surface-high text-ink text-[0.8125rem] font-medium cursor-pointer whitespace-nowrap [transition:border-color_120ms] hover:border-accent-text sm:max-[899px]:justify-center sm:max-[899px]:size-11 sm:max-[899px]:p-0 max-sm:min-h-11 max-sm:shadow-(--shadow-float)';
-/** No celular a barra de cima não tem espaço: o botão flutua logo acima da barra de baixo. */
-const WRAP = 'relative flex items-center gap-1 max-sm:fixed max-sm:right-3 max-sm:bottom-[calc(var(--nav-clearance)_+_env(safe-area-inset-bottom)_+_4px)]';
+/** No celular a barra de cima não tem espaço: o botão flutua logo acima da barra de baixo. Some com uma conversa aberta (`[data-conversation]`), para não cobrir o envio. */
+const WRAP = 'max-sm:[body:has([data-conversation])_&]:hidden relative flex items-center gap-1 max-sm:fixed max-sm:right-3 max-sm:bottom-[calc(var(--nav-clearance)_+_env(safe-area-inset-bottom)_+_4px)]';
 /** "Agora não", guardado no aparelho. */
 const DISMISSED_KEY = 'post-generator:instalar-app:v1';
 

@@ -7,7 +7,8 @@ import { createLeadFrom, setMark } from '../../caixa-client';
 import type { ItemActionsProps } from './types';
 
 /** "Virar lead" e "Não precisa responder". Nenhum dos dois fala com a pessoa. */
-export default function ItemActions({ kind, autor, texto, jaELead, situacao, chave, onChanged }: ItemActionsProps) {
+export default function ItemActions({ item, onMarked, onLeadCreated }: ItemActionsProps) {
+  const { kind, autor, texto, jaELead, situacao, chave } = item;
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState(false);
   const [error, setError] = useState('');
@@ -25,7 +26,7 @@ export default function ItemActions({ kind, autor, texto, jaELead, situacao, cha
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <>
       <div className="flex flex-wrap items-center gap-2">
         {jaELead || created ? (
           <Link href="/leads" className={PN_LINK}>
@@ -41,6 +42,7 @@ export default function ItemActions({ kind, autor, texto, jaELead, situacao, cha
                 run(async () => {
                   await createLeadFrom(autor, kind, texto);
                   setCreated(true);
+                  onLeadCreated();
                 })
               }
             >
@@ -56,7 +58,7 @@ export default function ItemActions({ kind, autor, texto, jaELead, situacao, cha
             onClick={() =>
               run(async () => {
                 await setMark(kind, chave, situacao !== 'marcado');
-                onChanged();
+                onMarked();
               })
             }
           >
@@ -65,10 +67,10 @@ export default function ItemActions({ kind, autor, texto, jaELead, situacao, cha
         )}
       </div>
       {error && (
-        <p className={ERROR_BOX} role="alert">
+        <p className={`${ERROR_BOX} w-full`} role="alert">
           {error}
         </p>
       )}
-    </div>
+    </>
   );
 }

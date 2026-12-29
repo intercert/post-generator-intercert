@@ -11,7 +11,7 @@ import ProductForm from './_components/ProductForm';
 import ProductList from './_components/ProductList';
 import { ProductsContext } from './context';
 import type { ProdutosProps } from './types';
-import { useFillHeight } from './use-fill-height';
+import { useFillHeight } from '@/hooks/use-fill-height';
 
 const PANEL = `${PN_CARD_BASE} border-line min-h-0`;
 

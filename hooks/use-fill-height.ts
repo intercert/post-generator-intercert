@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 /**
- * Altura que sobra na janela a partir do topo do elemento, para o chat caber inteiro sem rolar a página. Mede de novo
+ * Altura que sobra na janela a partir do topo do elemento, para a lista e a conversa caberem inteiras sem rolar a página. Mede de novo
  * quando a janela muda ou quando um aviso aparece acima.
  */
 export function useFillHeight() {

@@ -1,7 +1,6 @@
 import type { CaptureConfig } from '@/lib/capture/types';
 
-export interface ConfigCardProps {
+export interface FormSettingsProps {
   config: CaptureConfig;
-  baseUrl: string | null;
   onSaved: (config: CaptureConfig) => void;
 }

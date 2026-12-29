@@ -6,20 +6,35 @@ import type { FunnelListItem, FunnelView } from '@/lib/agents/funnel-types';
 import { MAX_POSTS_PER_DAY } from '@/lib/calendar';
 import {
   CAPTURE_LIMITS,
-  DESTINATION_LABEL,
   LINK_DESTINATIONS,
   LINK_ORIGINS,
   LINK_ORIGIN_LABEL,
   type LinkDestination,
-  type LinkOrigin
+  type LinkOrigin,
+  type LinkView
 } from '@/lib/capture/types';
-import { BTN_PRIMARY_SM, ERROR_BOX, INPUT, LABEL, PN_NOTE } from '@/styles/painel';
+import { BTN_PRIMARY, BTN_QUIET, ERROR_BOX, INPUT, LABEL, PN_NOTE } from '@/styles/painel';
 import type { NewLinkFormProps } from './types';
 
 const FIELD = 'flex flex-col gap-1.5';
+const CHOICE =
+  'relative flex cursor-pointer rounded-2xl border-[1.5px] border-line-strong text-ink hover:border-muted has-checked:border-accent-text has-checked:bg-surface-variant has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-text';
+const RADIO = 'absolute inset-0 size-full cursor-pointer opacity-0';
+
+const PLACE_HELP: Record<LinkOrigin, string> = {
+  post: 'Endereço em legenda de post não é clicável. Por isso este link aparece na página do seu perfil, e a legenda pode dizer “link na bio”.',
+  story: 'Cole o endereço na figurinha de link do story.',
+  funil: 'Para uma peça de um funil que você já montou.',
+  anuncio: 'Use o endereço como destino do anúncio.',
+  avulso: 'Para mensagem, e-mail, assinatura, cartão ou onde quiser.'
+};
+const DESTINATION_HELP: Record<LinkDestination, { title: string; text: string }> = {
+  formulario: { title: 'Preenche um formulário', text: 'O contato entra em Leads sozinho.' },
+  whatsapp: { title: 'Abre o seu WhatsApp', text: 'Conta só os cliques. O lead, você cadastra.' }
+};
 const inBio = (origem: LinkOrigin) => origem === 'post' || origem === 'avulso';
 
-export default function NewLinkForm({ temWhatsapp, onCreated }: NewLinkFormProps) {
+export default function NewLinkForm({ temWhatsapp, onCreated, onCancel }: NewLinkFormProps) {
   const [titulo, setTitulo] = useState('');
   const [origem, setOrigem] = useState<LinkOrigin>('post');
   const [destino, setDestino] = useState<LinkDestination>('formulario');
@@ -60,9 +75,9 @@ export default function NewLinkForm({ temWhatsapp, onCreated }: NewLinkFormProps
     setSaving(true);
     setError('');
     try {
-      await apiJson('/api/links', jsonRequest('POST', { titulo, origem, destino: temWhatsapp ? destino : 'formulario', date, slot, funnelId, pieceId, naBio }));
+      const { link } = await apiJson<{ link: LinkView }>('/api/links', jsonRequest('POST', { titulo, origem, destino: temWhatsapp ? destino : 'formulario', date, slot, funnelId, pieceId, naBio }));
       setTitulo('');
-      await onCreated();
+      await onCreated(link);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível criar o link.');
     } finally {
@@ -71,59 +86,44 @@ export default function NewLinkForm({ temWhatsapp, onCreated }: NewLinkFormProps
   }
 
   return (
-    <form className="flex flex-col gap-4 p-5 border border-line rounded-2xl bg-surface" onSubmit={(e) => void submit(e)}>
+    <form className="flex flex-col gap-5 p-5 border border-line rounded-2xl bg-surface" onSubmit={(e) => void submit(e)}>
       <h2 className="font-display text-[1.25rem] font-semibold">Novo link</h2>
-      <label className={FIELD}>
-        <span className={LABEL}>Título (aparece para quem abrir)</span>
-        <input className={INPUT} type="text" maxLength={CAPTURE_LIMITS.titulo} value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
-      </label>
-      <div className="flex flex-wrap gap-4">
-        <label className={`${FIELD} flex-1 min-w-48`}>
-          <span className={LABEL}>De onde é</span>
-          <select
-            className={INPUT}
-            value={origem}
-            onChange={(e) => {
-              const next = e.target.value as LinkOrigin;
-              setOrigem(next);
-              setNaBio(inBio(next));
-            }}
-          >
-            {LINK_ORIGINS.map((o) => (
-              <option key={o} value={o}>
-                {LINK_ORIGIN_LABEL[o]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={`${FIELD} flex-1 min-w-48`}>
-          <span className={LABEL}>Leva para</span>
-          <select className={INPUT} value={temWhatsapp ? destino : 'formulario'} onChange={(e) => setDestino(e.target.value as LinkDestination)} disabled={!temWhatsapp}>
-            {LINK_DESTINATIONS.map((d) => (
-              <option key={d} value={d}>
-                {DESTINATION_LABEL[d]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {!temWhatsapp && <p className={PN_NOTE}>Para levar direto ao WhatsApp, salve o número acima.</p>}
-      {temWhatsapp && destino === 'whatsapp' && (
-        <p className={PN_NOTE}>Direto para o WhatsApp só conta o clique. Para o contato entrar na conta, cadastre o lead com o código que vem na mensagem.</p>
-      )}
+
+      <fieldset className="flex min-w-0 flex-col gap-2">
+        <legend className={`${LABEL} mb-1.5`}>Onde você vai divulgar?</legend>
+        <div className="flex flex-wrap gap-2">
+          {LINK_ORIGINS.map((o) => (
+            <label key={o} className={`${CHOICE} min-h-11 items-center px-4`}>
+              <input
+                className={RADIO}
+                type="radio"
+                name="origem"
+                value={o}
+                checked={origem === o}
+                onChange={() => {
+                  setOrigem(o);
+                  setNaBio(inBio(o));
+                }}
+              />
+              {LINK_ORIGIN_LABEL[o]}
+            </label>
+          ))}
+        </div>
+        <p className={PN_NOTE}>{PLACE_HELP[origem]}</p>
+      </fieldset>
 
       {(origem === 'post' || origem === 'story') && (
         <div className="flex flex-wrap gap-4">
           <label className={FIELD}>
-            <span className={LABEL}>Dia {origem === 'post' ? 'do post' : 'do story (opcional)'}</span>
+            <span className={LABEL}>{origem === 'post' ? 'Dia do post' : 'Dia do story (opcional)'}</span>
             <input className={INPUT} type="date" value={date} onChange={(e) => setDate(e.target.value)} required={origem === 'post'} />
           </label>
           <label className={FIELD}>
-            <span className={LABEL}>Posição no dia</span>
+            <span className={LABEL}>Se houver mais de um no dia, qual?</span>
             <select className={INPUT} value={slot} onChange={(e) => setSlot(Number(e.target.value))}>
               {Array.from({ length: MAX_POSTS_PER_DAY }, (_, i) => (
                 <option key={i + 1} value={i + 1}>
-                  {i + 1}
+                  {i + 1}º do dia
                 </option>
               ))}
             </select>
@@ -167,18 +167,61 @@ export default function NewLinkForm({ temWhatsapp, onCreated }: NewLinkFormProps
         </div>
       )}
 
+      <label className={FIELD}>
+        <span className={LABEL}>Título que a pessoa vai ver</span>
+        <input
+          className={INPUT}
+          type="text"
+          maxLength={CAPTURE_LIMITS.titulo}
+          value={titulo}
+          onChange={(e) => setTitulo(e.target.value)}
+          placeholder="Ex.: Quero um orçamento"
+          required
+        />
+      </label>
+
+      <fieldset className="flex min-w-0 flex-col gap-2">
+        <legend className={`${LABEL} mb-1.5`}>O que acontece quando ela abre?</legend>
+        <div className="grid gap-2 min-[560px]:grid-cols-2">
+          {LINK_DESTINATIONS.map((d) => (
+            <label key={d} className={`${CHOICE} flex-col px-4 py-3`}>
+              <input
+                className={RADIO}
+                type="radio"
+                name="destino"
+                value={d}
+                checked={(temWhatsapp ? destino : 'formulario') === d}
+                disabled={d === 'whatsapp' && !temWhatsapp}
+                onChange={() => setDestino(d)}
+              />
+              <span className="font-semibold">{DESTINATION_HELP[d].title}</span>
+              <span className="text-[0.8125rem] text-muted">
+                {d === 'whatsapp' && !temWhatsapp ? 'Antes, salve o seu número em “WhatsApp e privacidade”.' : DESTINATION_HELP[d].text}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <label className="flex items-center gap-2.5">
         <input className="size-4" type="checkbox" checked={naBio} onChange={(e) => setNaBio(e.target.checked)} />
-        Mostrar na página da bio
+        Mostrar também na página do meu perfil
       </label>
       {error && (
         <p className={ERROR_BOX} role="alert">
           {error}
         </p>
       )}
-      <button type="submit" className={`${BTN_PRIMARY_SM} self-start`} disabled={saving}>
-        {saving ? 'Criando…' : 'Criar link'}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className={BTN_PRIMARY} disabled={saving}>
+          {saving ? 'Criando…' : 'Criar link'}
+        </button>
+        {onCancel && (
+          <button type="button" className={BTN_QUIET} onClick={onCancel}>
+            Cancelar
+          </button>
+        )}
+      </div>
     </form>
   );
 }

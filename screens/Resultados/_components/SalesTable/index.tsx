@@ -38,7 +38,7 @@ export default function SalesTable() {
       {!rows && !error && <p className={NO_DATA}>Carregando…</p>}
       {rows?.length === 0 && (
         <p className={NO_DATA}>
-          Sem dado ainda. <Link href="/links">Crie um link rastreado</Link> para saber qual publicação traz contato.
+          Sem dado ainda. <Link href="/links">Crie um link para divulgar</Link> para saber qual publicação traz contato.
         </p>
       )}
       {rows && rows.length > 0 && (

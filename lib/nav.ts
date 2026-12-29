@@ -1,9 +1,9 @@
 // Telas e atalhos do painel: a navegação (lateral e do celular) e a paleta ⌘K leem a mesma lista. Funções puras, sem tela nem rede.
 
-export type NavGroup = 'Criar' | 'Produtos' | 'Campanhas' | 'Aprovações' | 'Calendário' | 'Resultados' | 'Ajustes';
+export type NavGroup = 'Criar' | 'Produtos' | 'Campanhas' | 'Aprovações' | 'Calendário' | 'Conversas' | 'Leads' | 'Resultados' | 'Ajustes';
 
 /** As seções do menu, na ordem do fluxo. Cada uma é um item; as telas de dentro viram abas no topo. */
-export const NAV_GROUPS: readonly NavGroup[] = ['Criar', 'Produtos', 'Campanhas', 'Aprovações', 'Calendário', 'Resultados', 'Ajustes'];
+export const NAV_GROUPS: readonly NavGroup[] = ['Criar', 'Produtos', 'Campanhas', 'Aprovações', 'Calendário', 'Conversas', 'Leads', 'Resultados', 'Ajustes'];
 
 export interface NavItem {
   id: string;
@@ -26,10 +26,10 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'campanha', href: '/campanha', label: 'Campanha completa', shortcut: 'k', group: 'Campanhas', keywords: ['campanha', 'completa', 'vender', 'pacote', 'lancamento'] },
   { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Aprovações', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Calendário', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
+  { id: 'caixa', href: '/caixa', label: 'Comentários e Direct', shortcut: 'x', group: 'Conversas', keywords: ['conversas', 'caixa de entrada', 'inbox', 'comentario', 'mensagem', 'direct', 'responder', 'instagram'] },
+  { id: 'leads', href: '/leads', label: 'Leads', shortcut: 'w', group: 'Leads', keywords: ['contatos', 'clientes em potencial', 'crm', 'vendas', 'negocios', 'kanban', 'prospects'] },
+  { id: 'links', href: '/links', label: 'Links para divulgar', group: 'Leads', keywords: ['link rastreado', 'bio', 'perfil', 'captura', 'captar', 'contatos', 'formulario', 'whatsapp', 'lgpd', 'cliques'] },
   { id: 'visao-geral', href: '/visao-geral', label: 'Resultados', shortcut: 'v', group: 'Resultados', keywords: ['visao geral', 'inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
-  { id: 'caixa', href: '/caixa', label: 'Comentários e Direct', shortcut: 'x', group: 'Resultados', keywords: ['caixa de entrada', 'inbox', 'comentario', 'mensagem', 'direct', 'responder', 'instagram'] },
-  { id: 'leads', href: '/leads', label: 'Leads', shortcut: 'w', group: 'Resultados', keywords: ['contatos', 'clientes em potencial', 'crm', 'vendas', 'negocios', 'kanban', 'prospects'] },
-  { id: 'links', href: '/links', label: 'Links e captura', group: 'Resultados', keywords: ['link rastreado', 'bio', 'captura', 'formulario', 'whatsapp', 'lgpd', 'cliques'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Ajustes', keywords: ['marca', 'cores', 'logo', 'visual'] },
   { id: 'negocio', href: '/negocio', label: 'Ficha do negócio', shortcut: 'h', group: 'Ajustes', keywords: ['negocio', 'produtos', 'precos', 'descontos', 'duvidas', 'objecoes', 'atendimento'] },
   { id: 'instagram', href: '/instagram', label: 'Instagram', group: 'Ajustes', keywords: ['conexao', 'conta', 'token', 'conectar', 'reconectar'] },
@@ -80,6 +80,11 @@ export const NAV_SECTIONS: readonly NavSection[] = NAV_GROUPS.map((group) => {
   const item = groupItems(group)[0]!;
   return { group, label: item.create ? item.label : group, item };
 });
+
+/** As seções que cabem na barra do celular; as outras abrem no "Mais". As que têm aviso ficam sempre à vista. */
+const MOBILE_GROUPS: readonly NavGroup[] = ['Criar', 'Aprovações', 'Calendário', 'Conversas', 'Leads'];
+export const MOBILE_SECTIONS: readonly NavSection[] = NAV_SECTIONS.filter((s) => MOBILE_GROUPS.includes(s.group));
+export const MOBILE_MORE: readonly NavSection[] = NAV_SECTIONS.filter((s) => !MOBILE_GROUPS.includes(s.group));
 
 /** As abas do topo: as telas da seção aberta. Seção de uma tela só não tem abas. */
 export function sectionTabs(pathname: string): NavItem[] {

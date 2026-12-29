@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import CopyButton from '@/components/ui/CopyButton';
 import { apiJson, jsonRequest } from '@/lib/api-client';
-import { DESTINATION_LABEL, LINK_ORIGIN_LABEL } from '@/lib/capture/types';
+import { LINK_ORIGIN_LABEL } from '@/lib/capture/types';
 import { formatDay } from '@/lib/leads/lead-view';
 import { BTN_QUIET_SM, ERROR_BOX, PN_NOTE } from '@/styles/painel';
 import type { LinkListProps } from './types';
@@ -35,23 +35,31 @@ export default function LinkList({ links, baseUrl, onChanged }: LinkListProps) {
           {error}
         </p>
       )}
-      {links.length === 0 && <p className={PN_NOTE}>Nenhum link ainda.</p>}
       <ul className="flex flex-col gap-3">
         {links.map((link) => {
           const address = `${baseUrl ?? ''}/c/${link.codigo}`;
           return (
             <li key={link.id} className="flex flex-col gap-2 p-4 border border-line rounded-2xl bg-surface">
-              <p className="font-semibold [overflow-wrap:anywhere]">{link.titulo}</p>
-              <p className={PN_NOTE}>
-                {LINK_ORIGIN_LABEL[link.origem]}
-                {link.date ? ` de ${formatDay(link.date)}, posição ${link.slot}` : ''} · {DESTINATION_LABEL[link.destino]} · {link.cliques} {link.cliques === 1 ? 'clique' : 'cliques'}
-                {link.ativo ? '' : ' · Desativado'}
-              </p>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-semibold [overflow-wrap:anywhere]">{link.titulo}</p>
+                  <p className={PN_NOTE}>
+                    {LINK_ORIGIN_LABEL[link.origem]}
+                    {link.date ? ` de ${formatDay(link.date)}${link.slot && link.slot > 1 ? `, ${link.slot}º do dia` : ''}` : ''} · abre {link.destino === 'whatsapp' ? 'o WhatsApp' : 'o formulário'}
+                    {link.naBio && link.ativo ? ' · na página do perfil' : ''}
+                    {link.ativo ? '' : ' · Desativado'}
+                  </p>
+                </div>
+                <p className="flex-none text-right">
+                  <strong className="block font-mono text-[1.25rem] leading-tight font-medium tabular-nums">{link.cliques}</strong>
+                  <span className={PN_NOTE}>{link.cliques === 1 ? 'clique' : 'cliques'}</span>
+                </p>
+              </div>
               <p className="font-mono text-[0.8125rem] [overflow-wrap:anywhere]">{address}</p>
               <div className="flex flex-wrap items-center gap-2">
                 {baseUrl && <CopyButton text={address} label={`o endereço de ${link.titulo}`} />}
                 <button type="button" className={BTN_QUIET_SM} disabled={busy === link.id} onClick={() => void change(link.id, { naBio: !link.naBio })}>
-                  {link.naBio ? 'Tirar da bio' : 'Pôr na bio'}
+                  {link.naBio ? 'Tirar do perfil' : 'Mostrar no perfil'}
                 </button>
                 <button type="button" className={BTN_QUIET_SM} disabled={busy === link.id} onClick={() => void change(link.id, { ativo: !link.ativo })}>
                   {link.ativo ? 'Desativar' : 'Reativar'}

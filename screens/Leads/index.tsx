@@ -2,9 +2,10 @@
 
 import './leads.css';
 import { useRef, useState } from 'react';
+import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import { cn } from '@/lib/utils';
-import { BTN_PRIMARY, BTN_PRIMARY_SM, BTN_QUIET_SM, PN_PAGE } from '@/styles/painel';
+import { BTN_PRIMARY, BTN_PRIMARY_SM, BTN_QUIET, BTN_QUIET_SM, PN_PAGE } from '@/styles/painel';
 import { isOpenStage } from '@/lib/leads/lead';
 import { LEAD_STAGES, LEAD_STAGE_LABEL, isLeadStage, type LeadStage, type LeadView } from '@/lib/leads/lead-types';
 import { formatRate, formatSum, plural } from '@/lib/leads/lead-view';
@@ -120,6 +121,10 @@ export default function Leads() {
           <button type="button" className={BTN_PRIMARY} onClick={() => openPanel({ kind: 'novo' })}>
             Cadastrar o primeiro lead
           </button>
+          <p>Ou deixe que cheguem sozinhos: quem preenche o formulário de um link seu aparece aqui.</p>
+          <Link href="/links" className={BTN_QUIET}>
+            Criar um link para divulgar
+          </Link>
         </section>
       )}
 

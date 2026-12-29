@@ -173,6 +173,14 @@ export const NAV_ICONS: Record<string, ReactNode> = {
 
 export const ICON_SPARKLE = icon(<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z" />, 16);
 
+export const ICON_MORE = icon(
+  <>
+    <circle cx="5" cy="12" r="1.2" />
+    <circle cx="12" cy="12" r="1.2" />
+    <circle cx="19" cy="12" r="1.2" />
+  </>
+);
+
 export const ICON_UNFOLD = icon(<path d="M8 9l4-4 4 4M8 15l4 4 4-4" />, 16);
 
 export const ICON_ARROW = icon(<path d="M5 12h14M13 6l6 6-6 6" />, 16);
@@ -220,6 +228,8 @@ export const GROUP_ICONS: Record<NavGroup, ReactNode> = {
   Campanhas: NAV_ICONS.campanha,
   Aprovações: NAV_ICONS.aprovacoes,
   Calendário: NAV_ICONS.calendario,
+  Conversas: NAV_ICONS.pedidos,
+  Leads: NAV_ICONS.leads,
   Resultados: icon(<path d="m3 17 6-6 4 4 8-8M15 7h6v6" />),
   Ajustes: icon(
     <>
