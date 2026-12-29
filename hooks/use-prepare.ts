@@ -12,6 +12,7 @@ import { DEFAULT_FORMAT_ID, getFormat } from '@/lib/formats';
 import { PROVIDERS } from '@/lib/generate/screen-constants';
 import { requestPost, toSavePayload } from '@/lib/generate/screen-request';
 import { postsStore, savePost } from '@/lib/post-store';
+import { isStoryFormat } from '@/lib/publishing/constants';
 import { approvedDays, type ApprovedResult } from '@/lib/prepare/approved';
 import { formatOfEntry, prepareEntry } from '@/lib/prepare/prepare-entry';
 import { createPrepareQueue, type PrepareItem } from '@/lib/prepare/queue';
@@ -72,6 +73,7 @@ export function usePrepare(): (entry: CalendarEntry) => void {
               const current = calendarStore.getSnapshot().data.find((e) => e.date === date && e.slot === slot);
               return current?.status === 'pendente' ? setEntryStatus(current, 'gerado') : null;
             },
+            isStoryPost: () => isStoryFormat(postsStore.getSnapshot().data[key]?.formatId ?? ''),
             requestPlan: async () => (await requestPlan(date, slot)).quandoTexto
           },
           entry

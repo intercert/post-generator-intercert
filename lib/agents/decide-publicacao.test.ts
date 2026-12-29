@@ -60,7 +60,7 @@ describe('aprovar um plano de publicação', () => {
     const { state, deps } = setup([task()]);
     const r = await aprovar(deps, WS, 'tarefa:p1');
     expect(r).toMatchObject({ id: 'tarefa:p1', origem: 'tarefa', estado: 'aprovada', href: null });
-    expect(state.scheduled).toEqual([{ ws: WS, date: '2026-12-18', slot: 1, quando: '2026-12-18T12:00:00-03:00' }]);
+    expect(state.scheduled).toEqual([{ ws: WS, date: '2026-12-18', slot: 1, quando: '2026-12-18T12:00:00-03:00', story: false }]);
     expect(state.rows[0]).toMatchObject({ estado: 'aprovada', decididaEm: NOW });
     expect(state.decided[0].output).toBeUndefined();
   });

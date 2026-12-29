@@ -4,7 +4,7 @@ import { confirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCallback, useEffect, useState } from 'react';
 import { apiJson, errorFrom, jsonRequest, readKeepAliveJson } from '@/lib/api-client';
 import { updatePostCaption } from '@/lib/post-store';
-import { CAPTION_LIMIT, PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
+import { CAPTION_LIMIT, PUBLISHABLE_FORMATS, UNPUBLISHABLE_FORMAT, isStoryFormat } from '@/lib/publishing/constants';
 import type { PublicationView } from '@/lib/publishing/types';
 import { ICON_CALENDAR_SMALL } from '@/components/ui/NavIcons';
 import { calendarStore } from '@/hooks/use-calendar';
@@ -48,6 +48,8 @@ export default function PublishBlock({ date, slot, formatId, caption }: PublishB
   const [error, setError] = useState('');
   const [when, setWhen] = useState('');
   const account = useAccountView();
+  const story = isStoryFormat(formatId);
+  const what = story ? 'story' : 'post';
   const title = account?.conectada ? `Publicar em @${account.username}` : 'Publicar no Instagram';
 
   const fetchLatest = useCallback(
@@ -72,14 +74,14 @@ export default function PublishBlock({ date, slot, formatId, caption }: PublishB
         <h2 id="publicar-titulo" className={CP_TITLE}>
           {title}
         </h2>
-        <p className={CP_HINT}>Por enquanto o painel só publica posts de feed (quadrado ou retrato) no Instagram. Stories ainda não.</p>
+        <p className={CP_HINT}>{UNPUBLISHABLE_FORMAT}</p>
       </section>
     );
   }
 
   const done = publication?.estado === 'publicada';
   const scheduled = publication?.estado === 'agendada';
-  const overLimit = caption.length > CAPTION_LIMIT;
+  const overLimit = !story && caption.length > CAPTION_LIMIT;
   const locked = busy || done || scheduled || overLimit || publication?.estado === 'publicando';
 
   /** Salva a legenda editada, pede ao servidor e guarda a publicação devolvida; erros viram a mensagem da tela. */
@@ -87,8 +89,8 @@ export default function PublishBlock({ date, slot, formatId, caption }: PublishB
     setBusy(true);
     setError('');
     try {
-      // A legenda editada na tela precisa estar salva antes: o servidor publica a que está no banco
-      await updatePostCaption(date, slot, caption);
+      // A legenda editada na tela precisa estar salva antes: o servidor publica a que está no banco (story não tem)
+      if (!story) await updatePostCaption(date, slot, caption);
       const res = await run();
       if (!res.ok) throw new Error(await errorFrom(res, fallback));
       const data = await readKeepAliveJson<{ publication: PublicationView }>(res, fallback);
@@ -103,9 +105,11 @@ export default function PublishBlock({ date, slot, formatId, caption }: PublishB
   }
 
   async function publishNow() {
-    if (!(await confirmDialog({ title: 'Publicar agora?', text: 'O post vai ao ar no Instagram da empresa. Depois de publicado, só dá para excluir no próprio Instagram.', confirmLabel: 'Publicar' }))) return;
+    if (!(await confirmDialog({ title: 'Publicar agora?', text: story
+      ? 'O story vai ao ar no Instagram da empresa, sem legenda, e fica 24 horas. Depois de publicado, só dá para excluir no próprio Instagram.'
+      : 'O post vai ao ar no Instagram da empresa. Depois de publicado, só dá para excluir no próprio Instagram.', confirmLabel: 'Publicar' }))) return;
     // O servidor marcou o item como postado; a tela do calendário precisa saber
-    void send(() => fetch('/api/publications', jsonRequest('POST', { date, slot })), 'Não foi possível publicar agora.', () => calendarStore.refresh());
+    void send(() => fetch('/api/publications', jsonRequest('POST', { date, slot, story })), 'Não foi possível publicar agora.', () => calendarStore.refresh());
   }
 
   async function schedule() {
@@ -118,15 +122,15 @@ export default function PublishBlock({ date, slot, formatId, caption }: PublishB
       setError(`O horário precisa ser pelo menos ${MIN_LEAD_MINUTES} minutos no futuro.`);
       return;
     }
-    if (!(await confirmDialog({ title: 'Agendar a publicação?', text: `Este post será agendado para ${fmt(target.toISOString())}. O painel o publica sozinho nessa hora.`, confirmLabel: 'Agendar' }))) return;
+    if (!(await confirmDialog({ title: 'Agendar a publicação?', text: `Este ${what} será agendado para ${fmt(target.toISOString())}. O painel o publica sozinho nessa hora.`, confirmLabel: 'Agendar' }))) return;
     // O servidor marcou o item como agendado; a tela do calendário precisa saber
-    void send(() => fetch('/api/publications', jsonRequest('POST', { date, slot, agendarPara: target.toISOString() })), 'Não foi possível agendar.', () =>
+    void send(() => fetch('/api/publications', jsonRequest('POST', { date, slot, story, agendarPara: target.toISOString() })), 'Não foi possível agendar.', () =>
       calendarStore.refresh()
     );
   }
 
   async function cancel() {
-    if (!publication || !(await confirmDialog({ title: 'Cancelar o agendamento?', text: 'O post não será publicado.', confirmLabel: 'Cancelar agendamento', cancelLabel: 'Voltar', danger: true }))) return;
+    if (!publication || !(await confirmDialog({ title: 'Cancelar o agendamento?', text: `O ${what} não será publicado.`, confirmLabel: 'Cancelar agendamento', cancelLabel: 'Voltar', danger: true }))) return;
     setBusy(true);
     setError('');
     try {
@@ -175,8 +179,8 @@ export default function PublishBlock({ date, slot, formatId, caption }: PublishB
       {scheduled && publication?.agendadaPara && (
         <p className={CP_NOTE_SCHED} role="status">
           Agendado para {fmt(publication.agendadaPara)}. O painel publica sozinho nessa hora, desde que o agendador do servidor esteja
-          ligado; pode atrasar até {MIN_LEAD_MINUTES} minutos. Vai ao ar a legenda e a arte do momento do agendamento: para mudar,
-          cancele o agendamento antes.
+          ligado; pode atrasar até {MIN_LEAD_MINUTES} minutos. Vai ao ar {story ? 'a arte' : 'a legenda e a arte'} do momento do agendamento:
+          para mudar, cancele o agendamento antes.
         </p>
       )}
       {error && (
@@ -192,6 +196,13 @@ export default function PublishBlock({ date, slot, formatId, caption }: PublishB
       {overLimit && (
         <p role="alert" className={CP_ERROR}>
           A legenda passa de {CAPTION_LIMIT} caracteres, o limite do Instagram. Reduza a legenda para publicar.
+        </p>
+      )}
+
+      {story && !done && (
+        <p className={CP_HINT}>
+          Story vai sem legenda e sem figurinhas (link, enquete ou localização) e fica 24 horas no ar. A Meta só publica story por aqui
+          em conta Comercial (Business).
         </p>
       )}
 

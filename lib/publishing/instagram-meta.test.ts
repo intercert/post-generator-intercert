@@ -72,7 +72,8 @@ describe('provedor do Instagram pela Meta', () => {
     const fetchImpl = reply(200, { id: 'cont-1' });
     const result = await metaProvider(fetchImpl as unknown as typeof fetch).criarConteiner(TOKEN, ID, {
       imageUrl: 'https://painel.exemplo.com/api/public/media/p1/123-abc',
-      legenda: 'Olá, mundo'
+      legenda: 'Olá, mundo',
+      story: false
     });
     expect(result).toEqual({ creationId: 'cont-1' });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [URL, RequestInit];
@@ -103,7 +104,7 @@ describe('provedor do Instagram pela Meta', () => {
 
   it('E02-REQ-07: a Meta recusa a publicação e o motivo sobe, sem o token', async () => {
     const body = { error: { message: `Falha com ${TOKEN}`, code: 9004, error_subcode: 2207052 } };
-    const error = await failure(metaProvider(reply(400, body) as unknown as typeof fetch).criarConteiner(TOKEN, ID, { imageUrl: 'https://x/y', legenda: '' }));
+    const error = await failure(metaProvider(reply(400, body) as unknown as typeof fetch).criarConteiner(TOKEN, ID, { imageUrl: 'https://x/y', legenda: '', story: false }));
     expect(error.status).toBe(400);
     expect(error.message).toContain('código 9004');
     expect(error.message).not.toContain(TOKEN);

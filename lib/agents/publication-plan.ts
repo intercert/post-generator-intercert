@@ -13,6 +13,8 @@ export interface PublicationPlan {
   quando: string;
   /** Uma frase em português que explica a escolha. */
   motivo: string;
+  /** Presente (true) quando o post é um story. Planos sem o campo são de feed. */
+  story?: boolean;
 }
 
 /** O dia (YYYY-MM-DD) de São Paulo em que o instante cai. */
@@ -77,5 +79,5 @@ export function readPlan(output: unknown): PublicationPlan | null {
   const slot = o.slot === 1 || o.slot === 2 ? o.slot : null;
   const quando = typeof o.quando === 'string' && Number.isFinite(Date.parse(o.quando)) ? o.quando : null;
   if (!isValidDate(o.date) || !slot || !quando) return null;
-  return { date: o.date, slot, quando, motivo: typeof o.motivo === 'string' ? o.motivo.trim() : '' };
+  return { date: o.date, slot, quando, motivo: typeof o.motivo === 'string' ? o.motivo.trim() : '', ...(o.story === true ? { story: true } : {}) };
 }

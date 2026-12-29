@@ -16,7 +16,7 @@ describe('próximo passo depois de aprovar', () => {
   });
 
   it('formato que o painel não publica não promete publicação', () => {
-    expect(nextStepOfTask('arte', 't2', { ...art, formatId: 'instagram-story' })).toMatchObject({ rotulo: 'Abrir o post' });
+    expect(nextStepOfTask('arte', 't2', { ...art, formatId: 'facebook-story' })).toMatchObject({ rotulo: 'Abrir o post' });
   });
 
   it('carrossel vai para o Calendário', () => {

@@ -62,10 +62,17 @@ export function metaProvider(fetchImpl: typeof fetch = fetch): PublishingProvide
     },
 
     async criarConteiner(token, igUserId, post) {
-      const body = await call('POST', `${encodeURIComponent(igUserId)}/media`, token, {
-        image_url: post.imageUrl,
-        caption: post.legenda
-      });
+      const params: Record<string, string> = post.story ? { image_url: post.imageUrl, media_type: 'STORIES' } : { image_url: post.imageUrl, caption: post.legenda };
+      let body: unknown;
+      try {
+        body = await call('POST', `${encodeURIComponent(igUserId)}/media`, token, params);
+      } catch (error) {
+        // Só conta Comercial publica story por API; a Meta recusa as de criador com o código 10
+        if (post.story && error instanceof MetaRefusal && error.code === 10) {
+          throw new MetaRefusal(`${error.message} Story só é publicado por API em conta Comercial (Business) do Instagram.`, error.code, error.detail);
+        }
+        throw error;
+      }
       return { creationId: idOf(body, 'o identificador do contêiner') };
     },
 

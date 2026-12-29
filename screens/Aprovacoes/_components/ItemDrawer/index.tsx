@@ -14,6 +14,7 @@ import NextStepBlock from '@/components/ui/NextStepBlock';
 import { stepOfResult } from '@/lib/agents/next-step';
 import { decideItem, type DecisionBody } from '@/lib/agents/inbox-client';
 import { quandoFromLocalInput } from '@/lib/agents/publication-plan';
+import { isStoryFormat } from '@/lib/publishing/constants';
 import PublicationPlan, { editedQuando } from '../PublicationPlan';
 import { FORM_INPUT, FORM_LABEL, btn } from '@/styles/agencia';
 import { ACTIONS, BLOCK, BLOCK_SOFT, BLOCK_TEXT, BLOCK_TITLE, ERROR, FIELD, KICKER, SOFT } from '@/styles/aprovacoes';
@@ -31,6 +32,17 @@ function PlanCaption({ src }: { src: string }) {
   const [, date, slot] = /posts\/([\d-]+)\/image\?slot=(\d+)/.exec(src) ?? [];
   const post = useSavedPosts()[`${date}:${slot}`];
   if (!post) return null;
+  if (isStoryFormat(post.formatId)) {
+    return (
+      <section className={BLOCK} aria-label="Formato">
+        <h3 className={BLOCK_TITLE}>Story</h3>
+        <p className={BLOCK_TEXT}>Vai aos stories, sem legenda, e fica 24 horas no ar.</p>
+        <Link className="text-[0.875rem] font-semibold text-accent-text" href={`/?data=${date}&pos=${slot}`}>
+          Gerar de novo
+        </Link>
+      </section>
+    );
+  }
   return (
     <section className={BLOCK} aria-label="Legenda">
       <h3 className={BLOCK_TITLE}>Legenda</h3>

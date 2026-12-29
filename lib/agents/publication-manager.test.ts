@@ -194,9 +194,9 @@ describe('bloqueios', () => {
     }
   });
 
-  it('foto padrão antiga e story não se publicam', async () => {
+  it('foto padrão antiga e formato de outra rede não se publicam', async () => {
     expect(await blocked({ post: { formatId: 'instagram-feed-quadrado', imageProvider: PLACEHOLDER_IMAGE_PROVIDER, hasImage: true } })).toMatchObject({ bloqueio: { codigo: 'foto_padrao' } });
-    expect(await blocked({ post: { formatId: 'instagram-story', imageProvider: 'gemini', hasImage: true } })).toMatchObject({ bloqueio: { codigo: 'formato' } });
+    expect(await blocked({ post: { formatId: 'facebook-story', imageProvider: 'gemini', hasImage: true } })).toMatchObject({ bloqueio: { codigo: 'formato' } });
   });
 
   it('sem conta: "Conecte o Instagram"; conta vencida ou revogada: pede para conectar de novo', async () => {

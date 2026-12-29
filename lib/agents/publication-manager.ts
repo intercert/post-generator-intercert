@@ -8,7 +8,7 @@
 import { ApiError } from '@/lib/api-error';
 import { BAND_LABELS, WEEKDAY_NAMES, type HeatmapData } from '@/lib/account-view';
 import { formatDay, type Slot } from '@/lib/calendar';
-import { PLACEHOLDER_IMAGE_PROVIDER, PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
+import { PLACEHOLDER_IMAGE_PROVIDER, PUBLISHABLE_FORMATS, UNPUBLISHABLE_FORMAT, isStoryFormat } from '@/lib/publishing/constants';
 import type { StoredAccount } from '@/lib/publishing/instagram-account';
 import { blockedMessage, usableAccount } from '@/lib/publishing/publish';
 import type { PublicationEstado } from '@/lib/publishing/types';
@@ -162,7 +162,7 @@ export async function planPublication(deps: PlanDeps, workspaceId: string, date:
     return block('foto_padrao', 'A imagem deste post é a foto padrão antiga. Gere a arte de novo antes de publicar.', { rotulo: 'Gerar a arte de novo', href: artHref(date, slot) });
   }
   if (!PUBLISHABLE_FORMATS.includes(post.formatId)) {
-    return block('formato', 'Por enquanto o painel só publica posts de feed (quadrado ou retrato). Stories ainda não.', null);
+    return block('formato', UNPUBLISHABLE_FORMAT, null);
   }
 
   const account = await deps.repo.account(workspaceId);
@@ -182,7 +182,7 @@ export async function planPublication(deps: PlanDeps, workspaceId: string, date:
   const now = (deps.now ?? (() => new Date()))();
   const plano = proposeTime({ date, slot, now, heatmap: await deps.repo.activity(workspaceId) });
   if (!plano) return block('data_longe', 'O dia deste post está longe demais para agendar. Escolha uma data dentro de um ano.', null);
-  return { ok: true, plano };
+  return { ok: true, plano: isStoryFormat(post.formatId) ? { ...plano, story: true } : plano };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -219,7 +219,7 @@ function viewOf(id: string, createdAt: Date, plan: PublicationPlan): PlanView {
   return { tarefaId: id, ...plan, quandoTexto: formatQuando(plan.quando), criadoEm: createdAt.toISOString() };
 }
 
-export const planTitle = (date: string, slot: Slot): string => `Publicar o post de ${formatDay(date)}${slot > 1 ? ` (${slot}º do dia)` : ''}`;
+export const planTitle = (date: string, slot: Slot, story = false): string => `Publicar o ${story ? 'story' : 'post'} de ${formatDay(date)}${slot > 1 ? ` (${slot}º do dia)` : ''}`;
 
 /** O plano que já espera o dono para este post, ou null. */
 export async function findWaitingPlan(tasks: PlanTaskRepo, workspaceId: string, date: string, slot: Slot): Promise<PlanView | null> {
@@ -240,7 +240,7 @@ export async function requestPlan(deps: PlanDeps & { tasks: PlanTaskRepo }, work
   }
   const result = await planPublication(deps, workspaceId, date, slot);
   if (!result.ok) return result;
-  const saved = await deps.tasks.create(workspaceId, { titulo: planTitle(date, slot), input: { date, slot }, output: result.plano });
+  const saved = await deps.tasks.create(workspaceId, { titulo: planTitle(date, slot, result.plano.story), input: { date, slot }, output: result.plano });
   return { ok: true, plano: viewOf(saved.id, saved.createdAt, result.plano) };
 }
 

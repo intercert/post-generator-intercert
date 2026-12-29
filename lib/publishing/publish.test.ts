@@ -311,7 +311,7 @@ describe('aprovar e publicar agora', () => {
     });
     it('E01-REQ-09: sem a chave de cifra', () => refused({ env: { PUBLIC_BASE_URL: ENV.PUBLIC_BASE_URL } }, 503, 'proteção do token'));
     it('sem post salvo no dia', () => refused({ m: memory({ post: null }) }, 404, 'ainda não tem post'));
-    it('story não é publicado', () => refused({ m: memory({ post: post({ formatId: 'instagram-story' }) }) }, 400, 'feed'));
+    it('formato de outra rede não é publicado', () => refused({ m: memory({ post: post({ formatId: 'facebook-story' }) }) }, 400, 'feed'));
     it('R-22: post salvo com a foto padrão antiga não se publica', () =>
       refused({ m: memory({ post: post({ imageProvider: PLACEHOLDER_IMAGE_PROVIDER }) }) }, 400, 'foto padrão antiga'));
     it('legenda acima de 2.200 caracteres', () => refused({ m: memory({ post: post({ legenda: 'a'.repeat(2201) }) }) }, 400, '2200'));

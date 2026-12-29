@@ -124,7 +124,7 @@ describe('regravar o post', () => {
 
 describe('situação do dia no calendário', () => {
   const create = (agendadaPara?: Date) =>
-    prismaPublicationRepo().create('w1', { date: DATE, slot: 1, igUserId: 'ig', legenda: 'l', jpeg: new Uint8Array([1]), approvedAt: new Date(), agendadaPara });
+    prismaPublicationRepo().create('w1', { date: DATE, slot: 1, igUserId: 'ig', legenda: 'l', story: false, jpeg: new Uint8Array([1]), approvedAt: new Date(), agendadaPara });
 
   it('agendar marca "agendado"; aprovar para publicar já não marca', async () => {
     seed(null, 'gerado');

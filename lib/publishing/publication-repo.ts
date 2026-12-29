@@ -105,7 +105,7 @@ export function prismaPublicationRepo(): PublicationRepo {
         where: { estado: 'agendada', agendadaPara: { lte: now } },
         orderBy: { agendadaPara: 'asc' },
         take: limit,
-        select: { id: true, workspaceId: true, date: true, slot: true, igUserId: true, legenda: true, agendadaPara: true, creationId: true }
+        select: { id: true, workspaceId: true, date: true, slot: true, igUserId: true, legenda: true, agendadaPara: true, creationId: true, story: true }
       });
       return rows.flatMap((r) => (r.agendadaPara ? [{ ...r, agendadaPara: r.agendadaPara }] : []));
     },

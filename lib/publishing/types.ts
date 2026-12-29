@@ -33,9 +33,10 @@ export interface PublishingProvider {
   /** Cota de publicações por API nas últimas 24 h. */
   lerLimite(token: string, igUserId: string): Promise<PublishingLimit>;
   /** Primeiro passo de publicar: a Meta baixa a imagem da URL pública e prepara o contêiner. */
-  criarConteiner(token: string, igUserId: string, post: { imageUrl: string; legenda: string }): Promise<{ creationId: string }>;
+  /** Com `story` o contêiner é de story (`media_type=STORIES`) e a legenda não é enviada. */
+  criarConteiner(token: string, igUserId: string, post: { imageUrl: string; legenda: string; story: boolean }): Promise<{ creationId: string }>;
   statusConteiner(token: string, creationId: string): Promise<{ status: ContainerStatus; detalhe?: string }>;
-  /** Segundo passo: publica o contêiner pronto no feed. */
+  /** Segundo passo: publica o contêiner pronto (no feed ou nos stories, conforme ele foi criado). */
   publicarConteiner(token: string, igUserId: string, creationId: string): Promise<{ mediaId: string }>;
   /** Números de um post já publicado. Lança ApiError com o motivo se a rede social recusar. */
   lerInsights(token: string, mediaId: string): Promise<InsightsResult>;

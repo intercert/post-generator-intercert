@@ -7,6 +7,7 @@ import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-acco
 import {
   AMBIGUOUS_NOTE,
   CONCURRENT_NOTE,
+  KIND_CHANGED_NOTE,
   makeJpeg,
   prepare,
   publicBaseUrl,
@@ -17,6 +18,7 @@ import {
   type StuckPublication,
   type Timing
 } from '@/lib/publishing/publish';
+import { isStoryFormat } from '@/lib/publishing/constants';
 import { decryptToken, readEncryptionKey, type Env } from '@/lib/publishing/token-vault';
 import type { PublicationView, PublishingProvider } from '@/lib/publishing/types';
 
@@ -48,6 +50,8 @@ export interface ScheduleArgs extends Pick<Timing, 'now'> {
   slot: number;
   /** Horário escolhido (ISO 8601, em UTC ou com fuso). */
   agendarPara: unknown;
+  /** O que o dono viu ao aprovar (story ou feed). Se o post do dia for do outro tipo, nada é agendado. */
+  story?: boolean;
   env?: Env;
   toJpeg: (png: Uint8Array) => Promise<Uint8Array>;
 }
@@ -64,9 +68,9 @@ export async function schedulePost(args: ScheduleArgs): Promise<PublicationView>
   }
   if (when.getTime() > now.getTime() + MAX_LEAD_MS) throw new ApiError('O horário está longe demais. Escolha uma data dentro de um ano.', 400);
 
-  const { account, post } = await prepare({ repo, accounts, workspaceId, date, slot, env });
+  const { account, post, story, legenda } = await prepare({ repo, accounts, workspaceId, date, slot, story: args.story, env });
   const jpeg = await makeJpeg(toJpeg, post.image);
-  const { id } = await repo.create(workspaceId, { date, slot, igUserId: account.igUserId, legenda: post.legenda, jpeg, approvedAt: now, agendadaPara: when });
+  const { id } = await repo.create(workspaceId, { date, slot, igUserId: account.igUserId, legenda, story, jpeg, approvedAt: now, agendadaPara: when });
 
   // Dois pedidos quase juntos: depois de gravar, confere de novo; se vir outro, este desiste
   if (await repo.blocking(workspaceId, date, slot, id)) {
@@ -75,7 +79,7 @@ export async function schedulePost(args: ScheduleArgs): Promise<PublicationView>
   }
   // O post pode ter sido apagado ou regravado enquanto a imagem era convertida
   const current = await repo.postOfDay(workspaceId, date, slot);
-  if (!current || current.legenda !== post.legenda || !Buffer.from(current.image).equals(Buffer.from(post.image))) {
+  if (!current || current.formatId !== post.formatId || current.legenda !== post.legenda || !Buffer.from(current.image).equals(Buffer.from(post.image))) {
     if (await repo.claim(id, 'agendada')) await repo.markFailed(id, CHANGED_NOTE);
     throw new ApiError(CHANGED_NOTE, 409);
   }
@@ -183,7 +187,10 @@ async function publishDue(args: JobArgs & { due: DuePublication; baseUrl: string
   }
 
   // Sem o post no dia (apagado ou movido), a cópia guardada não vai ao ar
-  if (!(await repo.postOfDay(due.workspaceId, due.date, due.slot))) return failNow(GONE_NOTE);
+  const current = await repo.postOfDay(due.workspaceId, due.date, due.slot);
+  if (!current) return failNow(GONE_NOTE);
+  // O post do dia virou de outro tipo (story ou feed): a cópia aprovada não vai ao ar
+  if (isStoryFormat(current.formatId) !== due.story) return failNow(KIND_CHANGED_NOTE);
 
   let token: string;
   let igUserId: string;
@@ -226,6 +233,7 @@ async function publishDue(args: JobArgs & { due: DuePublication; baseUrl: string
       date: due.date,
       slot: due.slot,
       legenda: due.legenda,
+      story: due.story,
       now: args.now,
       sleep: args.sleep,
       pollMs: args.pollMs,

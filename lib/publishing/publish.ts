@@ -4,7 +4,7 @@
 import { ApiError } from '@/lib/api-error';
 import { guardProvider } from '@/lib/publishing/account-health';
 import { MetaRefusal } from '@/lib/publishing/meta-call';
-import { CAPTION_LIMIT, PLACEHOLDER_IMAGE_PROVIDER, PUBLISHABLE_FORMATS } from '@/lib/publishing/constants';
+import { CAPTION_LIMIT, PLACEHOLDER_IMAGE_PROVIDER, PUBLISHABLE_FORMATS, UNPUBLISHABLE_FORMAT, isStoryFormat } from '@/lib/publishing/constants';
 import { mediaPath, signMediaToken } from '@/lib/publishing/media-token';
 import type { AccountRepo, StoredAccount } from '@/lib/publishing/instagram-account';
 import { decryptToken, readEncryptionKey, type Env } from '@/lib/publishing/token-vault';
@@ -38,6 +38,7 @@ export interface DuePublication {
   legenda: string;
   agendadaPara: Date;
   creationId: string | null;
+  story: boolean;
 }
 
 /** Publicação parada em `publicando` por tempo demais. */
@@ -58,7 +59,7 @@ export interface PublicationRepo {
   /** Com `agendadaPara` a publicação nasce `agendada`; sem ele, `aprovada`. */
   create(
     workspaceId: string,
-    data: { date: string; slot: number; igUserId: string; legenda: string; jpeg: Uint8Array; approvedAt: Date; agendadaPara?: Date }
+    data: { date: string; slot: number; igUserId: string; legenda: string; story: boolean; jpeg: Uint8Array; approvedAt: Date; agendadaPara?: Date }
   ): Promise<{ id: string }>;
   /** Passa `from` (padrão `aprovada`) para `publicando` de forma atômica. false quando outro pedido já a pegou. */
   claim(id: string, from?: 'aprovada' | 'agendada'): Promise<boolean>;
@@ -91,9 +92,13 @@ export interface PublishArgs extends Timing {
   workspaceId: string;
   date: string;
   slot: number;
+  /** O que o dono viu ao aprovar (story ou feed). Se o post do dia for do outro tipo, nada é publicado. */
+  story?: boolean;
   env?: Env;
   toJpeg: (png: Uint8Array) => Promise<Uint8Array>;
 }
+
+export const KIND_CHANGED_NOTE = 'O formato do post deste dia mudou (feed ou story) depois que você o conferiu. Nada foi publicado; confira o post e aprove de novo.';
 
 const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -116,13 +121,11 @@ export const CAROUSEL_BLOCKED = 'Este post é um carrossel e o painel ainda não
 function checkPost(post: DayPost | null): DayPost {
   if (!post) throw new ApiError('Este dia ainda não tem post salvo. Gere e salve o post antes de publicar.', 404);
   if (post.carousel) throw new ApiError(CAROUSEL_BLOCKED, 400);
-  if (!PUBLISHABLE_FORMATS.includes(post.formatId)) {
-    throw new ApiError('Por enquanto o painel só publica posts de feed (quadrado ou retrato). Stories ainda não.', 400);
-  }
+  if (!PUBLISHABLE_FORMATS.includes(post.formatId)) throw new ApiError(UNPUBLISHABLE_FORMAT, 400);
   if (post.imageProvider === PLACEHOLDER_IMAGE_PROVIDER) {
     throw new ApiError('A imagem deste post é a foto padrão antiga, que não tem relação com o assunto. Gere o post de novo antes de publicar.', 400);
   }
-  if (post.legenda.length > CAPTION_LIMIT) {
+  if (!isStoryFormat(post.formatId) && post.legenda.length > CAPTION_LIMIT) {
     throw new ApiError(`A legenda tem ${post.legenda.length} caracteres e o Instagram aceita até ${CAPTION_LIMIT}. Reduza a legenda.`, 400);
   }
   return post;
@@ -160,17 +163,22 @@ export interface Prepared {
   account: StoredAccount;
   post: DayPost;
   token: string;
+  story: boolean;
+  /** A legenda que a publicação guarda: story não tem. */
+  legenda: string;
 }
 
-export async function prepare(args: { repo: PublicationRepo; accounts: AccountRepo; workspaceId: string; date: string; slot: number; env?: Env }): Promise<Prepared> {
+export async function prepare(args: { repo: PublicationRepo; accounts: AccountRepo; workspaceId: string; date: string; slot: number; story?: boolean; env?: Env }): Promise<Prepared> {
   const { repo, accounts, workspaceId, date, slot, env } = args;
   const baseUrl = publicBaseUrl(env);
   const key = readEncryptionKey(env);
   const account = usableAccount(await accounts.find(workspaceId));
   const post = checkPost(await repo.postOfDay(workspaceId, date, slot));
+  const story = isStoryFormat(post.formatId);
+  if (args.story !== undefined && args.story !== story) throw new ApiError(KIND_CHANGED_NOTE, 409);
   const blocked = await repo.blocking(workspaceId, date, slot);
   if (blocked) throw new ApiError(blockedMessage(blocked), 409);
-  return { baseUrl, key, account, post, token: decryptToken(account.tokenCifrado, key) };
+  return { baseUrl, key, account, post, story, legenda: story ? '' : post.legenda, token: decryptToken(account.tokenCifrado, key) };
 }
 
 export async function makeJpeg(toJpeg: PublishArgs['toJpeg'], image: Uint8Array): Promise<Uint8Array> {
@@ -194,6 +202,7 @@ export interface ClaimedPublication extends Timing {
   date: string;
   slot: number;
   legenda: string;
+  story: boolean;
 }
 
 /**
@@ -209,7 +218,7 @@ export async function runClaimed(c: ClaimedPublication): Promise<PublicationView
   let step: 'preparar' | 'publicar' = 'preparar';
   try {
     const imageUrl = `${c.baseUrl}${mediaPath(c.id, signMediaToken(c.id, now(), c.env))}`;
-    const { creationId } = await c.provider.criarConteiner(c.token, c.igUserId, { imageUrl, legenda: c.legenda });
+    const { creationId } = await c.provider.criarConteiner(c.token, c.igUserId, { imageUrl, legenda: c.legenda, story: c.story });
     await c.repo.saveCreationId(c.id, creationId);
 
     let ready = false;
@@ -254,7 +263,7 @@ export async function approveAndPublish(args: PublishArgs): Promise<PublicationV
   const now = args.now ?? (() => new Date());
 
   // 1. Guardas: nada disto grava nem chama a Meta
-  const { baseUrl, account, post, token } = await prepare({ repo, accounts, workspaceId, date, slot, env });
+  const { baseUrl, account, post, story, legenda, token } = await prepare({ repo, accounts, workspaceId, date, slot, story: args.story, env });
   // Daqui em diante, se a Meta recusar o token, a conta é marcada (INV-6)
   const provider = guardProvider(args.provider, { accounts, workspaceId, account });
 
@@ -269,7 +278,7 @@ export async function approveAndPublish(args: PublishArgs): Promise<PublicationV
 
   // 3. JPEG e aprovação (INV-1: só chega aqui por uma pessoa logada, e a rota exige a sessão)
   const jpeg = await makeJpeg(toJpeg, post.image);
-  const { id } = await repo.create(workspaceId, { date, slot, igUserId: account.igUserId, legenda: post.legenda, jpeg, approvedAt: now() });
+  const { id } = await repo.create(workspaceId, { date, slot, igUserId: account.igUserId, legenda, story, jpeg, approvedAt: now() });
   if (!(await repo.claim(id))) throw new ApiError(blockedMessage('publicando'), 409);
   // Dois cliques quase juntos passam pela primeira checagem; depois de reservar, confere de novo. Se os dois se virem,
   // os dois desistem: o lado seguro é não publicar duas vezes.
@@ -290,7 +299,8 @@ export async function approveAndPublish(args: PublishArgs): Promise<PublicationV
     workspaceId,
     date,
     slot,
-    legenda: post.legenda,
+    legenda,
+    story,
     now: args.now,
     sleep: args.sleep,
     pollMs: args.pollMs,

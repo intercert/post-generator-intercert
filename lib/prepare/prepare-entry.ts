@@ -10,6 +10,8 @@ export interface PrepareDeps {
   /** Gera a arte e a legenda e devolve como gravar. */
   generate: () => Promise<() => Promise<string | null>>;
   markGenerated: () => Promise<string | null>;
+  /** Se o post salvo do dia é um story, lido depois de `hasPost`. */
+  isStoryPost: () => boolean;
   /** Pede o plano de publicação e devolve o horário em texto. */
   requestPlan: () => Promise<string>;
 }
@@ -22,11 +24,9 @@ export function formatOfEntry(entry: { detalhes?: string }): EntryFormat {
   return found ? (found[1].toLowerCase() as EntryFormat) : 'feed';
 }
 
-// Só o feed é publicado pelo sistema: nos outros formatos não se propõe horário, para nada sair no lugar errado
-const MANUAL: Record<'story' | 'carrossel', string> = {
-  story: 'Arte de story pronta. O sistema ainda não publica story: baixe e publique pelo Instagram.',
-  carrossel: 'Capa do carrossel pronta. O sistema ainda não monta nem publica os slides pela pauta.'
-};
+// Feed e story são publicados pelo sistema; no carrossel não se propõe horário, para não ir só a capa
+const CARROSSEL_MANUAL = 'Capa do carrossel pronta. O sistema ainda não monta nem publica os slides pela pauta.';
+const NOT_A_STORY = 'A pauta pede story, mas o post salvo neste dia não é um story. Nada foi proposto para não sair no feed: gere o story ou ajuste a pauta.';
 
 export async function prepareEntry(deps: PrepareDeps, entry: Pick<CalendarEntry, 'date' | 'slot' | 'status'> & { detalhes?: string }): Promise<PrepareOutcome> {
   const formato = formatOfEntry(entry);
@@ -43,7 +43,9 @@ export async function prepareEntry(deps: PrepareDeps, entry: Pick<CalendarEntry,
     if (marking) throw new Error(`O post foi salvo, mas o Calendário não foi atualizado: ${marking}`);
   }
 
-  if (formato !== 'feed') return { mensagem: MANUAL[formato], href: `/?data=${entry.date}&pos=${entry.slot}` };
+  const href = `/?data=${entry.date}&pos=${entry.slot}`;
+  if (formato === 'carrossel') return { mensagem: CARROSSEL_MANUAL, href };
+  if (formato === 'story' && !deps.isStoryPost()) return { mensagem: NOT_A_STORY, href };
 
   try {
     const quando = await deps.requestPlan();
@@ -51,6 +53,6 @@ export async function prepareEntry(deps: PrepareDeps, entry: Pick<CalendarEntry,
   } catch (error) {
     // A arte está salva; só o horário não pôde ser proposto (ex.: Instagram desconectado)
     const motivo = error instanceof Error ? error.message : 'Não foi possível sugerir o horário.';
-    return { mensagem: `Arte pronta. ${motivo}`, href: `/?data=${entry.date}&pos=${entry.slot}` };
+    return { mensagem: `Arte pronta. ${motivo}`, href };
   }
 }

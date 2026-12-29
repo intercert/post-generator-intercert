@@ -20,7 +20,7 @@ function afterArt(output: unknown): NextStep | null {
     return link(calendarHref(art.date), 'Ver no Calendário', 'O painel ainda não publica carrossel: baixe os slides e publique pelo aplicativo do Instagram.');
   }
   if (!PUBLISHABLE_FORMATS.includes(art.formatId)) {
-    return link(postHref(art.date, art.slot), 'Abrir o post', 'O painel só publica posts de feed. Abra o post para baixar a arte e publicar pelo Instagram.');
+    return link(postHref(art.date, art.slot), 'Abrir o post', 'O painel só publica no Instagram. Abra o post para baixar a arte e publicar na rede dele.');
   }
   return link(postHref(art.date, art.slot), 'Publicar ou agendar', 'A arte já está no calendário. Publicar ou agendar é o próximo clique, seu.');
 }

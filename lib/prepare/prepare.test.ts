@@ -10,6 +10,7 @@ function deps(over: Partial<PrepareDeps> = {}) {
     hasPost: vi.fn(async () => false),
     generate: vi.fn(async () => save),
     markGenerated: vi.fn(async () => null),
+    isStoryPost: () => false,
     requestPlan: vi.fn(async () => '28/12 às 19h'),
     ...over
   };

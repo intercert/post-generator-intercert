@@ -32,6 +32,7 @@ interface Row {
   slot: number;
   igUserId: string;
   legenda: string;
+  story: boolean;
   estado: PublicationEstado;
   creationId: string | null;
   mediaId: string | null;
@@ -70,6 +71,7 @@ function memory() {
         slot: data.slot,
         igUserId: data.igUserId,
         legenda: data.legenda,
+        story: data.story,
         estado: data.agendadaPara ? 'agendada' : 'aprovada',
         creationId: null,
         mediaId: null,
@@ -110,7 +112,7 @@ function memory() {
         .filter((r) => r.estado === 'agendada' && r.agendadaPara !== null && r.agendadaPara <= now)
         .sort((a, b) => a.agendadaPara!.getTime() - b.agendadaPara!.getTime())
         .slice(0, limit)
-        .map((r) => ({ id: r.id, workspaceId: r.workspaceId, date: r.date, slot: r.slot, igUserId: r.igUserId, legenda: r.legenda, agendadaPara: r.agendadaPara!, creationId: r.creationId })),
+        .map((r) => ({ id: r.id, workspaceId: r.workspaceId, date: r.date, slot: r.slot, igUserId: r.igUserId, legenda: r.legenda, agendadaPara: r.agendadaPara!, creationId: r.creationId, story: r.story })),
     stuck: async (before, limit): Promise<StuckPublication[]> =>
       rows
         .filter((r) => r.estado === 'publicando' && r.updatedAt < before)
@@ -132,6 +134,7 @@ function memory() {
       slot: 1,
       igUserId: 'ig-1',
       legenda: 'Legenda do post',
+      story: false,
       estado: 'agendada',
       creationId: null,
       mediaId: null,
@@ -145,7 +148,7 @@ function memory() {
     rows.push(r);
     return r;
   };
-  return { repo, rows, calendar, seed, get };
+  return { repo, rows, calendar, seed, get, post };
 }
 
 function accountsFor(map: Record<string, StoredAccount | null>): AccountRepo {

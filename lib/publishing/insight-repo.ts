@@ -9,7 +9,8 @@ export function prismaInsightRepo(): InsightRepo & InsightListRepo {
     async candidates(since, limit, workspaceId) {
       // Sem o JPEG: só o que a decisão precisa. A última tentativa vem junto, numa só consulta.
       const rows = await prisma.publication.findMany({
-        where: { estado: 'publicada', publishedAt: { gte: since }, ...(workspaceId ? { workspaceId } : {}) },
+        // Story fica de fora: as métricas são outras, coletadas por story-insights.ts
+        where: { estado: 'publicada', story: false, publishedAt: { gte: since }, ...(workspaceId ? { workspaceId } : {}) },
         orderBy: { publishedAt: 'desc' },
         take: limit,
         select: {
@@ -58,7 +59,7 @@ export function prismaInsightRepo(): InsightRepo & InsightListRepo {
 
     async list(workspaceId, limit) {
       const posts = await prisma.publication.findMany({
-        where: { workspaceId, estado: 'publicada', publishedAt: { not: null } },
+        where: { workspaceId, estado: 'publicada', story: false, publishedAt: { not: null } },
         orderBy: { publishedAt: 'desc' },
         take: limit,
         select: {

@@ -46,7 +46,7 @@ export interface TaskRepo {
  */
 export interface PublicationScheduler {
   /** Aprova o post e o deixa agendado para `quando` (ISO 8601). Lança ApiError com o motivo quando o fluxo recusa. */
-  agendar(workspaceId: string, args: { date: string; slot: Slot; quando: string }): Promise<{ id: string; agendadaPara: string | null }>;
+  agendar(workspaceId: string, args: { date: string; slot: Slot; quando: string; story: boolean }): Promise<{ id: string; agendadaPara: string | null }>;
   /** Devolve o agendamento a `aprovada` (só quando a decisão da tarefa não pôde ser gravada depois de agendar). */
   desfazer(workspaceId: string, publicationId: string): Promise<void>;
 }
@@ -134,7 +134,7 @@ async function approvePublication(deps: DecideDeps, workspaceId: string, row: Ta
 
   let scheduled: { id: string; agendadaPara: string | null };
   try {
-    scheduled = await deps.publicacao.agendar(workspaceId, { date: plan.date, slot: plan.slot, quando });
+    scheduled = await deps.publicacao.agendar(workspaceId, { date: plan.date, slot: plan.slot, quando, story: plan.story === true });
   } catch (error) {
     // O fluxo recusou (conta vencida, horário passado, já publicado...): o motivo vai ao dono, a tarefa não muda
     if (error instanceof ApiError) throw new ApiError(error.message, error.status === 400 ? 422 : error.status);

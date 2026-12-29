@@ -203,6 +203,8 @@ model Publication {
   legenda      String            @db.Text
   /// JPEG derivado do PNG do post, servido à Meta por um endereço assinado
   jpeg         Bytes             @db.LongBlob
+  /// Story do Instagram (24 h, sem legenda). Gravado na aprovação: é o que impede um story de sair no feed
+  story        Boolean           @default(false)
   estado       PublicationEstado @default(aprovada)
   /// ID do contêiner na Meta; gravado antes de publicar para poder retomar
   creationId   String?           @db.VarChar(100)

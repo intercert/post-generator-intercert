@@ -60,7 +60,7 @@ export function prismaPlanTaskRepo(): PlanTaskRepo {
 /** O agendador que a decisão chama quando o dono aprova um plano: o fluxo existente, com as mesmas travas. */
 export function prismaPublicationScheduler(): PublicationScheduler {
   return {
-    async agendar(workspaceId, { date, slot, quando }) {
+    async agendar(workspaceId, { date, slot, quando, story }) {
       // Carrega o conversor de JPEG só aqui: aprovar outros tipos de tarefa não precisa dele
       const { pngToJpeg } = await import('@/lib/publishing/jpeg');
       const view = await schedulePost({
@@ -70,6 +70,7 @@ export function prismaPublicationScheduler(): PublicationScheduler {
         date,
         slot,
         agendarPara: quando,
+        story,
         env: process.env,
         toJpeg: pngToJpeg
       });

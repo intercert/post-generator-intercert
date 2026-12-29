@@ -29,6 +29,9 @@ export async function POST(req: Request) {
       const slot = parseSlot(typeof body.slot === 'number' || typeof body.slot === 'string' ? String(body.slot) : '1');
       if (!slot) throw new ApiError('Posição inválida do post no dia.', 400);
 
+      // O que a tela mostrava ao aprovar; se o post do dia for do outro tipo, o fluxo recusa
+      const story = typeof body.story === 'boolean' ? body.story : undefined;
+
       const workspaceId = await currentWorkspaceId();
       if (body.agendarPara !== undefined) {
         const publication = await schedulePost({
@@ -38,6 +41,7 @@ export async function POST(req: Request) {
           date,
           slot,
           agendarPara: body.agendarPara,
+          story,
           env: process.env,
           toJpeg: pngToJpeg
         });
@@ -50,6 +54,7 @@ export async function POST(req: Request) {
         workspaceId,
         date,
         slot,
+        story,
         env: process.env,
         toJpeg: pngToJpeg
       });
