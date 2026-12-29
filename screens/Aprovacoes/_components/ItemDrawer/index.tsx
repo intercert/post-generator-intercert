@@ -1,5 +1,6 @@
 'use client';
 
+import { usePrepareApproved } from '@/hooks/use-prepare';
 import { useSavedPosts } from '@/lib/post-store';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -50,6 +51,8 @@ export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClo
   const [motivo, setMotivo] = useState('');
   const [values, setValues] = useState<Record<string, string>>(item.editavel ? { ...item.editavel.valores } : {});
 
+  const prepareApproved = usePrepareApproved();
+
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
@@ -61,6 +64,7 @@ export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClo
     try {
       const result = await decideItem(item.id, body);
       setOutcome(result);
+      void prepareApproved([result]);
       onDecided();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível salvar a decisão.');
@@ -73,7 +77,8 @@ export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClo
 
   const set = (key: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setValues((v) => ({ ...v, [key]: e.target.value }));
   const { conteudo } = item;
-  const next = outcome?.estado === 'aprovada' ? stepOfResult(outcome) : null;
+  // A sugestão aprovada já vai para a fila, então não oferece "gerar" de novo
+  const next = outcome?.estado === 'aprovada' && item.origem !== 'sugestao' ? stepOfResult(outcome) : null;
   // Plano de publicação: o horário do campo, quando o dono o mudou (e é válido)
   const planOriginal = item.editavel?.tipo === 'publicacao' ? item.editavel.valores.quando : '';
   const planEdit = item.editavel?.tipo === 'publicacao' ? editedQuando(planOriginal, values.quando ?? '') : null;
@@ -105,7 +110,9 @@ export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClo
               {outcome.estado === 'aprovada'
                 ? item.tipo === 'publicacao'
                   ? 'A publicação ficou agendada. O painel publica na hora marcada, e você acompanha no Calendário.'
-                  : 'Nada foi publicado nem agendado.'
+                  : item.origem === 'sugestao'
+                    ? 'Estou preparando a arte e a legenda; o sino avisa quando ficar pronto. Mantenha o sistema aberto.'
+                    : 'Nada foi publicado nem agendado.'
                 : 'O agente não vai usar este item.'}
             </p>
             {next?.tipo === 'link' && item.tipo !== 'publicacao' && conteudo.carrossel && <Slides carrossel={conteudo.carrossel} />}
@@ -274,17 +281,17 @@ export default function ItemDrawer({ item, onDecided, onClientLinkChanged, onClo
               disabled={busy || (item.editavel?.tipo === 'publicacao' && quandoInvalid)}
               onClick={() => void decide({ acao: 'aprovar', ...(planEdit ? { edicao: { quando: planEdit } } : {}) })}
             >
-              {busy ? 'Salvando…' : item.tipo === 'publicacao' ? 'Aprovar e agendar' : 'Aprovar'}
+              {busy ? 'Salvando…' : item.tipo === 'publicacao' ? 'Aprovar e agendar' : item.origem === 'sugestao' ? 'Gerar imagem' : 'Aprovar'}
             </button>
             {item.editavel && item.editavel.tipo !== 'publicacao' && (
               <button type="button" className={btn('quiet', 'sm')} disabled={busy} onClick={() => setMode('editar')}>
-                Editar e aprovar
+                {item.origem === 'sugestao' ? 'Editar e gerar' : 'Editar e aprovar'}
               </button>
             )}
             <button type="button" className={btn('quiet', 'sm')} disabled={busy} onClick={() => setMode('recusar')}>
               Recusar
             </button>
-            <p className={`${SOFT} basis-full`}>{item.tipo === 'publicacao' ? 'Aprovar agenda a publicação no horário acima; o painel publica na hora marcada.' : 'Aprovar não publica nem agenda nada.'}</p>
+            <p className={`${SOFT} basis-full`}>{item.tipo === 'publicacao' ? 'Aprovar agenda a publicação no horário acima; o painel publica na hora marcada.' : item.origem === 'sugestao' ? 'Aprovar gera a arte e a legenda (usa a IA). Nada é publicado nem agendado sem você.' : 'Aprovar não publica nem agenda nada.'}</p>
           </>
         ) : null}
       </footer>

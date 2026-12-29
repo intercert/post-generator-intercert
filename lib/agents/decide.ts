@@ -6,6 +6,7 @@
 // Estrategista vira o rascunho no calendário pela regra que já existe em `suggestions.ts` (que também decide o dia cheio).
 // O funil (`funil`) só muda de estado junto com a tarefa: aprovar o deixa `aprovado`, recusar o `arquivado`; enviar as
 // peças à agência é outro clique do dono (`/api/agentes/funil/[id]/enviar`).
+import { BATCH_MAX } from '@/lib/agents/decide-limits';
 import { ApiError } from '@/lib/api-error';
 import { isTaskKind, parseItemId, type InboxOrigin, type InboxRef, type TaskRow } from '@/lib/agents/inbox';
 import { presentTask } from '@/lib/agents/inbox-view';
@@ -22,7 +23,7 @@ import type { Slot } from '@/lib/calendar';
 export type Action = 'aprovar' | 'recusar';
 
 export const NOTE_MAX = 500;
-export const BATCH_MAX = 50;
+export { BATCH_MAX };
 export const POST_EDIT_LIMITS = { titulo: 200, legenda: 2200 } as const;
 
 export interface TaskDecisionData {

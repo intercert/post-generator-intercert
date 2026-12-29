@@ -16,9 +16,11 @@ interface Result {
  * Lê a caixa. Ao trocar o filtro ou recarregar, `data` continua sendo a última leitura (a lista não some) e `loading`
  * diz que uma nova está a caminho; `error` vale só para a leitura atual.
  */
-export function useInbox(filter: InboxFilterState) {
+export function useInbox(filter: InboxFilterState, refreshKey = 0) {
   const url = inboxUrl(filter);
-  const [version, setVersion] = useState(0);
+  const [reloads, setVersion] = useState(0);
+  // Muda quando o dono recarrega ou quando algo que estava sendo gerado fica pronto
+  const version = reloads + refreshKey;
   const [result, setResult] = useState<Result | null>(null);
 
   useEffect(() => {

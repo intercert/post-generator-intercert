@@ -2,6 +2,8 @@
 
 import PageHeader from '@/components/ui/PageHeader';
 import { useState } from 'react';
+import { usePrepareApproved, usePrepareItems } from '@/hooks/use-prepare';
+import { batchWords } from '@/lib/prepare/batch-words';
 import Hot from '@/components/ui/Hot';
 import Sentence from '@/components/ui/Sentence';
 import type { InboxItem } from '@/lib/agents/inbox';
@@ -12,6 +14,7 @@ import { whenLabel } from '@/lib/agents/inbox-view';
 import ArtThumb from './_components/ArtThumb';
 import { ClientBadge } from './_components/ClientLink';
 import AutonomyPanel from './_components/AutonomyPanel';
+import { BATCH_MAX } from '@/lib/agents/decide-limits';
 import { decideMany, type BatchResponse, type InboxFilterState } from '@/lib/agents/inbox-client';
 import ItemDrawer from './_components/ItemDrawer';
 import { FORM_INPUT, FORM_LABEL, PAGE, btn } from '@/styles/agencia';
@@ -26,7 +29,11 @@ const NO_FILTER: InboxFilterState = { agente: '', tipo: '' };
 /** Aprovações: a caixa única do que os agentes produziram e espera a decisão do dono, mais a autonomia por agente. */
 export default function ApprovalsView() {
   const [filter, setFilter] = useState<InboxFilterState>(NO_FILTER);
-  const { data, loading, error, reload } = useInbox(filter);
+  const preparing = usePrepareItems();
+  const inQueue = preparing.filter((i) => i.status === 'na-fila' || i.status === 'preparando').length;
+  const failed = preparing.filter((i) => i.status === 'falhou').length;
+  // Cada imagem que termina (ou falha) relê a caixa, para o plano aparecer sozinho
+  const { data, loading, error, reload } = useInbox(filter, preparing.filter((i) => i.status === 'pronto' || i.status === 'falhou').length);
   const [open, setOpen] = useState<InboxItem | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [confirming, setConfirming] = useState<'aprovar' | 'recusar' | null>(null);
@@ -35,12 +42,24 @@ export default function ApprovalsView() {
 
   const [nextSteps, setNextSteps] = useState<Array<{ id: string; titulo: string; step: NextStep }>>([]);
 
+  const prepareApproved = usePrepareApproved();
   const items = data?.itens ?? [];
   const replies = clientReplies(items);
   const chosen = items.filter((i) => selected.includes(i.id));
   const kinds = new Set(chosen.map((i) => i.tipo));
   const sameKind = kinds.size <= 1;
   const filtered = filter.agente !== '' || filter.tipo !== '';
+  const words = batchWords(chosen);
+  // Atalhos de seleção: as pautas para gerar e as publicações para aprovar, cada grupo de uma vez
+  const groups = [
+    { rotulo: 'pautas', ids: items.filter((i) => i.origem === 'sugestao').map((i) => i.id) },
+    { rotulo: 'publicações prontas', ids: items.filter((i) => i.tipo === 'publicacao').map((i) => i.id) }
+  ].filter((g) => g.ids.length > 0);
+
+  function selectGroup(ids: string[]) {
+    setConfirming(null);
+    setSelected(ids.slice(0, BATCH_MAX));
+  }
 
   function toggle(id: string) {
     setConfirming(null);
@@ -53,16 +72,21 @@ export default function ApprovalsView() {
     setNextSteps([]);
     try {
       const r: BatchResponse = await decideMany(acao, chosen.map((i) => i.id));
+      const done = batchWords(chosen).feito;
       const verb = acao === 'aprovar' ? (r.decididos === 1 ? 'aprovado' : 'aprovados') : r.decididos === 1 ? 'recusado' : 'recusados';
       const failed = r.resultados.filter((x) => !x.ok);
       setBatchNote({
-        text: `${r.decididos} ${verb}.${acao === 'aprovar' ? ' Nada foi publicado nem agendado.' : ''}${failed.length > 0 ? ` ${failed.length} não pôde ser decidido: ${[...new Set(failed.map((f) => f.erro))].join(' ')}` : ''}`,
+        text: `${r.decididos} ${verb}.${acao === 'aprovar' ? done : ''}${failed.length > 0 ? ` ${failed.length} não pôde ser decidido: ${[...new Set(failed.map((f) => f.erro))].join(' ')}` : ''}`,
         error: failed.length > 0
       });
+      const started = await prepareApproved(r.resultados);
+      if (started > 0) {
+        setBatchNote((note) => note && { ...note, text: `${note.text} ${started === 1 ? '1 imagem está sendo gerada' : `${started} imagens estão sendo geradas`}; mantenha o sistema aberto.` });
+      }
       setSelected([]);
       setNextSteps(
         r.resultados.flatMap((x) => {
-          const step = x.ok && x.estado === 'aprovada' ? stepOfResult(x) : null;
+          const step = x.ok && x.estado === 'aprovada' && !x.id.startsWith('sugestao:') ? stepOfResult(x) : null;
           return step ? [{ id: x.id, titulo: chosen.find((i) => i.id === x.id)?.titulo ?? '', step }] : [];
         })
       );
@@ -94,7 +118,7 @@ export default function ApprovalsView() {
       </Sentence>
       {data !== null && data.total > 0 && (
         <p className={SOFT} aria-label="Pendências por origem">
-          {data.porOrigem.tarefa} {data.porOrigem.tarefa === 1 ? 'tarefa' : 'tarefas'} dos agentes · {data.porOrigem.sugestao} {data.porOrigem.sugestao === 1 ? 'sugestão' : 'sugestões'} do Estrategista. Aprovar não publica nem agenda nada.
+          {data.porOrigem.tarefa} {data.porOrigem.tarefa === 1 ? 'tarefa' : 'tarefas'} dos agentes · {data.porOrigem.sugestao} {data.porOrigem.sugestao === 1 ? 'sugestão' : 'sugestões'} do Estrategista. Nada é publicado nem agendado sem a sua aprovação.
         </p>
       )}
 
@@ -133,6 +157,17 @@ export default function ApprovalsView() {
       {batchNote && (
         <p role={batchNote.error ? 'alert' : 'status'} className={batchNote.error ? ERROR : OK}>
           {batchNote.text}
+        </p>
+      )}
+
+      {inQueue > 0 && (
+        <p className={SOFT} role="status">
+          {inQueue === 1 ? 'Gerando 1 imagem' : `Gerando ${inQueue} imagens`}… As publicações aparecem aqui conforme ficam prontas. Não feche o sistema.
+        </p>
+      )}
+      {failed > 0 && (
+        <p className={ERROR} role="alert">
+          {failed === 1 ? '1 imagem não deu certo' : `${failed} imagens não deram certo`}. Veja o motivo no sino, no topo.
         </p>
       )}
 
@@ -205,6 +240,16 @@ export default function ApprovalsView() {
         </div>
       ) : (
         <>
+          {groups.length > 0 && (
+            <div className="flex flex-wrap gap-2" aria-label="Selecionar">
+              {groups.map((g) => (
+                <button key={g.rotulo} type="button" className={btn('quiet', 'sm')} disabled={batching} onClick={() => selectGroup(g.ids)}>
+                  Selecionar {g.rotulo} ({g.ids.length})
+                </button>
+              ))}
+            </div>
+          )}
+
           {chosen.length > 0 && (
             <div className="sticky top-2 z-2 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 border border-accent rounded-(--radius-control) bg-accent-wash text-[0.875rem]" role="region" aria-label="Seleção em lote">
               <strong>{chosen.length === 1 ? '1 selecionado' : `${chosen.length} selecionados`}</strong>
@@ -213,8 +258,7 @@ export default function ApprovalsView() {
               ) : confirming ? (
                 <>
                   <span>
-                    {confirming === 'aprovar' ? 'Aprovar' : 'Recusar'} {chosen.length} {chosen.length === 1 ? 'item' : 'itens'} de {chosen[0].tipoRotulo.toLowerCase()}?{' '}
-                    {confirming === 'aprovar' ? 'Nada será publicado nem agendado.' : ''}
+                    {confirming === 'aprovar' ? `${words.pergunta} ${words.aviso}` : `Recusar ${chosen.length} ${chosen.length === 1 ? 'item' : 'itens'} de ${chosen[0].tipoRotulo.toLowerCase()}?`}
                   </span>
                   <button type="button" className={btn('primary', 'sm')} disabled={batching} onClick={() => void runBatch(confirming)}>
                     {batching ? 'Salvando…' : 'Confirmar'}
@@ -226,7 +270,7 @@ export default function ApprovalsView() {
               ) : (
                 <>
                   <button type="button" className={btn('primary', 'sm')} onClick={() => setConfirming('aprovar')}>
-                    Aprovar selecionados
+                    {words.botao}
                   </button>
                   <button type="button" className={btn('quiet', 'sm')} onClick={() => setConfirming('recusar')}>
                     Recusar selecionados
