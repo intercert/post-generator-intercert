@@ -44,7 +44,8 @@ export const TASK_LABELS: Record<string, string> = {
   'roteiro-video': 'Roteiro de vídeo',
   'pesquisa-mercado': 'Pesquisa de mercado',
   'plano-trafego': 'Plano de tráfego pago',
-  'conversa-produto': 'Conversa sobre produto'
+  'conversa-produto': 'Conversa sobre produto',
+  'resposta-social': 'Resposta de comentário ou Direct'
 };
 
 export const PROVIDER_NAMES: Record<string, string> = {

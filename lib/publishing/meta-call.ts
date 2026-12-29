@@ -8,6 +8,7 @@ const REJECT_MESSAGE: Record<number, string> = {
   100: 'A Meta não encontrou essa conta com esse token. Confira o ID da conta e se o token foi gerado para ela.',
   10: 'A Meta recusou o acesso: falta permissão para esta conta.',
   200: 'A Meta recusou o acesso: falta permissão para esta conta.',
+  2534022: 'Passou o prazo de 24 horas para responder essa mensagem do Direct.',
   9007: 'A Meta ainda está processando a imagem. Tente de novo em instantes.',
   9004: 'A Meta não conseguiu baixar a imagem do endereço enviado. Avise quem cuida do sistema: o endereço público do painel pode estar errado.'
 };

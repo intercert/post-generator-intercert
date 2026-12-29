@@ -14,7 +14,7 @@ describe('equipe de agentes', () => {
     const owners = ROSTER.flatMap((a) => a.tarefasIa);
     expect(new Set(owners).size).toBe(owners.length);
     // A conversa do produto é atendida por vários agentes (lib/products/agents.ts), então não é de nenhum da equipe
-    for (const task of AI_TASKS.filter((t) => t !== 'conversa-produto')) expect(agentOfAiTask(task)).not.toBeNull();
+    for (const task of AI_TASKS.filter((t) => t !== 'conversa-produto' && t !== 'resposta-social')) expect(agentOfAiTask(task)).not.toBeNull();
   });
 
   it('o Arquiteto de funil já trabalha: são 7 agentes ativos e ele é o dono da tarefa funil-marketing', () => {

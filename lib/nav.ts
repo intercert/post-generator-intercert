@@ -27,6 +27,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Aprovações', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Calendário', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
   { id: 'visao-geral', href: '/visao-geral', label: 'Resultados', shortcut: 'v', group: 'Resultados', keywords: ['visao geral', 'inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
+  { id: 'caixa', href: '/caixa', label: 'Comentários e Direct', shortcut: 'x', group: 'Resultados', keywords: ['caixa de entrada', 'inbox', 'comentario', 'mensagem', 'direct', 'responder', 'instagram'] },
   { id: 'leads', href: '/leads', label: 'Leads', shortcut: 'w', group: 'Resultados', keywords: ['contatos', 'clientes em potencial', 'crm', 'vendas', 'negocios', 'kanban', 'prospects'] },
   { id: 'links', href: '/links', label: 'Links e captura', group: 'Resultados', keywords: ['link rastreado', 'bio', 'captura', 'formulario', 'whatsapp', 'lgpd', 'cliques'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Ajustes', keywords: ['marca', 'cores', 'logo', 'visual'] },
