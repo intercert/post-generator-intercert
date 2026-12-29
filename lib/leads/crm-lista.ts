@@ -1,7 +1,9 @@
 // Leitura dos leads do CRM (GET {CRM_API_URL}Api/leads). Só no servidor: o token nunca vai ao navegador nem ao log.
+import { decodeText } from './crm-lista-view';
 import { ApiError } from '@/lib/api-error';
 
-export const CRM_LIST_TIMEOUT_MS = 10_000;
+// Com mais de 2 mil leads, a primeira leitura do CRM já passou de 10 s em produção
+export const CRM_LIST_TIMEOUT_MS = 30_000;
 
 const FIELDS = ['nome', 'telefone', 'email', 'usuario_atribuido', 'nome_usuario', 'id_cliente', 'id_origem', 'lead_ganho', 'interesses', 'anotacoes', 'created_at'] as const;
 
@@ -44,7 +46,7 @@ function readConfig(env: Record<string, string | undefined>): { url: URL; token:
 function toLead(item: unknown): CrmLead | null {
   if (typeof item !== 'object' || item === null) return null;
   const row = item as Record<string, unknown>;
-  const text = (value: unknown) => (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? String(value).trim() : '');
+  const text = (value: unknown) => (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? decodeText(String(value)).trim() : '');
   const idleads = text(row.idleads);
   if (!idleads) return null;
   const lead: CrmLead = { idleads };

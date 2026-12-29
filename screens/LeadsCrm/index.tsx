@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { CrmLeadAvatar, CrmLeadStatus } from '@/components/ui/CrmLeadMark';
 import PageHeader from '@/components/ui/PageHeader';
 import { useCrmLeads } from '@/hooks/use-crm-leads';
 import type { CrmLead } from '@/lib/leads/crm-lista';
-import { ageLabel, filterCrm, formatDate, formatPhone, newestFirst, summarizeCrm, type CrmSituation } from '@/lib/leads/crm-lista-view';
+import { ageLabel, filterCrm, formatDate, formatPhone, newestFirst, paginate, summarizeCrm, type CrmSituation } from '@/lib/leads/crm-lista-view';
 import { cn } from '@/lib/utils';
 import { BTN_PRIMARY_SM, BTN_QUIET, BTN_QUIET_SM, INPUT, PN_PAGE, PN_TAB, PN_TABS } from '@/styles/painel';
 
@@ -18,8 +18,8 @@ const SITUATIONS: { value: CrmSituation; label: string }[] = [
   { value: 'nao-ganhos', label: 'Não ganhos' }
 ];
 
-// Voltar do detalhe mantém a busca
-let lastSearch: { query: string; situation: CrmSituation } = { query: '', situation: 'todos' };
+// Voltar do detalhe mantém a busca e a página
+let lastSearch: { query: string; situation: CrmSituation; page: number } = { query: '', situation: 'todos', page: 1 };
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -66,10 +66,17 @@ export default function LeadsCrm() {
   const summary = summarizeCrm(leads, now);
   const [search, setSearch] = useState(() => lastSearch);
   const change = (next: Partial<typeof lastSearch>) => {
-    lastSearch = { ...search, ...next };
+    // Mudou a busca ou o filtro: volta para a primeira página
+    lastSearch = { ...search, page: 1, ...next };
     setSearch(lastSearch);
   };
   const shown = filterCrm(leads, search.query, search.situation);
+  const page = paginate(shown, search.page);
+  const top = useRef<HTMLDivElement>(null);
+  const goTo = (next: number) => {
+    change({ page: next });
+    top.current?.scrollIntoView({ block: 'start' });
+  };
   const searching = search.query.trim() !== '' || search.situation !== 'todos';
 
   return (
@@ -115,7 +122,7 @@ export default function LeadsCrm() {
             <Stat label="Ganhos" value={summary.ganhos} />
             <Stat label="Não ganhos" value={summary.naoGanhos} />
           </dl>
-          <div className="flex flex-wrap items-center gap-3">
+          <div ref={top} className="flex scroll-mt-24 flex-wrap items-center gap-3">
             <input type="search" className={cn(INPUT, 'min-w-0 flex-1 basis-64')} value={search.query} onChange={(e) => change({ query: e.target.value })} placeholder="Buscar por nome, telefone, e-mail ou responsável" aria-label="Buscar leads do CRM" />
             <div className={PN_TABS} role="group" aria-label="Filtrar pela situação">
               {SITUATIONS.map((s) => (
@@ -127,7 +134,7 @@ export default function LeadsCrm() {
           </div>
 
           <p className="m-0 text-[0.8125rem] text-muted" role="status">
-            {searching ? `${shown.length} de ${leads.length} leads` : leads.length === 1 ? '1 lead' : `${leads.length} leads`}
+            {shown.length === 0 ? `0 de ${leads.length} leads` : `Mostrando ${page.first} a ${page.last} de ${shown.length} ${shown.length === 1 ? 'lead' : 'leads'}${searching ? ` (${leads.length} no total)` : ''}`}
           </p>
 
           {shown.length === 0 ? (
@@ -140,10 +147,24 @@ export default function LeadsCrm() {
             </div>
           ) : (
             <ul className="m-0 list-none overflow-hidden rounded-(--radius-card) border border-line bg-surface p-0" aria-label="Leads do CRM">
-              {shown.map((lead) => (
+              {page.items.map((lead) => (
                 <Row key={lead.idleads} lead={lead} now={now} />
               ))}
             </ul>
+          )}
+
+          {page.pages > 1 && (
+            <nav className="flex flex-wrap items-center justify-center gap-3" aria-label="Páginas da lista">
+              <button type="button" className={BTN_QUIET_SM} onClick={() => goTo(page.page - 1)} disabled={page.page === 1}>
+                ‹ Anterior
+              </button>
+              <span className="text-[0.875rem] text-muted">
+                Página {page.page} de {page.pages}
+              </span>
+              <button type="button" className={BTN_QUIET_SM} onClick={() => goTo(page.page + 1)} disabled={page.page === page.pages}>
+                Próxima ›
+              </button>
+            </nav>
           )}
         </>
       )}

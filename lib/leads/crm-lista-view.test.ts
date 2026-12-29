@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageLabel, filterCrm, formatDateTime, formatPhone, initials, isWon, mailHref, newestFirst, summarizeCrm, telHref, whatsappHref } from './crm-lista-view';
+import { ageLabel, filterCrm, formatDateTime, formatPhone, initials, isWon, mailHref, newestFirst, noteLines, paginate, splitInterests, summarizeCrm, telHref, whatsappHref } from './crm-lista-view';
 
 const now = new Date(2026, 11, 29, 9, 0);
 
@@ -15,6 +15,7 @@ describe('leads do CRM na tela', () => {
   it('formata o telefone só quando vem em dígitos puros', () => {
     expect(formatPhone('85999999999')).toBe('(85) 99999-9999');
     expect(formatPhone('8533333333')).toBe('(85) 3333-3333');
+    expect(formatPhone('5585999999999')).toBe('(85) 99999-9999');
     expect(formatPhone('+1 202 555 0100')).toBe('+1 202 555 0100');
     expect(formatPhone(undefined)).toBeUndefined();
   });
@@ -54,6 +55,29 @@ describe('leads do CRM na tela', () => {
     expect(ids('', 'nao-ganhos')).toEqual(['2']);
     expect(ids('joao', 'nao-ganhos')).toEqual([]);
     expect(ids('zzz')).toEqual([]);
+  });
+
+  it('pagina sem passar do começo nem do fim, e separa os interesses', () => {
+    const items = Array.from({ length: 45 }, (_, i) => i + 1);
+    expect(paginate(items, 1)).toMatchObject({ page: 1, pages: 3, first: 1, last: 20 });
+    expect(paginate(items, 3)).toMatchObject({ page: 3, first: 41, last: 45, items: [41, 42, 43, 44, 45] });
+    expect(paginate(items, 99).page).toBe(3);
+    expect(paginate(items, 0).page).toBe(1);
+    expect(paginate([], 1)).toEqual({ items: [], page: 1, pages: 1, first: 0, last: 0 });
+    expect(splitInterests('NF-e/NFC-e, Certificado A1; ')).toEqual(['NF-e/NFC-e', 'Certificado A1']);
+    expect(splitInterests(undefined)).toEqual([]);
+  });
+
+  it('lê as anotações em HTML como campos, sem deixar marcação na tela', () => {
+    expect(noteLines('<ul><li><b>CNPJ:</b> 00.000.000/0001-00</li><li><strong>Cidade</strong>: Exemplo &amp; Cia</li><li>Sem rótulo</li><li><b>Natureza:</b></li></ul>')).toEqual([
+      { label: 'CNPJ', value: '00.000.000/0001-00' },
+      { label: 'Cidade', value: 'Exemplo & Cia' },
+      { value: 'Sem rótulo' },
+      { value: 'Natureza' }
+    ]);
+    expect(noteLines('<p>Primeira</p><p>Segunda<br>linha <script>x</script></p>')).toEqual([{ value: 'Primeira' }, { value: 'Segunda' }, { value: 'linha <script>x</script>' }]);
+    expect(noteLines('Ligou.\nVolta <cedo>')).toEqual([{ value: 'Ligou.\nVolta <cedo>' }]);
+    expect(noteLines(undefined)).toEqual([]);
   });
 
   it('ordena do mais novo para o mais antigo e resume', () => {

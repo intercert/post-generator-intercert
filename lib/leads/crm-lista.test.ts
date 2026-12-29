@@ -28,6 +28,11 @@ describe('getLeads', () => {
     await expect(getLeads(env, answer(body))).resolves.toEqual([{ idleads: '7', nome: 'Ana', lead_ganho: '0' }]);
   });
 
+  it('desfaz as entidades que o CRM grava nos textos', async () => {
+    const body = JSON.stringify([{ idleads: 1, nome: 'D&#39;Avila &amp; Filhos', anotacoes: 'Ligou.&#13;&#10;Disse &#34;amanh&#xE3;&#34; &lt;cedo&gt; &desconhecida;' }]);
+    await expect(getLeads(env, answer(body))).resolves.toEqual([{ idleads: '1', nome: "D'Avila & Filhos", anotacoes: 'Ligou.\nDisse "amanhã" <cedo> &desconhecida;' }]);
+  });
+
   it.each([
     [401, 'token'],
     [405, 'metodo'],
