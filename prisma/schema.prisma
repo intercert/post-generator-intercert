@@ -1047,3 +1047,37 @@ model CaptureConfig {
   politicaUrl String?  @db.VarChar(500)
   updatedAt   DateTime @updatedAt
 }
+
+// ==== impulsionar (lib/boost/) ====
+
+/// Uma campanha criada na Meta a partir de um post publicado (sempre pausada). Sem chave estrangeira; tudo lido por empresa.
+model Boost {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  mediaRowId     String   @db.VarChar(40)
+  /// Chave do envio: repetir o mesmo pedido não cria outra campanha
+  chave          String   @db.VarChar(64)
+  /// Id da linha da mídia enquanto o registro impede outra campanha do mesmo post; nulo quando liberado
+  trava          String?  @db.VarChar(40)
+  /// criando | criado | falhou | incompleto
+  estado         String   @db.VarChar(20)
+  titulo         String   @db.VarChar(200)
+  adAccountId    String   @db.VarChar(30)
+  campaignId     String?  @db.VarChar(40)
+  adSetId        String?  @db.VarChar(40)
+  creativeId     String?  @db.VarChar(40)
+  adId           String?  @db.VarChar(40)
+  diarioCentavos Int
+  totalCentavos  Int
+  inicio         String   @db.Char(10)
+  fim            String   @db.Char(10)
+  publico        String   @db.Text
+  linkCodigo     String?  @db.VarChar(16)
+  motivo         String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([workspaceId, chave])
+  @@unique([workspaceId, trava])
+  @@index([workspaceId, createdAt])
+}

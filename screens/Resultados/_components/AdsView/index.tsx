@@ -14,7 +14,7 @@ import NoPermission from '../NoPermission';
 import Notice from '../Notice';
 import type { AdsViewProps } from './types';
 
-/** Resultados dos anúncios da Meta, lidos na hora. A tela só lê: nada aqui cria, pausa ou gasta. */
+/** Resultados dos anúncios da Meta, lidos na hora. Esta visão só lê: nada aqui cria, pausa ou gasta. */
 export default function AdsView({ period }: AdsViewProps) {
   const [editing, setEditing] = useState(false);
   const { state, reload } = useAccountData<AdsReport>(`/api/anuncios?periodo=${period}`);
@@ -42,7 +42,7 @@ export default function AdsView({ period }: AdsViewProps) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className={PN_NOTE}>O que os anúncios da empresa no Facebook e no Instagram gastaram e trouxeram. Só leitura: nada aqui cria, pausa nem altera campanhas.</p>
+        <p className={PN_NOTE}>O que os anúncios da empresa no Facebook e no Instagram gastaram e trouxeram. Esta visão é só leitura. Para impulsionar um post, abra-o em Publicações: a campanha nasce pausada.</p>
         {report.estado === 'ok' && (
           <div className="flex flex-wrap gap-2">
             <button type="button" className={BTN_QUIET_FULL} onClick={reload}>
