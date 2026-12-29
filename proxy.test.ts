@@ -168,3 +168,43 @@ describe('proxy: Anúncios só com login', () => {
     }
   });
 });
+
+describe('proxy: captura de contatos e página da bio', () => {
+  const code = 'abcdefgh23';
+
+  it('só as quatro formas exatas passam sem login, com os cabeçalhos de privacidade', async () => {
+    for (const path of [`/c/${code}`, `/b/${code}`, `/api/public/captura/${code}`, `/api/public/captura/${code}/clique`, `/api/public/bio/${code}`]) {
+      const res = await proxy(request(path, false));
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get('location'), path).toBeNull();
+      expect(res.headers.get('referrer-policy'), path).toBe('no-referrer');
+      expect(res.headers.get('x-robots-tag'), path).toBe('noindex, nofollow');
+    }
+  });
+
+  it('nada parecido passa, e as rotas do dono seguem atrás do login', async () => {
+    for (const path of [
+      '/c',
+      '/b',
+      `/c/${code}/x`,
+      `/cc/${code}`,
+      '/calendario',
+      '/api/public/captura',
+      `/api/public/captura/${code}/outra`,
+      `/api/public/bio/${code}/x`,
+      `/api/c/${code}`,
+      '/c/../leads',
+      '/api/public/captura/../../links',
+      '/links',
+      '/api/links',
+      '/api/links/config',
+      '/api/links/resultados',
+      '/api/links/abc',
+      '/api/leads',
+      '/api/leads/novos'
+    ]) {
+      const res = await proxy(request(path, false));
+      expect([307, 401], path).toContain(res.status);
+    }
+  });
+});

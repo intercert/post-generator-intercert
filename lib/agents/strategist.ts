@@ -128,6 +128,8 @@ export interface StrategistInput {
   porDia?: PerDay;
   /** Os últimos posts e stories do Instagram. Ausente quando a conta não está conectada. */
   instagram?: InstagramHistory;
+  /** O que trouxe contato e venda pelos links rastreados (`salesLines`). Ausente ou vazio: o prompt não muda. */
+  vendas?: readonly string[];
 }
 
 const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max).trimEnd()}…` : s);
@@ -201,7 +203,10 @@ ${
     ? top.map((t) => `  - ${t.formato}: "${oneLine(t.titulo)}" (${t.curtidas ?? '?'} curtidas, ${t.comentarios ?? '?'} comentários)`).join('\n')
     : '  (sem dados de desempenho ainda)'
 }`;
-  const withHistory = `${prompt}${historyBlock(input.instagram)}`;
+  const sales = input.vendas?.length
+    ? `\n\nO QUE TROUXE CONTATO E VENDA (links rastreados; dê preferência a temas e formatos parecidos, sem repetir)\n${input.vendas.map((l) => `  - ${l}`).join('\n')}`
+    : '';
+  const withHistory = `${prompt}${historyBlock(input.instagram)}${sales}`;
   // A memória do cliente vai ao fim, como dado; sem ela a mensagem fica como era
   return input.memoria?.trim() ? `${withHistory}\n\n${input.memoria}` : withHistory;
 }

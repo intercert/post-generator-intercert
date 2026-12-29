@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
 
+const PUBLIC_CAPTURE = [/^\/c\/[a-z0-9]+$/, /^\/b\/[a-z0-9]+$/, /^\/api\/public\/captura\/[a-z0-9]+(\/clique)?$/, /^\/api\/public\/bio\/[a-z0-9]+$/];
+
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const logged = await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
@@ -23,6 +25,15 @@ export async function proxy(request: NextRequest) {
   // protege é o código do link (256 bits, só o hash fica no banco); as rotas respondem 404 igual para código errado, cancelado
   // ou vencido. Os cabeçalhos mantêm o endereço fora de buscadores e do cabeçalho Referer.
   if (pathname.startsWith('/aprovar/') || pathname.startsWith('/api/public/aprovacao/')) {
+    const res = NextResponse.next();
+    res.headers.set('Referrer-Policy', 'no-referrer');
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return res;
+  }
+
+  // Captura de contatos e página da bio, abertas ao público: só estes quatro formatos exatos de endereço. O que protege é
+  // o código sorteado, o limite de tentativas e o campo-isca (lib/capture/); link errado ou desativado responde 404 igual.
+  if (PUBLIC_CAPTURE.some((pattern) => pattern.test(pathname))) {
     const res = NextResponse.next();
     res.headers.set('Referrer-Policy', 'no-referrer');
     res.headers.set('X-Robots-Tag', 'noindex, nofollow');

@@ -927,11 +927,17 @@ model Lead {
   proximaAcao   String?     @db.VarChar(200)
   /// YYYY-MM-DD
   proximaData   String?     @db.Char(10)
+  /// Link rastreado por onde o contato chegou (`TrackedLink`, sem chave estrangeira).
+  linkId        String?     @db.VarChar(40)
+  /// Quando a pessoa aceitou o contato no formulário público (LGPD) e o texto que ela viu.
+  aceiteEm      DateTime?
+  aceiteTexto   String?     @db.Text
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
   @@index([workspaceId, estagio])
   @@index([workspaceId, funnelId])
+  @@index([workspaceId, linkId])
 }
 
 /// Um produto ou serviço da empresa, com a conversa dele com os agentes (lib/products/).
@@ -994,4 +1000,44 @@ model ProductMessage {
 
   @@index([productId, createdAt])
   @@index([workspaceId])
+}
+
+// ==== modelos novos: captura e rastreio (lib/capture/) — acrescente só abaixo desta linha ====
+
+/// Link rastreado `/c/<codigo>`. Sem chave estrangeira para Workspace (como AccountInsightDaily); tudo é lido por empresa.
+/// Os cliques são só um contador: nenhum IP nem dado de quem clicou é guardado.
+model TrackedLink {
+  id          String   @id @default(cuid())
+  workspaceId String
+  /// Letras minúsculas e números sorteados (a comparação do MySQL não diferencia maiúsculas)
+  codigo      String   @unique @db.VarChar(16)
+  /// formulario | whatsapp
+  destino     String   @db.VarChar(20)
+  /// post | funil | anuncio | story | avulso
+  origem      String   @db.VarChar(20)
+  titulo      String   @db.VarChar(120)
+  date        String?  @db.Char(10)
+  slot        Int?
+  funnelId    String?  @db.VarChar(40)
+  pieceId     String?  @db.VarChar(40)
+  ativo       Boolean  @default(true)
+  /// Aparece na página da bio
+  naBio       Boolean  @default(false)
+  cliques     Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([workspaceId, createdAt])
+}
+
+/// Configuração da captura de uma empresa: número de WhatsApp, texto do aceite, política de privacidade e página da bio.
+model CaptureConfig {
+  workspaceId String   @id
+  /// Código sorteado do endereço `/b/<codigo>`
+  bioCodigo   String   @unique @db.VarChar(16)
+  whatsapp    String?  @db.VarChar(20)
+  /// Nulo = o texto padrão do app
+  aceiteTexto String?  @db.Text
+  politicaUrl String?  @db.VarChar(500)
+  updatedAt   DateTime @updatedAt
 }

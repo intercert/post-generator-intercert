@@ -28,6 +28,8 @@ interface Row {
   notas: string | null;
   proximaAcao: string | null;
   proximaData: string | null;
+  linkId?: string | null;
+  aceiteEm?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -36,7 +38,7 @@ interface Row {
 export function leadOf(row: Row): LeadView {
   const origem: LeadOrigin = isLeadOrigin(row.origem) ? row.origem : 'outro';
   const estagio: LeadStage = isLeadStage(row.estagio) ? row.estagio : 'novo';
-  return { id: row.id, nome: row.nome, contato: row.contato, origem, funnelId: row.funnelId, pieceId: row.pieceId, estagio, valorCentavos: row.valorCentavos, notas: row.notas, proximaAcao: row.proximaAcao, proximaData: row.proximaData, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString() };
+  return { id: row.id, nome: row.nome, contato: row.contato, origem, funnelId: row.funnelId, pieceId: row.pieceId, estagio, valorCentavos: row.valorCentavos, notas: row.notas, proximaAcao: row.proximaAcao, proximaData: row.proximaData, linkId: row.linkId ?? null, aceiteEm: row.aceiteEm?.toISOString() ?? null, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString() };
 }
 
 const nullable = <T,>(v: T | undefined): T | null => (v === undefined ? null : v);
@@ -60,7 +62,7 @@ export async function prismaLeadRepo(): Promise<LeadRepo> {
     },
     async create(workspaceId, input) {
       const row = await prisma.lead.create({
-        data: { workspaceId, nome: input.nome, contato: nullable(input.contato), origem: input.origem, funnelId: nullable(input.funnelId), pieceId: nullable(input.pieceId), valorCentavos: nullable(input.valorCentavos), notas: nullable(input.notas), proximaAcao: nullable(input.proximaAcao), proximaData: nullable(input.proximaData) }
+        data: { workspaceId, nome: input.nome, contato: nullable(input.contato), origem: input.origem, funnelId: nullable(input.funnelId), pieceId: nullable(input.pieceId), valorCentavos: nullable(input.valorCentavos), notas: nullable(input.notas), proximaAcao: nullable(input.proximaAcao), proximaData: nullable(input.proximaData), linkId: nullable(input.linkId) }
       });
       return leadOf(row);
     },
@@ -99,7 +101,7 @@ export function memoryLeadRepo(now: () => Date = () => new Date(0)): LeadRepo & 
     async create(ws, input) {
       const id = `lead_${++seq}`;
       const at = now().toISOString();
-      const view: LeadView = { id, nome: input.nome, contato: nullable(input.contato), origem: input.origem, funnelId: nullable(input.funnelId), pieceId: nullable(input.pieceId), estagio: 'novo', valorCentavos: nullable(input.valorCentavos), notas: nullable(input.notas), proximaAcao: nullable(input.proximaAcao), proximaData: nullable(input.proximaData), createdAt: at, updatedAt: at };
+      const view: LeadView = { id, nome: input.nome, contato: nullable(input.contato), origem: input.origem, funnelId: nullable(input.funnelId), pieceId: nullable(input.pieceId), estagio: 'novo', valorCentavos: nullable(input.valorCentavos), notas: nullable(input.notas), proximaAcao: nullable(input.proximaAcao), proximaData: nullable(input.proximaData), linkId: nullable(input.linkId), createdAt: at, updatedAt: at };
       rows.set(id, { workspaceId: ws, view });
       return view;
     },

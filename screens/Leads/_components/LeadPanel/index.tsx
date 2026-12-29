@@ -21,6 +21,7 @@ interface FormState {
   proximaAcao: string;
   proximaData: string;
   notas: string;
+  linkCodigo: string;
 }
 
 type Errors = Partial<Record<'nome' | 'valor', string>>;
@@ -35,7 +36,8 @@ const initial = (lead?: LeadView): FormState => ({
   valor: moneyToInput(lead?.valorCentavos ?? null),
   proximaAcao: lead?.proximaAcao ?? '',
   proximaData: lead?.proximaData ?? '',
-  notas: lead?.notas ?? ''
+  notas: lead?.notas ?? '',
+  linkCodigo: ''
 });
 
 type PiecesState = { funnelId: string; status: 'ok'; pecas: FunnelView['pecas'] } | { funnelId: string; status: 'error'; message: string };
@@ -139,6 +141,7 @@ export default function LeadPanel({
       if (form.notas.trim()) input.notas = form.notas.trim();
       if (form.proximaAcao.trim()) input.proximaAcao = form.proximaAcao.trim();
       if (form.proximaData) input.proximaData = form.proximaData;
+      if (form.linkCodigo.trim()) input.linkCodigo = form.linkCodigo.trim();
       error = await onCreate(input);
     }
     setSaving(false);
@@ -232,6 +235,15 @@ export default function LeadPanel({
             </div>
           )}
         </div>
+
+        {!lead && (
+          <div className="ld-field">
+            <label htmlFor={id('codigo')}>Código do link (opcional)</label>
+            <input id={id('codigo')} type="text" maxLength={16} value={form.linkCodigo} onChange={(e) => set('linkCodigo', e.target.value)} autoComplete="off" />
+            <p className="ld-hint">Vem na mensagem do WhatsApp. Com ele, a origem é a do link e o contato conta no post certo.</p>
+          </div>
+        )}
+        {lead?.aceiteEm && <p className="ld-hint">Chegou pelo formulário de um link e aceitou o contato em {new Date(lead.aceiteEm).toLocaleString('pt-BR')}.</p>}
 
         {linked && (
           <fieldset className="ld-field ld-link">

@@ -13,6 +13,7 @@ import SectionTabs from '@/components/layout/SectionTabs';
 import Sidebar from '@/components/layout/Sidebar';
 import TopBar from '@/components/layout/TopBar';
 import { screenForShortcut } from '@/lib/nav';
+import { isPublicPage } from '@/lib/public-pages';
 import type { AppShellProps } from './types';
 
 /**
@@ -27,11 +28,11 @@ const APP_MAIN = 'relative z-1 min-w-0 pb-[calc(var(--nav-clearance)_+_env(safe-
 const SKIP =
   'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4! focus:py-2! focus:rounded-full focus:bg-accent focus:text-on-accent focus:font-semibold print:hidden!';
 
-// A tela de login e a página pública de aprovação do cliente (/aprovar/<código>) ocupam a página inteira, sem barras, menu
+// A tela de login e as páginas públicas (/aprovar, /c e /b, `lib/public-pages.ts`) ocupam a página inteira, sem barras, menu
 // nem chamadas à API: quem as abre não tem login e não vê nada do painel.
 export default function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
-  const isLogin = pathname === '/login' || pathname.startsWith('/aprovar/');
+  const isLogin = pathname === '/login' || isPublicPage(pathname);
   const router = useRouter();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const goPending = useRef(0);
