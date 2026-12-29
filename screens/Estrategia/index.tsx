@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Modal from '@/components/ui/Modal';
+import AdPlan from '@/components/ui/AdPlan';
+import { briefOfStrategy } from '@/lib/ad-plan/brief';
 import { CARD, CHIP, EYEBROW, HINT, btn } from '@/styles/agencia';
 import { funnelHref } from '@/lib/handoff/planning';
 import type { StrategyListItem } from '@/lib/strategy/types';
@@ -86,6 +88,8 @@ function Board({ estrategia, onDelete }: BoardProps) {
 
       {/* A chave troca os botões Copiar junto com a camada */}
       {layer && selected !== null && <LayerDetail key={selected} estrategia={estrategia} layer={layer} position={selected + 1} />}
+
+      <AdPlan origem="estrategia" origemId={estrategia.id} brief={briefOfStrategy(estrategia)} />
     </div>
   );
 }

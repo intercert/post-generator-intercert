@@ -43,6 +43,7 @@ export const TASK_LABELS: Record<string, string> = {
   'estrategia-comercial': 'Estratégia comercial',
   'roteiro-video': 'Roteiro de vídeo',
   'pesquisa-mercado': 'Pesquisa de mercado',
+  'plano-anuncios': 'Plano de anúncios',
   'plano-trafego': 'Plano de tráfego pago',
   'conversa-produto': 'Conversa sobre produto',
   'retorno-lead': 'Mensagem de retorno a lead',

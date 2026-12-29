@@ -8,6 +8,8 @@ import { EYEBROW, btn } from '@/styles/agencia';
 import FunnelGraphic from '@/screens/Funil/_components/FunnelGraphic';
 import StageBand from '@/screens/Funil/_components/StageBand';
 import StageDetail from '@/screens/Funil/_components/StageDetail';
+import AdPlan from '@/components/ui/AdPlan';
+import { briefOfFunnel } from '@/lib/ad-plan/brief';
 import { FunnelMeasureProvider } from '@/screens/Funil/_components/FunnelMeasure';
 import ResultsPanel from '@/screens/Funil/_components/ResultsPanel';
 import { BANNER_TEXT, BANNER_TONE, CARD, CHIP, CHIP_TONE, DD, DT, HINT } from '@/screens/Funil/ui';
@@ -179,6 +181,8 @@ export default function FunnelBoard({
           ))}
         </div>
       </FunnelMeasureProvider>
+
+      <AdPlan key={funil.id} origem="funil" origemId={funil.id} brief={briefOfFunnel(funil)} />
     </article>
   );
 }

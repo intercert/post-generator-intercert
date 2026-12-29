@@ -50,6 +50,7 @@ model Workspace {
   pipelines         Pipeline[]
   videoScripts      VideoScript[]
   marketResearches  MarketResearch[]
+  adPlans           AdPlan[]
   businessProfile   BusinessProfile?
   trafficPlans      SavedTrafficPlan[]
   campaigns         SavedCampaign[]
@@ -802,6 +803,19 @@ model MarketResearch {
   updatedAt   DateTime  @updatedAt
 
   @@index([workspaceId, createdAt])
+}
+
+/// Plano de anúncios de uma estratégia ou funil (lib/ad-plan/types.ts)
+model AdPlan {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  origem      String    @db.VarChar(12)
+  origemId    String    @db.VarChar(60)
+  plano       Json
+  analisadoEm DateTime
+
+  @@unique([workspaceId, origem, origemId])
 }
 
 /// Ficha do negócio de uma empresa (lib/business/types.ts), usada nos prompts das IAs.
