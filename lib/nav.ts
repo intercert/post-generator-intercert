@@ -1,9 +1,9 @@
 // Telas e atalhos do painel: a navegação (lateral e do celular) e a paleta ⌘K leem a mesma lista. Funções puras, sem tela nem rede.
 
-export type NavGroup = 'Criar' | 'Produtos' | 'Campanhas' | 'Aprovações' | 'Calendário' | 'Conversas' | 'Leads' | 'Resultados' | 'Ajustes';
+export type NavGroup = 'Início' | 'Campanha' | 'Calendário' | 'Vendas' | 'Resultados' | 'Ajustes';
 
 /** As seções do menu, na ordem do fluxo. Cada uma é um item; as telas de dentro viram abas no topo. */
-export const NAV_GROUPS: readonly NavGroup[] = ['Criar', 'Produtos', 'Campanhas', 'Aprovações', 'Calendário', 'Conversas', 'Leads', 'Resultados', 'Ajustes'];
+export const NAV_GROUPS: readonly NavGroup[] = ['Início', 'Campanha', 'Calendário', 'Vendas', 'Resultados', 'Ajustes'];
 
 export interface NavItem {
   id: string;
@@ -21,22 +21,23 @@ export interface NavItem {
 
 /** Uma entrada por tela que existe, agrupada por seção. A primeira tela de cada seção é onde o item do menu leva. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { id: 'criar', href: '/', label: 'Criar post', shortcut: 'n', group: 'Criar', keywords: ['novo', 'gerar', 'publicar', 'inicio'], create: true },
-  { id: 'produtos', href: '/produtos', label: 'Produtos', shortcut: 'y', group: 'Produtos', keywords: ['produto', 'servico', 'conversa', 'chat', 'agentes', 'ia', 'oferta'] },
-  { id: 'campanha', href: '/campanha', label: 'Campanha completa', shortcut: 'k', group: 'Campanhas', keywords: ['campanha', 'completa', 'vender', 'pacote', 'lancamento'] },
-  { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Aprovações', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
-  { id: 'equipe', href: '/equipe', label: 'Equipe de IA', shortcut: 'q', group: 'Aprovações', keywords: ['equipe', 'agentes', 'estrategista', 'redator', 'revisor', 'analista', 'custo por agente'] },
+  { id: 'inicio', href: '/inicio', label: 'Início', group: 'Início', keywords: ['hoje', 'pendencias', 'fazer', 'painel'] },
+  { id: 'aprovacoes', href: '/aprovacoes', label: 'Aprovações', shortcut: 'a', group: 'Início', keywords: ['aprovar', 'caixa', 'pendentes', 'rascunhos', 'autonomia', 'recusar'] },
+  { id: 'campanha', href: '/campanha', label: 'Campanha', shortcut: 'k', group: 'Campanha', keywords: ['campanha', 'completa', 'vender', 'pacote', 'lancamento'] },
+  { id: 'produtos', href: '/produtos', label: 'Produtos', shortcut: 'y', group: 'Campanha', keywords: ['produto', 'servico', 'conversa', 'chat', 'agentes', 'ia', 'oferta'] },
   { id: 'calendario', href: '/calendario', label: 'Calendário', shortcut: 'c', group: 'Calendário', keywords: ['datas', 'agenda', 'mes', 'pendentes'] },
-  { id: 'caixa', href: '/caixa', label: 'Comentários e Direct', shortcut: 'x', group: 'Conversas', keywords: ['conversas', 'caixa de entrada', 'inbox', 'comentario', 'mensagem', 'direct', 'responder', 'instagram'] },
-  { id: 'leads', href: '/leads', label: 'Quadro de leads', shortcut: 'w', group: 'Leads', keywords: ['contatos', 'clientes em potencial', 'crm', 'vendas', 'negocios', 'kanban', 'prospects'] },
-  { id: 'leads-crm', href: '/leads-crm', label: 'Leads do CRM', group: 'Leads', keywords: ['crm', 'contatos', 'vendas', 'lista'] },
-  { id: 'links', href: '/links', label: 'Links para divulgar', group: 'Leads', keywords: ['link rastreado', 'bio', 'perfil', 'captura', 'captar', 'contatos', 'formulario', 'whatsapp', 'lgpd', 'cliques'] },
+  { id: 'criar', href: '/', label: 'Criar post', shortcut: 'n', group: 'Calendário', keywords: ['novo', 'gerar', 'publicar', 'inicio'], create: true },
+  { id: 'leads', href: '/leads', label: 'Leads', shortcut: 'w', group: 'Vendas', keywords: ['contatos', 'clientes em potencial', 'crm', 'vendas', 'negocios', 'kanban', 'prospects'] },
+  { id: 'leads-crm', href: '/leads-crm', label: 'Leads do CRM', group: 'Vendas', keywords: ['crm', 'contatos', 'vendas', 'lista'] },
+  { id: 'caixa', href: '/caixa', label: 'Comentários e Direct', shortcut: 'x', group: 'Vendas', keywords: ['conversas', 'caixa de entrada', 'inbox', 'comentario', 'mensagem', 'direct', 'responder', 'instagram'] },
+  { id: 'links', href: '/links', label: 'Links para divulgar', group: 'Vendas', keywords: ['link rastreado', 'bio', 'perfil', 'captura', 'captar', 'contatos', 'formulario', 'whatsapp', 'lgpd', 'cliques'] },
   { id: 'visao-geral', href: '/visao-geral', label: 'Resultados', shortcut: 'v', group: 'Resultados', keywords: ['visao geral', 'inicio', 'resumo', 'conta', 'periodo', 'seguidores', 'crescimento'] },
   { id: 'marca', href: '/marca', label: 'Identidade', shortcut: 'i', group: 'Ajustes', keywords: ['marca', 'cores', 'logo', 'visual'] },
   { id: 'negocio', href: '/negocio', label: 'Ficha do negócio', shortcut: 'h', group: 'Ajustes', keywords: ['negocio', 'produtos', 'precos', 'descontos', 'duvidas', 'objecoes', 'atendimento'] },
   { id: 'instagram', href: '/instagram', label: 'Instagram', group: 'Ajustes', keywords: ['conexao', 'conta', 'token', 'conectar', 'reconectar'] },
-  { id: 'clientes', href: '/clientes', label: 'Clientes', shortcut: 'l', group: 'Ajustes', keywords: ['cliente', 'empresa', 'empresas', 'trocar', 'ficha', 'novo cliente', 'agencia', 'contas'] },
-  { id: 'custos', href: '/custos', label: 'Custos', shortcut: 'o', group: 'Ajustes', keywords: ['ia', 'gasto', 'preco', 'tokens', 'teto', 'orcamento', 'provedor', 'dolar'] }
+  { id: 'equipe', href: '/equipe', label: 'Equipe de IA', shortcut: 'q', group: 'Ajustes', keywords: ['equipe', 'agentes', 'estrategista', 'redator', 'revisor', 'analista', 'custo por agente'] },
+  { id: 'custos', href: '/custos', label: 'Custos', shortcut: 'o', group: 'Ajustes', keywords: ['ia', 'gasto', 'preco', 'tokens', 'teto', 'orcamento', 'provedor', 'dolar'] },
+  { id: 'clientes', href: '/clientes', label: 'Clientes', shortcut: 'l', group: 'Ajustes', keywords: ['cliente', 'empresa', 'empresas', 'trocar', 'ficha', 'novo cliente', 'agencia', 'contas'] }
 ];
 
 /** Partes de uma tela: não são item de menu, mas a paleta ⌘K e os atalhos levam direto a elas. */
@@ -83,7 +84,7 @@ export const NAV_SECTIONS: readonly NavSection[] = NAV_GROUPS.map((group) => {
 });
 
 /** As seções que cabem na barra do celular; as outras abrem no "Mais". As que têm aviso ficam sempre à vista. */
-const MOBILE_GROUPS: readonly NavGroup[] = ['Criar', 'Aprovações', 'Calendário', 'Conversas', 'Leads'];
+const MOBILE_GROUPS: readonly NavGroup[] = ['Início', 'Campanha', 'Calendário', 'Vendas', 'Resultados'];
 export const MOBILE_SECTIONS: readonly NavSection[] = NAV_SECTIONS.filter((s) => MOBILE_GROUPS.includes(s.group));
 export const MOBILE_MORE: readonly NavSection[] = NAV_SECTIONS.filter((s) => !MOBILE_GROUPS.includes(s.group));
 

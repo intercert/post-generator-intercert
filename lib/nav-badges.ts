@@ -29,7 +29,8 @@ export function navBadge(id: string, badges: NavBadges): NavBadge | null {
     const n = badges.calendario;
     return n > 0 ? { text: null, urgent: true, label: `${n} ${n === 1 ? 'post pendente' : 'posts pendentes'} até hoje` } : null;
   }
-  if (id !== 'aprovacoes') return null;
+  // Aprovações mora na seção Início: o mesmo aviso aparece no item do menu
+  if (id !== 'aprovacoes' && id !== 'inicio') return null;
   const { total, ajustes } = badges.aprovacoes;
   if (total === 0) return null;
   const waiting = `${total} ${total === 1 ? 'item esperando' : 'itens esperando'}`;

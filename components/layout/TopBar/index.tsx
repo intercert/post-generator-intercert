@@ -60,7 +60,7 @@ export default function TopBar({ onOpenPalette }: TopBarProps) {
   return (
     <header className={HEADER}>
       <div className="flex items-center gap-1 min-w-0">
-        <Link href="/" className={BRAND} aria-label={`${brand.nome}: criar post`}>
+        <Link href="/inicio" className={BRAND} aria-label={`${brand.nome}: início`}>
           {brand.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="block max-w-[150px] max-h-[30px] object-contain [@media(max-width:640px)]:max-w-[64px]" src={brand.logo} alt={brand.nome} />

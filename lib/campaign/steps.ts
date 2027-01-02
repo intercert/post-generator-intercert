@@ -1,15 +1,16 @@
-// O caminho da Campanha em quatro passos: Pedir → Plano → Criar → Acompanhar. Aqui ficam os endereços de cada passo, a
+// O caminho da Campanha em cinco passos: Produto → Plano → Peças → Anúncios → Acompanhar. Aqui ficam os endereços de cada passo, a
 // leitura deles e a tradução dos endereços antigos (/estrategia, /funil, /pesquisa, /trafego, /pipelines). Funções puras.
 
 export const CAMPAIGN_PATH = '/campanha';
 
-export const CAMPAIGN_STEPS = ['pedir', 'plano', 'criar', 'acompanhar'] as const;
+export const CAMPAIGN_STEPS = ['pedir', 'plano', 'criar', 'anuncios', 'acompanhar'] as const;
 export type CampaignStep = (typeof CAMPAIGN_STEPS)[number];
 
 export const CAMPAIGN_STEP_LABEL: Record<CampaignStep, string> = {
-  pedir: 'Pedir',
+  pedir: 'Produto',
   plano: 'Plano',
-  criar: 'Criar',
+  criar: 'Peças',
+  anuncios: 'Anúncios',
   acompanhar: 'Acompanhar'
 };
 
@@ -54,10 +55,12 @@ const oneOf = <T extends string>(options: readonly T[], value: string | null, fa
 
 /** O passo e a parte do Plano que o endereço pede; valor desconhecido cai no começo. */
 export function readLocation(params: Params): { passo: CampaignStep; parte: PlanPart } {
-  return {
-    passo: oneOf(CAMPAIGN_STEPS, params.get('passo'), 'pedir'),
-    parte: oneOf(PLAN_PARTS, params.get('parte'), 'estrategia')
-  };
+  const passo = oneOf(CAMPAIGN_STEPS, params.get('passo'), 'pedir');
+  const parte = oneOf(PLAN_PARTS, params.get('parte'), 'estrategia');
+  // O funil de peças e a calculadora mudaram de passo: os endereços antigos continuam valendo
+  if (passo === 'plano' && parte === 'funil') return { passo: 'criar', parte };
+  if (passo === 'plano' && parte === 'anuncio') return { passo: 'anuncios', parte };
+  return { passo, parte };
 }
 
 /**

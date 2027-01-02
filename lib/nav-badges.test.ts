@@ -26,6 +26,10 @@ describe('navBadge', () => {
     expect(navBadge('aprovacoes', com(2, 1))).toEqual({ text: '2', urgent: true, label: '2 itens esperando, o cliente pediu ajustes em 1' });
   });
 
+  it('o Início repete o aviso de Aprovações', () => {
+    expect(navBadge('inicio', com(1))).toEqual(navBadge('aprovacoes', com(1)));
+  });
+
   it('o Calendário é só um ponto', () => {
     expect(navBadge('calendario', { ...NO_BADGES, calendario: 2 })).toEqual({ text: null, urgent: true, label: '2 posts pendentes até hoje' });
   });

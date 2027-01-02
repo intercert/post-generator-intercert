@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Modal from '@/components/ui/Modal';
-import AdPlan from '@/components/ui/AdPlan';
-import { briefOfStrategy } from '@/lib/ad-plan/brief';
+import { campaignHref } from '@/lib/campaign/steps';
 import { CARD, CHIP, EYEBROW, HINT, btn } from '@/styles/agencia';
 import { funnelHref } from '@/lib/handoff/planning';
 import type { StrategyListItem } from '@/lib/strategy/types';
@@ -55,9 +54,9 @@ function Board({ estrategia, onDelete }: BoardProps) {
             <p className="mt-1 text-[0.9375rem]">{estrategia.resumo}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <a className={btn('primary', 'sm')} href="#plano-de-anuncios">
-              Plano de anúncios
-            </a>
+            <Link className={btn('primary', 'sm')} href={campaignHref({ passo: 'anuncios', estrategia: estrategia.id })}>
+              Ir para os anúncios
+            </Link>
             <Link className={btn('quiet', 'sm')} href={funnelHref(estrategia)}>
               Montar as peças do funil
             </Link>
@@ -91,9 +90,6 @@ function Board({ estrategia, onDelete }: BoardProps) {
 
       {/* A chave troca os botões Copiar junto com a camada */}
       {layer && selected !== null && <LayerDetail key={selected} estrategia={estrategia} layer={layer} position={selected + 1} />}
-
-      <span id="plano-de-anuncios" className="-mb-4 scroll-mt-4" />
-      <AdPlan origem="estrategia" origemId={estrategia.id} brief={briefOfStrategy(estrategia)} />
     </div>
   );
 }

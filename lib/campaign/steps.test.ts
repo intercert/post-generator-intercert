@@ -17,7 +17,8 @@ describe('campaignHref', () => {
 describe('readLocation', () => {
   it('cai no começo quando o valor é desconhecido', () => {
     expect(readLocation(params('/campanha?passo=nada&parte=nada'))).toEqual({ passo: 'pedir', parte: 'estrategia' });
-    expect(readLocation(params('/campanha?passo=plano&parte=funil'))).toEqual({ passo: 'plano', parte: 'funil' });
+    expect(readLocation(params('/campanha?passo=plano&parte=funil'))).toEqual({ passo: 'criar', parte: 'funil' });
+    expect(readLocation(params('/campanha?passo=plano&parte=anuncio')).passo).toBe('anuncios');
   });
 });
 
@@ -25,7 +26,7 @@ describe('legacyHref', () => {
   it('cada endereço antigo leva ao seu lugar no caminho', () => {
     for (const route of Object.keys(LEGACY_ROUTES) as LegacyRoute[]) {
       const target = readLocation(params(legacyHref(route, {})));
-      expect(target.passo).toBe(LEGACY_ROUTES[route].passo);
+      expect(target.passo).toBe(readLocation(params(campaignHref(LEGACY_ROUTES[route]))).passo);
     }
     expect(legacyHref('/estrategia', {})).toBe('/campanha?passo=plano&parte=estrategia');
     expect(legacyHref('/trafego', {})).toBe('/campanha?passo=plano&parte=anuncio');

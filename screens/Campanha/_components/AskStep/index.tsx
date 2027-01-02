@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useAccountData } from '@/hooks/use-account-data';
+import type { Product } from '@/lib/products/chat';
 import { useEffect, useState, type FormEvent } from 'react';
 import SavedList from '@/components/ui/SavedList';
 import { CARD, FIELD, FIELD_INPUT, HINT, btn } from '@/styles/agencia';
@@ -34,6 +36,8 @@ export default function AskStep({ onChange }: AskStepProps) {
   const [listError, setListError] = useState<string | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const { state: catalog } = useAccountData<{ produtos: Product[] }>('/api/produtos');
+  const products = catalog.status === 'ok' ? catalog.data.produtos : [];
 
   useEffect(() => {
     let active = true;
@@ -85,7 +89,7 @@ export default function AskStep({ onChange }: AskStepProps) {
       <form className={`${CARD} gap-3 max-w-[52rem]`} onSubmit={submit} noValidate>
         <div className={FIELD}>
           <label className="font-semibold" htmlFor="ca-pedido">
-            O que você quer conseguir?
+            O que você quer vender?
           </label>
           <textarea
             id="ca-pedido"
@@ -99,6 +103,24 @@ export default function AskStep({ onChange }: AskStepProps) {
             placeholder="Ex.: quero vender mais renovação este mês"
           />
         </div>
+        {products.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Seus produtos">
+            <span className={HINT}>Ou escolha um produto:</span>
+            {products.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={btn('quiet', 'sm')}
+                onClick={() => {
+                  setText(`Quero vender mais ${p.nome} pelo site`.slice(0, REQUEST_LIMIT));
+                  setInvalid(null);
+                }}
+              >
+                {p.nome}
+              </button>
+            ))}
+          </div>
+        )}
         <label className="flex items-start gap-2.5 min-h-11 py-1.5 text-[0.875rem] cursor-pointer">
           <input type="checkbox" className="size-5 flex-none accent-(--accent)" checked={research} onChange={(e) => setResearch(e.target.checked)} />
           <span>Incluir pesquisa de mercado (busca na web, tem custo extra e demora mais)</span>

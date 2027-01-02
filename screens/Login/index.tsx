@@ -7,7 +7,7 @@ import Marca from './_components/Marca';
 // Só aceita caminhos internos, para o ?next= não virar redirecionamento aberto.
 function destination() {
   const next = new URLSearchParams(window.location.search).get('next');
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
+  return next && next !== '/' && next.startsWith('/') && !next.startsWith('//') ? next : '/inicio';
 }
 
 /** As etapas do funil, do topo (largo) à base: é o desenho do painel da esquerda. */

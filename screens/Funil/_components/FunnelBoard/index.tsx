@@ -8,8 +8,7 @@ import { EYEBROW, btn } from '@/styles/agencia';
 import FunnelGraphic from '@/screens/Funil/_components/FunnelGraphic';
 import StageBand from '@/screens/Funil/_components/StageBand';
 import StageDetail from '@/screens/Funil/_components/StageDetail';
-import AdPlan from '@/components/ui/AdPlan';
-import { briefOfFunnel } from '@/lib/ad-plan/brief';
+import { campaignHref } from '@/lib/campaign/steps';
 import { FunnelMeasureProvider } from '@/screens/Funil/_components/FunnelMeasure';
 import ResultsPanel from '@/screens/Funil/_components/ResultsPanel';
 import { BANNER_TEXT, BANNER_TONE, CARD, CHIP, CHIP_TONE, DD, DT, HINT } from '@/screens/Funil/ui';
@@ -130,9 +129,9 @@ export default function FunnelBoard({
           )}
           {funil.estado === 'aprovado' && all.motivo && <span className={HINT}>{all.motivo}</span>}
           {funil.estado === 'aprovado' && all.limitado && <span className={HINT}>Cada envio leva até {MAX_SEND_PIECES} peças; {leftoverNote(all.total - all.ids.length)}.</span>}
-          <a className={btn('quiet')} href="#plano-de-anuncios">
+          <Link className={btn('quiet')} href={campaignHref({ passo: 'anuncios' })}>
             Plano de anúncios
-          </a>
+          </Link>
           {actions.arquivar && !confirming && (
             <button type="button" className={`${btn('quiet')} ml-auto`} disabled={busy || archiving} onClick={() => setConfirming(true)}>
               Arquivar
@@ -184,9 +183,6 @@ export default function FunnelBoard({
           ))}
         </div>
       </FunnelMeasureProvider>
-
-      <span id="plano-de-anuncios" className="-mb-4 scroll-mt-4" />
-      <AdPlan key={funil.id} origem="funil" origemId={funil.id} brief={briefOfFunnel(funil)} />
     </article>
   );
 }
