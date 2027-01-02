@@ -40,6 +40,9 @@ export async function proxy(request: NextRequest) {
     return res;
   }
 
+  // O aviso de venda do site: sem pessoa logada; a rota confere a assinatura (lib/capture/sales.ts)
+  if (pathname === '/api/public/vendas') return NextResponse.next();
+
   if (pathname === '/login') {
     return logged ? NextResponse.redirect(new URL('/', request.url)) : NextResponse.next();
   }

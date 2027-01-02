@@ -38,8 +38,11 @@ Retorne EXCLUSIVAMENTE um JSON:
   "canais": [{ "rede": "google", "principal": true, "motivo": "..." }],
   "divisao": { "valor": "quanto vai para cada rede", "motivo": "..." },
   "itens": [{ "rede": "google", "chave": "palavras", "valor": "...", "motivo": "..." }],
+  "kit": [{ "persona": "...", "dor": "...", "diferencial": "...", "titulo": "até 40 caracteres", "texto": "legenda curta", "chamada": "botão", "arte": "o que mostrar na imagem ou vídeo", "motivo": "por que testar este" }],
   "avisos": ["o que falta saber e suposições"]
 }
+Em "kit" escreva 5 anúncios diferentes entre si (ângulos diferentes), prontos para usar. O diferencial vem só do que a empresa informou. A compra é no site sempre que possível.
+Se houver HISTÓRICO DE ANÚNCIOS, use-o para recomendar e cite o que funcionou ou não em "motivo".
 Em "fontes" use os números [n] que aparecem na pesquisa; deixe vazio quando for leitura sua.`;
 }
 
@@ -55,12 +58,14 @@ export interface GenerateAdPlanDeps {
   search: (args: SearchArgs) => Promise<SearchAnswer & { provider: ProviderId }>;
   complete: (args: CompleteArgs) => Promise<CompleteResult>;
   workspaceId?: string;
+  /** O que a conta da Meta já anunciou, se der para ler. */
+  historico?: string;
   /** DD/MM/AAAA de hoje. */
   today: string;
 }
 
 export async function generateAdPlan(deps: GenerateAdPlanDeps): Promise<AdPlan> {
-  const { brief, brand, ficha = '', workspaceId } = deps;
+  const { brief, brand, ficha = '', historico = '', workspaceId } = deps;
   if (!deps.provider) throw new ApiError(NO_SEARCH_PROVIDER, 503);
   const asked = request(brief, deps.today);
   const company = [`EMPRESA: ${brand.nome}`, brand.segmento, clip(brand.conhecimento ?? '', 1200), ficha].filter(Boolean).join('\n');
@@ -69,12 +74,12 @@ export async function generateAdPlan(deps: GenerateAdPlanDeps): Promise<AdPlan> 
     task: 'plano-anuncios',
     provider: found.provider,
     system: buildPlanSystem(),
-    user: `${asked}\n\n${company}\n\nPESQUISA NA WEB:\n${found.text.slice(0, 12000)}`,
+    user: `${asked}\n\n${company}${historico ? `\n\nHISTÓRICO DE ANÚNCIOS (conta da Meta, 90 dias):\n${historico}` : ''}\n\nPESQUISA NA WEB:\n${found.text.slice(0, 12000)}`,
     json: true,
-    maxTokens: 8000,
+    maxTokens: 12000,
     workspaceId
   });
-  const known = [brief.objetivo, ...brief.detalhes.flat(), brand.conhecimento ?? '', brand.site ?? '', ficha].join(' \n ');
+  const known = [brief.objetivo, ...brief.detalhes.flat(), brand.conhecimento ?? '', brand.site ?? '', ficha, historico].join(' \n ');
   let raw: unknown = null;
   try {
     raw = extractJsonObject(answer.text);

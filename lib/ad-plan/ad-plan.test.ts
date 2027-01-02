@@ -32,6 +32,15 @@ describe('plano de anúncios', () => {
     expect(plan.itens.find((i) => i.id === DIVISION_ID)?.valor).toContain('R$ 600');
   });
 
+  it('traz os anúncios prontos como itens e descarta o que inventa preço', () => {
+    const ad = { persona: 'MEI', dor: 'vence logo', diferencial: 'online', titulo: 'Renove', texto: 'Renove pelo site', chamada: 'Comprar', arte: 'tela do site' };
+    const plan = validateAdPlan({ ...raw, kit: [ad, { ...ad, texto: 'Só R$ 9' }] }, sources, 'R$ 900')!;
+    const kit = plan.itens.filter((i) => i.id.startsWith('kit.'));
+    expect(kit).toHaveLength(1);
+    expect(kit[0]!.valor).toContain('Título: Renove');
+    expect(agentPrompt(applyEdit({ ...view(), itens: plan.itens }, { todos: true }), 'meta', brief, 'InterCert')).toContain('Anúncio 1');
+  });
+
   it('recusa plano sem canal', () => {
     expect(validateAdPlan({ ...raw, canais: [] }, sources, '')).toBeNull();
   });

@@ -2,7 +2,7 @@ import { NextResponse, connection } from 'next/server';
 import { completeText } from '@/lib/ai/complete';
 import { generateAdPlan } from '@/lib/ad-plan/generate';
 import { applyEdit } from '@/lib/ad-plan/logic';
-import { adProvider, adSearch, findAdPlan, loadAdBrief, loadAdContext, saveAnalysis, saveEdit } from '@/lib/ad-plan/server';
+import { adProvider, adSearch, findAdPlan, loadAdBrief, loadAdContext, loadAdHistory, saveAnalysis, saveEdit } from '@/lib/ad-plan/server';
 import { AD_ORIGINS, type AdOrigin, type AdPlanEdit } from '@/lib/ad-plan/types';
 import { ApiError, jsonBody } from '@/lib/api-error';
 import { currentWorkspaceId, handle } from '@/lib/db';
@@ -35,8 +35,9 @@ export async function POST(req: Request) {
       const workspaceId = await currentWorkspaceId();
       const brief = await loadAdBrief(workspaceId, origem, id);
       const { brand, ficha } = await loadAdContext(workspaceId);
+      const historico = await loadAdHistory(workspaceId);
       const today = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-      const plan = await generateAdPlan({ brief, brand, ficha, today, provider: adProvider(), search: adSearch, complete: completeText, workspaceId });
+      const plan = await generateAdPlan({ brief, brand, ficha, historico, today, provider: adProvider(), search: adSearch, complete: completeText, workspaceId });
       return NextResponse.json({ plano: await saveAnalysis(workspaceId, origem, id, plan) });
     })
   );

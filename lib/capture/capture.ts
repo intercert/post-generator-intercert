@@ -43,6 +43,7 @@ export function parseLinkInput(raw: unknown): LinkInput {
   const origem: LinkOrigin = oneOf(body.origem, LINK_ORIGINS, 'A origem não é uma das opções.');
   const input: LinkInput = { titulo, destino, origem, date: null, slot: null, funnelId: null, pieceId: null, naBio: body.naBio === true };
 
+  if (destino === 'site') input.url = siteAddress(body.url);
   if (origem === 'post' || origem === 'story') {
     const date = typeof body.date === 'string' ? body.date.trim() : '';
     if (date) {
@@ -56,6 +57,28 @@ export function parseLinkInput(raw: unknown): LinkInput {
     input.pieceId = id(body.pieceId, 'Escolha a peça do funil.');
   }
   return input;
+}
+
+/** O endereço do site do dono: só https, sem usuário e senha. */
+function siteAddress(value: unknown): string {
+  const text = line(value, 'O endereço do site', CAPTURE_LIMITS.politicaUrl);
+  let url: URL | null = null;
+  try {
+    url = new URL(text);
+  } catch {
+    url = null;
+  }
+  return url && url.protocol === 'https:' && !url.username && !url.password ? url.href : bad('Informe o endereço do site começando com https://.');
+}
+
+/** O endereço de compra com o código do link: o site guarda o `ic` no pedido e o devolve quando a venda acontece. */
+export function siteUrlOf(url: string, codigo: string, origem: LinkOrigin): string {
+  const target = new URL(url);
+  target.searchParams.set('ic', codigo);
+  target.searchParams.set('utm_source', 'intercert');
+  target.searchParams.set('utm_medium', origem);
+  target.searchParams.set('utm_campaign', codigo);
+  return target.href;
 }
 
 /** O número como vai para o wa.me: só dígitos. Sem o código do país (10 ou 11 dígitos e sem "+"), é do Brasil. */

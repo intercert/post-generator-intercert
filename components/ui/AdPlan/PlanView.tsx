@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { CARD, CHIP, EYEBROW, HINT, btn } from '@/styles/agencia';
 import CopyButton from '@/components/ui/CopyButton';
 import { agentPrompt, allApproved, approval } from '@/lib/ad-plan/logic';
-import { AD_LIMITS, AD_NETWORK_LABEL, type AdNetwork } from '@/lib/ad-plan/types';
+import { AD_LIMITS, AD_NETWORK_LABEL, isKit, type AdNetwork } from '@/lib/ad-plan/types';
 import type { ItemCardProps, PlanViewProps } from './types';
 
 const BOX = 'flex flex-col gap-2 min-w-0 p-3.5 border border-line rounded-(--radius-control) bg-surface-high [overflow-wrap:anywhere]';
@@ -75,7 +75,8 @@ export default function PlanView({ plan, brief, empresa, busy, onItem, onApprove
   const [asked, setAsked] = useState<AdNetwork | null>(null);
   const rede = plan.canais.some((c) => c.rede === tab) ? tab : plan.canais[0].rede;
   const { aprovados, total } = approval(plan);
-  const division = plan.itens.find((i) => i.rede === 'geral');
+  const division = plan.itens.find((i) => i.rede === 'geral' && !isKit(i));
+  const kit = plan.itens.filter(isKit);
   const prompt = asked ? agentPrompt(plan, asked, brief, empresa) : null;
 
   return (
@@ -140,8 +141,17 @@ export default function PlanView({ plan, brief, empresa, busy, onItem, onApprove
           ))}
       </section>
 
+      {kit.length > 0 && (
+        <section className={`${CARD} gap-3`} aria-label="Anúncios prontos">
+          <h3 className={H3}>4. Anúncios prontos para testar</h3>
+          {kit.map((i) => (
+            <ItemCard key={i.id} item={i} busy={busy} onItem={onItem} />
+          ))}
+        </section>
+      )}
+
       <section className={`${CARD} gap-3`} aria-label="Prompt para o agente">
-        <h3 className={H3}>4. Prompt para o seu agente de IA</h3>
+        <h3 className={H3}>{kit.length > 0 ? 5 : 4}. Prompt para o seu agente de IA</h3>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className={HINT} role="status">
             {aprovados} de {total} itens aprovados

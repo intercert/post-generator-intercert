@@ -38,7 +38,9 @@ export const AD_FIELDS: Record<AdNetwork, readonly { chave: string; titulo: stri
 };
 
 export const DIVISION_ID = 'geral.divisao';
-export const AD_LIMITS = { valor: 1500, motivo: 600, momento: 6 } as const;
+export const AD_LIMITS = { valor: 1500, motivo: 600, momento: 6, kit: 5 } as const;
+/** Os anúncios prontos são itens `kit.N`: aprovados e editados como os outros, e vão juntos no prompt. */
+export const isKit = (item: Pick<AdItem, 'id'>) => item.id.startsWith('kit.');
 
 export interface AdItem {
   /** `rede.chave`, ou `geral.divisao`. */

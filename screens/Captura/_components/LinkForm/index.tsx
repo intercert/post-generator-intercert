@@ -27,7 +27,8 @@ export default function LinkForm({ codigo }: LinkFormProps) {
     apiJson<PublicLinkView>(`${base}/clique`, jsonRequest('POST'))
       .then((data) => {
         setView(data);
-        if (data.whatsappUrl) window.location.assign(data.whatsappUrl);
+        const target = data.siteUrl ?? data.whatsappUrl;
+        if (target) window.location.replace(target);
       })
       .catch((e: unknown) => setLoadError(messageOf(e)));
   }, [base]);
@@ -57,7 +58,14 @@ export default function LinkForm({ codigo }: LinkFormProps) {
         <h1 className={PUBLIC_TITLE}>{view.titulo}</h1>
       </header>
 
-      {view.whatsappUrl ? (
+      {view.siteUrl ? (
+        <section className={PUBLIC_CARD}>
+          <p className={PUBLIC_NOTE}>Abrindo o site. Se nada acontecer, toque no botão.</p>
+          <a className={BTN_PRIMARY} href={view.siteUrl} rel="noreferrer">
+            Ir para o site
+          </a>
+        </section>
+      ) : view.whatsappUrl ? (
         <section className={PUBLIC_CARD}>
           <p className={PUBLIC_NOTE}>Abrindo o WhatsApp. Se nada acontecer, toque no botão.</p>
           <a className={BTN_PRIMARY} href={view.whatsappUrl} rel="noreferrer">

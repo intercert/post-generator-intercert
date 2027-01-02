@@ -45,7 +45,7 @@ export default function LinkList({ links, baseUrl, onChanged }: LinkListProps) {
                   <p className="font-semibold [overflow-wrap:anywhere]">{link.titulo}</p>
                   <p className={PN_NOTE}>
                     {LINK_ORIGIN_LABEL[link.origem]}
-                    {link.date ? ` de ${formatDay(link.date)}${link.slot && link.slot > 1 ? `, ${link.slot}º do dia` : ''}` : ''} · abre {link.destino === 'whatsapp' ? 'o WhatsApp' : 'o formulário'}
+                    {link.date ? ` de ${formatDay(link.date)}${link.slot && link.slot > 1 ? `, ${link.slot}º do dia` : ''}` : ''} · abre {link.destino === 'whatsapp' ? 'o WhatsApp' : link.destino === 'site' ? 'o seu site' : 'o formulário'}
                     {link.naBio && link.ativo ? ' · na página do perfil' : ''}
                     {link.ativo ? '' : ' · Desativado'}
                   </p>

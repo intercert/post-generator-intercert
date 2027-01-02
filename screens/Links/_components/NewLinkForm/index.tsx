@@ -30,7 +30,8 @@ const PLACE_HELP: Record<LinkOrigin, string> = {
 };
 const DESTINATION_HELP: Record<LinkDestination, { title: string; text: string }> = {
   formulario: { title: 'Preenche um formulário', text: 'O contato entra em Leads sozinho.' },
-  whatsapp: { title: 'Abre o seu WhatsApp', text: 'Conta só os cliques. O lead, você cadastra.' }
+  whatsapp: { title: 'Abre o seu WhatsApp', text: 'Conta só os cliques. O lead, você cadastra.' },
+  site: { title: 'Vai para o seu site', text: 'Para vender. A venda aparece aqui quando o site avisar.' }
 };
 const inBio = (origem: LinkOrigin) => origem === 'post' || origem === 'avulso';
 
@@ -38,6 +39,7 @@ export default function NewLinkForm({ temWhatsapp, onCreated, onCancel }: NewLin
   const [titulo, setTitulo] = useState('');
   const [origem, setOrigem] = useState<LinkOrigin>('post');
   const [destino, setDestino] = useState<LinkDestination>('formulario');
+  const [url, setUrl] = useState('');
   const [date, setDate] = useState('');
   const [slot, setSlot] = useState(1);
   const [naBio, setNaBio] = useState(true);
@@ -75,7 +77,7 @@ export default function NewLinkForm({ temWhatsapp, onCreated, onCancel }: NewLin
     setSaving(true);
     setError('');
     try {
-      const { link } = await apiJson<{ link: LinkView }>('/api/links', jsonRequest('POST', { titulo, origem, destino: temWhatsapp ? destino : 'formulario', date, slot, funnelId, pieceId, naBio }));
+      const { link } = await apiJson<{ link: LinkView }>('/api/links', jsonRequest('POST', { titulo, origem, destino: destino === 'whatsapp' && !temWhatsapp ? 'formulario' : destino, url, date, slot, funnelId, pieceId, naBio }));
       setTitulo('');
       await onCreated(link);
     } catch (e) {
@@ -182,7 +184,7 @@ export default function NewLinkForm({ temWhatsapp, onCreated, onCancel }: NewLin
 
       <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className={`${LABEL} mb-1.5`}>O que acontece quando ela abre?</legend>
-        <div className="grid gap-2 min-[560px]:grid-cols-2">
+        <div className="grid gap-2 min-[700px]:grid-cols-3">
           {LINK_DESTINATIONS.map((d) => (
             <label key={d} className={`${CHOICE} flex-col px-4 py-3`}>
               <input
@@ -190,7 +192,7 @@ export default function NewLinkForm({ temWhatsapp, onCreated, onCancel }: NewLin
                 type="radio"
                 name="destino"
                 value={d}
-                checked={(temWhatsapp ? destino : 'formulario') === d}
+                checked={(destino === 'whatsapp' && !temWhatsapp ? 'formulario' : destino) === d}
                 disabled={d === 'whatsapp' && !temWhatsapp}
                 onChange={() => setDestino(d)}
               />
@@ -202,6 +204,13 @@ export default function NewLinkForm({ temWhatsapp, onCreated, onCancel }: NewLin
           ))}
         </div>
       </fieldset>
+
+      {destino === 'site' && (
+        <label className={FIELD}>
+          <span className={LABEL}>Endereço da página de compra</span>
+          <input className={INPUT} type="url" maxLength={CAPTURE_LIMITS.politicaUrl} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://seusite.com.br/comprar" required />
+        </label>
+      )}
 
       <label className="flex items-center gap-2.5">
         <input className="size-4" type="checkbox" checked={naBio} onChange={(e) => setNaBio(e.target.checked)} />

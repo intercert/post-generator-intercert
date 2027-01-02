@@ -818,6 +818,18 @@ model AdPlan {
   @@unique([workspaceId, origem, origemId])
 }
 
+/// Venda que o site avisou, ligada ao link de onde o cliente veio (lib/capture/sales.ts)
+model SiteSale {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  pedido        String   @db.VarChar(80)
+  linkId        String   @db.VarChar(40)
+  valorCentavos Int?
+  createdAt     DateTime @default(now())
+
+  @@unique([workspaceId, pedido])
+}
+
 /// Ficha do negócio de uma empresa (lib/business/types.ts), usada nos prompts das IAs.
 model BusinessProfile {
   workspaceId String    @id
@@ -1044,6 +1056,8 @@ model TrackedLink {
   /// Aparece na página da bio
   naBio       Boolean  @default(false)
   cliques     Int      @default(0)
+  /// Só no destino `site`: a página de compra
+  url         String?  @db.VarChar(500)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

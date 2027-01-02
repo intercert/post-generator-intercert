@@ -5,6 +5,16 @@ import type { ResearchSource } from '@/lib/research/types';
 import { clip, oneLine } from '@/lib/strategy/text';
 import { AD_FIELDS, AD_LIMITS, AD_NETWORKS, DIVISION_ID, type AdChannel, type AdItem, type AdNetwork, type AdPlan } from './types';
 
+const KIT_FIELDS = [
+  ['persona', 'Para quem'],
+  ['dor', 'Dor ou desejo'],
+  ['diferencial', 'Diferencial'],
+  ['titulo', 'Título'],
+  ['texto', 'Texto'],
+  ['chamada', 'Botão'],
+  ['arte', 'Arte ou vídeo']
+] as const;
+
 export const UNKNOWN_VALUE = 'A definir: preencha em "Mudar".';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -54,6 +64,16 @@ export function validateAdPlan(raw: unknown, sources: ResearchSource[], known: s
     if (own.filter((i) => i.valor !== UNKNOWN_VALUE).length < 4) return null;
     itens.push(...own);
   }
+
+  // Os anúncios prontos: o que citar dado não informado sai inteiro
+  list(raw.kit)
+    .slice(0, AD_LIMITS.kit)
+    .flatMap((k) => {
+      const fields = KIT_FIELDS.map(([key, label]) => [label, typeof k[key] === 'string' ? (k[key] as string) : ''] as const);
+      if (fields.some(([, v]) => !v.trim() || invents(v, known, false))) return [];
+      return [{ valor: fields.map(([label, v]) => `${label}: ${text(v, 280)}`).join('\n'), motivo: text(k.motivo, AD_LIMITS.motivo) }];
+    })
+    .forEach((ad, i) => itens.push({ id: `kit.${i + 1}`, rede: 'geral', titulo: `Anúncio ${i + 1}`, valor: ad.valor, motivo: ad.motivo && !invents(ad.motivo, known, false) ? ad.motivo : 'Sem motivo informado pela IA.', aprovado: false }));
 
   const momento = list(raw.momento)
     .map((m) => ({ texto: text(m.texto, AD_LIMITS.motivo), fontes: (Array.isArray(m.fontes) ? m.fontes : []).map(Number).filter((n) => numbers.has(n)) }))

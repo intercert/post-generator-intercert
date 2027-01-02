@@ -20,6 +20,11 @@ export interface LinkLead {
   valorCentavos: number | null;
 }
 
+export interface SiteSale {
+  linkId: string;
+  valorCentavos: number | null;
+}
+
 export interface CaptureRepo {
   findByCode(codigo: string): Promise<TrackedLink | null>;
   list(workspaceId: string): Promise<TrackedLink[]>;
@@ -35,6 +40,11 @@ export interface CaptureRepo {
   hasRecentLead(workspaceId: string, linkId: string, contato: string, since: Date): Promise<boolean>;
   createLead(workspaceId: string, lead: CapturedLead): Promise<void>;
   linkLeads(workspaceId: string): Promise<LinkLead[]>;
+  /** As vendas que o site avisou, por link. */
+  siteSales(workspaceId: string): Promise<SiteSale[]>;
+  /** Grava ou atualiza a venda pelo número do pedido (avisar duas vezes não conta duas). */
+  saveSale(workspaceId: string, sale: SiteSale & { pedido: string }): Promise<void>;
+  removeSale(workspaceId: string, pedido: string): Promise<void>;
   /** Contatos do formulário que o dono ainda não mexeu (estágio "novo"). */
   countNewLeads(workspaceId: string): Promise<number>;
   /** As mídias do Instagram publicadas pelo painel, com o dia e a posição do post. */
@@ -56,6 +66,7 @@ interface LinkRow {
   naBio: boolean;
   cliques: number;
   createdAt: Date;
+  url: string | null;
 }
 
 const linkOf = (row: LinkRow): TrackedLink => ({
@@ -72,6 +83,7 @@ const linkOf = (row: LinkRow): TrackedLink => ({
   ativo: row.ativo,
   naBio: row.naBio,
   cliques: row.cliques,
+  url: row.url,
   createdAt: row.createdAt.toISOString()
 });
 
@@ -132,6 +144,15 @@ export async function prismaCaptureRepo(): Promise<CaptureRepo> {
       const rows = await prisma.lead.findMany({ where: { workspaceId, linkId: { not: null } }, select: { linkId: true, estagio: true, valorCentavos: true } });
       return rows.flatMap((r) => (r.linkId ? [{ linkId: r.linkId, estagio: r.estagio, valorCentavos: r.valorCentavos }] : []));
     },
+    async siteSales(workspaceId) {
+      return prisma.siteSale.findMany({ where: { workspaceId }, select: { linkId: true, valorCentavos: true } });
+    },
+    async saveSale(workspaceId, { pedido, linkId, valorCentavos }) {
+      await prisma.siteSale.upsert({ where: { workspaceId_pedido: { workspaceId, pedido } }, update: { linkId, valorCentavos }, create: { workspaceId, pedido, linkId, valorCentavos } });
+    },
+    async removeSale(workspaceId, pedido) {
+      await prisma.siteSale.deleteMany({ where: { workspaceId, pedido } });
+    },
     async countNewLeads(workspaceId) {
       return prisma.lead.count({ where: { workspaceId, estagio: 'novo', aceiteEm: { not: null } } });
     },
@@ -164,6 +185,7 @@ export function memoryCaptureRepo(now: () => Date = () => new Date(0)): MemoryCa
   const leads: MemoryCaptureRepo['leads'] = [];
   const names = new Map<string, string>();
   const media: MemoryCaptureRepo['media'] = [];
+  const sales = new Map<string, SiteSale & { workspaceId: string }>();
   let seq = 0;
   const config = async (workspaceId: string, newBioCode: () => string) => {
     const found = configs.get(workspaceId) ?? { bioCodigo: newBioCode(), whatsapp: null, aceiteTexto: null, politicaUrl: null };
@@ -217,6 +239,15 @@ export function memoryCaptureRepo(now: () => Date = () => new Date(0)): MemoryCa
     },
     async linkLeads(ws) {
       return leads.filter((l) => l.workspaceId === ws).map(({ linkId, estagio, valorCentavos }) => ({ linkId, estagio, valorCentavos }));
+    },
+    async siteSales(ws) {
+      return [...sales.values()].filter((s) => s.workspaceId === ws).map(({ linkId, valorCentavos }) => ({ linkId, valorCentavos }));
+    },
+    async saveSale(ws, { pedido, linkId, valorCentavos }) {
+      sales.set(`${ws}|${pedido}`, { workspaceId: ws, linkId, valorCentavos });
+    },
+    async removeSale(ws, pedido) {
+      sales.delete(`${ws}|${pedido}`);
     },
     async countNewLeads(ws) {
       return leads.filter((l) => l.workspaceId === ws && l.estagio === 'novo').length;

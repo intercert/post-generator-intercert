@@ -9,5 +9,5 @@ export function captureBaseUrl(env: Record<string, string | undefined> = process
 
 export function linkView(link: TrackedLink): LinkView {
   const { id, codigo, titulo, destino, origem, date, slot, funnelId, pieceId, ativo, naBio, cliques, createdAt } = link;
-  return { id, codigo, titulo, destino, origem, date, slot, funnelId, pieceId, ativo, naBio, cliques, createdAt };
+  return { url: link.url ?? null, id, codigo, titulo, destino, origem, date, slot, funnelId, pieceId, ativo, naBio, cliques, createdAt };
 }

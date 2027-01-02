@@ -1,7 +1,7 @@
 // O que as rotas PÚBLICAS fazem (sem login): abrir um link, contar o clique, receber o formulário e montar a bio. Código
 // errado, inexistente ou desativado responde sempre igual (404). Nada de dado interno nem de outra empresa sai daqui.
 import { ApiError } from '@/lib/api-error';
-import { isCode, leadOriginOf, newCode, parseForm, whatsappUrl } from '@/lib/capture/capture';
+import { isCode, leadOriginOf, newCode, parseForm, siteUrlOf, whatsappUrl } from '@/lib/capture/capture';
 import type { CaptureRepo } from '@/lib/capture/repo';
 import { DEFAULT_CONSENT, type BioView, type PublicLinkView, type TrackedLink } from '@/lib/capture/types';
 
@@ -29,10 +29,12 @@ export async function openPublicLink(deps: PublicDeps, codigo: string, count: bo
   const [config, empresa] = await Promise.all([deps.repo.config(link.workspaceId, newCode), deps.repo.companyName(link.workspaceId)]);
   // O número saiu da configuração: o link de WhatsApp volta a mostrar o formulário
   const direct = link.destino === 'whatsapp' && config.whatsapp ? whatsappUrl(config.whatsapp, link.titulo, link.codigo) : null;
+  const site = link.destino === 'site' && link.url ? siteUrlOf(link.url, link.codigo, link.origem) : null;
   return {
     titulo: link.titulo,
     empresa,
-    modo: direct ? 'whatsapp' : 'formulario',
+    modo: site ? 'site' : direct ? 'whatsapp' : 'formulario',
+    ...(site ? { siteUrl: site } : {}),
     whatsappUrl: direct,
     aceite: config.aceiteTexto ?? DEFAULT_CONSENT,
     politicaUrl: config.politicaUrl

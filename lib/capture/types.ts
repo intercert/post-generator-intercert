@@ -1,7 +1,7 @@
 // Contrato da captura e do rastreio (docs/plano-captura-e-rastreio.md): links rastreados, configuração por empresa,
 // o que a página pública recebe e os resultados. Só tipos e constantes: serve ao servidor, à tela e aos testes.
 
-export const LINK_DESTINATIONS = ['formulario', 'whatsapp'] as const;
+export const LINK_DESTINATIONS = ['formulario', 'whatsapp', 'site'] as const;
 export type LinkDestination = (typeof LINK_DESTINATIONS)[number];
 
 export const LINK_ORIGINS = ['post', 'story', 'funil', 'anuncio', 'avulso'] as const;
@@ -21,6 +21,8 @@ export interface LinkInput {
   funnelId: string | null;
   pieceId: string | null;
   naBio: boolean;
+  /** Só no destino `site`: a página de compra para onde o link leva. */
+  url?: string | null;
 }
 
 export interface TrackedLink extends LinkInput {
@@ -50,6 +52,8 @@ export interface PublicLinkView {
   titulo: string;
   empresa: string | null;
   modo: LinkDestination;
+  /** Só no modo `site`: o endereço de compra já com o código do link (`ic`) e os UTM. */
+  siteUrl?: string;
   /** Só no modo `whatsapp`: montado no servidor com o número configurado, nunca com algo do endereço. */
   whatsappUrl: string | null;
   aceite: string;
